@@ -1,0 +1,28 @@
+{
+  "schema_version": "candidate-1",
+  "source_commit": "f8fdd9b7fd163461a0c1046a6c9992e3b382710a",
+  "baseline_commit": "6e1c1e09dbf0ab852716a1f96204629136273ecc",
+  "promoted": false,
+  "scope": "P02 local candidate; source and migration only",
+  "files_sha256": {
+    "contracts/foundation-record-v2.schema.json": "9245ebbc235a66e9f0adf057ae7b52a5633a1f2e34636189814ccbed49c859de",
+    "contracts/observation-scope-v1.json": "81496dff40ecf10db55439f31161707c6eb9357329030ab275ad18d4ea4f3901",
+    "release/v1/serving-baseline.json": "e22166041d3a46acd57beb5563555469dc08f7444654e685b92fb1edbd4b05e0",
+    "scripts/v1/rule_inventory.py": "321f672b1fc063deffceeac49e0c795d239245d7af8547b1c53c05b27fa392f3",
+    "scripts/v1/test_p02.py": "5cf365b87b4a568464a76fd0a95ced33908f95d59575696e9ac99f215133505c",
+    "security-web/config/rule-inventory-v1.json": "71f23257a61c9b36b2959e844125b075ac4b618de23dddb21833bb48ecf57a24",
+    "security-web/deploy/aws-r48/correlate.py": "31f11426b149212c243b2e3ef1fee1bdaabb3d592c0ddc31afd6857dc92dd73f",
+    "security-web/deploy/aws-r48/correlation_store.py": "aa09399669d2a6a368c4ea1257379e9fae1f238805ea58ff6a4ac9196e7af77f",
+    "security-web/deploy/aws-r48/test_correlate.py": "0dd63b50cdd6ba962b0a73141204fe817d672b159e2a2334e85ac22a1755b67e",
+    "security-web/deploy/aws-r48/test_pipeline.py": "c0ed4089b5820ba191923b5cd7a188dadb03463a9e5ccb87f0dcd5761ebe0aa4",
+    "security-web/deploy/aws-r48/update.py": "faaf41893c669ac70b8bf66100a66c54a6eb9e2b7432cf194b7fe46eb90d7697",
+    "security-web/migrations/0021_pipeline_foundation.sql": "f498293a5ab97439d1e953ae7fa98185b7a2f692a4cb796b4aefefdfc2caee7e",
+    "security-web/src/ingest.rs": "bdb031557c48fc25a9d1af3c60234ea4c3db28ef44f57e1d013192d7333418a1",
+    "security-web/src/integration_tests.rs": "b9aac0cf0f40699ce5b3a117bdbd4b454f0c826c9b6dcaef29a23f17572c7b97",
+    "security-web/src/main.rs": "68451bede3d1e6b46f9458d99c6d09a6675aa585ad05b279b0c29c259ddaf7cb",
+    "security-web/src/operations.rs": "e87bad01fc89a1df92a1e665f3c0abf53e94e888398124d6742e1961108d228a",
+    "security-web/src/pipeline.rs": "9d0c6040f46b91a00eb38d50563ba6f8a4a6d886bf8dfdf783dc8a2cfb352d6c",
+    "security-web/src/pipeline_window.sql": "dab89496dbd630e834bca5599dd6430287476b8685d056a4bfc741c85c7e867b",
+    "security-web/src/three_source.rs": "a45da175f00a03bcc9b41c1c5dbf08f89364259f7f2accb4862367e49a7d5428"
+  }
+}
