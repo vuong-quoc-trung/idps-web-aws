@@ -1751,6 +1751,14 @@ async fn p02_beta_json_projection_and_reject_private_metadata(pool: PgPool) {
         ..Default::default()
     });
     let id = insert_application_event(&pool, event).await;
+    let origin: (String, String) = sqlx::query_as(
+        "SELECT processing_status,assertion_class FROM foundation_records_v2 WHERE record_id=$1",
+    )
+    .bind(format!("observed_event:{id}"))
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(origin, ("PROJECTED".into(), "DERIVED".into()));
     let row: Value =
         sqlx::query_scalar("SELECT to_jsonb(v) FROM foundation_records_v2 v WHERE record_id=$1")
             .bind(format!("normalized_event:{id}"))

@@ -37,7 +37,7 @@ try:
     sd=restore("student","student_restored");cd=restore("security","candidate_archive")
     restore("candidate_archive","rollback_copy")
     # Only the disposable rollback copy loses candidate-specific objects.
-    sql("rollback_copy","BEGIN; DROP VIEW foundation_records_v2; DROP FUNCTION foundation_numeric_fields(jsonb,text[]); DROP TABLE model_inputs,model_receipts,pipeline_journal,correlation_revisions; DELETE FROM _sqlx_migrations WHERE version>20; COMMIT;")
+    sql("rollback_copy","BEGIN; DROP VIEW foundation_records_v2; DROP VIEW foundation_records_v2_base; DROP FUNCTION foundation_numeric_fields(jsonb,text[]); DROP TABLE model_inputs,model_receipts,pipeline_journal,correlation_revisions; DELETE FROM _sqlx_migrations WHERE version>20; COMMIT;")
     ledger="SELECT version,encode(checksum,'hex'),success FROM _sqlx_migrations ORDER BY version"
     assert sql("pre_upgrade",ledger)==sql("rollback_copy",ledger)
     assert sql("student_restored","SELECT count(*) FROM access_logs WHERE request_path='/fixture'")=="1"

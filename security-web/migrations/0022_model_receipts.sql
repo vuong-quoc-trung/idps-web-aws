@@ -17,3 +17,13 @@ CREATE TABLE model_inputs (
     PRIMARY KEY(request_id,version,model_sha256)
 );
 CREATE INDEX model_inputs_clock ON model_inputs(received_at);
+
+-- Keep the Beta-era identifier and typed payload but make the origin of a
+-- reconstructed source observation explicit to every v2 consumer.
+ALTER VIEW foundation_records_v2 RENAME TO foundation_records_v2_base;
+CREATE VIEW foundation_records_v2 AS
+SELECT kind,record_id,schema_version,observed_at,source,provenance,
+       CASE WHEN kind='observed_event' THEN 'PROJECTED' ELSE processing_status END AS processing_status,
+       CASE WHEN kind='observed_event' THEN 'DERIVED' ELSE assertion_class END AS assertion_class,
+       payload
+FROM foundation_records_v2_base;
