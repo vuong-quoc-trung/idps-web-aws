@@ -1799,3 +1799,164 @@ async fn p02_beta_json_projection_and_reject_private_metadata(pool: PgPool) {
         0
     );
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p03_funnel_model_isolation_and_rbac(pool: PgPool) {
+    use serde_json::{Value, json};
+    let slots: Value = serde_json::from_str(include_str!(
+        "../../ai-training/contracts/quality-freeze-r37/slots.json"
+    ))
+    .unwrap();
+    let slot = &slots["slots"]["candidate"];
+    let now = Utc::now().timestamp_nanos_opt().unwrap() - 2_000_000_000;
+    let mut tx = pool.begin().await.unwrap();
+    for i in 0..9 {
+        let rid = format!("{i:032x}");
+        let mut row = json!({"request_id":rid,"version":slot["version"],"model_sha256":slot["sha256"],"schema":slots["abi"],
+            "dispatch_ns":now,"receipt_ns":now+1,"available_ns":now+2,"cutoff_ns":now+1_000_000_000i64,"guard_ns":1000000,"status":"SCORED","score":slot["threshold"],"threshold":slot["threshold"],"enforcement":false});
+        sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,request_id,event_type,canonical) VALUES($1,'1.0','NGINX','fixture',$1,now(),$1,'http',$2)")
+        .bind(&rid).bind(json!({"schema_version":"1.0","observation_leg":if i<7 {"signed"}else if i==7 {"direct"}else{"unknown"},"ai_projection":i<7})).execute(&mut *tx).await.unwrap();
+        if i >= 7 {
+            continue;
+        }
+        let marker = json!({"kind":"input-receipt-1","request_id":rid,"version":slot["version"],"model_sha256":slot["sha256"],"receipt_ns":now+1});
+        https_research::ingest(&mut tx, "marker", &serde_json::to_vec(&marker).unwrap())
+            .await
+            .unwrap();
+        if i == 6 {
+            continue;
+        }
+        if i == 1 {
+            row["score"] = json!(1.0);
+        }
+        if i >= 2 {
+            row["score"] = Value::Null;
+            row["status"] = json!(["ABSTAIN", "CONFLICT", "INFERENCE_ERROR", "ABSTAIN"][i - 2]);
+            if i == 5 {
+                row["available_ns"] = json!(now + 1_000_000_000i64);
+            }
+        }
+        for _ in 0..2 {
+            https_research::ingest(&mut tx, "sample", &serde_json::to_vec(&row).unwrap())
+                .await
+                .unwrap();
+        }
+        if i == 0 {
+            let rollback = &slots["slots"]["rollback"];
+            for (dst, src) in [
+                ("version", "version"),
+                ("model_sha256", "sha256"),
+                ("threshold", "threshold"),
+            ] {
+                row[dst] = rollback[src].clone();
+            }
+            https_research::ingest(&mut tx, "shadow", &serde_json::to_vec(&row).unwrap())
+                .await
+                .unwrap();
+        }
+    }
+    tx.commit().await.unwrap();
+    let app = router(state(pool.clone()));
+    let path = "/api/ai/funnel";
+    assert_eq!(
+        request(app.clone(), "GET", path, None, Value::Null).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+    let viewer = login(app.clone(), "viewer").await;
+    let (status, v) = request(app, "GET", path, Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    for (k, n) in [
+        ("total_requests", 9),
+        ("eligible", 7),
+        ("out_of_scope", 1),
+        ("unknown_scope", 1),
+        ("input_received", 7),
+        ("explicit_input", 7),
+        ("persisted", 6),
+        ("available_through_api", 6),
+        ("scored", 2),
+        ("above_threshold", 1),
+        ("below_or_equal", 1),
+        ("abstain", 1),
+        ("late", 1),
+        ("conflict", 1),
+        ("error", 1),
+        ("missing", 1),
+        ("input_without_result", 1),
+    ] {
+        assert_eq!(v[k], n, "{k}");
+    }
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM model_receipts")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 7);
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM https_research_observations WHERE conflicted"
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap(),
+        1
+    );
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p03_edge_metadata_to_alert_api(pool: PgPool) {
+    use serde_json::{Value, json};
+    let temp = TempLog::new();
+    let codes = ["SQLI", "XSS", "PATH_TRAVERSAL", "COMMAND_INJECTION"];
+    let mut lines = String::new();
+    for i in 0..=codes.len() {
+        let rid = format!("{:032x}", i + 1);
+        let mut signals = json!({});
+        if let Some(code) = codes.get(i) {
+            signals[*code] = json!(true);
+        }
+        let line = json!({"timestamp":Utc::now(),"event_id":format!("r51-main-{rid}"),"request_id":rid,"http_method":"GET","uri_path":"/catalog","status":200,"client_ip":"192.0.2.8","observation_leg":"direct","rule_signals":signals});
+        lines.push_str(&format!("{line}\n"));
+    }
+    std::fs::write(temp.file(), lines).unwrap();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    ingest::scan(&st, "NGINX", temp.file().to_str().unwrap())
+        .await
+        .unwrap();
+    let app = router(st);
+    let viewer = login(app.clone(), "viewer").await;
+    let (_, list) = request(
+        app.clone(),
+        "GET",
+        "/api/alerts",
+        Some(&viewer),
+        Value::Null,
+    )
+    .await;
+    let items = list.as_array().unwrap();
+    assert_eq!(items.len(), 4);
+    for code in codes {
+        let item = items
+            .iter()
+            .find(|a| {
+                a["rule_name"]
+                    == format!(
+                        "NGINX: {}",
+                        match code {
+                            "SQLI" => "SQL Injection",
+                            "XSS" => "Cross-Site Scripting",
+                            "PATH_TRAVERSAL" => "Path Traversal / LFI",
+                            _ => "Command Injection",
+                        }
+                    )
+            })
+            .unwrap();
+        let uri = format!("/api/alerts/{}", item["id"]);
+        let (status, d) = request(app.clone(), "GET", &uri, Some(&viewer), Value::Null).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(d["investigation"]["rule_code"], code);
+        assert_eq!(d["investigation"]["network"]["status"], "OBSERVED");
+        assert_eq!(d["investigation"]["normalized"]["uri_path"], "/catalog");
+        assert!(d["investigation"]["network"]["verified_client_ip"].is_null());
+    }
+}

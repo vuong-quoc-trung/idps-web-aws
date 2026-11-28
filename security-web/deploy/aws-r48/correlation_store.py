@@ -260,6 +260,10 @@ class Pipeline:
                         st = os.fstat(f.fileno())
                         if (st.st_dev, st.st_ino) != (dev, ino):
                             continue
+                        # Copy-truncate can retain the inode but invalidate the
+                        # recorded append offset. Re-deliver via the active file.
+                        if st.st_size < pos:
+                            continue
                         f.seek(pos)
                         found = f.read(len(data))
                         if not data.startswith(found):

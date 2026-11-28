@@ -23,6 +23,7 @@ SELECT jsonb_build_object(
        AND (l.request_id IS NULL OR l.request_id = s.request_id)
      JOIN request_correlations c ON c.request_id = s.request_id
        AND c.result->>'status' = 'MATCHED'
+       AND c.result->'late_event'='false'::jsonb
        AND c.result->>'sensor_instance' = s.generation
        AND c.result->>'flow_id' = s.flow_id
        AND c.result->>'tx_id' = s.tx_id::text
@@ -38,6 +39,23 @@ SELECT jsonb_build_object(
      ORDER BY s.tx_id LIMIT 5
    ) h
  ), '[]'::jsonb),
+ 'request_analysis', (SELECT jsonb_build_object('request_id',bound.rid,'correlation',c.result,
+     'model_version',m.version,'model_status',CASE WHEN m.conflicted THEN 'CONFLICT' ELSE m.observation->>'status' END,
+     'score',CASE WHEN NOT m.conflicted THEN m.observation->'score' END,'threshold',m.observation->'threshold',
+     'policy_version',h.policy_version,'policy_action',h.decision->'policy_action','policy_reasons',h.decision->'policy_reason',
+     'disposition',j.stage,'reason',j.reason)
+   FROM (SELECT min(rid) rid FROM (SELECT l.request_id rid FROM detector_alert_links l WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID' AND a.source<>'SURICATA'
+     UNION SELECT c.request_id FROM detector_alert_links l JOIN request_correlations c
+       ON c.result->>'sensor_instance'=substring(l.source_instance FROM 10) AND c.result->>'flow_id'=l.flow_id
+       AND c.result->>'tx_id'=l.tx_id::text AND c.result->>'status'='MATCHED' AND c.result->'late_event'='false'::jsonb
+       AND (l.request_id IS NULL OR l.request_id=c.request_id)
+       WHERE l.alert_id=a.id AND l.link_basis='SENSOR_TRANSACTION' AND l.source_instance ~ '^suricata-[a-f0-9]{32}$') ids HAVING count(DISTINCT rid)=1) bound
+   LEFT JOIN request_correlations c ON c.request_id=bound.rid
+   LEFT JOIN model_receipts m ON m.request_id=bound.rid AND m.version=$3 AND m.model_sha256=$4
+   LEFT JOIN hybrid_incidents h ON h.request_id=bound.rid
+   LEFT JOIN LATERAL (SELECT stage,reason FROM pipeline_journal WHERE request_id=bound.rid
+      AND stage NOT IN ('RECEIVED','COMPLETE_INPUT') ORDER BY observed_at DESC LIMIT 1) j ON true
+   ),
  'triage_history', COALESCE((SELECT jsonb_agg(to_jsonb(h)) FROM (
    SELECT version,previous_status,status,actor,note,created_at FROM alert_triage_history
    WHERE alert_id=a.id ORDER BY version DESC LIMIT 50

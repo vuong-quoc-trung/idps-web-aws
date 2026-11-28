@@ -16,6 +16,7 @@ mod hybrid;
 #[cfg(feature = "dev-hybrid-review")]
 mod hybrid_review;
 mod ingest;
+mod investigation;
 mod lua_shadow;
 mod metrics;
 mod network;
@@ -435,6 +436,7 @@ fn router(state: AppState) -> Router {
         .route("/api/blocked-ips/{ip}", delete(unblock_ip))
         .route("/api/audit", get(firewall::audit))
         .route("/api/application-audit", get(application_audit::list))
+        .route("/api/ai/funnel", get(https_research::funnel))
         .route("/api/ai", get(https_research::report))
         .route("/api/hybrid-incidents", get(hybrid::list))
         .route("/api/hybrid-proposals/{id}/approve", post(hybrid::approve))
@@ -536,9 +538,12 @@ async fn alert_detail(
     State(state): State<AppState>,
     axum::extract::Path(id): axum::extract::Path<i64>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
+    let (model, digest) = https_research::candidate_identity();
     let result = sqlx::query_scalar::<_, serde_json::Value>(include_str!("alert_detail.sql"))
         .bind(id)
         .bind(operations::aws_staging())
+        .bind(model)
+        .bind(digest)
         .fetch_optional(&state.pool)
         .await
         .map_err(api_error)?;
@@ -558,6 +563,16 @@ async fn alert_detail(
             } else {
                 related.as_ref()
             };
+            let network=investigation::network(&detail,normalized);
+            detail["investigation"]=serde_json::json!({
+                "version":"1.0","network":network,"normalized":normalized,"normalized_json_text":normalized.map(|v|v.to_string()),
+                "detection":stored.as_ref().filter(|_|!is_canonical),
+                "normalized_provenance":if is_canonical {"STORED_CANONICAL"}else if related.is_some() {"UNIQUE_REQUEST_SOURCE"}else{"UNAVAILABLE"},
+                "source_evidence":{"status":"UNAVAILABLE","reason":"NO_RETAINED_RAW_REFERENCE"},
+                "rule_code":detail["alert"]["rule_code"],"identity":detail["link"],
+                "request_analysis":detail["request_analysis"],"source_evidence_projection":{"provenance":"STORED_ALERT_REDACTED","value":stored},
+                "http_transactions":detail["suricata_http"],"execution_history":detail["firewall"]
+            });
             detail["normalized_json"] =
                 serde_json::json!(normalized.and_then(|v| serde_json::to_string_pretty(v).ok()));
             detail["detection_json"] = serde_json::json!(

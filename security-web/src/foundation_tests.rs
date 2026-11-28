@@ -908,6 +908,8 @@ async fn post_proxy_origin_persists_replay_restart_search_and_stats(pool: PgPool
     let detail: serde_json::Value = sqlx::query_scalar(include_str!("alert_detail.sql"))
         .bind(id)
         .bind(false)
+        .bind(https_research::candidate_identity().0)
+        .bind(https_research::candidate_identity().1)
         .fetch_one(&s.pool)
         .await
         .unwrap();

@@ -68,3 +68,17 @@ def test_error_and_abstention_remain_distinct_without_scores(tmp_path):
     assert [(r["status"], r["score"], r["enforcement"]) for r in rows] == [
         ("ABSTAIN", None, False), ("INFERENCE_ERROR", None, False)
     ]
+
+def test_input_marker_drains_without_result_or_target(tmp_path):
+    db=sqlite3.connect(":memory:")
+    initialize_journal(db)
+    model=slot(None)
+    rid="1"*32
+    marker=dict(status="INPUT_RECEIVED",model_sha256=model["sha256"],receipt_ns=123)
+    db.execute("INSERT INTO https_outbox(rid,data,conflict) VALUES(?,?,0)",(rid,json.dumps(marker)))
+    journal=tmp_path/"input.jsonl"
+    with journal.open("ab") as f:
+        drain(db,f,{model["sha256"]:model})
+        drain(db,f,{model["sha256"]:model})
+    assert json.loads(journal.read_text())==dict(kind="input-receipt-1",request_id=rid,
+        version=model["version"],model_sha256=model["sha256"],receipt_ns=123)

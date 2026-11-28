@@ -176,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         dispatch = int(stamp.replace(".", "")) * 1_000_000
         scorer = self.server.scorer
+        if record_input := getattr(self.server, "record_input", None):
+            record_input(rid, dispatch, received)
         result = scorer.score(method, target)
         ready = time.time_ns()
         elapsed = time.monotonic_ns() - start

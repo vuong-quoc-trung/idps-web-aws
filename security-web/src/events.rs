@@ -45,6 +45,8 @@ pub struct CanonicalEvent {
     pub security: Option<SecuritySignals>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ai_projection: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation_leg: Option<String>,
     pub schema_version: String,
     pub event_id: String,
     pub source: String,
@@ -95,6 +97,7 @@ impl CanonicalEvent {
             suricata_origin: None,
             security: None,
             ai_projection: false,
+            observation_leg: None,
             schema_version: SCHEMA_VERSION.into(),
             event_id: String::new(),
             source: source.into(),
@@ -152,6 +155,12 @@ impl CanonicalEvent {
                 "Invalid event identity"
             );
         }
+        anyhow::ensure!(
+            self.observation_leg
+                .as_deref()
+                .is_none_or(|x| self.source == "NGINX" && matches!(x, "signed" | "direct")),
+            "Invalid observation leg"
+        );
         if let Some(id) = &self.request_id {
             anyhow::ensure!(valid_request_id(id), "Invalid request ID");
         }
@@ -472,6 +481,46 @@ fn redact_detection_values(key: &str, value: &mut Value) {
             ) && !valid_hmac(s)
             {
                 *value = Value::Null;
+            } else if !matches!(
+                key,
+                "uri_path"
+                    | "group_endpoint"
+                    | "endpoints"
+                    | "subject_hmac_or_ip"
+                    | "subject"
+                    | "user_id"
+                    | "username"
+                    | "session_hmac"
+                    | "account_hmac"
+                    | "object_hmac"
+                    | "query_string"
+                    | "user_agent"
+                    | "source"
+                    | "source_instance"
+                    | "request_id"
+                    | "rule_code"
+                    | "first_seen"
+                    | "last_seen"
+                    | "action_mode"
+                    | "security_reasons"
+                    | "http_methods"
+                    | "http_method"
+                    | "reason"
+                    | "role"
+                    | "outcome"
+                    | "scope"
+                    | "subject_kind"
+                    | "grouping"
+                    | "roles"
+                    | "methods"
+                    | "statuses"
+                    | "forbidden_fields"
+                    | "recommended_action"
+                    | "severity_reason"
+                    | "rule_name"
+                    | "last_request_id"
+            ) {
+                *value = Value::Null;
             } else if key == "query_string" {
                 *s = "[REDACTED]".into();
             } else if key == "user_agent" {
@@ -602,6 +651,10 @@ pub fn parse_with_origin(
                 let stable = format!("r51-main-{id}");
                 if value["event_id"].as_str() == Some(stable.as_str()) {
                     event.event_id = stable;
+                    event.observation_leg = value["observation_leg"]
+                        .as_str()
+                        .filter(|v| matches!(*v, "direct" | "signed"))
+                        .map(str::to_owned);
                     event.ai_projection = value["observation_leg"] == "signed"
                         && value["dispatch"].as_str().is_some_and(|stamp| {
                             stamp.split_once('.').is_some_and(|(seconds, millis)| {
@@ -924,7 +977,7 @@ mod tests {
             "rule_code": "APP-1012", "uri_path": "/api/students/123?token=private",
             "request_id": null, "action_mode": "ALERT_ONLY", "user_id": "private",
             "security_reasons": ["OBJECT_ACCESS_DENIED"],
-            "extensions": {"status_codes":[403, null], "cookie": "private",
+            "extensions": {"status_codes":[403, null], "cookie": "private", "annotation":"private",
                            "nested":[{"accessToken":"private", "ok":true}]},
         });
         let view = alert_evidence(&evidence.to_string(), "STUDENT_AUDIT").unwrap();

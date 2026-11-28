@@ -70,13 +70,94 @@ pub async fn ingest(
     key: &str,
     raw: &[u8],
 ) -> Result<()> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Input {
+        kind: String,
+        request_id: String,
+        version: String,
+        model_sha256: String,
+        receipt_ns: i64,
+    }
+    if let Ok(i) = serde_json::from_slice::<Input>(raw)
+        && i.kind == "input-receipt-1"
+        && i.request_id.len() == 32
+        && i.request_id
+            .bytes()
+            .all(|b| matches!(b,b'0'..=b'9'|b'a'..=b'f'))
+        && i.receipt_ns > 0
+        && SLOTS["slots"]
+            .as_object()
+            .unwrap()
+            .values()
+            .any(|s| s["version"] == i.version && s["sha256"] == i.model_sha256)
+    {
+        sqlx::query("INSERT INTO model_inputs(request_id,version,model_sha256,receipt_ns) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING")
+            .bind(i.request_id).bind(i.version).bind(i.model_sha256).bind(i.receipt_ns).execute(&mut **tx).await?;
+        return Ok(());
+    }
     let Ok(r) = parse(raw) else {
         sqlx::query("INSERT INTO ingestion_errors(event_key,source,reason) VALUES($1,'HTTPS_RESEARCH','Invalid research observation') ON CONFLICT DO NOTHING").bind(key).execute(&mut **tx).await?;
         return Ok(());
     };
-    sqlx::query("INSERT INTO https_research_observations(request_id,observation,conflicted) VALUES($1,$2,$3) ON CONFLICT(request_id) DO UPDATE SET conflicted=true WHERE NOT https_research_observations.conflicted AND (https_research_observations.observation<>EXCLUDED.observation OR EXCLUDED.conflicted)")
+    sqlx::query("INSERT INTO model_receipts(request_id,version,model_sha256,observation,conflicted) VALUES($1,$2,$3,$4,$5) ON CONFLICT(request_id,version,model_sha256) DO UPDATE SET conflicted=true WHERE model_receipts.observation<>excluded.observation OR excluded.conflicted")
+        .bind(&r.request_id).bind(&r.version).bind(&r.model_sha256).bind(serde_json::to_value(&r)?).bind(r.status=="CONFLICT").execute(&mut **tx).await?;
+    if r.version != SLOTS["slots"]["candidate"]["version"] {
+        return Ok(());
+    }
+    sqlx::query("INSERT INTO https_research_observations(request_id,observation,conflicted) VALUES($1,$2,$3) ON CONFLICT(request_id) DO UPDATE SET observation=CASE WHEN https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' THEN excluded.observation ELSE https_research_observations.observation END, conflicted=CASE WHEN https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' THEN excluded.conflicted ELSE true END WHERE https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' OR (NOT https_research_observations.conflicted AND (https_research_observations.observation<>EXCLUDED.observation OR EXCLUDED.conflicted))")
         .bind(&r.request_id).bind(serde_json::to_value(&r)?).bind(r.status=="CONFLICT").execute(&mut **tx).await?;
     Ok(())
+}
+
+#[derive(Deserialize)]
+pub struct FunnelQuery {
+    from: Option<DateTime<Utc>>,
+    until: Option<DateTime<Utc>>,
+    version: Option<String>,
+}
+pub async fn funnel(
+    State(state): State<AppState>,
+    Query(q): Query<FunnelQuery>,
+) -> Result<Json<Value>, ApiError> {
+    let now = Utc::now();
+    let until = q.until.unwrap_or(now);
+    let from = q.from.unwrap_or(
+        until
+            .checked_sub_signed(chrono::Duration::days(1))
+            .ok_or_else(|| bad_request("invalid window"))?,
+    );
+    if until > now || from >= until || until - from > chrono::Duration::days(7) {
+        return Err(bad_request("invalid window"));
+    }
+    let version = q
+        .version
+        .as_deref()
+        .unwrap_or(SLOTS["slots"]["candidate"]["version"].as_str().unwrap());
+    let slot = SLOTS["slots"]
+        .as_object()
+        .unwrap()
+        .values()
+        .find(|s| s["version"] == version)
+        .ok_or_else(|| bad_request("unknown model"))?;
+    Ok(Json(
+        sqlx::query_scalar(include_str!("ai_funnel.sql"))
+            .bind(from)
+            .bind(until)
+            .bind(version)
+            .bind(slot["sha256"].as_str().unwrap())
+            .fetch_one(&state.pool)
+            .await
+            .map_err(api_error)?,
+    ))
+}
+
+pub fn candidate_identity() -> (&'static str, &'static str) {
+    let slot = &SLOTS["slots"]["candidate"];
+    (
+        slot["version"].as_str().unwrap(),
+        slot["sha256"].as_str().unwrap(),
+    )
 }
 
 pub fn current_result(value: &Value) -> bool {
@@ -240,10 +321,7 @@ mod tests {
                 .bind(candidate["sha256"].as_str().unwrap())
         };
         let current = lookup("a".repeat(32)).fetch_one(&pool).await.unwrap();
-        assert_eq!(
-            current["request_id"],
-            "a".repeat(32)
-        );
+        assert_eq!(current["request_id"], "a".repeat(32));
         assert_eq!(current["status"], "SCORED");
         assert_eq!(current["score"], 0.42);
         assert_eq!(current["hybrid"], "LOG_ONLY");

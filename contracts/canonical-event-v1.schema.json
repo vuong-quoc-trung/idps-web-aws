@@ -30,6 +30,8 @@
     "truncated"
   ],
   "properties": {
+    "ai_projection": {"type":"boolean"},
+    "observation_leg": {"enum":["direct","signed"]},
     "schema_version": {
       "const": "1.0"
     },

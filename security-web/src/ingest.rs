@@ -552,6 +552,12 @@ pub async fn process_file(state: &AppState, source: &str, path: &FsPath) -> Resu
 
 pub async fn prune(state: &AppState) -> Result<()> {
     ai_shadow::prune(state).await?;
+    sqlx::query("DELETE FROM model_inputs WHERE received_at<now()-interval '7 days'")
+        .execute(&state.pool)
+        .await?;
+    sqlx::query("DELETE FROM model_receipts WHERE received_at<now()-interval '7 days'")
+        .execute(&state.pool)
+        .await?;
     sqlx::query("DELETE FROM pipeline_journal WHERE coalesce(cohort_at,observed_at)<now()-interval '7 days'").execute(&state.pool).await?;
     sqlx::query("DELETE FROM correlation_revisions WHERE observed_at<now()-interval '7 days'")
         .execute(&state.pool)

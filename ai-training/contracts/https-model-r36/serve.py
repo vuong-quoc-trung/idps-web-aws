@@ -81,6 +81,11 @@ def drain(db, stream, registry):
     for _, rid, data, conflict in rows:
         obs = json.loads(data)
         identity = registry[obs["model_sha256"]]
+        if obs.get("status") == "INPUT_RECEIVED":
+            entry = dict(kind="input-receipt-1", request_id=rid, version=identity["version"],
+                         model_sha256=identity["sha256"], receipt_ns=obs["receipt_ns"])
+            stream.write((json.dumps(entry, separators=(",", ":")) + "\n").encode())
+            continue
         scored = obs["status"] == "SCORED" and obs["availability"] == "AVAILABLE" and not conflict
         status = "ABSTAIN"
         if conflict:
@@ -165,7 +170,14 @@ def main():
         resume_journal(stream)
         initialize_journal(db)
         drain(db, stream, registry)
-        with serve(args.socket, db, scorer, args.lineage, args.peer_uid) as server:
+        lineage = args.lineage if args.slot in (None, "candidate") else f"{args.lineage}:{selected['sha256']}"
+        with serve(args.socket, db, scorer, lineage, args.peer_uid) as server:
+            def record_input(rid, dispatch, received):
+                marker = dict(status="INPUT_RECEIVED", model_sha256=scorer.sha, receipt_ns=received)
+                with db:
+                    db.execute("INSERT INTO https_outbox(rid,data,conflict) VALUES(?,?,0)",
+                               (rid,json.dumps(marker)))
+            server.record_input = record_input
             if args.peer_gid is not None:
                 os.chown(args.socket, -1, args.peer_gid)
                 os.chmod(args.socket, 0o660)

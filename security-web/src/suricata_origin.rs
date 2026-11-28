@@ -150,7 +150,14 @@ impl Policy {
             "http" => &v["http"]["xff"],
             _ => &Value::Null,
         };
-        let client = xff.as_str().and_then(|s| s.parse::<IpAddr>().ok());
+        let canonical_ip = |ip: IpAddr| match ip {
+            IpAddr::V6(v) => v.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(ip),
+            _ => ip,
+        };
+        let client = xff
+            .as_str()
+            .and_then(|s| s.parse::<IpAddr>().ok())
+            .map(canonical_ip);
         // A current nft snapshot cannot prove the trust state when a delayed EVE
         // event was generated. Never enable loopback attribution with a static
         // flag, even after a policy has been restored. Preserve native alerts.
@@ -161,7 +168,7 @@ impl Policy {
             && http_context(v)
             && v["in_iface"].as_str() == Some(self.interface.as_str())
             && o.tx_id.is_some() && v["flow_id"].as_u64().is_some()
-            && client.is_some_and(|ip| !ip.is_unspecified() && !ip.is_multicast() && !ip.is_loopback() && ip != self.proxy_ip && ip != self.server_ip)
+            && client.is_some_and(|ip| !ip.is_unspecified() && !ip.is_multicast() && !ip.is_loopback() && ip != canonical_ip(self.proxy_ip) && ip != canonical_ip(self.server_ip))
             // Reject contradictory extra-data rather than choosing one representation.
             && v.get("xff").is_none_or(|x| x == xff)
             && (kind != "alert" || v["http"].get("xff").is_none_or(|x| x == xff));
@@ -226,6 +233,8 @@ mod tests {
             "127.0.0.1",
             "192.168.20.1",
             "999.1.1.1",
+            "::ffff:127.0.0.1",
+            "::ffff:192.168.20.1",
         ] {
             assert_eq!(p.resolve(&eve(0, xff), Some(p.proxy_ip)).0, None);
         }

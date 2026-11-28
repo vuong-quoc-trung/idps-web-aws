@@ -12,6 +12,18 @@ import {
 } from "./RequestEvidence";
 import { useEffect, useRef, useState } from "react";
 export type Detail = {
+  investigation?: {
+    network: {
+      client_ip: string | null;
+      verified_client_ip: string | null;
+      status: string;
+      basis: string;
+      network_source_ip: string | null;
+      peer_ip: string | null;
+      proxy_ip: string | null;
+      interface: string | null;
+    };
+  };
   triage_history: TriageHistory[];
   normalized_json?: string | null;
   detection_json?: string | null;
@@ -150,12 +162,13 @@ export function AlertDetail({
   const flowHttp = suricataHttp.filter((http) => http.basis === "FLOW_CONTEXT");
   const evidence = a ? evidenceInfo(a.evidence) : null;
   const app = a ? applicationEvidence(a.evidence) : null;
+  // Investigation context alone grants no prevention authority. Keep the
+  // manual form available without pre-filling an unverified or flow-only IP.
   const source =
-    a?.source === "SURICATA"
-      ? a.client_ip_verified
-        ? a.client_ip
-        : null
-      : a?.src_ip;
+    a?.client_ip_verified &&
+    data?.investigation?.network.verified_client_ip === a.client_ip
+      ? a.client_ip
+      : null;
   const hasHttp =
     evidence?.method != null ||
     evidence?.url != null ||
@@ -197,35 +210,13 @@ export function AlertDetail({
               Nguồn: a.source,
               "Mức độ": `S${a.severity}`,
               "Client IP":
-                a.source === "SURICATA"
-                  ? (directHttp?.client_ip ??
-                    (a.client_ip_verified ? a.client_ip : null) ??
-                    (networkOnly
-                      ? "Không áp dụng cho sự kiện TCP"
-                      : "Chưa xác minh"))
-                  : a.src_ip,
-              "Bằng chứng Client IP":
-                a.source === "SURICATA"
-                  ? directHttp
-                    ? "Khớp giao dịch với NGINX tin cậy"
-                    : a.client_ip_verified
-                      ? "Đã xác minh từ proxy tin cậy"
-                      : networkOnly
-                        ? "Không áp dụng"
-                        : "Chưa xác minh"
-                  : a.src_ip
-                    ? `Theo bản ghi ${a.source}`
-                    : "Chưa xác minh",
-              ...(flowHttp.length === 1 && {
-                "Client IP của HTTP cùng flow": flowHttp[0].client_ip,
-              }),
-              "IP nguồn mạng":
-                a.network_src_ip ??
-                evidence.peerIp ??
-                (a.source === "NGINX" ||
-                (a.source === "SURICATA" && !a.suricata_post_proxy)
-                  ? a.src_ip
-                  : null),
+                data?.investigation?.network.client_ip ?? "Chưa xác minh",
+              "Bằng chứng Client IP": data?.investigation?.network.basis,
+              "Trạng thái quy thuộc": data?.investigation?.network.status,
+              "IP nguồn mạng": data?.investigation?.network.network_source_ip,
+              "Peer IP": data?.investigation?.network.peer_ip,
+              "Proxy IP": data?.investigation?.network.proxy_ip,
+              Interface: data?.investigation?.network.interface,
               "Cổng nguồn": evidence.srcPort,
               "IP đích quan sát": a.dest_ip,
               "Cổng đích": evidence.destPort,
@@ -280,7 +271,7 @@ export function AlertDetail({
               <p>{app.recommendation}</p>
             </section>
           )}
-          {onBlock && a.src_ip && (
+          {onBlock && source && a.src_ip === source && (
             <button
               disabled={blocking}
               onClick={async () => {

@@ -38,10 +38,11 @@ def check_baseline():
     jsonschema.Draft202012Validator.check_schema(schema)
 
 
-def main():
-    check_baseline()
-    sp.run([sys.executable,"-B",ROOT/"scripts/v1/rule_inventory.py"],check=True)
-    sp.run([sys.executable,"-B","-m","unittest","-q","test_correlate","test_pipeline"],cwd=SEC/"deploy/aws-r48",check=True)
+def main(extra_filters=(), *, only=False):
+    if not only:
+        check_baseline()
+        sp.run([sys.executable,"-B",ROOT/"scripts/v1/rule_inventory.py"],check=True)
+        sp.run([sys.executable,"-B","-m","unittest","-q","test_correlate","test_pipeline"],cwd=SEC/"deploy/aws-r48",check=True)
     env=dict(os.environ,POSTGRES_PASSWORD=secrets.token_hex(18))
     cid=sp.check_output(["docker","run","--pull=never","--rm","-d","--tmpfs","/var/lib/postgresql:rw",
                          "-e","POSTGRES_PASSWORD","-p","127.0.0.1::5432",IMAGE],text=True,env=env).strip()
@@ -55,8 +56,8 @@ def main():
         else:
             raise RuntimeError("Local PostgreSQL did not become ready")
         sp.run(["cargo","test","--locked","--offline","--bin","pbl4-security-demo","--",
-                "p02_","three_source::tests::","ingestion_rotation_restart_partial_and_dedup",
-                "malformed_oversized_partial_and_rotation_do_not_poison_later_events"],cwd=SEC,env=env,check=True)
+                *([] if only else ["p02_","three_source::tests::","ingestion_rotation_restart_partial_and_dedup",
+                "malformed_oversized_partial_and_rotation_do_not_poison_later_events"]),*extra_filters],cwd=SEC,env=env,check=True)
     finally:
         sp.run(["docker","stop","--time","2",cid],check=True,stdout=sp.DEVNULL)
 
