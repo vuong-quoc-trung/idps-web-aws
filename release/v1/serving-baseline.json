@@ -1,0 +1,92 @@
+{
+  "schema_version": "baseline-1",
+  "baseline_ref": "origin/feature/ai-idps-https-ml-integration",
+  "baseline_sha": "6e1c1e09dbf0ab852716a1f96204629136273ecc",
+  "remote_default_sha": "c19becd119283d1fd01d46b8263465c1fd854d4d",
+  "candidate_branch": "codex/websentinel-v1",
+  "verified_utc": "2026-11-28T05:34:53Z",
+  "master_plan_sha256": "348446ddf799d52432f6403dc6af4fff93728a303f28b616a858f2f7d0d06170",
+  "guest_sha256": {
+    "rust_running": "95b584d94f6e9a693cf6d1da652c01fa42ac5fef878a79a268e9450ae5f800c3",
+    "security_html": "c9c77d22158cb48dd2a4e8ec0d13f438ea195a4beefb7d65408e61c39d8b5a9f",
+    "security_js": "bc1bcafa89d233f5fb2d774d5b79aa527929bb561b2c0996b205fcdf22255093",
+    "security_css": "06483104cf6db59eb0e83fe7d6c0cd5de1f7f965ff0ef715869bd65b66cb3589",
+    "student_jar": "3e5fc58174c3793956f80238efe334a525e9dc4ea485c0a34d4bd97192add7af",
+    "student_html": "54c5415982a3792a98502678ac43fd72a0db5a47fc06454c147d84fe79afa7aa",
+    "student_js": "79d5630b47a35955291ce265fdf2b15044e0c9b0dd042021f5bec0e181a73449",
+    "student_css": "8acd3f247ef113a5c49a97a42e708794a595838f9d9a88e77e713ba8486f3ba3",
+    "model_onnx": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "suricata_rules": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+    "suricata_yaml": "40168179d5517343fbfcfe7bcc288494569f303b629298252ac8aef6d18a02ad",
+    "gateway_py": "9be1ba1c4b18b4fba80fddb1d651d648fcfad1afe3575e0b6b78d845611e8f74",
+    "correlator_py": "4b2db9723048aed23fbe4caa978a8c8bd29e55e82670bfb011bfd7840f5cc5eb",
+    "nginx_site": "45fb9408b6e4983318398008180e864659dd0ab1e212c0317baac1cd30b36bdc",
+    "actuator_py": "8c96e61ec348f9258f4c5b616a6b577f6d704e26a906e48133de7c1bf7fa05b1",
+    "security_logo": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+  },
+  "live_names": {
+    "security_js": "index-B_em9xGs.js",
+    "security_css": "index-PnjpksYw.css",
+    "student_js": "index-B5neaMCM.js",
+    "student_css": "index-LVjuXyFk.css"
+  },
+  "runtime_source_matches": {
+    "correlator_py": "security-web/deploy/aws-r48/correlate.py",
+    "gateway_py": "security-web/deploy/aws-r48/gateway.py",
+    "actuator_py": "security-web/deploy/aws-r48/scoped_actuator.py",
+    "suricata_rules": "security-web/suricata/pbl4.rules",
+    "model_onnx": "ai-training/contracts/quality-freeze-r37/release/finalist.onnx"
+  },
+  "locks_sha256": {
+    "security-web/Cargo.lock": "81ffe1904918a0188ebad6dce2ac7f129f3d257cc9c2639ebbe44426719918fa",
+    "security-web/frontend/package-lock.json": "3c9b7a1b8dd7b9636af76b00150580478c8d34eb1c8895c5167cf0d9876007a7",
+    "student-web/frontend/package-lock.json": "cdceba9d75b7943f94c98002b3a5656ca405b445fd7c58eb13cc1f48e47f66b5",
+    "student-web/backend/pom.xml": "7e24f505e0e824e6d89fdccd0bad71cccf587d2639e964e6fb4d5e54d26fe09a",
+    "ai-training/contracts/quality-freeze-r37/release/manifest.json": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a"
+  },
+  "sqlx_serving_sha384": {
+    "0001_initial.sql": "97276031b0d57a517592a3f94f8d656fbbc7964426356dd0481b236967ee7bc2c0ea8fd7a10c7a897eeaed6c4cc3be59",
+    "0002_reliability.sql": "6c6089e3e48af833a577293c15b7cd6a02174f96b4a493bd6a788d65f9178b5f24c565a6f763b6e99ea08020508e78aa",
+    "0003_shared_foundation.sql": "1b817fd5b0837866e895caad90c840b2fa0a094f990f807e610c2f03bcf2fe22282be85f5bdec105129cc940a89c0d57",
+    "0004_response_deadlines.sql": "e0a24927acf63bddcaf9e69d6e336d2f4df79a6fe7a85df59e2e4c938ed0206f7b4b0748bd42a1103c08a10ed5fee1db",
+    "0005_application_detection.sql": "f6c90fd7a1e98f1779a4c191ba3750528cd6c59a923b82ca2057dbb02b4b70a1ca20bccb31801e354dbaf4fa949899ca",
+    "0006_application_methods.sql": "ae0689a6229be7d405fcfd5ec2aac9ae56d261327d377bb8c1fe31402fc4ac05859b4f4a08b6ff4ea1c7d3658eababbd",
+    "0007_security_signals.sql": "f3865b99d301338019d295acc5351fecbf131111fa5b3a0ed55df1230e1ec1026e5d2e0a879f45c966c8e286d77c6b8f",
+    "0008_nginx_behavior.sql": "90fe59782bc8148f00a677592edfe36fa09a13325b96e1a8a4e193d68f9565e3ba077eb205433e227cb703e16db30453",
+    "0009_nginx_enumeration.sql": "656d001aaaed0d1f9c0e4f622be76dbabdbbca1347b4af882e28ad9f9b4d4e1a3935b6628e71e0098d9a070d4ec031b9",
+    "0010_operations_visibility.sql": "fa6ae11c0cf9fccd0e97ac3814c2dca0f20ad55810d019a9acccb52b0a79ca8f1034dd0aa664673902f76d672d5ca860",
+    "0011_ai_shadow.sql": "eef5948e9ae76e287daab1ced18d4e8aa1b5415500597ebfa884931baca0fbfac0a961b4a9cc62d53949c460192c0e2f",
+    "0012_three_source.sql": "1c5b3f7cc56dbc540f755b9284fe1fa2627c5440e27e83bdd3fb002d1186d8a3da74debfdfadda3586d2beaf263ac5c5",
+    "0013_detector_links.sql": "6825c21fcb0e8129ff1aa089a6ef0a2b58391dca301e7b7f702224d820e660720f6c358718963193db5a6db216c35767",
+    "0014_suricata_origin.sql": "c4059ca6e707dd758e40c0c14935dcfd9a6c9cc748d3c8ba652ed49b5b92be18c7d0f1ad00262a3c9f1ac6a115c26ced",
+    "0015_suricata_lua_shadow.sql": "1ccd88587ec873861658f5574b20d9ae8e87f50f24db5c2217fed66c64ebbd47d73b98b9139e37f2d90710c8e033ba01",
+    "0016_prevention_proposals.sql": "4bcfbd0e2c53e2570a598dd5cd36151b63be465ef9ac3107ee74f99c1bf386aea3a65fcac0f8928a2b29a142eb1f8c38",
+    "0017_controlled_prevention.sql": "796e9008e39d52097f4e1311854542d91a5208bf2036c1426d49fc151f707b9a9c23611053675127ed92aca2acfa153a",
+    "0018_hybrid_policy.sql": "478ba8bcc9760775c23dabc0ebbfe9872f6cfe991171aba8545255e6edb21f25d5c54d22ccb094fcdaf07786c51d972a",
+    "0019_https_research_shadow.sql": "a4553cb2ed1abe73ad2e4ae9b55242f09df50859e62c7113a893e1b6ce98c9c1df6df90e15445cfc9136784a72d16f23",
+    "0020_alert_notifications.sql": "e758881c9fc5211fc2b7ae62f765e0dace869cc22bcfcd85f651db5d5e9ceb33e8ce8d5bcc4ff2d990cb3650e003acac"
+  },
+  "r37": {
+    "version": "r37-hgb-uri100-v1",
+    "threshold": 0.7664756774902344,
+    "operator": ">"
+  },
+  "suricata_invocation": {
+    "invocation": "f2d048843d8749b3a9dc7e17b27e5118",
+    "loaded": 27,
+    "failed": 0,
+    "binding": "aggregate invocation and deployed rules file"
+  },
+  "observed_codes_retained": [
+    "APP-1002",
+    "APP-1015",
+    "COMMAND_INJECTION",
+    "PATH_TRAVERSAL",
+    "SID 1000001",
+    "SQLI",
+    "XSS"
+  ],
+  "build_attestation": "PARTIAL: running artifacts verified; no signed full clean-build provenance",
+  "candidate_scope": "Local Phase 1A only. Preserve Beta runtime, both databases and firewall.",
+  "rollback": "Keep candidate evidence and schema 0021. Beta checks the exact 1..20 SQLx ledger. Switch to a separately restored and reconciled pre-upgrade Security DB with Beta artifacts/configuration after a successful isolated drill. Independent backup and restore authority pending."
+}

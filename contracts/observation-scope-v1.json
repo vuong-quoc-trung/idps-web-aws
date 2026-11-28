@@ -1,0 +1,131 @@
+{
+  "schema_version": "observation-scope-1",
+  "owner": "NGINX / gateway.py",
+  "groups": [
+    {
+      "leg": "SIGNED",
+      "method": "as_declared",
+      "routes": [
+        {
+          "method": "GET",
+          "label": "/api/auth/csrf"
+        },
+        {
+          "method": "GET",
+          "label": "/api/auth/me"
+        },
+        {
+          "method": "GET",
+          "label": "/api/classes"
+        },
+        {
+          "method": "GET",
+          "label": "/api/faculties"
+        },
+        {
+          "method": "GET",
+          "label": "/api/majors"
+        },
+        {
+          "method": "GET",
+          "label": "/api/me/completion"
+        },
+        {
+          "method": "GET",
+          "label": "/api/profile-options"
+        },
+        {
+          "method": "GET",
+          "label": "/api/training-programs"
+        },
+        {
+          "method": "POST",
+          "label": "/api/auth/login"
+        },
+        {
+          "method": "POST",
+          "label": "/api/auth/logout"
+        }
+      ],
+      "capture": [
+        "NGINX",
+        "LUA_RECEIPT",
+        "SURICATA_HTTP",
+        "STUDENT_AUDIT"
+      ],
+      "privacy": "approved labels only; no headers or target in journal",
+      "eligibility": "gateway.render and signed receipt; complete proof required"
+    },
+    {
+      "leg": "SIGNED_CATALOG",
+      "method": "GET",
+      "routes": [
+        "/api/classes",
+        "/api/faculties",
+        "/api/majors",
+        "/api/training-programs",
+        "/api/classes/[id]",
+        "/api/faculties/[id]",
+        "/api/majors/[id]",
+        "/api/training-programs/[id]"
+      ],
+      "capture": [
+        "NGINX",
+        "LUA_RECEIPT",
+        "SURICATA_HTTP",
+        "STUDENT_AUDIT"
+      ],
+      "privacy": "canonical label only",
+      "eligibility": "gateway.observed_label and gateway.render projection"
+    },
+    {
+      "leg": "DIRECT",
+      "method": "observed",
+      "routes": [
+        "Student API outside signed scope"
+      ],
+      "capture": [
+        "NGINX",
+        "STUDENT_AUDIT_IF_EMITTED"
+      ],
+      "privacy": "redacted route group",
+      "eligibility": "edge declares direct; no signed join"
+    },
+    {
+      "leg": "STATIC_OR_SECURITY",
+      "method": "observed",
+      "routes": [
+        "static responses",
+        "Security Web"
+      ],
+      "capture": [
+        "CONFIGURED_ACCESS_LOG",
+        "NETWORK_IF_OBSERVED"
+      ],
+      "privacy": "no Student fields",
+      "eligibility": "separate vhost/location; no signed projection"
+    },
+    {
+      "leg": "REJECTED_AT_EDGE",
+      "method": "if recorded",
+      "routes": [
+        "request terminated at ingress"
+      ],
+      "capture": [
+        "EDGE_IF_RECORDED"
+      ],
+      "privacy": "minimal outcome",
+      "eligibility": "no backend observation required"
+    },
+    {
+      "leg": "UNKNOWN",
+      "method": "unknown",
+      "routes": [],
+      "capture": [
+        "AVAILABLE_SOURCE_ONLY"
+      ],
+      "privacy": "missing remains null",
+      "eligibility": "retain unknown; older version with valid dispatch gets LEGACY_DISPATCH cohort separately"
+    }
+  ]
+}

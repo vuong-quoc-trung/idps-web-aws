@@ -30,10 +30,10 @@ class CorrelationTest(unittest.TestCase):
                     "timestamp": date, "http": {"http_method": "GET", "url": self.route, "status": 200}}
         self.bind_target(self.route)
 
-    def bind_target(self, target):
+    def bind_target(self, target, nonce=None):
         self.eve["http"]["url"] = target
         ms = self.started // 1_000_000
-        fields = [1, self.material["kid"], self.material["epoch"], "e" * 32, self.edge["client_ip"],
+        fields = [1, self.material["kid"], self.material["epoch"], nonce or "e" * 32, self.edge["client_ip"],
                   self.rid, "GET", "https", self.edge["http_host"], correlate.sha(target.encode()),
                   ms, ms + 60000]
         proof = self.wire("ws-request-v1:", fields)

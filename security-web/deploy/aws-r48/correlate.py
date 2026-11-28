@@ -57,6 +57,14 @@ def utc_ns(value):
     return int(date.timestamp() * 1_000_000_000)
 
 
+class OutsideScope(ValueError):
+    pass
+
+
+class LateEvidence(ValueError):
+    pass
+
+
 def decode(kind, line, now):
     if kind == "lua":
         f = line.decode("ascii").split("\t")
@@ -72,17 +80,19 @@ def decode(kind, line, now):
             row.get("dest_port"), row.get("in_iface"), row.get("proto")) != (
                 "http", SOURCE, EGRESS, PORT, "lo", "TCP"
         ):
-            raise ValueError("Not a scoped HTTP transaction")
+            raise OutsideScope("Not a scoped HTTP transaction")
         host = row["host"]
         if not isinstance(host, str) or not host.startswith("ws-generation-"):
             raise ValueError("No shared sensor generation")
         ident = key(host.removeprefix("ws-generation-"), row["flow_id"], row["tx_id"])
         http = row["http"]
         status = http["status"]
-        if type(status) is not int:
+        if not isinstance(http.get("url"), str) or not isinstance(http.get("http_method"), str) or type(status) is not int:
             raise ValueError("No HTTP outcome")
         return ident, (http["http_method"], http["url"], status, utc_ns(row["timestamp"]))
 
+    if kind == "edge" and row.get("observation_leg") not in ("signed", None):
+        raise OutsideScope("No signed leg")
     rid = row["request_id"]
     method, path = row["http_method"], row["uri_path"]
     status = row["status"] if kind == "edge" else row["status_code"]
@@ -93,7 +103,7 @@ def decode(kind, line, now):
     if kind == "edge":
         dispatch = stamp_ns(row["dispatch"])
         if dispatch > now + GUARD_NS or dispatch < now - MAX_AGE_NS:
-            raise ValueError("Expired edge receipt")
+            raise LateEvidence("Dispatch outside receipt window")
         return rid, (method, path, status, client, row["http_host"], dispatch)
     if row.get("source") != "STUDENT_AUDIT" or row.get("source_instance") != "aws-r47" or not row.get("event_id"):
         raise ValueError("Invalid Student Audit identity")
@@ -127,48 +137,35 @@ def match(rid, edge, lua, eve, audit, material, now):
         or not hex_id(p[3]) or p[4:10] != expected
         or type(p[10]) is not int or type(p[11]) is not int
         or p[11] - p[10] != 60_000 or not dispatch // 1_000_000 <= p[10] <= p[11]
-        or max(row.received for row in (edge, lua, eve, audit)) // 1_000_000 > p[11]
         or forwarded != client or routed_host != host
         or len(q) != 7 or q[:6] != p[:4] + [sha(proof.encode()), "accepted"]
         or type(q[6]) is not int or not p[10] <= q[6] <= p[11]):
         raise ValueError("Proof and receipt do not bind the same request")
+    if max(row.received for row in (edge, lua, eve, audit)) // 1_000_000 > p[11]:
+        raise LateEvidence("Receipt validity elapsed")
     if (eve.value[0] != method or eve.value[2] != status or observed_label(method, actual_target) != path
         or audit.value[:4] != (method, path, status, client)
         or not all(dispatch - GUARD_NS <= value <= now + GUARD_NS for value in (
             eve.value[3], audit.value[4], q[6] * 1_000_000
         ))):
         raise ValueError("Source observations conflict")
-    return ident, p[3]
+    return ident, sha(p[3].encode())
 
 
-class Source:
-    def __init__(self, path):
-        self.path = path
-        self.identity = None
-        self.offset = 0
-        self.tail = b""
-
-    def lines(self):
+def retained_output(output):
+    for suffix in (".3", ".2", ".1", ""):
+        path = output.with_name(output.name + suffix)
         try:
-            fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW)
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
         except FileNotFoundError:
-            return []
+            continue
         with os.fdopen(fd, "rb") as stream:
-            st = os.fstat(stream.fileno())
-            identity = st.st_dev, st.st_ino
-            if self.identity != identity or st.st_size < self.offset:
-                self.offset = max(0, st.st_size - CHUNK) if self.identity is None else 0
-                self.identity, self.tail = identity, b""
-                if self.offset:
-                    stream.seek(self.offset)
-                    stream.readline(CHUNK)
-                    self.offset = stream.tell()
-            stream.seek(self.offset)
-            data = self.tail + stream.read(CHUNK)
-            self.offset = stream.tell()
-        *lines, tail = data.split(b"\n")
-        self.tail = tail if len(tail) < CHUNK else b""
-        return [line for line in lines if 0 < len(line) <= 16 * 1024]
+            while line := stream.readline(16 * 1024 + 1):
+                if len(line) <= 16 * 1024 and line.endswith(b"\n"):
+                    yield line
+                else:
+                    while line and not line.endswith(b"\n"):
+                        line = stream.readline(16 * 1024)
 
 
 class Correlator:
@@ -176,36 +173,39 @@ class Correlator:
         self.events = {name: {} for name in ("edge", "lua", "eve", "audit")}
         self.emitted = {}
         self.nonces = {}
+        self.reasons = {}
 
     def recover(self, output, now):
-        for path in (output.with_name(output.name + ".1"), output):
-            for line in Source(path).lines():
-                try:
-                    row = json.loads(line)
-                    rid = row["request_id"]
-                    status = row["status"]
-                    stamp = utc_ns(row["observed_at"])
-                    ident = key(row["sensor_instance"], int(row["flow_id"]), row["tx_id"])
-                    if (hex_id(rid) and status in ("MATCHED", "AMBIGUOUS")
-                        and now - MAX_AGE_NS <= stamp <= now + GUARD_NS):
-                        self.emitted[rid] = (status, ident, stamp)
-                except (AttributeError, ValueError, TypeError, KeyError):
-                    continue
+        for line in retained_output(output):
+            try:
+                row = json.loads(line)
+                rid = row["request_id"]
+                status = row["status"]
+                stamp = utc_ns(row["observed_at"])
+                ident = key(row["sensor_instance"], int(row["flow_id"]), row["tx_id"])
+                if (hex_id(rid) and status in ("MATCHED", "AMBIGUOUS")
+                    and now - MAX_AGE_NS <= stamp <= now + GUARD_NS):
+                    self.emitted[rid] = (status, ident, stamp)
+            except (AttributeError, ValueError, TypeError, KeyError):
+                continue
 
     def add(self, kind, line, now):
         try:
             ident, value = decode(kind, line, now)
         except (AttributeError, ValueError, TypeError, KeyError):
             return
+        return self.accept(kind, ident, value, sha(line), now)
+
+    def accept(self, kind, ident, value, digest, now):
         rows = self.events[kind]
         previous = rows.get(ident)
         if previous:
-            if previous.value is not None and previous.value != value:
-                rows[ident] = Event(None, sha(line), now)
-            return
-        if len(rows) == MAX_ROWS:
-            del rows[next(iter(rows))]
-        rows[ident] = Event(value, sha(line), now)
+            if previous.value is None or previous.value != value:
+                rows[ident] = Event(None, digest, now)
+                return "conflict"
+            return "duplicate"
+        rows[ident] = Event(value, digest, now)
+        return "accepted"
 
     def finalize(self, material, now):
         for rows in (*self.events.values(), self.emitted, self.nonces):
@@ -215,6 +215,8 @@ class Correlator:
         edge = self.events["edge"]
         candidates = {}
         conflicts = set()
+        owners = {ident: rid for rid, (status, ident, _) in self.emitted.items()
+                  if status == "MATCHED"}
         for rid, e in edge.items():
             lua = self.events["lua"].get(rid)
             audit = self.events["audit"].get(rid)
@@ -234,11 +236,19 @@ class Correlator:
                 continue
             try:
                 ident, nonce = match(rid, e, lua, tx, audit, material, now)
+            except LateEvidence:
+                self.reasons[rid] = "PROOF_WINDOW"
+                continue
             except ProofError:
+                self.reasons[rid] = "INVALID_PROOF"
                 # Old proof epochs and unauthenticated rows cannot retract a match.
                 continue
             except (ValueError, TypeError, KeyError):
                 conflicts.add(rid)
+                continue
+            owner = owners.setdefault(ident, rid)
+            if owner != rid:
+                conflicts.update((rid, owner))
                 continue
             previous = self.nonces.get(nonce)
             if previous and previous[0] != rid:
@@ -261,6 +271,7 @@ class Correlator:
                 if ident is None and previous:
                     ident = previous[1]
                 if ident is None:
+                    self.reasons[rid] = "CONFLICT"
                     continue
                 digest = sha(("conflict:" + rid + ":" + ident[0]).encode())
             e = edge.get(rid)
@@ -279,26 +290,20 @@ class Correlator:
 
 
 def serve(paths, secret, output):
-    model = Correlator()
-    model.recover(output, time.time_ns())
-    sources = {kind: Source(path) for kind, path in zip(model.events, paths, strict=True)}
+    from correlation_store import Pipeline
+    import sys
+    pipeline = Pipeline(paths, output, core=sys.modules[__name__])
     while True:
-        now = time.time_ns()
-        received = False
-        for kind, stream in sources.items():
-            for line in stream.lines():
-                model.add(kind, line, now)
-                received = True
-        if received and secret.is_file():
+        # A failed transaction exits through systemd and reconstructs memory from
+        # committed checkpoints. Never advance an input cursor on a failed write.
+        try:
             material = json.loads(secret.read_text())
-            rows = list(model.finalize(material, time.time_ns()))
-            if rows:
-                fd = os.open(output, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
-                with os.fdopen(fd, "a") as f:
-                    for row in rows:
-                        f.write(json.dumps(row, separators=(",", ":")) + "\n")
-                    f.flush()
-                    os.fsync(f.fileno())
+            if not (isinstance(material, dict) and hex_id(material.get("key"), 64)
+                    and material.get("kid") and material.get("epoch")):
+                material = None
+        except (OSError, ValueError):
+            material = None
+        pipeline.tick(material, time.time_ns(), clock=time.time_ns)
         time.sleep(0.12)
 
 

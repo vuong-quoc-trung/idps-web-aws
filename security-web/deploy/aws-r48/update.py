@@ -40,7 +40,7 @@ STUDENT_READY = SYSTEM / (STUDENT + ".d/48-readiness.conf")
 AUDIT = Path("/var/lib/websentinel-r47/student/audit.jsonl")
 ENV = R47 / "security.env"
 UNITS = [SENSOR, CORR, ROTATE]
-FILES = ("gateway.py", "correlate.py", "update.py", "proof-probe.js",
+FILES = ("gateway.py", "correlate.py", "correlation_store.py", "update.py", "proof-probe.js",
          "https-shadow-mirror.conf", "transaction-evidence.lua",
          "run-suricata-generation.py", "pbl4.rules", "pbl4-access.conf")
 DB_FILES = {

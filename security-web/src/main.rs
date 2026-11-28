@@ -21,6 +21,7 @@ mod metrics;
 mod network;
 mod nginx_detection;
 mod operations;
+mod pipeline;
 mod prevention;
 #[cfg(test)]
 mod prevention_simulation;
@@ -417,6 +418,7 @@ fn router(state: AppState) -> Router {
         )
         .route("/api/stats", get(metrics::stats))
         .route("/api/events", get(realtime::events))
+        .route("/api/pipeline/window", get(pipeline::metrics))
         .route("/api/status", get(metrics::status))
         .route("/api/ready", get(metrics::readiness))
         .route("/api/ready/monitoring", get(metrics::monitoring_readiness))

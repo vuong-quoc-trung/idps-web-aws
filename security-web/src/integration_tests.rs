@@ -663,7 +663,8 @@ async fn ingestion_rotation_restart_partial_and_dedup(pool: PgPool) {
             .fetch_one(&s.pool)
             .await
             .unwrap();
-    assert_eq!(pending, 3);
+    // Production ingestion keeps this observation-only fixture out of the actuator queue.
+    assert_eq!(pending, 0);
     assert!(
         !firewall::process_one(&s, |_, _, _| async { panic!("legacy auto job bypass") })
             .await
@@ -696,7 +697,7 @@ async fn ingestion_rotation_restart_partial_and_dedup(pool: PgPool) {
             .fetch_one(&s.pool)
             .await
             .unwrap();
-    assert_eq!(pending, 3);
+    assert_eq!(pending, 0);
 }
 #[sqlx::test(migrations = "./migrations")]
 async fn database_failure_retains_cursor_and_retries(pool: PgPool) {
@@ -1657,4 +1658,144 @@ async fn realtime_committed_alert_reaches_two_viewers(pool: PgPool) {
     }
     eprintln!("commit return to two SSE readers: {:?}", since.elapsed());
     worker.abort();
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p02_cohort_through_collector_registry_and_authenticated_metrics(pool: PgPool) {
+    use serde_json::{Value, json};
+    let temp = TempLog::new();
+    let journal = temp.0.join("correlation.jsonl");
+    let fixture =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("deploy/aws-r48/test_pipeline.py");
+    assert!(
+        std::process::Command::new("python3")
+            .arg("-B")
+            .arg(fixture)
+            .arg("--emit")
+            .arg(&temp.0)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let st = state(pool.clone());
+    for _ in 0..2 {
+        ingest::scan(&st, "THREE_SOURCE", journal.to_str().unwrap())
+            .await
+            .unwrap();
+    }
+    std::fs::copy(&journal, temp.0.join("correlation.jsonl.1")).unwrap();
+    ingest::scan(&st, "THREE_SOURCE", journal.to_str().unwrap())
+        .await
+        .unwrap();
+    let app = router(st);
+    let path = "/api/pipeline/window?from=2023-11-14T22:13:00Z&until=2023-11-14T22:15:00Z";
+    assert_eq!(
+        request(app.clone(), "GET", path, None, Value::Null).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+    let viewer = login(app.clone(), "viewer").await;
+    let (status, v) = request(app.clone(), "GET", path, Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(v["requests"], 171);
+    assert_eq!(v["terminal"], 171);
+    assert_eq!(v["pending"], 0);
+    assert_eq!(v["orphan_stages"], 0);
+    assert_eq!(v["complete_input"], 166);
+    assert_eq!(
+        v["dispositions"],
+        json!({"MATCHED":165,"AMBIGUOUS":1,"ERROR":1,"LATE":1,"MISSING":3})
+    );
+    assert_eq!(v["physical_inputs"], 682);
+    assert_eq!(v["normalized_inputs"], 678);
+    assert_eq!(v["input_by_source"]["edge"]["duplicate"], 1);
+    for (table, expected) in [
+        ("request_correlations", 166),
+        ("correlation_revisions", 166),
+        ("ingestion_errors", 0),
+        ("firewall_actions", 0),
+    ] {
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(&format!("SELECT count(*) FROM {table}"))
+                .fetch_one(&pool)
+                .await
+                .unwrap(),
+            expected
+        );
+    }
+    let (status, r) = request(app, "GET", "/api/rules", Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    let items = r.as_array().unwrap();
+    assert_eq!(items.len(), 59);
+    for item in items {
+        let meta = &item["registry"];
+        assert_eq!(meta["definition"]["code"], item["code"]);
+        assert_eq!(meta["declared"], true);
+        assert_eq!(meta["validated"], "UNVERIFIED");
+        assert_eq!(meta["observed"], "NO_RETAINED_ALERT");
+    }
+    let projection:Value=sqlx::query_scalar("SELECT to_jsonb(v) FROM foundation_records_v2 v WHERE kind='correlation_result' AND processing_status='MATCHED' LIMIT 1").fetch_one(&pool).await.unwrap();
+    assert_eq!(
+        projection["payload"]["sources"],
+        json!(["NGINX", "STUDENT_AUDIT", "SURICATA"])
+    );
+    assert_eq!(projection["assertion_class"], "VERIFIED_BINDING");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p02_beta_json_projection_and_reject_private_metadata(pool: PgPool) {
+    use serde_json::{Value, json};
+    let mut event = application_event("STUDENT_AUDIT", "2023-11-14T22:13:20Z", None);
+    event.username = Some("private-fixture-only".into());
+    event.flow = Some(events::FlowFeatures {
+        bytes_to_server: Some(u64::MAX),
+        ..Default::default()
+    });
+    let id = insert_application_event(&pool, event).await;
+    let row: Value =
+        sqlx::query_scalar("SELECT to_jsonb(v) FROM foundation_records_v2 v WHERE record_id=$1")
+            .bind(format!("normalized_event:{id}"))
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(row["payload"]["flow"]["bytes_to_server"], json!(u64::MAX));
+    assert!(
+        row["payload"]["flow"]
+            .as_object()
+            .unwrap()
+            .contains_key("duration_seconds")
+    );
+    assert!(row["payload"]["flow"]["duration_seconds"].is_null());
+    assert!(row["payload"]["query_features"].is_null());
+    assert!(!row.to_string().contains("private-fixture-only"));
+    let redacted: Value =
+        sqlx::query_scalar("SELECT foundation_numeric_fields($1,ARRAY['bytes_to_client'])")
+            .bind(json!({"private":"private-fixture-only","bytes_to_client":{"private":"secret"}}))
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(redacted, json!({}));
+    let private = json!({"schema_version":"pipeline-1","kind":"batch","event_id":"c".repeat(32),"source":"edge",
+                       "observed_at":Utc::now(),"counts":{"accepted":1},"headers":"private-fixture-only"});
+    let mut tx = pool.begin().await.unwrap();
+    pipeline::ingest(
+        &mut tx,
+        "fixture-key",
+        &serde_json::to_vec(&private).unwrap(),
+    )
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    let reason: String =
+        sqlx::query_scalar("SELECT reason FROM ingestion_errors WHERE event_key='fixture-key'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(!reason.contains("private-fixture-only"));
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM pipeline_journal")
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+        0
+    );
 }

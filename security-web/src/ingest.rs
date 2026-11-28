@@ -355,6 +355,15 @@ async fn ingest_line(
     if source == "AI_SHADOW" {
         return ai_shadow::ingest(tx, physical_key, raw).await;
     }
+    if source == "THREE_SOURCE"
+        && serde_json::from_slice::<serde_json::Value>(raw)
+            .ok()
+            .as_ref()
+            .and_then(|row| row["schema_version"].as_str())
+            == Some("pipeline-1")
+    {
+        return crate::pipeline::ingest(tx, physical_key, raw).await;
+    }
     if source == "THREE_SOURCE" || source == "GLU207_SHADOW" {
         return three_source::ingest(tx, physical_key, raw).await;
     }
@@ -543,6 +552,10 @@ pub async fn process_file(state: &AppState, source: &str, path: &FsPath) -> Resu
 
 pub async fn prune(state: &AppState) -> Result<()> {
     ai_shadow::prune(state).await?;
+    sqlx::query("DELETE FROM pipeline_journal WHERE coalesce(cohort_at,observed_at)<now()-interval '7 days'").execute(&state.pool).await?;
+    sqlx::query("DELETE FROM correlation_revisions WHERE observed_at<now()-interval '7 days'")
+        .execute(&state.pool)
+        .await?;
     sqlx::query("DELETE FROM application_security_observations WHERE received_at < now()-interval '10 minutes'").execute(&state.pool).await?;
     sqlx::query(
         "DELETE FROM application_observations WHERE received_at<now()-interval '5 minutes'",

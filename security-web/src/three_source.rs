@@ -128,8 +128,25 @@ pub async fn ingest(
         sqlx::query("DELETE FROM glu207_shadow_results WHERE created_at<now()-interval '7 days' OR (request_id,proof_sha256) IN (SELECT request_id,proof_sha256 FROM glu207_shadow_results ORDER BY created_at DESC OFFSET 10000)").execute(&mut **tx).await?;
         return Ok(());
     }
-    sqlx::query("INSERT INTO request_correlations(request_id,observed_at,result) VALUES($1,$2,$3) ON CONFLICT(request_id) DO UPDATE SET observed_at=excluded.observed_at,received_at=now(),result=excluded.result WHERE request_correlations.observed_at<=excluded.observed_at")
- .bind(&r.request_id).bind(r.observed_at).bind(serde_json::to_value(&r)?).execute(&mut **tx).await?;
+    // Serialize rival receipts for one request. Snapshot the Beta proof before
+    // updating the compatibility projection. Unrelated later matches cannot replace it.
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,5202))")
+        .bind(&r.request_id)
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query("INSERT INTO correlation_revisions SELECT request_id,result->>'proof_sha256',result->>'status',observed_at,result FROM request_correlations WHERE request_id=$1 ON CONFLICT DO NOTHING")
+        .bind(&r.request_id).execute(&mut **tx).await?;
+    let result = serde_json::to_value(&r)?;
+    sqlx::query("INSERT INTO correlation_revisions VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING")
+        .bind(&r.request_id)
+        .bind(&r.proof_sha256)
+        .bind(&r.status)
+        .bind(r.observed_at)
+        .bind(&result)
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query("INSERT INTO request_correlations(request_id,observed_at,result) VALUES($1,$2,$3) ON CONFLICT(request_id) DO UPDATE SET observed_at=excluded.observed_at,received_at=now(),result=excluded.result WHERE request_correlations.observed_at<=excluded.observed_at AND request_correlations.result->>'status' != 'AMBIGUOUS' AND excluded.result->>'status'='AMBIGUOUS'")
+        .bind(&r.request_id).bind(r.observed_at).bind(&result).execute(&mut **tx).await?;
     sqlx::query("DELETE FROM request_correlations WHERE received_at<now()-interval '7 days' OR request_id IN (SELECT request_id FROM request_correlations ORDER BY observed_at DESC OFFSET 10000)").execute(&mut **tx).await?;
     sqlx::query("DELETE FROM glu207_shadow_results WHERE created_at<now()-interval '7 days' OR (request_id,proof_sha256) IN (SELECT request_id,proof_sha256 FROM glu207_shadow_results ORDER BY created_at DESC OFFSET 10000)").execute(&mut **tx).await?;
     Ok(())

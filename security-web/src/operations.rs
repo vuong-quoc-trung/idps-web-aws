@@ -169,6 +169,11 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
         "SELECT DISTINCT ON(source,rule_code) source,rule_code,id,occurred_at,created_at FROM security_alerts WHERE rule_code IS NOT NULL ORDER BY source,rule_code,created_at DESC,id DESC"
     ).fetch_all(&state.pool).await;
     let probe = snapshot().await;
+    static REGISTRY: OnceLock<Value> = OnceLock::new();
+    let inventory = REGISTRY.get_or_init(|| {
+        serde_json::from_str(include_str!("../config/rule-inventory-v1.json"))
+            .expect("validated rule inventory")
+    });
     for rule in rules {
         let source = rule["source"].as_str().unwrap_or_default().to_owned();
         let code = rule["code"].as_str().unwrap_or_default();
@@ -177,6 +182,22 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
             .ok()
             .and_then(|rows| rows.iter().find(|r| r.0 == source && r.1 == code));
         let observation = last.map(|r| json!({"alert_id":r.2,"occurred_at":r.3,"ingested_at":r.4}));
+        let entry = inventory["records"].as_array().and_then(|items| {
+            items
+                .iter()
+                .find(|r| r["source"] == source && r["code"] == code)
+        });
+        rule["registry"] = json!({
+            "schema_version":"registry-1", "definition":entry,
+            "declared":entry.is_some(),
+            "compiled":if source=="SURICATA" {"EXTERNAL"} else {"COMPILED"},
+            "loaded":if source=="SURICATA" {"UNVERIFIED"} else {"BUILT_IN"},
+            "enabled":if source=="SURICATA" {"UNVERIFIED"} else {"ENABLED_IN_BUILD"},
+            "applicable":"CONDITIONAL_ON_SOURCE_FIELDS_AND_PROFILE",
+            "observed":if last.is_some() {"OBSERVED"} else if evidence.is_ok() {"NO_RETAINED_ALERT"} else {"UNVERIFIED"},
+            "validated":"UNVERIFIED", "disabled":if source=="SURICATA" {Value::Null} else {json!(false)},
+            "evidence_scope":"current build and retained local alerts", "last_observation":observation
+        });
         rule["verification"] = json!({
             "catalog":true,
             "implementation":if source=="SURICATA" {"EXTERNAL_SENSOR"} else {"RUNNING_BACKEND"},
