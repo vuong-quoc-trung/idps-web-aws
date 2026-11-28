@@ -93,3 +93,103 @@ P02_CANDIDATE_STATUS = ACCEPTED_LOCAL_PHASE_1A
 P02_AWS_DEPLOYMENT_STATUS = NOT_DEPLOYED
 NEXT_PROMPT = P03
 ```
+
+# P03/14 · Phase 1B · 28/11/2026
+
+**Candidate `07d39bf3f02d1f85c8d0daf6d1668629de85c847` đạt các oracle tích hợp cục bộ đã chạy.** Có thể phân biệt request thiếu input AI, input chưa có kết quả và score dưới ngưỡng trên dữ liệu có instrument P03. Còn thiếu tập kiểm thử engine có nhãn theo SID và quyền sử dụng dữ liệu độc lập đại diện AWS. Chưa chốt Phase 1 đạt toàn bộ phạm vi. AWS tiếp tục phục vụ Beta.
+
+[Manifest build và test](../../release/v1/p03-candidate.json) · [Ma trận 59 luật](../../release/v1/p03-rule-matrix.json) · [Runner Phase 1](../../scripts/v1/test_p03.py)
+
+### 1. Baseline và review P02
+
+Trước khi sửa, worktree V1 sạch tại `77c393d` trên `codex/websentinel-v1`, cả 19 checksum của manifest P02 khớp. Ngày 28/11 lúc 16:42 ICT, đọc qua SSM cho SHA executable Rust đang chạy `95b584d9…` và model `91fe8bad…` khớp baseline. Giá trị migration thành công lớn nhất là 20. Đây là đối chiếu mục tiêu của P03; hash đầy đủ của lần kiểm trước nằm trong manifest serving. Không sửa các worktree khác.
+
+| Kiểm tra | Phát hiện, xử lý và bằng chứng |
+|---|---|
+| Cursor, restart, outbox | Lệnh append được journal trước khi ghi, cursor và outbox commit cùng transaction. Tìm thấy nhánh khôi phục có thể seek quá EOF nếu copy-truncate giữ inode. Candidate bỏ offset cũ khi file ngắn hơn, giao lại dòng qua outbox có ID logic. Test P02 bao phủ torn append + rename, copy-truncate input, replay, missing, conflict, mất segment và capacity. Tổ hợp mất điện thật cùng lỗi filesystem chưa diễn tập. |
+| Cohort, revision, retention | 171 ID/682 dòng qua Collector, PostgreSQL và API giữ nguyên oracle P02: 165 MATCHED, 1 AMBIGUOUS, 3 MISSING, 1 ERROR, 1 LATE. Replay giữ 166 revision, không phát sinh action. Mẫu số dòng, request và revision riêng. Retention 7 ngày; chưa có đo đỉnh dung lượng SQLite/outbox hay backlog DB trên EC2. Khoảng thời gian trước khi bật telemetry không có mẫu số marker. |
+| DTO v2 | View P02 ghi `OBSERVED` cho dòng dựng lại từ normalized. Migration 0022 giữ ID, kiểu JSON và ABI; chuyển dòng này sang `processing_status=PROJECTED`, `assertion_class=DERIVED`. Test trực tiếp trên PostgreSQL kiểm đồng thời hai cột, uint64, object, array và null. |
+| Hai assertion firewall | **PASS – giữ kỳ vọng 0.** Policy Beta cấu hình `ENFORCEMENT_MODE=OFF`, `AUTO_BLOCK=false`, profile staging kiểm hai cờ trong `refresh.verify_host`. Policy yêu cầu automatic capability và client đủ bằng chứng trước khi enqueue. Fixture chỉ có alert mạng, không có capability hay transaction chứng minh client. Ba alert phải lưu, số job trước/sau xử lý phải bằng 0. Test nhóm sensor và cohort kiểm cả ranh giới này. |
+| Lịch sử AWS | 60/171 ID trong W24 thiếu output lịch sử vẫn **UNVERIFIED về nguyên nhân theo ID**. Không backfill hoặc thay đổi quyết định lịch sử. |
+
+[Checkpoint và outbox](../../security-web/deploy/aws-r48/correlation_store.py) · [Policy/profile Beta](../../security-web/deploy/aws-r48/refresh.py) · [Regression firewall, attribution và cohort](../../security-web/src/integration_tests.rs)
+
+### 2. Nghiệm thu B01–B09 và các gate
+
+| Backlog | Kết quả trên candidate | Gate liên quan |
+|---|---|---|
+| B01 | Manifest nối Git tree, toolchain, lockfiles, binary, hai dist, JAR, rules, model, config nguồn và migration. | G01 PASS trong phạm vi local. G15 chưa mở. |
+| B02 | Kiểm contract signed/direct/unknown, giữ leg khai báo ở canonical NGINX mới. Static/reject không tự nhập vào cohort Student. | G02 PARTIAL cho phạm vi quan sát AWS. |
+| B03 | 59 ID/revision, load/compile, applicability, observation và kiểm chứng riêng. | G03 PARTIAL. |
+| B04 | Test legacy/v2, kiểu nested, null, số lớn, provenance của projection và API cũ. | G04 PASS trên fixture. |
+| B05 | Kiểm restart/rotation/replay, expiry, lỗi ghi và disposition. | G04 PASS trên fixture. G11 còn thiếu soak. |
+| B06 | Attribution có basis và điểm quan sát, chặn mapped-loopback, phân biệt context của flow và exact transaction. | G05 PASS cho oracle local, AWS UNVERIFIED. |
+| B07 | Đã chạy validator theo nhóm. Từng ID có ranh giới đã kiểm và khoảng trống trong matrix. | G03 còn mở cho kiểm chứng theo producer. |
+| B08 | Detail API đã có DTO điều tra typed, provenance, redaction và lịch sử action theo alert. Không có kho raw độc lập đã duyệt. | G08 PARTIAL, G12 kiểm được RBAC của các API được thử. |
+| B09 | Marker trước inference, journal bền, storage theo model và funnel theo cohort. Contract lineage sẵn cho hồ sơ đánh giá được duyệt. | G06 PASS về phép đếm fixture. Chất lượng AWS UNVERIFIED. |
+
+G07/G09 chỉ kiểm hồi quy trong phạm vi hiển thị và không phát sinh action trái quyền. G10/G11 chưa nghiệm thu tải hoặc ổn định trên EC2. G13 BLOCKED cho production. G14 đã cập nhật manifest và handoff. G15 BLOCKED cho phát hành.
+
+### 3. Client IP, evidence và quyền đọc
+
+Detail API phân biệt IP quan sát, verified client, network source/destination, peer, proxy, port, protocol, interface, observation point, status và basis. Giá trị phía sau NAT chỉ mô tả địa chỉ nhìn thấy tại điểm đo. `FLOW_CONTEXT` cho trạng thái NOT_APPLICABLE ở cấp alert. Join giao dịch đòi đúng generation, flow, tx và proof MATCHED đúng hạn. Hai nguồn chứng minh khác IP cho kết quả CONFLICT. Backend chuẩn hóa IPv4-mapped IPv6 trước khi kiểm loopback/proxy. UI dùng attribution của detail API; dữ liệu flow chỉ nằm trong mục ngữ cảnh. Chế độ manual vẫn có thể mở form trống. Không có đường mới từ API này sang actuator. AI receipt không có IP, Hybrid tiếp tục dùng ranh giới trust hiện hữu. [Resolver sensor](../../security-web/src/suricata_origin.rs) · [DTO attribution](../../security-web/src/investigation.rs) · [Detail UI](../../security-web/frontend/src/AlertDetail.tsx)
+
+`GET /api/alerts/{id}` giữ trường cũ và thêm `investigation`. Nội dung bao gồm normalized JSON khi có canonical đã lưu hay duy nhất một liên kết nguồn hợp lệ, detection JSON đã lọc, metadata HTTP/Student có sẵn, rule code, correlation, model, policy reason và execution history. Các payload lớn có dạng text JSON cho client cần tránh làm tròn số JavaScript. Source evidence projection ghi rõ xuất xứ. Khi không có raw reference, API trả UNAVAILABLE. Không suy ra EXPIRED nếu không có tombstone chứng minh. Dữ liệu nhạy cảm được lọc tại boundary đang phục vụ; string extension không thuộc contract được thay bằng null. RBAC sử dụng middleware hiện hữu. Các test gồm viewer, anonymous, redaction và payload chứa trường nhạy cảm; đây là bằng chứng theo fixture. [SQL điều tra](../../security-web/src/alert_detail.sql) · [Handler](../../security-web/src/main.rs) · [Redaction](../../security-web/src/events.rs)
+
+### 4. Detection
+
+- Suricata 8.0.3 nạp đúng file 27 SID, 0 failed, 0 skipped. PCAP cô lập gồm một ARP bình thường, 0 alert. Kết quả này xác minh nạp và control ngoài scope. Chưa có positive/near-negative PCAP độc lập được duyệt cho từng SID. [PCAP](../../release/v1/fixtures/benign-arp.pcap)
+- W24 có 19 alert ở cả raw EVE và DB cho SYN trong khi có 171 HTTP EVE. SYN quan sát được ở điểm bắt mạng. Các luật HTTP cần đúng protocol, transaction và trường còn hiển thị sau TLS/proxy. Nhiều request đi direct hoặc kết thúc tại edge. Chưa có nhãn độc lập để xác định tỷ lệ bỏ sót; cũng chưa có căn cứ quy chênh lệch cho lỗi ingest chung.
+- Bốn tín hiệu NGINX đã đi trọn đường từ fixture log NGINX qua parser, DB, list API và detail API; dòng benign không sinh alert. Các luật proxy và 19 App được kiểm theo nhóm ở ranh giới ghi trong ma trận. Số liệu này không xác nhận NGINX thật đã phát từng tín hiệu hay Spring đã phát từng business reason đúng ở mọi route. SCANNER_UA thiếu trường UA trong access format AWS đã kiểm. Không đổi threshold, không kích hoạt luật mới. [Ma trận cùng test symbol và lý do cho từng ID](../../release/v1/p03-rule-matrix.json)
+
+### 5. Funnel và điều kiện dữ liệu P04
+
+`GET /api/ai/funnel?from=…&until=…&version=…` yêu cầu xác thực. Cửa sổ nửa mở UTC tối đa bảy ngày, mặc định 24h. Total là request ID phân biệt của NGINX còn lưu theo receipt time. Eligible lấy tín hiệu projection, direct có bằng chứng là out-of-scope; leg cũ thiếu dữ liệu là unknown. Phân rã kết quả lấy theo eligible và model digest tại thời điểm truy vấn. LATE là receipt dưới trạng thái abstain vượt cutoff; score bằng threshold thuộc below-or-equal. API trả số DB receipt được phản ánh trong phép tổng hợp. Đây không phải phép đo trình duyệt đã nhận từng dòng. [SQL funnel](../../security-web/src/ai_funnel.sql)
+
+Fixture có 9 request = 7 eligible + 1 direct + 1 unknown. 7 có marker, 6 có receipt DB/API: 2 SCORED (1 above, 1 below-or-equal), 1 ABSTAIN, 1 CONFLICT, 1 ERROR, 1 LATE. ID còn lại có input nhưng MISSING kết quả. Receipt cùng ID ở model khác tạo bản ghi riêng; replay nguyên bản không nhân đôi. Marker lưu trước inference vào SQLite outbox, chỉ xuất ID/model/time, không chứa URI. Beta không có marker độc lập: kết quả đã lưu là bằng chứng input tối thiểu, còn thiếu cả hai chỉ chứng minh thiếu evidence. Model R37, ONNX, URI100, ngưỡng và quyền advisory giữ nguyên. [Receiver](../../ai-training/contracts/https-model-r36/serve.py) · [Storage và intake](../../security-web/src/https_research.rs) · [Schema additive](../../security-web/migrations/0022_model_receipts.sql)
+
+Hồ sơ đánh giá độc lập có schema cho sample ID, hash artifact, cửa sổ thu thập, nhóm chống leakage, quyền sử dụng, nhãn và tham chiếu quyết định adjudication. INDETERMINATE phải EXCLUDED. Fixture kỹ thuật chưa phải panel độc lập đại diện AWS. Chưa có phê duyệt nguồn AWS có đủ feature và nhãn kiểm định, cũng chưa đo được coverage theo nhóm route/thời gian trên dữ liệu có quyền sử dụng. Không suy nhãn từ rule, HTTP status hoặc R37; không báo Recall/FPR AWS. [Contract lineage](../../contracts/evaluation-lineage-v1.schema.json)
+
+### 6. Integration, build và phục hồi
+
+| Kiểm tra | Bằng chứng và giới hạn |
+|---|---|
+| Integration | Hai lượt toàn Phase 1. Lượt đầu 12 Python + 46 Rust; lượt hai 12 Python + 47 Rust, đều đạt. Sau điều chỉnh cuối về provenance ở view, chạy riêng 3 regression bị ảnh hưởng, đều đạt. Chạy riêng regression auth-counter và 4 hàm test receiver/journal, đều đạt. Cohort không có sai lệch không giải thích được. |
+| Student và frontend | Maven package offline, 118/118 test Student đạt, gồm PostgreSQL transaction, nghiệp vụ, phân quyền, attribution và audit. Hai frontend build offline; Security frontend 19/19 test đạt. Chưa có browser acceptance cho toàn bộ màn hình ở commit này. |
+| Clean build | Rust release build từ archive Git sạch của `07d39bf`, binary SHA-256 `8af57883e962c3f6340f47c79158413438fd5cdc2536da58880321c281216606`. JAR và assets build từ archive sạch `453eec5`; subtree Student và Security frontend đồng nhất với SHA cuối. Manifest có 20 hash output và hash đầu vào. Attestation local chưa ký, chưa chứng minh hai builder tái tạo byte giống hệt. |
+| Bundle Beta | Đối chiếu bytes local trùng 9 SHA serving gồm Rust executable, JAR, hai index, hai cặp JS/CSS và logo. Cache nằm trên máy dev; chưa có bundle phục hồi bất biến, được duyệt ngoài root volume. |
+| Restore | PostgreSQL 18 tách mạng. Fixture schema Student V1–2 và Security 1–20 trước cutover, rồi Security 1–22 có ghi mới. Phục hồi cả hai DB. Trên bản sao rollback, giữ ghi mới tương thích Beta, giữ nguyên DB archive chứa bảng chỉ có ở candidate, đối chiếu chính xác version/checksum/success 1–20. Bước restore/archive/rollback đo **3,692 s**, mất 0 dòng fixture đã đánh dấu. Chỉ số này loại thời gian chuẩn bị/dừng traffic, không phải RPO/RTO AWS. Checkpoint và pending output được kiểm riêng qua test restart/torn append. Chưa diễn tập nguyên stack Beta phục vụ lại sau restore production-size. [Rehearsal](../../scripts/v1/rehearse_restore.py) |
+| AWS | Không deploy, restart, scan, cấp quyền, tạo resource hay sửa DB. Backup độc lập và quyền restore ngoài volume vẫn chưa xác minh. Chủ dự án cần cung cấp đích backup đã duyệt, quyền ghi/đọc restore tối thiểu, RPO/RTO và phê duyệt cutover. |
+
+### 7. Quality review và issue register
+
+PASS cho những oracle nêu trên. Lỗi phân loại projection, xung đột receipt giữa model, thiếu marker và mapped-loopback đã được sửa. Không có bằng chứng hệ thống production đạt detection coverage, FPR, RPO hoặc RTO mục tiêu. Các mục mở dưới đây có tiêu chí đóng riêng.
+
+| ID / mức độ | Thành phần, nguyên nhân và bằng chứng | Ảnh hưởng | Việc cần làm, phụ thuộc và tiêu chí đóng |
+|---|---|---|---|
+| P03-01 · CRITICAL / BLOCKED deployment | Backup production. Bằng chứng Phase 0/P02 cho thấy dump cùng volume, không có snapshot độc lập được xác nhận. | Mất volume có thể mất cả DB và đường rollback. | Chủ dự án/SRE cấp đích, quyền và RPO/RTO. Khôi phục cả hai DB, bundle, checkpoint trên môi trường tách biệt; đối soát ghi sau cutover, đo RPO/RTO ở quy mô thật. Giữ cấm deploy đến khi đạt. |
+| P03-02 · HIGH / UNVERIFIED | Detection. Có ruleset và negative control ngoài scope, thiếu corpus đã duyệt gắn nhãn theo revision và capture point. Matrix chỉ rõ bằng chứng còn thiếu. | G03 chưa chứng minh độ bao phủ thật; thiếu dữ liệu tham chiếu khi đánh giá baseline detection. | Chủ dữ liệu cấp fixture/PCAP offline có provenance; chạy theo nhóm, ánh xạ SID → engine → DB → API và đối chiếu positive, benign, thiếu trường. |
+| P03-03 · HIGH / BLOCKED data | Independent evaluation. Contract có sẵn nhưng chưa có panel AWS được phép sử dụng, hash và nhãn độc lập. | Không thể công nhận dataset đại diện, đo domain shift có nhãn hoặc nghiệm thu model trên AWS. | Chủ dữ liệu duyệt nguồn, thời hạn, người adjudicate và quyền dùng. Chốt batch đầu có lineage hợp lệ, nhãn, phân bố theo route/thời gian và split không trùng group. Sau đó mới mở P04. |
+| P03-04 · WARNING | Vận hành. Retention theo thời gian và giới hạn service chưa chứng minh được headroom khi backlog kéo dài; số liệu fixture nhỏ. | Full disk có thể làm chậm input và outbox. | Đo peak bytes/rate, độ trễ và recovery ở replay giới hạn trên bản sao có quota tương đương. Đối soát không mất ID và đạt ngân sách tài nguyên đã thống nhất. |
+| P03-05 · UNVERIFIED | Evidence legacy. Không có raw reference/tombstone cho nhiều record, marker P03 chưa chạy AWS; 60 outcome lịch sử thiếu reason. | Không thể phân biệt đã hết retention với chưa từng lưu nếu thiếu bằng chứng đó. | Giữ UNAVAILABLE theo record. Chỉ dùng EXPIRED khi có tombstone hoặc audit retention chứng minh; phê duyệt capture tối thiểu nếu điều tra cần raw. |
+
+**Handoff:** chỉ cần xử lý corpus kiểm thử theo các ô trống và duyệt batch dữ liệu độc lập đầu tiên. Toàn bộ fixture đã đạt, manifest và code candidate có thể tái sử dụng. Diễn tập backup production là luồng riêng của SRE. Không cần chạy lại toàn bộ Phase 1 để xử lý ba issue trên.
+
+```text
+P03_P02_REVIEW_STATUS = PASS_LOCAL_WITH_RETENTION_WARNING
+P03_CLIENT_IP_ATTRIBUTION_STATUS = PASS_SCOPED_LOCAL
+P03_DETECTION_VALIDATION_STATUS = PARTIAL_59_ACCOUNTED
+P03_EVIDENCE_STATUS = PASS_LOCAL_TYPED_AND_REDACTED; LEGACY_RAW_UNAVAILABLE
+P03_AI_FUNNEL_STATUS = PASS_LOCAL; HISTORICAL_INPUT_PARTIAL
+P03_INTEGRATION_STATUS = PASS_SCOPED_LOCAL
+P03_CLEAN_BUILD_STATUS = PASS_LOCAL_ATTESTED
+P03_BACKUP_ROLLBACK_STATUS = PASS_FIXTURE_DB_RESTORE; BLOCKED_PRODUCTION_RECOVERY
+P03_DEPLOYMENT_READINESS = BLOCKED
+P03_AWS_DEPLOYMENT_STATUS = NOT_DEPLOYED
+PHASE_1_LOCAL_STATUS = PARTIAL_ACCEPTANCE
+PHASE_1_AWS_STATUS = BETA_SERVING; CANDIDATE_UNVERIFIED
+PHASE_2_DATA_READINESS = BLOCKED_PENDING_APPROVED_INDEPENDENT_BATCH
+OPEN_CRITICAL_ISSUES = 1
+OPEN_HIGH_ISSUES = 2
+NEXT_PROMPT = P03_FIX_REQUIRED
+```

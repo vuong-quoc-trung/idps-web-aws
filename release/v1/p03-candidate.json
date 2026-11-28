@@ -1,0 +1,262 @@
+{
+  "schema_version": "phase1-attestation-1",
+  "source_commit": "07d39bf3f02d1f85c8d0daf6d1668629de85c847",
+  "source_tree": "9e73cc815f114af54d8e8228363b5f15df233dbc",
+  "parent_p02": "77c393ddd0e934d355838495b3262bea434f884a",
+  "builder": "local clean git archive; no release signature; offline locked package inputs; no AWS deployment",
+  "build_commands": [
+    "cargo build --release --offline --locked -j7",
+    "npm ci --offline && npm run build (both UIs)",
+    "mvn -o -q package (Student; ephemeral local PostgreSQL transaction tests enabled)"
+  ],
+  "component_builds": {
+    "security_binary": "07d39bf3f02d1f85c8d0daf6d1668629de85c847",
+    "student_and_security_frontends_and_student_jar": "453eec54740bd062d74ec4a1744e995e96321db1",
+    "equivalence": "identical Git subtree objects for student-web and security-web/frontend at both commits"
+  },
+  "paths": {
+    "rust_local_build": "/var/tmp/ws-p03-final.Qkh4q7UJ",
+    "other_local_builds": "/var/tmp/ws-p03-build.mxjcdQw7",
+    "local_logs": "/tmp/ws-p03.8miG75Qv",
+    "durability": "temporary build cache; hashes and acceptance summaries retained in Git"
+  },
+  "toolchain": {
+    "rust": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "java": "openjdk version \"25.0.5.1\" 2026-11-17",
+    "maven": "Apache Maven 3.9.12"
+  },
+  "postgres_image": "4ea77c7055dec6a632156aa2cd9f1abaaedeba5f812f104f4e9e1ac37363469b",
+  "artifacts_sha256": {
+    "security-web/target/release/pbl4-security-demo": "8af57883e962c3f6340f47c79158413438fd5cdc2536da58880321c281216606",
+    "student-web/frontend/dist/assets/CatalogShared-DAtzdFT9.js": "f0286c99babfb367c1b39bb91a5c0c2f6c342cc974cc8f17b3254ada0a1069c8",
+    "student-web/frontend/dist/assets/ClassTab-hufchwDN.js": "e14228bcfd32a744d64dbe943eedb1301a3f9b41fc0011a308c6f5e6a25b1fbd",
+    "student-web/frontend/dist/assets/FacultyTab-Bh1-DPYI.js": "0c0e23fe201fe4dcab36d30853ee160b769a092333c34973532872444163a186",
+    "student-web/frontend/dist/assets/MajorTab-42DXMgSm.js": "5d42a8e89a6d9bb43f79a477a102c625d3c652bc819e6d04459086893ae6c956",
+    "student-web/frontend/dist/assets/ProgramTab-WZZz7I9o.js": "10328b451796f2cc4da18377b6177e0b029fe75f11de7a73876b83ca2732e816",
+    "student-web/frontend/dist/assets/index-B5neaMCM.js": "79d5630b47a35955291ce265fdf2b15044e0c9b0dd042021f5bec0e181a73449",
+    "student-web/frontend/dist/assets/index-LVjuXyFk.css": "8acd3f247ef113a5c49a97a42e708794a595838f9d9a88e77e713ba8486f3ba3",
+    "student-web/frontend/dist/favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+    "student-web/frontend/dist/icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+    "student-web/frontend/dist/images/SOURCES.md": "361ca14e85a0268517df18478e00c6990e50d0416c82f8c335c41218c8e86349",
+    "student-web/frontend/dist/images/bkdn.jpg": "c9999412142a4f2a07c29e7bafe43f1fe2b9d3aa48f325937cd99eca117ba74c",
+    "student-web/frontend/dist/images/dut-campus.jpg": "bc22312a66d45cb45de8de40b67c682a893f48c7013b744078f41d5bcd52d352",
+    "student-web/frontend/dist/images/dut-logo.jpg": "60debf2183878c4d4881e2f0309b2e960400f7bd52887aef573a7489cdea22ca",
+    "student-web/frontend/dist/index.html": "54c5415982a3792a98502678ac43fd72a0db5a47fc06454c147d84fe79afa7aa",
+    "security-web/frontend/dist/assets/index-CneCBX9N.js": "e4c933c98f15006c021e23453d9dae102f6aad5b79874718ff1aabb0908a2327",
+    "security-web/frontend/dist/assets/index-PnjpksYw.css": "06483104cf6db59eb0e83fe7d6c0cd5de1f7f965ff0ef715869bd65b66cb3589",
+    "security-web/frontend/dist/assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+    "security-web/frontend/dist/index.html": "f5a0ba7f7f6b410ca70befb30671e5ac7255ede16cc1c38a4d781f9f2f7a407d",
+    "student-web/backend/target/student-web-0.0.1-SNAPSHOT.jar": "4e9ddf493ec1e2277bd945d9406889d935f0d84ea392e88c1e919940ea10920c"
+  },
+  "source_inputs_sha256": {
+    "ai-training/contracts/quality-freeze-r37/release/finalist.onnx": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "ai-training/contracts/quality-freeze-r37/release/manifest.json": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+    "ai-training/contracts/quality-freeze-r37/slots.json": "8f9886f15385859f82784bf33c0ff44005ec0826bf57a78512b9c54fb7ef856d",
+    "contracts/evaluation-lineage-v1.schema.json": "315cef35bc4fccb02871b1251331c9b6449b404fdd5385424369250a1dbce553",
+    "security-web/Cargo.lock": "81ffe1904918a0188ebad6dce2ac7f129f3d257cc9c2639ebbe44426719918fa",
+    "security-web/Cargo.toml": "365ea5849f8900ecb83e2a0faf2c2f9b60b8a51e35a51acf21158838e47d9605",
+    "security-web/config/firewall-policy.json.example": "24cee13e6dacd5bd40d58d5ceed1ce156055769053a3195435db113ce4ae7422",
+    "security-web/config/nftables/nftables.conf": "97d8efd4fe69092e1062f158fd8c3c15f753515c76b25a642ffad45e951230f7",
+    "security-web/config/rule-inventory-v1.json": "d981163fa9b163167024e207a8ca72e03fc8cc5929cf198aa8039f76eca49613",
+    "security-web/config/suricata/profiles/ACCEPTANCE.md": "335879024d1cd7f32e0443a23dde2e57041a1ac84d4819a9ae281042353c23bc",
+    "security-web/config/suricata/profiles/README.md": "8a2b1cb8cd3dbcb585e638d740b39170f583806a2b08d61d29d31b7d16f1ef14",
+    "security-web/config/suricata/suricata.yaml": "e73fcf0970930c6c0b38cb20968882529c9fa38bfadc85874f99a87db1895cb0",
+    "security-web/config/suricata/transaction-evidence.lua": "17e50f1b86154f24322da1ef976eb2810b8609b7be9da3b1eea3446831bfc6a6",
+    "security-web/deploy/aws-r48/gateway.py": "9be1ba1c4b18b4fba80fddb1d651d648fcfad1afe3575e0b6b78d845611e8f74",
+    "security-web/deploy/aws-r48/update.py": "faaf41893c669ac70b8bf66100a66c54a6eb9e2b7432cf194b7fe46eb90d7697",
+    "security-web/frontend/package-lock.json": "3c9b7a1b8dd7b9636af76b00150580478c8d34eb1c8895c5167cf0d9876007a7",
+    "security-web/migrations/0001_initial.sql": "61644039add9f1a3dcdc7dc72e4ed1f7132231106cb890fafbb1750143b42e42",
+    "security-web/migrations/0002_reliability.sql": "c80dde062540e2dcbfe9704bbf115efda1f33774d0709becb007c0a70d3ea868",
+    "security-web/migrations/0003_shared_foundation.sql": "26b59640f9f416351492f7e901c393c3ece996a0d337d7cda4d9380e454800ba",
+    "security-web/migrations/0004_response_deadlines.sql": "6d5889a01d9ed58221e74f6c23db6ae4949101b176aaa434061cd45a67f4d93d",
+    "security-web/migrations/0005_application_detection.sql": "10c93f9272df332b29e17abf8ef00974243366ed4af6b7cf2120a96d2bd36053",
+    "security-web/migrations/0006_application_methods.sql": "cad4ab0fea08e21b300b12ad5267e5c9da42efeb18ee4ffa9e65293722f17040",
+    "security-web/migrations/0007_security_signals.sql": "8250501da4ad04b562594feebe5665bb7442684204f01ff761cc78f07c09c687",
+    "security-web/migrations/0008_nginx_behavior.sql": "bd278b4e8e2aa8f670cfbf054d8ef8713237c06c9883f40a5201f31a42f35803",
+    "security-web/migrations/0009_nginx_enumeration.sql": "38aa1e4d76b5e515c5fe65c2a3d70a49a2e20ad719c82a6b88ff23373d1b1855",
+    "security-web/migrations/0010_operations_visibility.sql": "79606a7a2a15a77f1e0cc376439f3ff2fb62421514fb19ea176422fac3be1283",
+    "security-web/migrations/0011_ai_shadow.sql": "f2b4039ee6b884bc9c266ff60ba8fb209744240ab81e1271e38ff2d97b3eead1",
+    "security-web/migrations/0012_three_source.sql": "78d1e0bed7a1bd575d4038520c290435031c6328207cf645f77139377eacdd79",
+    "security-web/migrations/0013_detector_links.sql": "9ae61f0f33be64dab3c2387bbcfc3d20693206d61ef0ed3f52febccbec06749e",
+    "security-web/migrations/0014_suricata_origin.sql": "57cc93f83f14a974e32d89c11a8af8b1d1f1506d29f9e67f5c505dfedb34df1e",
+    "security-web/migrations/0015_suricata_lua_shadow.sql": "5e68f55d9aeb66a6b58ca2045a1bd28aa04e0a16d5a4f926add5e189deb7b4ea",
+    "security-web/migrations/0016_prevention_proposals.sql": "c02552e199f613aab405a93e3f01a66c070ed979d3543d5ffc698892d5498423",
+    "security-web/migrations/0017_controlled_prevention.sql": "01cf4595e259cbd28cc4c8769272898f2931ab1a8aeaf485afbb17aa11dfafbe",
+    "security-web/migrations/0018_hybrid_policy.sql": "80bec84a36552919fa0ec98ee9238e664af2e24b2472c11412a05b2feb569094",
+    "security-web/migrations/0019_https_research_shadow.sql": "f559423b71dbb718eca2ad91c921bbf7e7442fa13b1d6fe439db1bc06ef940ab",
+    "security-web/migrations/0020_alert_notifications.sql": "70c1c79498a76f1e2933f35c08811a03fdaa5e06c5cc0bc5f7b5b315b41316d3",
+    "security-web/migrations/0021_pipeline_foundation.sql": "f498293a5ab97439d1e953ae7fa98185b7a2f692a4cb796b4aefefdfc2caee7e",
+    "security-web/migrations/0022_model_receipts.sql": "0d616059b0cb4a57019ba91507d52bb6941a421d13df99ed29af9606f5cfa335",
+    "security-web/suricata/pbl4.rules": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+    "student-web/backend/pom.xml": "7e24f505e0e824e6d89fdccd0bad71cccf587d2639e964e6fb4d5e54d26fe09a",
+    "student-web/backend/src/main/resources/db/migration/V1__initial_schema.sql": "90054598620c165c2051df85b85b65bb0ef087fd5b6af5412fd4a2bcaed60efc",
+    "student-web/backend/src/main/resources/db/migration/V2__audit_request_id.sql": "896ffda3ff4543e86c253bb42b2fdab410674e0750e1b436492545a5e08a4945",
+    "student-web/frontend/package-lock.json": "cdceba9d75b7943f94c98002b3a5656ca405b445fd7c58eb13cc1f48e47f66b5"
+  },
+  "aws_serving_manifest_sha256": "e22166041d3a46acd57beb5563555469dc08f7444654e685b92fb1edbd4b05e0",
+  "aws_readback": {
+    "utc": "2026-11-28T09:42:58Z",
+    "matched_baseline": [
+      "rust_running",
+      "model_onnx"
+    ],
+    "max_successful_migration": 20
+  },
+  "evidence": {
+    "phase1_complete_runs": 2,
+    "run1_rust_pass": 46,
+    "run2_rust_pass": 47,
+    "each_python_pass": 12,
+    "final_view_affected_tests_pass": 3,
+    "additional_auth_counter_pass": 1,
+    "receiver_test_functions_pass": 4,
+    "security_frontend_tests_pass": 19,
+    "student_tests": {
+      "FlywayStartupTests": {
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "AccessLogRetentionTests": {
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "ProfileValidationTests": {
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "DevSessionLeaseHttpTests": {
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "PostgresAccountTransactionTests": {
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "CodeGenerationTests": {
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "PasswordResetMailTests": {
+        "tests": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "AdminLimitTests": {
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "StudentDatabaseTests": {
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "NativeLeaseHttpTests": {
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "RequestAttributionTests": {
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "AuditPersistenceTests": {
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "HttpErrorStatusTests": {
+        "tests": 5,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "FlywayMigrationTests": {
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "StudentApiTests": {
+        "tests": 50,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "DemoApplicationTests": {
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "SecurityRequestFilterTests": {
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "AuditExporterTests": {
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    "offline_engine": "8.0.3; 27 loaded, zero failed/skipped; one benign out-of-scope packet, zero alerts",
+    "pcap_sha256": "b12379f7d79afe680df4f6a87dc6c67ed1c000af1ad39c76610a64a3d523bdf4",
+    "rule_matrix_sha256": "0ca0c1c9cb5c563b7baa62f9809a0e3c0b7400595564ed8779b16827e05e76c8",
+    "fixture_restore": {
+      "scope": "isolated quiescent PostgreSQL fixtures",
+      "restore_seconds": 3.692,
+      "post_cutover_fixture_rows_lost": 0,
+      "security_pre_sha256": "2ef436e1dd93285f88735429c8963cda828c8c44233a12a8cd6656d476fbc421",
+      "student_dump_sha256": "680fc4f6e787d153c07960916fe3cbfad4c1d37c693236a3c785647bf3d89908",
+      "candidate_dump_sha256": "d82ed0ed9a26f4b1f93d479042f984045a79e029656b41cf89efc555e29a98ed"
+    },
+    "logs_sha256": {
+      "integration1.log": "4bf8dd9402c0c0bb9012607ce83de4305ba37dc0f8cfb822bdfa21737ea6a089",
+      "integration2.log": "cff9efd425005273bdf81c348b1d4bf81dbd94b536918c50b277030bab92de3b",
+      "final-affected.log": "6a55fd52ea3a89f74b98c9e4aa28a0048646d64577deca6448912c8bfced6c63",
+      "final-release.log": "833bded63dbd4b2bf941f0856bb975ad60876d747a5b17238174645d0c9e1b6e",
+      "final-security-ui.log": "398f04ed6f4e9345d031813f0999f935ddf2d6e479c21ce903d4f97349fd5377",
+      "final-student-ui.log": "e30b4d25b9717d0ac33675c10bddd7d7b740da1dfbdb27eb62ee45cce6ef414f",
+      "final-restore.log": "49dff0f324f3be9bb1aa1edb296dcc1bea77feee93587d60276bba8aaa1df569",
+      "sensor-final.log": "75f0e00ac13ed0b626c6e0eb4ca40b75fa43ce33e5bb97aecf198a4c44f40bd3",
+      "auth-counter.log": "3377418fa31bfa3e192398a12f7d205f0a32b5b8d773b869036860db97b5a264"
+    }
+  },
+  "beta_bundle_local_hash_matches": {
+    "rust_running": "/var/tmp/websentinel-dashboard-fix.cAXIz2pA/cargo/release/pbl4-security-demo",
+    "student_jar": "/var/tmp/websentinel-r47.utO5cpm5/bundle/student.jar",
+    "security_js": "/var/tmp/websentinel-json-details.lpUguMAF/frontend/assets/index-B_em9xGs.js",
+    "student_js": "/var/tmp/websentinel-r54.bpJHTs7n/package/student-ui/assets/index-B5neaMCM.js",
+    "security_css": "/var/tmp/websentinel-json-details.lpUguMAF/frontend/assets/index-PnjpksYw.css",
+    "student_css": "/var/tmp/websentinel-r54.bpJHTs7n/package/student-ui/assets/index-LVjuXyFk.css",
+    "security_html": "/var/tmp/websentinel-json-details.lpUguMAF/frontend/index.html",
+    "student_html": "/var/tmp/websentinel-r54.bpJHTs7n/package/student-ui/index.html",
+    "security_logo": "/var/tmp/websentinel-r58.Obef007w/serving/package/assets/logo-security-BhrcspKL.png"
+  },
+  "production_backup": "BLOCKED",
+  "candidate_promoted": false
+}
