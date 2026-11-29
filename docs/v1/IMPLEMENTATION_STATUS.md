@@ -193,3 +193,49 @@ OPEN_CRITICAL_ISSUES = 1
 OPEN_HIGH_ISSUES = 2
 NEXT_PROMPT = P03_FIX_REQUIRED
 ```
+
+# P03-F1 · Production Backup & Recovery Readiness · 29/11/2026
+
+**P03-01 (CRITICAL) và G13 vẫn BLOCKED.** Đã khởi động Beta từ artifact đúng hash trên hai DB phục hồi cục bộ. Chưa xác nhận có generation mã hóa dùng được sau khi mất root volume. Không sao lưu hay chuyển dữ liệu production trong F1.
+
+### Hiện trạng xác minh
+
+| Phạm vi | Bằng chứng và kết quả |
+|---|---|
+| AWS lúc 09:39 ICT, Singapore | EC2 đang chạy, một volume gp3 40 GiB được mã hóa, DeleteOnTermination bật. `DescribeSnapshots` với owner=self và đúng volume trong vùng trả 0. Hai unit Security/Student active; SHA executable Security khớp manifest Beta. |
+| Guest, metadata dưới các thư mục WebSentinel của `/var/backups` | 24 file dump, gồm 12 Student, 12 Security, tổng 7.112.549 byte. Tất cả cùng device với root. Cặp mới nhất có mtime 23:02 ICT ngày 26/11, cách thời điểm kiểm **58 giờ 37 phút**. Mtime chỉ cho biết tuổi file. Chưa chứng minh cutoff giao dịch hoặc khả năng đọc/restore các dump production. |
+| Storage và quyền | EC2/SSM cho phép kiểm metadata. `ListBuckets`, `ListBackupVaults` và `DescribeFileSystems` đều AccessDenied. Không xác định được số lượng kho qua các API này. Không có đích đã duyệt, principal restore hay khóa giải mã có thể kiểm độc lập trong hồ sơ dự án. Không thử PUT, thay IAM, tạo snapshot hoặc transfer thật để thăm dò. |
+| Ledger, config và journal | SHA-384 theo đúng thứ tự cả 20 SQLx migration cùng trạng thái success khớp manifest. Flyway V1/V2 thành công với checksum lần lượt −1490783736 và 1660702612. Hash NGINX site, sensor YAML và Python correlator khớp baseline. File correlation journal hiện hành 0 byte lúc stat; file rotation, DB hoặc outbox có thể vẫn chứa dữ liệu. Beta chưa dùng checkpoint candidate P02. |
+
+### Hai phương án cần phê duyệt
+
+1. **Ưu tiên kho backup sẵn có do tổ chức quản lý**, độc lập với EC2 và root volume. Chủ kho cần xác nhận địa điểm, quota, mã hóa, khóa khôi phục, immutable generation và đường phục hồi khi EC2 mất. Writer chỉ thêm generation mới; restore role đọc version và giải mã, quản trị retention tách riêng. Chi phí AWS storage tăng thêm có thể bằng 0 nếu quota đã trả đủ. Phí truyền ra, vận hành và lưu trữ vượt quota cần báo giá theo đích. Ưu điểm là có thể dùng quy trình có sẵn; nhược điểm là băng thông và thời gian lấy khóa chưa được đo.
+2. **Prefix trong S3 Standard bucket hiện hữu đã được chủ sở hữu duyệt** cùng vùng, với mã hóa theo chính sách tổ chức, Block Public Access và giới hạn bất biến/xóa theo retention. Writer cần quyền PutObject đúng prefix và quyền mã hóa tương ứng; restore role cần đọc đúng object/version, list theo prefix nếu cần, cùng quyền decrypt. Dùng quyền quản trị retention độc lập. Giá công khai Singapore kiểm ngày 29/11 là **0,025 USD/GB-tháng** ở bậc đầu, **0,005 USD/1.000 PUT** và **0,0004 USD/1.000 GET**. Ví dụ 10 GB-tháng + 1.000 PUT + 100 GET khoảng **0,255 USD/tháng**, trước thuế, KMS, transfer và restore compute. Đây là ví dụ quy mô, chưa phải dự toán cho production. Ưu điểm là version và checksum quản lý theo object; phải xác nhận bucket, key, quyền và chi phí trước khi dùng. [AWS Singapore Price List](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json) · [AWS S3 Pricing](https://aws.amazon.com/s3/pricing/)
+
+**Mục tiêu đề xuất, chờ phê duyệt:** RPO ≤24 giờ, RTO ≤2 giờ. Đề xuất chạy mỗi 12 giờ để có cửa sổ retry, giữ 7 generation ngày và 4 generation tuần; cảnh báo khi tuổi cutoff hoàn chỉnh đạt 18 giờ và báo vi phạm tại 24 giờ. Chỉ tính generation đã xác minh ở đích độc lập. Owner cần duyệt retention phù hợp dữ liệu Student, ngân sách, người trực xử lý và tần suất diễn tập.
+
+### Recovery package và kết quả diễn tập
+
+[Contract recovery package](../../release/v1/recovery-package-v1.json) khóa tham chiếu manifest Beta/candidate, tám nhóm thành phần, metadata bắt buộc cho mỗi generation/member, điều kiện capture nhất quán, publish, verify và restore. Cấu hình effective, phụ thuộc runtime, model/rules, các DB, log cursor, outbox, journal/rotation và key escrow đều thuộc inventory. Trước capture thật phải chốt watermark chung cho DB và writer, kiểm checksum bản mã, xác thực manifest, thử lấy khóa bằng restore role rồi đối soát plaintext ở môi trường phục hồi cô lập. Catalog chứa metadata nhạy cảm thuộc gói được mã hóa. File trong Git là hợp đồng; generation có payload chưa được tạo.
+
+| Bài kiểm tra cục bộ | Kết quả |
+|---|---|
+| PostgreSQL Student & Security | PG18 tạm dùng dữ liệu tổng hợp. Tạo Student qua đúng JAR/Flyway Beta. Kiểm SHA-256 khi đọc lại từng dump trước pg_restore trong transaction. Ledger Student phục hồi khớp cả hai version/checksum/success trên AWS. Ledger Security của bản sao rollback khớp 1–20. Bản archive 1–22 giữ marker chỉ có ở candidate; bản rollback vẫn có ghi tương thích Beta phát sinh sau cutover. 0 dòng fixture được đánh dấu bị mất. |
+| Truy xuất bundle và smoke hai web | 9 file local trong manifest P03 được chép vào thư mục mới và so SHA với baseline trước khi chạy. Rust Beta khởi động với kiểm tra ledger exact, đăng nhập tài khoản tổng hợp và đọc API alerts. JAR Beta khởi động với Student DB đã restore và trả CSRF hợp lệ. Hai index cùng JS/CSS được tải qua loopback và so hash. Student static dùng file server local. Chưa kiểm public TLS/NGINX, systemd và phục hồi toàn hosting sau mất máy. Cache dev có thể bị thu hồi. [DB rehearsal](../../scripts/v1/rehearse_restore.py) · [Beta smoke](../../scripts/v1/beta_recovery_smoke.py) |
+| Checkpoint và output pending | Fixture đóng writer sau commit trước flush, kiểm digest file sau copy sang vị trí mới. Phục hồi đúng **8/8** dòng outbox, một MATCHED, pending còn 0. Regression crash giữa append và rotation cũng đạt. **Hạn chế mới:** khi inode đổi có **4 tham chiếu input cũ** được ghi SOURCE_LOST dù bytes copy trùng. Việc đã phục hồi outbox không chứng minh tiếp tục được các request còn đang ghép. [Journal rehearsal](../../scripts/v1/check_recovered_journal.py) |
+| Thời gian | Lượt cuối đo **8,974 giây** từ bước dump/restore cuối đến hết kiểm tra hai web; **20,520 giây** kể từ khởi tạo lab, gồm cả tạo schema và fixture, chưa gồm dọn container. Journal fixture riêng khoảng 0,003 giây. RPO quan sát chỉ là **0 dòng fixture đã commit bị mất tại cutoff tĩnh**; chưa đo RPO theo thời gian dưới tải ghi liên tục. RPO/RTO production đều UNVERIFIED. |
+
+**Điều kiện đóng:** chủ dự án chọn đích và xác nhận quyền dùng dữ liệu, vùng, quota/chi phí, retention, key custodian, restore role, RPO/RTO và cửa sổ nhất quán. SRE phải khôi phục bằng generation ngoài volume trong điều kiện mất host, đối soát cả hai ledger, toàn bộ bundle, ghi sau cutover, action history và request đang chờ, rồi đo tới khi cả hai web hoạt động. Với candidate cần capture ở mốc đã drain và đối soát pending refs bằng 0, hoặc chứng minh quy trình ánh xạ lại generation/inode qua digest và offset dưới kiểm soát. Giữ nguyên archive và fail closed khi không khớp. Đến thời điểm này chỉ có diễn tập synthetic. Quyết định triển khai là gate riêng của chủ dự án.
+
+```text
+P03_F1_BACKUP_STATUS = LOCAL_DUMPS_VERIFIED; PRODUCTION_RECOVERY_COPY_UNVERIFIED
+P03_F1_OFF_VOLUME_STATUS = BLOCKED_PENDING_APPROVED_DESTINATION
+P03_F1_RESTORE_STATUS = PASS_SYNTHETIC_DB_AND_WEB_SMOKE; PRODUCTION_BLOCKED
+P03_F1_ROLLBACK_STATUS = PASS_SYNTHETIC_BETA_DB; PORTABLE_INFLIGHT_EVIDENCE_PARTIAL
+P03_F1_RPO_RTO_STATUS = TARGETS_PROPOSED; PRODUCTION_UNMEASURED
+P03_01_CRITICAL_STATUS = OPEN_BLOCKED
+G13_STATUS = BLOCKED
+AWS_DEPLOYMENT_READINESS = BLOCKED; BETA_SERVING
+REQUIRED_OWNER_DECISIONS = DESTINATION_DATA_RIGHTS; WRITE_RESTORE_KEY_ROLES; BUDGET_RETENTION; RPO_RTO_CAPTURE_WINDOW
+NEXT_PROMPT = P03_F1_OWNER_DECISION
+```
