@@ -16,7 +16,12 @@ if not __debug__:
 ROOT=Path(__file__).resolve().parents[2]
 cli=argparse.ArgumentParser(description=__doc__)
 cli.add_argument("--beta-smoke",action="store_true",help="Boot pinned local Beta artifacts against the restored fixture databases.")
-smoke=cli.parse_args().beta_smoke
+cli.add_argument("--candidate-binary", type=Path, help="Also check both exact-ledger startup guards with an offline candidate build.")
+args=cli.parse_args()
+smoke=args.beta_smoke
+if args.candidate_binary and not smoke:
+    cli.error("--candidate-binary requires --beta-smoke")
+candidate = args.candidate_binary.resolve(strict=True) if args.candidate_binary else None
 password=secrets.token_hex(24)
 network=["--network=none"] if not smoke else ["-p","127.0.0.1::5432"]
 started=time.monotonic()
@@ -77,7 +82,15 @@ try:
         student_ledger = "SELECT version,checksum,success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"
         assert sql("student_restored",student_ledger)==sql("student",student_ledger)=="1|-1490783736|t\n2|1660702612|t"
         beta.smoke(directory,db_port,password,baseline)
-    print(json.dumps(dict(beta_smoke=smoke,total_seconds=round(time.monotonic()-started,3),scope="isolated quiescent PostgreSQL fixtures",restore_seconds=round(time.monotonic()-start,3),
+        if candidate:
+            beta.security_start(directory, db_port, password, candidate, "candidate_archive")
+            beta.security_start(directory, db_port, password, candidate, "rollback_copy", reject=True)
+            beta.security_start(directory, db_port, password, directory/"security", "candidate_archive", reject=True)
+            assert sql("rollback_copy",ledger)==sql("pre_upgrade",ledger)
+            assert sql("candidate_archive",ledger)==sql("security",ledger)
+            assert sql("candidate_archive","SELECT count(*) FROM model_inputs WHERE request_id='fixture'")=="1"
+
+    print(json.dumps(dict(beta_smoke=smoke,dual_ledger_startup=bool(candidate),total_seconds=round(time.monotonic()-started,3),scope="isolated quiescent PostgreSQL fixtures",restore_seconds=round(time.monotonic()-start,3),
                           post_cutover_fixture_rows_lost=0,security_pre_sha256=pre,student_dump_sha256=sd,candidate_dump_sha256=cd)))
 finally:
     if smoke and "temporary" in globals(): temporary.cleanup()

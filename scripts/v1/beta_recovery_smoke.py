@@ -114,17 +114,27 @@ def smoke(directory, db_port, password, baseline):
         finally:
             http.shutdown()
             thread.join()
+    security_start(directory, db_port, password, directory/"security", "rollback_copy", baseline=baseline)
+
+
+def security_start(directory, db_port, password, binary, database, *, baseline=None, reject=False):
     pw = secrets.token_urlsafe(24)
-    binary = str(directory/"security")
+    binary = str(binary)
     hashed = sp.check_output([binary,"--hash-password"],input=pw,text=True,cwd=directory).strip()
     addr = f"127.0.0.1:{port()}"
     url = "http://"+addr
-    env = dict(DATABASE_URL=f"postgres://postgres:{password}@127.0.0.1:{db_port}/rollback_copy",
+    env = dict(DATABASE_URL=f"postgres://postgres:{password}@127.0.0.1:{db_port}/{database}",
                APP_ADDR=addr, ADMIN_PASSWORD_HASH=hashed, WS_NATIVE_SCHEMA_CHECK_ONLY="1",
                AUTO_BLOCK="false", ENFORCEMENT_MODE="OFF", PBL4_FIREWALL_CMD="/bin/false",
                SURICATA_EVE_PATH=str(directory/"empty-eve"), NGINX_ACCESS_PATH=str(directory/"empty-access"))
-    with server([binary],env,directory,url+"/"):
-        check_ui(url, "security", baseline)
+    if reject:
+        clean = dict(PATH=os.environ["PATH"], HOME=str(directory), LANG="C.UTF-8")
+        result = sp.run([binary], env={**clean, **env}, cwd=directory, capture_output=True, timeout=8)
+        assert result.returncode != 0 and b"Native database migration checksum mismatch" in result.stderr
+        return
+    with server([binary],env,directory,url+"/health"):
+        if baseline:
+            check_ui(url, "security", baseline)
         token=json.loads(fetch(url+"/api/auth/login",{"username":"admin","password":pw}))["token"]
         assert isinstance(json.loads(fetch(url+"/api/alerts",token=token)),list)
 

@@ -239,3 +239,58 @@ AWS_DEPLOYMENT_READINESS = BLOCKED; BETA_SERVING
 REQUIRED_OWNER_DECISIONS = DESTINATION_DATA_RIGHTS; WRITE_RESTORE_KEY_ROLES; BUDGET_RETENTION; RPO_RTO_CAPTURE_WINDOW
 NEXT_PROMPT = P03_F1_OWNER_DECISION
 ```
+
+# P03-F2 · Detection và khả năng tích hợp AWS · 29/11/2026
+
+**Candidate `8d764ea06c9dbf489c9faa7d05783bc4f710bb1c` trên `codex/websentinel-v1`, xuất phát từ `7f82237`.** 24/59 định danh đã có fixture dương kiểm đến API chi tiết trong phạm vi nêu dưới đây. Chỉ một định danh trong số đó đã đi từ NGINX thật đến API trên cùng cohort. G03 còn PARTIAL. AWS tiếp tục phục vụ Beta. [Ma trận F2, 59 dòng](../../release/v1/p03-f2-rule-matrix.json) · [Manifest, hash build, test và readback AWS](../../release/v1/p03-f2-candidate.json)
+
+### Lỗi đã sửa và phạm vi kiểm chứng
+
+| Thành phần | Nguyên nhân và thay đổi | Bằng chứng cục bộ |
+|---|---|---|
+| Student Audit, Client IP | APP-1012 nhóm theo actor. Trước F2, đường INSERT lấy IP của sự kiện cuối, kể cả khi các quan sát thuộc nhiều IP. Candidate lưu IP chủ thể là null. Danh sách, tìm kiếm, Tổng quan, liên kết theo IP và chi tiết bỏ qua IP gán nhầm ở bản ghi cũ. Chi tiết trả `NOT_APPLICABLE / ACTOR_GROUP`. Quan sát riêng của từng request vẫn giữ provenance. | Fixture một actor qua nhiều IP, replay, tới muộn và bản ghi theo cách lưu của Beta. Kiểm trường DB mới, API viewer, lọc, IP tổng hợp và số action. [Detector](../../security-web/src/security_detection.rs) · [Investigation](../../security-web/src/investigation.rs) |
+| API điều tra | Trường `rule_id` từng được tách lại từ tên hoặc event key theo mẫu không nhận mã APP. Detail nay dùng mã chuẩn của DB cho nguồn ứng dụng/NGINX, giữ định dạng SID cũ của Suricata. | Đối chiếu rule ID, evidence có kiểu và số sự kiện tại API cho từng luật Student. [Truy vấn chi tiết](../../security-web/src/alert_detail.sql) · [Oracle API](../../security-web/src/integration_tests.rs) |
+| NGINX | Format R48 đang phục vụ thiếu đầu vào cho SCANNER_UA. Candidate phân loại tại NGINX và chỉ đưa cờ vào journal. Collector nhận cờ từ bản ghi edge, giữ category và severity của detector. Ma trận revision của nhóm edge nay bao gồm producer và parser. | NGINX thật dùng maps và log format candidate, 4 GET lành tính trên loopback. Một phân loại mong đợi, ba đối chứng. Đọc lại 8 dòng cho 4 normalized event, đúng 1 cảnh báo đúng request qua API, 0 action và không có chuỗi UA trong journal. Các biến phục vụ signed-leg được thay bằng giá trị của fixture direct. [Producer fixture](../../scripts/v1/check_edge_capture.py) · [Cohort đã ghi](../../release/v1/fixtures/benign-edge.jsonl) |
+
+### Detection Validation
+
+| Phạm vi | Đã xác minh ở candidate | Giới hạn |
+|---|---|---|
+| Suricata · 27 SID | Engine 8.0.3 nạp đúng ruleset, 27 loaded, 0 failed, 0 skipped. PCAP tổng hợp offline có một GET và response HTTP 200. EVE ghi 1 HTTP transaction và 1 flow cùng flow ID, 0 alert. Đối chứng này bổ sung cho ARP của P03. | Một giao dịch bình thường chưa kiểm các điều kiện dương hoặc cận âm của từng SID. 26 luật yêu cầu HTTP và 1 luật quan sát packet/flow. Sự hiện diện của ingress và leg HTTP trên Beta chỉ xác nhận vị trí capture. Phân bố cảnh báo còn phụ thuộc lưu lượng ở từng vị trí và retention. [Replay và oracle](../../scripts/v1/check_benign_capture.py) |
+| NGINX · 13 | 1 từ producer cục bộ tới API. 4 từ cờ đầu vào đã tin cậy tới API. 8 còn lại có kiểm tra parser, predicate hoặc counter/DB theo ma trận. | Chưa có cùng cohort qua toàn bộ gateway production và API cho 12 mã còn lại. Bằng chứng local của producer dùng binary NGINX 1.28.3 cùng phiên bản với AWS nhưng SHA executable khác. |
+| Student Audit · 19 | 10 mã dùng lại audit fixture hiện có và kiểm thêm API. 9 mã quyết định bảo mật đã qua file canonical → collector → PostgreSQL → API. Cohort của nhóm 9 có 50 quan sát hợp lệ, gồm 9 control cùng HTTP status nhưng thiếu quyết định của server. Replay cùng bytes không tăng số normalized row. | Các mẫu canonical là fixture. Cần thu cùng cohort từ Java exporter để nghiệm thu đường nghiệp vụ thực tế cho từng nhóm. [Fixture ứng dụng](../../security-web/src/foundation_tests.rs) · [Fixture quyết định](../../security-web/src/security_detection.rs) |
+| AWS Beta · observed | Lúc 10:13 ICT, 7/59 mã khác nhau có bản ghi trong toàn bộ lịch sử còn lưu, gồm 1 Suricata, 4 NGINX và 2 Student. Invocation đang chạy báo 27 luật nạp thành công. | Số ID xuất hiện không đo recall, FPR hoặc số luật hoạt động trên candidate. AWS chưa chạy candidate. |
+
+### AWS Integration và rollback
+
+| Đối chiếu chỉ đọc | Kết quả và tác động |
+|---|---|
+| Ingress và service | Trong vùng Singapore, bộ lọc tên dự án trả một EC2 đang chạy. NGINX, sensor, correlator, scorer, Student, Security và timer rotation đều active. Bảy SHA đối chiếu khớp baseline, gồm site NGINX, cấu hình/ruleset sensor, gateway, correlator, Security binary và ONNX. Site include đúng maps có hash của Beta. Chỉ có một vị trí cần thêm cờ vào log format. Đã tính hash delta site và kiểm phép đảo trong bộ nhớ. |
+| Rotation, quyền và tài nguyên | Có active log cùng ba segment ở edge và hook USR1 trong config. User correlator có quyền đọc bốn input và quyền ghi thư mục proof theo kiểm tra quyền đường dẫn. Unit giới hạn ghi tại proof, RAM 96 MiB, CPU 10%, file 64 MiB. Beta chưa có module checkpoint P02. Fixture correlator dưới giới hạn address space 96 MiB và file 64 MiB dùng peak RSS 29.212 KiB. Chưa đo sustained load hoặc peak backlog trong cgroup AWS. |
+| DB, AI và binary | Security PG 18.6 có đúng toàn bộ version/checksum thành công 1–20. Candidate cần ledger 1–22. Ba đối tượng `model_receipts`, `pipeline_journal` và `foundation_records_v2` chưa có trên Beta. Funnel và RBAC đã kiểm cục bộ. R37, ONNX, threshold và Advisory giữ nguyên. Binary release build từ Git archive sạch có SHA-256 `682c8f18a20b3ee6bbea97d729871a4f4c2a3d2bee42c7d832021dd1f81b9dbe`. Hai phía cùng x86-64, binary cần symbol GLIBC tối đa 2.39, guest có glibc 2.43. Khả năng khởi động cả stack trên AWS vẫn UNVERIFIED. |
+| Lab AWS | Có namespace dành cho peer Firewall và dấu vết transient unit R53. Không tìm thấy instance Phase 1 qua bộ lọc tên dự án hoặc unit lab Phase 1 đang chạy. Phạm vi cấp phép cho candidate, DB và journal riêng chưa được xác nhận. Không dùng namespace Firewall để chạy thử. [Vai trò namespace](../../security-web/deploy/aws-r48/scoped_actuator.py) |
+
+**Trình tự đưa candidate lên AWS sớm.**
+
+1. Khi có lab đã duyệt trên hạ tầng hiện hữu, stage đúng manifest vào thư mục riêng. Dùng DB tổng hợp 1–22, socket/log/key/checkpoint riêng, loopback cô lập, giới hạn tài nguyên và actuator OFF. Kiểm hash, effective permissions và cấu hình NGINX của lab. Chạy một cohort lành tính, đối soát producer/DB/API, rotation/restart, identity và funnel theo model. Dừng nếu sai SHA, số liệu không khớp hoặc chạm serving path.
+2. Trước cutover Beta, đóng G13 theo P03-F1, xác nhận generation đã phục hồi độc lập, có bundle Beta và xác lập watermark chung. Trong cửa sổ được duyệt, quiesce writer, drain outbox và pending proof còn hiệu lực, xác nhận cursor theo từng input. Giữ DB cũ và bản archive dữ liệu sau cutover. Dùng DB candidate đã kiểm ledger, bundle versioned, cấu hình service tối thiểu và delta site đã đối chiếu. Không chạy lại bộ cài R48 khởi tạo journal. Thực hiện cutover sau khi chủ dự án duyệt.
+3. Nếu smoke hoặc đối soát thất bại, dừng nhận ghi trong cửa sổ được duyệt, giữ archive 1–22 và journal mới. Đối soát ghi phát sinh vào **bản sao rollback** có ledger chính xác 1–20, phục hồi checkpoint tại watermark đã xác nhận, kiểm Beta/Student trên bản sao rồi mới chuyển route. Nếu chưa chứng minh bảo toàn ghi hoặc pending input, giữ gate BLOCKED. Thay binary đơn lẻ không đáp ứng điều kiện phục hồi.
+
+### Regression, issue register và handoff
+
+- **Local Verified.** Archive của candidate đạt 33/33 test Rust được chọn trên PostgreSQL tạm, gồm privacy, API, attribution, các detector, funnel và RBAC. 12/12 test Python correlator đạt. Cohort 171 request có 165 MATCHED, 3 MISSING, 1 AMBIGUOUS, 1 ERROR, 1 LATE, 0 chưa giải thích. Manifest ghi tên test và hash artifact. Frontend và Student dùng lại artifact đã đối chiếu hash và source subtree P03.
+- **Rollback Verified trong fixture.** Đã chạy chính binary release F2 với ledger 1–22 và Beta với bản rollback 1–20. Cả hai trả API alerts sau đăng nhập. Mỗi binary chủ động từ chối ledger của phiên bản kia. Hai ledger giữ nguyên sau kiểm tra. Hai DB restore được, Student trả CSRF hợp lệ, ghi tương thích Beta sau cutover và marker riêng candidate còn đủ. Từ đầu lab đến hết kiểm tra mất 22,784 s, trong đó đoạn restore và smoke cuối mất 11,490 s. RPO/RTO production chưa đo. [Diễn tập](../../scripts/v1/rehearse_restore.py)
+- **P03-01 · CRITICAL / OPEN.** Còn thiếu đích backup độc lập đã duyệt và generation phục hồi thật. Fixture đổi inode cứu được 8/8 dòng outbox nhưng vẫn ghi 4 tham chiếu input SOURCE_LOST. Điều kiện đóng giữ theo F1. G13 và cutover production BLOCKED.
+- **P03-02 · HIGH / PARTIAL.** Còn thiếu corpus dương/cận âm theo revision và observation point, cùng một số đường producer → API. Đóng từng hàng khi có positive đúng mã, near-negative, kiểm dedup và liên kết trong cùng cohort. G03 PARTIAL.
+- **P03-03 · HIGH / BLOCKED.** Batch AWS có provenance và nhãn độc lập vẫn chờ chủ dữ liệu. P03-04 về headroom và P03-05 về raw evidence lịch sử tiếp tục mở. G02/G04/G05/G08 có thêm bằng chứng cục bộ. G06 chưa nghiệm thu chất lượng AWS.
+- **F2-01 · CLOSED LOCAL** cho attribution và metadata detail. **F2-02 · CLOSED LOCAL** cho classification bị thiếu ở journal. Cả hai chờ xác minh runtime candidate. **F2-03 · BLOCKED AWS VALIDATION** cho lab được cấp phép. Chủ dự án/SRE xác nhận đường stage, DB riêng, quyền chạy và trần tài nguyên. Đóng sau smoke trên AWS bằng đúng manifest. Bước kế tiếp chỉ gồm nghiệm thu cô lập và các ô Detection còn thiếu.
+
+```text
+DETECTION_STATUS = PARTIAL_59_ACCOUNTED_24_POSITIVE_TO_DETAIL_API
+PHASE_1_LOCAL_STATUS = VERIFIED_SCOPED_FIXTURES_AND_BINARY_ROLLBACK
+AWS_COMPATIBILITY_STATUS = PARTIAL_BETA_READBACK_VERIFIED
+AWS_DEPLOYMENT_READINESS = BLOCKED_G13_AND_OWNER_APPROVAL
+AWS_VALIDATION_STATUS = BETA_VERIFIED_CANDIDATE_UNVERIFIED
+OPEN_ISSUES = P03-01,P03-02,P03-03,P03-04,P03-05,F2-03
+NEXT_PROMPT = P03_AWS_ISOLATED_ACCEPTANCE_AND_DETECTION_GAPS
+```
