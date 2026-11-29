@@ -18,6 +18,7 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let a = &detail["alert"];
     let n = normalized.unwrap_or(&Value::Null);
     let sensor = a["source"] == "SURICATA";
+    let actor_group = a["source"] == "STUDENT_AUDIT" && a["rule_code"] == "APP-1012";
     let origin = &n["suricata_origin"];
     let context = detail["link"]["basis"] == "FLOW_CONTEXT";
     let mut exact = detail["suricata_http"]
@@ -47,12 +48,14 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     } else {
         native.or(bound)
     };
-    let observed = if sensor {
+    let observed = if sensor || actor_group {
         None
     } else {
         observed_client(&a["src_ip"])
     };
-    let (status, basis) = if conflict {
+    let (status, basis) = if actor_group {
+        ("NOT_APPLICABLE", "ACTOR_GROUP")
+    } else if conflict {
         ("CONFLICT", "DISAGREEING_CLIENT_EVIDENCE")
     } else if context {
         ("NOT_APPLICABLE", "FLOW_CONTEXT")

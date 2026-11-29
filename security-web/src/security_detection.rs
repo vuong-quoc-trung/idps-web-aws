@@ -128,7 +128,7 @@ pub async fn observe(
                 .await?;
         } else {
             sqlx::query("WITH alert AS (INSERT INTO security_alerts(occurred_at,source,event_type,src_ip,proto,rule_name,signature,category,severity,action,evidence,event_key) VALUES($1,'STUDENT_AUDIT','alert',$2::inet,'HTTP',$3,$4,'Application Security Decision',$5,'ALERT',$6,$7) ON CONFLICT(event_key) DO NOTHING RETURNING id) INSERT INTO detector_alert_links(alert_id,request_id,source_instance,link_basis) SELECT id,$8,$9,'REQUEST_ID' FROM alert WHERE $8::text IS NOT NULL")
-                .bind(watermark).bind(event.client_ip.map(|ip|ip.to_string())).bind(format!("{}: {}",rule.code,rule.name)).bind(rule.code).bind(severity).bind(evidence.to_string()).bind(format!("{key}:{}",rule.code)).bind(trigger).bind(&event.source_instance).execute(&mut **tx).await?;
+                .bind(watermark).bind(if actor_group { None } else { event.client_ip.map(|ip|ip.to_string()) }).bind(format!("{}: {}",rule.code,rule.name)).bind(rule.code).bind(severity).bind(evidence.to_string()).bind(format!("{key}:{}",rule.code)).bind(trigger).bind(&event.source_instance).execute(&mut **tx).await?;
         }
     }
     Ok(())
@@ -137,6 +137,17 @@ pub async fn observe(
 #[cfg(test)]
 mod tests {
     use super::*;
+    const SIGNAL_CASES: [(&str, &str, usize, u16); 9] = [
+        ("APP-1011", "LOGIN_FAILED", 8, 401),
+        ("APP-1012", "OBJECT_ACCESS_DENIED", 5, 404),
+        ("APP-1013", "MASS_ASSIGNMENT", 1, 400),
+        ("APP-1014", "PRIVILEGE_DENIED", 1, 403),
+        ("APP-1015", "SESSION_REVOKED", 10, 401),
+        ("APP-1016", "WORKFLOW_DENIED", 1, 403),
+        ("APP-1017", "RATE_LIMITED", 5, 429),
+        ("APP-1018", "CSRF_INVALID", 5, 403),
+        ("APP-1019", "RECOVERY_TOKEN_INVALID", 5, 400),
+    ];
     fn event(reason: &str, n: usize, status: u16) -> CanonicalEvent {
         let mut e = CanonicalEvent::new("STUDENT_AUDIT", Utc::now());
         e.client_ip = Some("192.0.2.10".parse().unwrap());
@@ -151,18 +162,61 @@ mod tests {
         e
     }
     #[sqlx::test(migrations = "./migrations")]
+    async fn f2_server_signals_from_audit_file_to_api(pool: PgPool) {
+        use std::fmt::Write;
+        let logs = integration_tests::TempLog::new();
+        let path = logs.file();
+        let mut st = integration_tests::state(pool.clone());
+        Arc::make_mut(&mut st.ingestion).collect_all = true;
+        let mut lines = String::new();
+        let mut expected_events: i64 = 0;
+        for (group, (code, reason, threshold, status)) in SIGNAL_CASES.iter().enumerate() {
+            // The control has the same HTTP outcome, without a server decision.
+            for n in 0..=*threshold {
+                let mut row = event(reason, n, *status);
+                row.source_instance = format!("fixture-{code}");
+                row.event_id = format!("{code}-{n}");
+                row.request_id = Some(format!("{group:016x}{n:016x}"));
+                row.client_ip = Some(if *code == "APP-1012" {
+                    format!("192.0.2.{}", n + 1).parse().unwrap()
+                } else {
+                    "192.0.2.20".parse().unwrap()
+                });
+                row.http_method = Some("GET".into());
+                row.uri_path = Some("/catalog".into());
+                row.redacted = true;
+                if n == 0 {
+                    row.security = None;
+                }
+                writeln!(lines, "{}", serde_json::to_string(&row).unwrap()).unwrap();
+                expected_events += 1;
+            }
+        }
+        std::fs::write(&path, lines.repeat(2)).unwrap();
+        ingest::scan(&st, "STUDENT_AUDIT", path.to_str().unwrap())
+            .await
+            .unwrap();
+        let population: i64 = sqlx::query_scalar("SELECT count(*) FROM normalized_events")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(population, expected_events);
+        for (code, _, threshold, _) in SIGNAL_CASES {
+            let counts: Vec<i64> = sqlx::query_scalar(
+                "SELECT (evidence::jsonb->>'event_count')::bigint FROM security_alerts WHERE rule_code=$1"
+            ).bind(code).fetch_all(&pool).await.unwrap();
+            assert_eq!(counts, [threshold as i64], "{code}");
+        }
+        integration_tests::check_audit_details(&pool, &SIGNAL_CASES.map(|case| case.0)).await;
+        let actions: i64 = sqlx::query_scalar("SELECT count(*) FROM firewall_actions")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(actions, 0);
+    }
+    #[sqlx::test(migrations = "./migrations")]
     async fn thresholds_distinct_subjects_replay_and_out_of_order(pool: PgPool) {
-        for (code, reason, threshold, status) in [
-            ("APP-1011", "LOGIN_FAILED", 8, 401),
-            ("APP-1012", "OBJECT_ACCESS_DENIED", 5, 404),
-            ("APP-1013", "MASS_ASSIGNMENT", 1, 400),
-            ("APP-1014", "PRIVILEGE_DENIED", 1, 403),
-            ("APP-1015", "SESSION_REVOKED", 10, 401),
-            ("APP-1016", "WORKFLOW_DENIED", 1, 403),
-            ("APP-1017", "RATE_LIMITED", 5, 429),
-            ("APP-1018", "CSRF_INVALID", 5, 403),
-            ("APP-1019", "RECOVERY_TOKEN_INVALID", 5, 400),
-        ] {
+        for (code, reason, threshold, status) in SIGNAL_CASES {
             let mut tx = pool.begin().await.unwrap();
             for n in 0..threshold {
                 let mut e = event(reason, n, status);
@@ -188,6 +242,27 @@ mod tests {
             }
             tx.commit().await.unwrap();
         }
+        let stored_ip: Option<String> = sqlx::query_scalar(
+            "SELECT host(src_ip) FROM security_alerts WHERE signature='APP-1012'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert!(stored_ip.is_none());
+        // A Beta row retained the last participant's IP. Reading it must still
+        // describe an actor-scoped episode, without rewriting the stored evidence.
+        sqlx::query("UPDATE security_alerts SET src_ip='192.0.2.5' WHERE signature='APP-1012'")
+            .execute(&pool)
+            .await
+            .unwrap();
+        integration_tests::check_audit_details(
+            &pool,
+            &[
+                "APP-1011", "APP-1012", "APP-1013", "APP-1014", "APP-1015", "APP-1016", "APP-1017",
+                "APP-1018", "APP-1019",
+            ],
+        )
+        .await;
         let actions: Vec<String> =
             sqlx::query_scalar("SELECT DISTINCT action FROM security_alerts")
                 .fetch_all(&pool)

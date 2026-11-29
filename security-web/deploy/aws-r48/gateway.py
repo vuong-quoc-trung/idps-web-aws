@@ -122,7 +122,7 @@ log_format r48_access escape=json '{{"timestamp":"$time_iso8601","request_id":"$
     '"route_group":"$r51_route_group","observation_leg":"$r51_leg",'
     '"latency_seconds":$request_time,"request_bytes":$request_length,"response_bytes":$body_bytes_sent,'
     '"rule_signals":{{"SQLI":$pbl4_host_sqli,"XSS":$pbl4_host_xss,'
-    '"PATH_TRAVERSAL":$pbl4_host_traversal,"COMMAND_INJECTION":$pbl4_host_command}}}}';
+    '"PATH_TRAVERSAL":$pbl4_host_traversal,"COMMAND_INJECTION":$pbl4_host_command,"SCANNER_UA":$pbl4_host_scanner_ua}}}}';
 
 server {{
     listen {EGRESS}:{PORT};

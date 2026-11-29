@@ -1,5 +1,5 @@
 SELECT jsonb_build_object(
- 'alert', to_jsonb(a) || jsonb_build_object('src_ip',host(a.src_ip),'dest_ip',host(a.dest_ip),'client_ip',host(a.client_ip),'network_src_ip',host(a.network_src_ip)),
+ 'alert', to_jsonb(a) || jsonb_build_object('src_ip',CASE WHEN a.rule_code IS DISTINCT FROM 'APP-1012' THEN host(a.src_ip) END,'dest_ip',host(a.dest_ip),'client_ip',host(a.client_ip),'network_src_ip',host(a.network_src_ip)),
  'link', (SELECT jsonb_build_object('basis',link_basis,'request_id',request_id,'flow_id',flow_id,'tx_id',tx_id)
           FROM detector_alert_links WHERE alert_id=a.id),
  'linked_normalized', (SELECT CASE WHEN count(*)=1 THEN jsonb_agg(n.canonical)->0 END
@@ -7,7 +7,7 @@ SELECT jsonb_build_object(
       ON n.request_id=l.request_id AND n.source=a.source AND n.source_instance=l.source_instance
     WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID'),
  'rule_id', COALESCE(substring(a.rule_name FROM 'SID ([1-9][0-9]*):'),
-   CASE WHEN a.event_key ~ '^[a-f0-9]{64}:[A-Z_]+$' AND a.source <> 'SURICATA' THEN split_part(a.event_key,':',2) END),
+   CASE WHEN a.source <> 'SURICATA' THEN a.rule_code END),
  'lua_shadow', (SELECT to_jsonb(s)-'alert_id' FROM suricata_lua_alert_status s WHERE s.alert_id=a.id),
  'suricata_http', COALESCE((
    SELECT jsonb_agg(to_jsonb(h) ORDER BY h.tx_id)
@@ -62,7 +62,8 @@ SELECT jsonb_build_object(
  ) h), '[]'::jsonb),
  'related', COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM (
    SELECT id,occurred_at,rule_name,severity,source FROM security_alerts
-   WHERE src_ip = a.src_ip AND id <> a.id AND (NOT $2::boolean OR source <> 'AI_SHADOW') ORDER BY occurred_at DESC,id DESC LIMIT 10
+   WHERE a.rule_code IS DISTINCT FROM 'APP-1012' AND rule_code IS DISTINCT FROM 'APP-1012'
+     AND src_ip = a.src_ip AND id <> a.id AND (NOT $2::boolean OR source <> 'AI_SHADOW') ORDER BY occurred_at DESC,id DESC LIMIT 10
  ) r), '[]'::jsonb),
  'firewall', COALESCE((SELECT jsonb_agg(to_jsonb(f)) FROM (
    SELECT id,host(ip) AS ip,action,status,actor,source,reason,details,created_at,completed_at

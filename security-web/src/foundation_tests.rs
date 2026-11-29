@@ -464,6 +464,7 @@ async fn app_auth_threshold_dedup_escalation_and_no_auto(pool: PgPool) {
     assert_eq!(evidence["event_count"], 25);
     assert_eq!(evidence["recommended_action"], "BLOCK");
     assert_eq!(count(&s.pool, "firewall_actions").await, 0);
+    integration_tests::check_audit_details(&s.pool, &["APP-1001"]).await;
 }
 #[sqlx::test(migrations = "./migrations")]
 async fn app_burst_loopback_null_ipv6_and_sources(pool: PgPool) {
@@ -518,6 +519,7 @@ async fn app_burst_loopback_null_ipv6_and_sources(pool: PgPool) {
     );
     assert_eq!(app_alerts(&s.pool, "APP-1004").await.len(), 1);
     assert_eq!(count(&s.pool, "firewall_actions").await, 0);
+    integration_tests::check_audit_details(&s.pool, &["APP-1004"]).await;
 }
 #[sqlx::test(migrations = "./migrations")]
 async fn app_authorization_probing_failures_and_redacted_paths(pool: PgPool) {
@@ -580,6 +582,7 @@ async fn app_authorization_probing_failures_and_redacted_paths(pool: PgPool) {
         .await;
     }
     assert_eq!(app_alerts(&s.pool, "APP-1003").await.len(), 1);
+    integration_tests::check_audit_details(&s.pool, &["APP-1002", "APP-1003", "APP-1005"]).await;
 }
 #[sqlx::test(migrations = "./migrations")]
 async fn app_windows_late_events_and_restart(pool: PgPool) {
@@ -821,6 +824,11 @@ async fn app_new_behavior_rules_thresholds_and_sources(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(actions, 0);
+    integration_tests::check_audit_details(
+        &s.pool,
+        &["APP-1006", "APP-1007", "APP-1008", "APP-1009", "APP-1010"],
+    )
+    .await;
 }
 
 // Requires an isolated SQLx test database, never the deployment DATABASE_URL.

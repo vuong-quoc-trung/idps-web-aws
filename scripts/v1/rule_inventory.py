@@ -32,7 +32,7 @@ def registry():
     assert len(set(edge+proxy))==13 and len(set(app))==19
     groups = {
         "network": ["suricata/pbl4.rules"],
-        "edge": ["src/detection.rs","src/ingest.rs"],
+        "edge": ["src/detection.rs","src/ingest.rs","src/events.rs","nginx/pbl4-access.conf","deploy/aws-r48/gateway.py"],
         "proxy": ["src/nginx_detection.rs"],
         "application": ["src/application_detection.rs","src/security_detection.rs"],
     }
@@ -54,7 +54,7 @@ def registry():
     for entry in records:
         entry["requires"] = requirements[entry["scope"]]
         if entry["code"]=="SCANNER_UA":
-            entry["requires"]="permitted user-agent observation"
+            entry["requires"]="permitted user-agent observation or trusted edge classification"
         elif entry["code"]=="AUTH_BRUTE_FORCE":
             entry["requires"]="authentication outcome and request identity"
         elif entry["source"]=="STUDENT_AUDIT" and entry["code"] >= "APP-1011":

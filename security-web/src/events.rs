@@ -933,11 +933,27 @@ pub fn parse_with_origin(
     }
     if let Some(signals) = signals {
         // These are derived by the trusted Nginx log_format/maps, never HTTP headers.
-        for (id, name, severity) in [
-            ("SQLI", "SQL Injection", 1),
-            ("XSS", "Cross-Site Scripting", 2),
-            ("PATH_TRAVERSAL", "Path Traversal / LFI", 2),
-            ("COMMAND_INJECTION", "Command Injection", 1),
+        for (id, name, severity, category) in [
+            ("SQLI", "SQL Injection", 1, "Web Application Attack"),
+            ("XSS", "Cross-Site Scripting", 2, "Web Application Attack"),
+            (
+                "PATH_TRAVERSAL",
+                "Path Traversal / LFI",
+                2,
+                "Web Application Attack",
+            ),
+            (
+                "COMMAND_INJECTION",
+                "Command Injection",
+                1,
+                "Web Application Attack",
+            ),
+            (
+                "SCANNER_UA",
+                "Automated Scanner User-Agent",
+                3,
+                "Reconnaissance",
+            ),
         ] {
             if (signals[id].as_bool() == Some(true) || signals[id].as_u64() == Some(1))
                 && !detections.iter().any(|d| d.rule_id == id)
@@ -945,7 +961,7 @@ pub fn parse_with_origin(
                 detections.push(Detection {
                     rule_id: id,
                     name,
-                    category: "Web Application Attack",
+                    category,
                     severity,
                 });
             }

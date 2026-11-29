@@ -6,7 +6,10 @@
     ],
     "edge": [
       "src/detection.rs",
-      "src/ingest.rs"
+      "src/ingest.rs",
+      "src/events.rs",
+      "nginx/pbl4-access.conf",
+      "deploy/aws-r48/gateway.py"
     ],
     "proxy": [
       "src/nginx_detection.rs"
@@ -236,7 +239,7 @@
     {
       "source": "NGINX",
       "code": "SQLI",
-      "revision": "227cd64548bd07a979c50cb046381b427758e23056c00f2e92f4e3d2e70a6f7b",
+      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -244,7 +247,7 @@
     {
       "source": "NGINX",
       "code": "XSS",
-      "revision": "227cd64548bd07a979c50cb046381b427758e23056c00f2e92f4e3d2e70a6f7b",
+      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -252,7 +255,7 @@
     {
       "source": "NGINX",
       "code": "PATH_TRAVERSAL",
-      "revision": "227cd64548bd07a979c50cb046381b427758e23056c00f2e92f4e3d2e70a6f7b",
+      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -260,7 +263,7 @@
     {
       "source": "NGINX",
       "code": "COMMAND_INJECTION",
-      "revision": "227cd64548bd07a979c50cb046381b427758e23056c00f2e92f4e3d2e70a6f7b",
+      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -268,15 +271,15 @@
     {
       "source": "NGINX",
       "code": "SCANNER_UA",
-      "revision": "227cd64548bd07a979c50cb046381b427758e23056c00f2e92f4e3d2e70a6f7b",
+      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
-      "requires": "permitted user-agent observation"
+      "requires": "permitted user-agent observation or trusted edge classification"
     },
     {
       "source": "NGINX",
       "code": "AUTH_BRUTE_FORCE",
-      "revision": "227cd64548bd07a979c50cb046381b427758e23056c00f2e92f4e3d2e70a6f7b",
+      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "authentication outcome and request identity"
@@ -340,7 +343,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1001",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -348,7 +351,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1002",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -356,7 +359,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1003",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -364,7 +367,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1004",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -372,7 +375,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1005",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -380,7 +383,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1006",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -388,7 +391,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1007",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -396,7 +399,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1008",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -404,7 +407,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1009",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -412,7 +415,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1010",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "application audit identity and business outcome"
@@ -420,7 +423,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1011",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -428,7 +431,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1012",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -436,7 +439,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1013",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -444,7 +447,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1014",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -452,7 +455,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1015",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -460,7 +463,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1016",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -468,7 +471,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1017",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -476,7 +479,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1018",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"
@@ -484,7 +487,7 @@
     {
       "source": "STUDENT_AUDIT",
       "code": "APP-1019",
-      "revision": "dd18eccb4134ed241db37495121689a24a769a4a31e5c0058e3ae4b393206b35",
+      "revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8",
       "implementation": "application",
       "scope": "APPLICATION_AUDIT",
       "requires": "server-issued security reason and identity where applicable"

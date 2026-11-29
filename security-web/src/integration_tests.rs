@@ -591,14 +591,14 @@ async fn authentication_roles_and_audit(pool: PgPool) {
         StatusCode::UNAUTHORIZED
     );
 }
-struct TempLog(PathBuf);
+pub(crate) struct TempLog(PathBuf);
 impl TempLog {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let path = std::env::temp_dir().join(format!("pbl4-ingest-{}", rand::random::<u64>()));
         std::fs::create_dir(&path).unwrap();
         Self(path)
     }
-    fn file(&self) -> PathBuf {
+    pub(crate) fn file(&self) -> PathBuf {
         self.0.join("eve.json")
     }
 }
@@ -1967,4 +1967,118 @@ async fn p03_edge_metadata_to_alert_api(pool: PgPool) {
         assert_eq!(d["investigation"]["normalized"]["uri_path"], "/catalog");
         assert!(d["investigation"]["network"]["verified_client_ip"].is_null());
     }
+}
+
+/// Check the viewer-facing contract against the same rows emitted by the detector fixtures.
+pub(crate) async fn check_audit_details(pool: &PgPool, codes: &[&str]) {
+    use serde_json::Value;
+    let app = router(state(pool.clone()));
+    let token = login(app.clone(), "viewer").await;
+    for &code in codes {
+        let id: i64 = sqlx::query_scalar(
+            "SELECT id FROM security_alerts WHERE source='STUDENT_AUDIT' AND rule_code=$1 ORDER BY id LIMIT 1"
+        ).bind(code).fetch_one(pool).await.unwrap();
+        let (status, detail) = request(
+            app.clone(),
+            "GET",
+            &format!("/api/alerts/{id}"),
+            Some(&token),
+            Value::Null,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(detail["rule_id"], code);
+        let view = &detail["investigation"];
+        assert_eq!(view["rule_code"], code);
+        assert_eq!(view["detection"]["rule_code"], code);
+        assert!(view["detection"]["event_count"].as_u64().unwrap() > 0);
+        assert!(view["network"]["verified_client_ip"].is_null());
+        if code == "APP-1012" {
+            assert!(detail["alert"]["src_ip"].is_null());
+            assert_eq!(view["network"]["status"], "NOT_APPLICABLE");
+            assert!(view["network"]["client_ip"].is_null());
+            assert_eq!(detail["related"].as_array().unwrap().len(), 0);
+            let (status, result) = request(
+                app.clone(),
+                "GET",
+                "/api/alerts/search?search=APP-1012",
+                Some(&token),
+                Value::Null,
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(result["total"], 1);
+            assert!(result["items"][0]["src_ip"].is_null());
+            let overview: Value = sqlx::query_scalar(include_str!("overview.sql"))
+                .bind(3600_i64)
+                .bind(12_i64)
+                .bind(None::<i64>)
+                .bind(false)
+                .fetch_one(pool)
+                .await
+                .unwrap();
+            assert!(
+                overview["source_ips"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|r| r["ip"] != "192.0.2.5")
+            );
+        }
+    }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn f2_nginx_classification_from_producer_journal(pool: PgPool) {
+    use serde_json::Value;
+    let temp = TempLog::new();
+    let cohort = include_str!("../../release/v1/fixtures/benign-edge.jsonl");
+    let rows: Vec<Value> = cohort
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 4);
+    assert!(rows.iter().all(|r| r.get("user_agent").is_none()));
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    std::fs::write(temp.file(), cohort.repeat(2)).unwrap();
+    ingest::scan(&st, "NGINX", temp.file().to_str().unwrap())
+        .await
+        .unwrap();
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM normalized_events")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 4);
+    let app = router(st);
+    let viewer = login(app.clone(), "viewer").await;
+    let (status, alerts) = request(
+        app.clone(),
+        "GET",
+        "/api/alerts",
+        Some(&viewer),
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let alerts = alerts.as_array().unwrap();
+    assert_eq!(alerts.len(), 1);
+    let path = format!("/api/alerts/{}", alerts[0]["id"]);
+    let (status, detail) = request(app, "GET", &path, Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    let investigation = &detail["investigation"];
+    assert_eq!(investigation["rule_code"], "SCANNER_UA");
+    assert_eq!(detail["alert"]["category"], "Reconnaissance");
+    assert_eq!(detail["alert"]["severity"], 3);
+    assert_eq!(
+        investigation["identity"]["request_id"],
+        rows[1]["request_id"]
+    );
+    assert!(investigation["normalized"]["user_agent"].is_null());
+    assert!(investigation["network"]["client_ip"].is_null());
+    let actions: i64 = sqlx::query_scalar("SELECT count(*) FROM firewall_actions")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(actions, 0);
 }
