@@ -326,3 +326,50 @@ Backend build sạch F2 `8d764ea` có SHA-256 `682c8f18a20b3ee6bbea97d729871a4f4
 | AI và Hybrid | DB, API funnel và marker độc lập cùng ghi 8 eligible, 8 input, 8 scored, 8 persisted và 8 dưới ngưỡng. 8 quyết định Hybrid có reason, gồm 7 LOG_ONLY và 1 ALERT. 0 action Firewall trong cửa sổ. R37 Advisory, chưa có đo recall/FPR. |
 | Website | Hai tài khoản admin đăng nhập, kiểm session, đăng xuất. API từ chối phiên sau logout và truy cập Security ẩn danh với 401. Student đọc hai trang catalog, Firefox mở danh sách sinh viên. Security mở đủ 8 mục điều hướng, tìm theo rule, phân trang và đọc detail. Tại cửa sổ 24h đã cố định từ API, PostgreSQL/API/DOM đều có 32 alert. ID trang đầu không trùng, đúng thứ tự API. Một detail Suricata đối chiếu DB/DOM cùng SID, thời gian, nguồn và basis. 50 dòng AI trên màn hình đúng thứ tự, thời gian địa phương, score, threshold và Hybrid theo API. Chưa cấp tài khoản STAFF/STUDENT/viewer để kiểm toàn bộ ma trận RBAC production. |
 | Tài nguyên | Mẫu thụ động 10,805 s, PID ổn định. Security RSS cuối 37.544 KiB, CPU 0,498 CPU-s. Correlator 25.396 KiB, CPU 0,067 CPU-s. Đĩa trống 30.390 MiB, SQLite checkpoint 102.400 byte, journal hiện hành 182 byte, outbox rỗng tại thời điểm đo. Latency edge của 8 request từ 14 đến 629 ms. P03-04 còn mở. |
+
+Kiểm SSE trên client thật ghi nhận 2 kết nối, 2 frame resync và 1 alert mới đúng ID trong DB. Sau ngắt và kết nối lại, danh sách DOM có đúng một hàng cho ID này, không có ID trùng trên trang. Đây là lượt kiểm lại tập trung trên trình duyệt. Tỷ lệ mất frame khi tải cao chưa được đo.
+
+### 6. Issue register và release gates
+
+| Phạm vi | Trạng thái sau cutover |
+|---|---|
+| F2-01, F2-02, F2-03 | Đã xử lý attribution theo actor, mã luật detail, cờ UA ở producer. EC2 hiện tại đã nghiệm thu candidate. Mức chứng minh của APP-1012 là component trên bản restore, chờ quan sát tự nhiên trên serving. |
+| P03-01 / G13 | CRITICAL cho Stable. Chủ dự án miễn off-volume riêng cho cutover này. Khả năng khôi phục sau mất host, RPO và RTO production còn BLOCKED. |
+| P03-02 / G03 | HIGH · PARTIAL. 59 rule có trạng thái theo revision. Engine nạp 27 SID, lịch sử còn 8 mã có quan sát. Chưa đủ corpus để xác minh dương/cận âm từng SID. |
+| P03-03 / G06 | HIGH cho đánh giá chất lượng · BLOCKED cho dataset độc lập. Runtime parity có thể bắt đầu P04 bằng marker, receipt và cohort có provenance. |
+| P03-04 / G10–G11 | WARNING · OPEN. Chờ quan sát dài hạn và headroom ở backlog đại diện. |
+| P03-05 / G08 | UNVERIFIED đối với bằng chứng Beta lịch sử. Không tái dựng 60 request. |
+| G01/G02/G04/G05/G08/G09/G12/G14 | Có bằng chứng kiến trúc, attribution, điều tra, RBAC và UI trong phạm vi nêu trên. Chưa nghiệm thu các vai trò ngoài 2 admin và người dùng ẩn danh, mọi màn hình, mọi nguồn raw hoặc toàn bộ bảo mật. |
+| G07/G15 | Chưa nghiệm thu Prevention và chưa phát hành Stable. |
+
+### 7. CP4 · Bàn giao
+
+Lần đọc cuối **13:43:15 ICT, 30/11/2026** xác nhận PID serving, Security ledger 1–22, Student V1–2 và cả 7 unit được kiểm đang active. Dump đúng trước cutover, bản restore chính xác 1–20, archive sau migration khi diễn tập, artifact và config Beta vẫn ở EC2. Đã dọn hai DB diễn tập tạm. Đường rollback đã kiểm nằm trong gói riêng trên EC2 (`deploy.py revert`): quiesce, archive toàn bộ 1–22 rồi gỡ riêng đối tượng candidate và hai dòng ledger, phục hồi cấu hình dịch vụ, kiểm lại Beta. Khi vận hành phải đối chiếu watermark, ghi mới và kiểm checksum gói trước khi thực hiện. Việc rollback production thực sự chưa được kích hoạt. Không sao chép DB hoặc secret về Git.
+
+CP1 recovery → CP2 bản sao DB và cutover → CP3 cohort và trình duyệt → CP4 readback đều có bằng chứng riêng trong manifest. Master Plan gốc không có bản tại candidate worktree; lần này dùng các tiêu chí đã chốt trong P03-F2 và yêu cầu P03-FINAL, giữ nguyên workspace cũ. Đủ điều kiện sang P04 để phân tích parity của R37. Chất lượng phát hiện thực tế tiếp tục chờ dữ liệu có nhãn.
+
+```text
+CP1_STATUS = VERIFIED_PORTABLE_RECOVERY_FAIL_CLOSED
+CP2_STATUS = AWS_DRILL_AND_CUTOVER_VERIFIED
+CP3_STATUS = AWS_SCOPED_FUNCTIONAL_ACCEPTANCE
+CP4_STATUS = AWS_SERVING_READBACK_VERIFIED
+PHASE_1_DATA_FOUNDATION_STATUS = AWS_VERIFIED_SCOPED
+PHASE_1_CORRELATION_STATUS = AWS_8_OF_8_ACCOUNTED
+PHASE_1_DETECTION_STATUS = PARTIAL_59_ACCOUNTED_G03_OPEN
+PHASE_1_ATTRIBUTION_STATUS = VERIFIED_SCOPED_SERVING_AND_RESTORED_COPY
+PHASE_1_EVIDENCE_STATUS = VERIFIED_TYPED_SCOPED_LEGACY_PARTIAL
+PHASE_1_AI_FUNNEL_STATUS = AWS_8_INPUT_8_SCORED_8_PERSISTED
+STUDENT_WEB_FUNCTIONAL_STATUS = AWS_ADMIN_SMOKE_VERIFIED
+SECURITY_WEB_FUNCTIONAL_STATUS = AWS_ADMIN_SMOKE_VERIFIED
+REALTIME_SSE_STATUS = AWS_BROWSER_EVENT_AND_RECONNECT_VERIFIED
+DATA_DISPLAY_CONSISTENCY_STATUS = AWS_VERIFIED_FOR_SAMPLED_WINDOWS_AND_ROWS
+AWS_DEPLOYMENT_STATUS = CANDIDATE_SERVING
+AWS_RUNTIME_STATUS = VERIFIED_AT_READBACK
+FINAL_SERVING_VERSION_VERIFIED = YES
+REGRESSION_STATUS = PASS_SCOPED
+PHASE_1_REMAINING_FUNCTIONAL_ISSUES = NO_KNOWN_FOUNDATION_BLOCKER_IN_ACCEPTED_SCOPE
+OPEN_ISSUES = P03-01,P03-02,P03-03,P03-04,P03-05
+PHASE_1_FINAL_STATUS = FOUNDATION_ACCEPTED
+PHASE_2_READINESS = READY_FOR_RUNTIME_PARITY_ONLY
+NEXT_PROMPT = P04_AI_ROOT_CAUSE_ANALYSIS_AND_RUNTIME_PARITY
+```
