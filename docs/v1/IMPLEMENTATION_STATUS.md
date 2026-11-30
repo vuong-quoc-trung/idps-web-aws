@@ -302,3 +302,13 @@ NEXT_PROMPT = P03_AWS_ISOLATED_ACCEPTANCE_AND_DETECTION_GAPS
 [Portable checkpoint](../../scripts/v1/portable_checkpoint.py) dùng cho bản sao đã dừng writer và rotation. Manifest của generation được bảo vệ cùng gói recovery, ghi hash checkpoint và từng segment, loại nguồn, slot rotation và dev/inode. Rebind kiểm toàn bộ trước khi đổi cursor, pending input và write intent trong một transaction. Sai bytes, thiếu generation hoặc ánh xạ không duy nhất làm thủ tục dừng. Restart thông thường tiếp tục dùng checkpoint gốc. Với cutover có kế hoạch phải drain hoặc quiesce, giữ nguyên input, cursor và output tại watermark. SQLite của candidate chưa tồn tại trên Beta.
 
 Fixture phục hồi 8/8 output đúng một lần, 0 tham chiếu mất khi generation khớp. Với request đang thiếu audit, sau đổi inode chỉ phát MATCHED khi audit thật đến. Sửa bytes khiến rebind từ chối. Regression mất nguồn thật vẫn đạt. [Diễn tập](../../scripts/v1/check_recovered_journal.py). Binary ứng dụng F2 đã đối chiếu lại SHA. CP1 chỉ thêm công cụ recovery chạy offline. 60 request lịch sử vẫn UNVERIFIED.
+
+### 2. Sửa hiển thị và checkpoint code
+
+CP1 recovery ở `e501181`. Alert Detail trước đây bỏ qua một số trường network DTO và lặp Interface. Commit `003425e` dùng cổng, giao thức, điểm quan sát, đích mạng và Client IP đã xác minh từ DTO, giữ fallback cho dữ liệu cũ. TypeScript và Vite build offline thành công.
+
+### 3. CP2 · Rollback và cutover AWS
+
+PostgreSQL 18.6 trên EC2. Dump transaction-consistent tại chỗ, kiểm SHA-256, restore bản sao Security, migrate 1–22, ghi marker tương thích và marker riêng candidate. Restore lại archive đầy đủ, so số hàng và digest nội dung cả 36 bảng. Sau rollback còn marker tương thích và dữ liệu trước cutover của 32 bảng khớp. Đã giữ archive và bản sao trước cutover trên EC2. G13 ngoài root volume vẫn BLOCKED cho Stable.
+
+Đợt cutover dừng ingress và chờ trọn cửa sổ bằng chứng, kiểm hết outbox scorer, ngừng writer, dump mới, restore và so 32 bảng trước migration thật. Candidate dùng checkpoint tại EOF đã quiesce, process identity và giới hạn service hiện hành. Beta binary, config và manifest được giữ lại. Unit cutover trả thành công, thời gian 75,354 s gồm drain. Security health, CSRF Student, TLS của hai site, scorer socket và exact ledger đều qua. Student DB vẫn Flyway V1–2.
