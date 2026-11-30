@@ -1,0 +1,14 @@
+# Field Coverage Matrix · Alert Detail
+
+CP1 đối chiếu serving `003425e`, PostgreSQL và HTTPS ngày 30/11/2026. Mẫu cố định gồm #124, #125 và #46 (Student Audit APP-1015). Bằng chứng công bố chỉ gồm trạng thái và tên trường. Truy vấn bằng alert ID và detector link, đối chiếu bản ghi nguồn theo request ID hoặc sensor generation + flow + SID, sau đó mở ba dialog bằng tài khoản đã duyệt.
+
+| Trường / phạm vi | Năng lực nguồn | Source → DB → API → DOM trước sửa | Nguyên nhân, khả năng sửa |
+|---|---|---|---|
+| #124 tuple, interface · bắt buộc khi EVE cung cấp | EVE packet alert | 1 EVE alert đúng generation/flow/SID. Canonical, DB, API và dialog có tuple và interface | Đã quan sát tại sensor |
+| #124 client đã xác minh, proxy, peer HTTP, request và TX · không áp dụng cho cảnh báo này | TCP SYN, không có transaction | Link FLOW_CONTEXT, không request/tx, không request analysis. DOM hiện nhiều null chung | Giữ giới hạn bằng chứng, sửa cách giải thích |
+| #125 client tại edge · bắt buộc khi có | NGINX ghi remote_addr | Edge → canonical → alert có client. API trả OBSERVED. Dialog bỏ qua giá trị chứng minh từ request MATCHED | Xem lại binding của proof, tách observed khỏi verified |
+| #125 ingress tuple · có điều kiện | NGINX biết socket peer/local và port | Raw edge và canonical thiếu những key này. Config đang chạy chỉ log client_ip từ remote_addr. Parser cũng chưa đọc socket. Không có cấu hình real_ip trong nginx -T ở thời điểm kiểm tra | Bổ sung metadata socket theo lượt ghi mới. Phân loại lịch sử theo bằng chứng đã lưu |
+| #125 interface, proxy/NAT trung gian · có điều kiện | Access log không quan sát interface và chuỗi NAT bên ngoài | Không thấy ở cả raw, canonical và DTO | Không suy diễn từ EVE của leg nội bộ hoặc từ peer |
+| #125, #46 dữ liệu liên kết · có điều kiện | Edge và Student Audit có các góc quan sát khác nhau | Cả hai request có 1 edge + 1 audit trong DB, MATCHED có generation/flow/tx. Audit có peer. API hiện chỉ chọn canonical cùng source, UI đọc HTTP từ alert.evidence nên bỏ sót canonical khi evidence là aggregate | Chiếu observation theo nguồn và scope, kiểm tra tính duy nhất và mâu thuẫn. Tách trigger khỏi chủ thể của aggregate |
+| #46 trường socket tại ứng dụng · có điều kiện | Audit ghi peer, không ghi interface hoặc local tuple | 1 dòng audit được tìm lại, canonical cùng instance có peer; API và DOM có peer. DOM chung một nhãn null ở các trường còn lại | Giữ app peer ở góc nhìn backend. Không gán cho ingress |
+| HTTP metadata, AI/Hybrid, execution · theo request hoặc alert | Raw edge có method/path/status/latency/bytes; audit có outcome. AI và Hybrid có kho riêng | #125 và #46 có request_analysis. #124 không có. Bytes đã lưu chưa hiển thị ngoài JSON. Firewall có quan hệ bằng alert ID | Hiển thị metadata đã lọc và phân biệt không áp dụng với thiếu bằng chứng. Giữ execution chỉ theo FK |
