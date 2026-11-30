@@ -294,3 +294,11 @@ AWS_VALIDATION_STATUS = BETA_VERIFIED_CANDIDATE_UNVERIFIED
 OPEN_ISSUES = P03-01,P03-02,P03-03,P03-04,P03-05,F2-03
 NEXT_PROMPT = P03_AWS_ISOLATED_ACCEPTANCE_AND_DETECTION_GAPS
 ```
+
+# P03-FINAL · AWS-first · 30/11/2026
+
+### 1. CP1 · Khôi phục tham chiếu nguồn
+
+[Portable checkpoint](../../scripts/v1/portable_checkpoint.py) dùng cho bản sao đã dừng writer và rotation. Manifest của generation được bảo vệ cùng gói recovery, ghi hash checkpoint và từng segment, loại nguồn, slot rotation và dev/inode. Rebind kiểm toàn bộ trước khi đổi cursor, pending input và write intent trong một transaction. Sai bytes, thiếu generation hoặc ánh xạ không duy nhất làm thủ tục dừng. Restart thông thường tiếp tục dùng checkpoint gốc. Với cutover có kế hoạch phải drain hoặc quiesce, giữ nguyên input, cursor và output tại watermark. SQLite của candidate chưa tồn tại trên Beta.
+
+Fixture phục hồi 8/8 output đúng một lần, 0 tham chiếu mất khi generation khớp. Với request đang thiếu audit, sau đổi inode chỉ phát MATCHED khi audit thật đến. Sửa bytes khiến rebind từ chối. Regression mất nguồn thật vẫn đạt. [Diễn tập](../../scripts/v1/check_recovered_journal.py). Binary ứng dụng F2 đã đối chiếu lại SHA. CP1 chỉ thêm công cụ recovery chạy offline. 60 request lịch sử vẫn UNVERIFIED.
