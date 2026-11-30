@@ -2082,3 +2082,111 @@ async fn f2_nginx_classification_from_producer_journal(pool: PgPool) {
         .unwrap();
     assert_eq!(actions, 0);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn final_fix_signed_request_socket_and_revocation(pool: PgPool) {
+    use serde_json::{Value, json};
+    let rid = "a".repeat(32);
+    let sensor = "b".repeat(32);
+    let flow = "18446744073709551615";
+    let t = TempLog::new();
+    let edge = json!({"timestamp":Utc::now(),"event_id":format!("r51-main-{rid}"),"request_id":rid,
+        "http_method":"GET","uri_path":"/catalog","status":200,"client_ip":"192.0.2.7",
+        "peer_ip":"192.0.2.9","src_port":"65432","dest_ip":"2001:db8::1","dest_port":"443",
+        "http_version":"HTTP/1.1","observation_leg":"signed","dispatch":"1234.567","rule_signals":{"SCANNER_UA":true}});
+    std::fs::write(t.file(), format!("{edge}\n{edge}\n")).unwrap();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    ingest::scan(&st, "NGINX", t.file().to_str().unwrap())
+        .await
+        .unwrap();
+    let audit_file = TempLog::new();
+    let mut audit = events::CanonicalEvent::new("STUDENT_AUDIT", Utc::now());
+    audit.source_instance = "aws-r47".into();
+    audit.event_id = "student-event-1".into();
+    audit.request_id = Some(rid.clone());
+    audit.client_ip = Some("192.0.2.7".parse().unwrap());
+    audit.peer_ip = Some("127.0.0.1".parse().unwrap());
+    audit.uri_path = Some("/catalog".into());
+    audit.http_method = Some("GET".into());
+    audit.status_code = Some(200);
+    audit.user_agent = Some("private-canary".into());
+    std::fs::write(audit_file.file(), format!("{}\n", json!(audit))).unwrap();
+    ingest::scan(&st, "STUDENT_AUDIT", audit_file.file().to_str().unwrap())
+        .await
+        .unwrap();
+    let id: i64 = sqlx::query_scalar("SELECT id FROM security_alerts WHERE source='NGINX'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let counts: (i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM normalized_events),(SELECT count(*) FROM security_alerts)",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(counts, (2, 1));
+    let corr = json!({"schema_version":"three-source-1","status":"MATCHED","request_id":rid,"late_event":false,"basis":"EDGE_RESPONSE_ID_AND_HTTP_CONSISTENCY","sources":["NGINX","SURICATA","STUDENT_AUDIT"],"sensor_instance":sensor,"flow_id":flow,"tx_id":0,"proof_sha256":"c".repeat(64)});
+    sqlx::query(
+        "INSERT INTO request_correlations(request_id,observed_at,result) VALUES($1,now(),$2)",
+    )
+    .bind(&rid)
+    .bind(corr)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO suricata_lua_shadow(generation,flow_id,tx_id,request_id,record_hash,proof_present,receipt_present) VALUES($1,$2,0,$3,'fixture',true,true)").bind(&sensor).bind(flow).bind(&rid).execute(&pool).await.unwrap();
+    let app = router(st);
+    let viewer = login(app.clone(), "viewer").await;
+    let path = format!("/api/alerts/{id}");
+    let read = || async {
+        let (code, d) = request(app.clone(), "GET", &path, Some(&viewer), Value::Null).await;
+        assert_eq!(code, StatusCode::OK);
+        d
+    };
+    let detail = read().await;
+    let net = &detail["investigation"]["network"];
+    assert_eq!(net["verified_client_ip"], "192.0.2.7");
+    assert_eq!(net["network_source_ip"], "192.0.2.9");
+    assert_eq!(net["network_destination_ip"], "2001:db8::1");
+    assert_eq!(net["source_port"], 65432);
+    assert_eq!(net["destination_port"], 443);
+    assert_eq!(net["protocol"], "TCP");
+    let proof = &detail["linked_request_evidence"];
+    assert_eq!(proof["audit"]["peer_ip"], "127.0.0.1");
+    assert_eq!(proof["flow_id"], flow);
+    assert!(!proof.to_string().contains("private-canary"));
+    for sql in [
+        "UPDATE suricata_lua_shadow SET mismatched=true",
+        "UPDATE suricata_lua_shadow SET mismatched=false,tx_id=1",
+        "UPDATE request_correlations SET result=jsonb_set(result,'{late_event}','true')",
+    ] {
+        sqlx::query(sql).execute(&pool).await.unwrap();
+        if sql.contains("late_event") {
+            sqlx::query("UPDATE suricata_lua_shadow SET tx_id=0")
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+        let d = read().await;
+        assert!(d["linked_request_evidence"].is_null());
+        assert!(d["investigation"]["network"]["verified_client_ip"].is_null());
+    }
+    sqlx::query("UPDATE request_correlations SET result=jsonb_set(result,'{late_event}','false')")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE normalized_events SET canonical=jsonb_set(canonical,'{client_ip}',to_jsonb('192.0.2.99'::text)) WHERE source='STUDENT_AUDIT'").execute(&pool).await.unwrap();
+    let conflict = read().await;
+    assert_eq!(conflict["investigation"]["network"]["status"], "CONFLICT");
+    assert!(conflict["investigation"]["network"]["verified_client_ip"].is_null());
+    audit.event_id = "student-event-2".into();
+    let other = TempLog::new();
+    std::fs::write(other.file(), format!("{}\n", json!(audit))).unwrap();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    ingest::scan(&st, "STUDENT_AUDIT", other.file().to_str().unwrap())
+        .await
+        .unwrap();
+    assert!(read().await["linked_request_evidence"].is_null());
+}
