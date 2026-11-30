@@ -86,7 +86,7 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let tx = exact.next();
     let unique = tx.filter(|_| exact.next().is_none());
     let native = if sensor
-        && !context
+        && detail["link"]["basis"] == "SENSOR_TRANSACTION"
         && a["client_ip_verified"] == true
         && origin["client_ip_verified"] == true
         && origin["tx_id"].is_number()

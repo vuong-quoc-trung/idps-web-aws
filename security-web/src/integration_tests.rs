@@ -2144,6 +2144,17 @@ async fn final_fix_signed_request_socket_and_revocation(pool: PgPool) {
         assert_eq!(code, StatusCode::OK);
         d
     };
+    let (status, matches) = request(
+        app.clone(),
+        "GET",
+        "/api/alerts/search?search=scanner_ua&source=NGINX",
+        Some(&viewer),
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(matches["total"], 1);
+    assert_eq!(matches["items"][0]["rule_code"], "SCANNER_UA");
     let detail = read().await;
     let net = &detail["investigation"]["network"];
     assert_eq!(net["verified_client_ip"], "192.0.2.7");

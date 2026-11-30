@@ -49,11 +49,11 @@ SELECT jsonb_build_object(
        AND c.result->>'flow_id' = s.flow_id
        AND c.result->>'tx_id' = s.tx_id::text
      JOIN LATERAL (
-       SELECT client_ip, http_method, uri_path, status_code, canonical->'latency_ms' AS latency_ms,
+       SELECT client_ip, http_method, uri_path, status_code, canonical AS edge_event, canonical->'latency_ms' AS latency_ms,
               count(*) OVER () AS observations
        FROM normalized_events
-       WHERE request_id = s.request_id AND source = 'NGINX' AND canonical @> '{"ai_projection":true}'
-     ) n ON n.observations = 1 AND n.client_ip IS NOT NULL
+       WHERE request_id = s.request_id AND source = 'NGINX'
+     ) n ON n.observations = 1 AND n.edge_event @> '{"ai_projection":true}' AND n.client_ip IS NOT NULL
      WHERE a.source = 'SURICATA' AND l.alert_id = a.id
        AND l.source_instance ~ '^suricata-[a-f0-9]{32}$'
        AND s.proof_present AND s.receipt_present AND NOT s.mismatched
@@ -70,6 +70,9 @@ SELECT jsonb_build_object(
        ON c.result->>'sensor_instance'=substring(l.source_instance FROM 10) AND c.result->>'flow_id'=l.flow_id
        AND c.result->>'tx_id'=l.tx_id::text AND c.result->>'status'='MATCHED' AND c.result->'late_event'='false'::jsonb
        AND (l.request_id IS NULL OR l.request_id=c.request_id)
+       JOIN suricata_lua_shadow s ON s.generation=c.result->>'sensor_instance'
+         AND s.flow_id=l.flow_id AND s.tx_id=l.tx_id AND s.request_id=c.request_id
+         AND s.proof_present AND s.receipt_present AND NOT s.mismatched
        WHERE l.alert_id=a.id AND l.link_basis='SENSOR_TRANSACTION' AND l.source_instance ~ '^suricata-[a-f0-9]{32}$') ids HAVING count(DISTINCT rid)=1) bound
    LEFT JOIN request_correlations c ON c.request_id=bound.rid
    LEFT JOIN model_receipts m ON m.request_id=bound.rid AND m.version=$3 AND m.model_sha256=$4
