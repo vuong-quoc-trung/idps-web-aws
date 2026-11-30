@@ -555,6 +555,15 @@ fn ip(value: &Value, key: &str) -> Result<Option<IpAddr>> {
         })
         .transpose()
 }
+fn socket_port(value: &Value) -> Result<Option<u16>> {
+    if value.is_null() || value == "" || value == "-" {
+        return Ok(None);
+    }
+    let port = value.as_u64().or_else(|| value.as_str()?.parse().ok())
+        .context("Invalid socket port")?;
+    Ok(Some(u16::try_from(port)?))
+}
+
 fn status(value: &Value) -> Result<Option<u16>> {
     let raw = value.get("status_code").or_else(|| value.get("status"));
     raw.filter(|v| !v.is_null())
@@ -639,6 +648,10 @@ pub fn parse_with_origin(
                 )?,
             );
             event.client_ip = ip(&value, "client_ip")?;
+            event.peer_ip = ip(&value, "peer_ip")?;
+            event.dest_ip = ip(&value, "dest_ip")?;
+            event.src_port = socket_port(&value["src_port"])?;
+            event.dest_port = socket_port(&value["dest_port"])?;
             event.request_id = text(&value, "request_id").filter(|s| valid_request_id(s));
             // R51 logs exactly one main-request observation. A physical replay
             // after rotation must preserve its identity even at another offset.
@@ -679,7 +692,11 @@ pub fn parse_with_origin(
                 .as_f64()
                 .or_else(|| value["latency_seconds"].as_f64().map(|n| n * 1000.0));
             event.user_agent = text(&value, "user_agent");
-            event.transport = Some("HTTP".into());
+            event.transport = Some(match value["http_version"].as_str() {
+                Some("HTTP/1.0" | "HTTP/1.1" | "HTTP/2.0") => "TCP",
+                Some("HTTP/3.0") => "UDP",
+                _ => "HTTP",
+            }.into());
             event.request_bytes = value["request_bytes"].as_u64();
             event.response_bytes = value["response_bytes"].as_u64();
             signals = value.get("rule_signals").cloned();

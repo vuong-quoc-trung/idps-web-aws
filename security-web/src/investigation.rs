@@ -14,6 +14,61 @@ fn observed_client(value: &Value) -> Option<IpAddr> {
         !addr.is_loopback() && !addr.is_unspecified() && !addr.is_multicast()
     })
 }
+/// Both observations are already bound to a current signed transaction by the
+/// SQL query. Reapply the canonical display boundary before exposing a projection.
+pub fn request_evidence(binding: Value) -> Option<Value> {
+    let project = |key: &str, source: &str| -> Option<Value> {
+        let row = crate::events::canonical_evidence(binding.get(key)?.clone()).ok()?;
+        if row["request_id"] != binding["request_id"] || row["source"] != source {
+            return None;
+        }
+        let mut projection = json!({});
+        for field in [
+            "source",
+            "source_instance",
+            "event_id",
+            "timestamp",
+            "client_ip",
+            "peer_ip",
+            "dest_ip",
+            "src_port",
+            "dest_port",
+            "transport",
+            "http_method",
+            "uri_path",
+            "status_code",
+            "latency_ms",
+            "request_bytes",
+            "response_bytes",
+            "outcome",
+            "role",
+        ] {
+            projection[field] = row[field].clone();
+        }
+        Some(projection)
+    };
+    let edge = project("edge", "NGINX")?;
+    let audit = project("audit", "STUDENT_AUDIT")?;
+    let keys = ["client_ip", "http_method", "uri_path", "status_code"];
+    let status = if keys
+        .iter()
+        .any(|k| !edge[*k].is_null() && !audit[*k].is_null() && edge[*k] != audit[*k])
+    {
+        "CONFLICT"
+    } else if keys
+        .iter()
+        .any(|k| edge[*k].is_null() || audit[*k].is_null())
+    {
+        "UNVERIFIED"
+    } else {
+        "VERIFIED"
+    };
+    Some(json!({"status":status,
+        "basis":"SIGNED_REQUEST_TRANSACTION","scope":"REQUEST","request_id":binding["request_id"],
+        "sensor_instance":binding["sensor_instance"],"flow_id":binding["flow_id"],
+        "tx_id":binding["tx_id"],"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
+}
+
 pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let a = &detail["alert"];
     let n = normalized.unwrap_or(&Value::Null);
@@ -41,17 +96,50 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     } else {
         None
     };
-    let bound = unique.and_then(|row| observed_client(&row["client_ip"]));
-    let conflict = native.zip(bound).is_some_and(|(a, b)| a != b);
-    let verified = if context || conflict || !sensor {
-        None
-    } else {
-        native.or(bound)
-    };
+    let proof = &detail["linked_request_evidence"];
+    let single_event = a["source"] == "NGINX" || a["source"] == "STUDENT_AUDIT";
+    let stored = a["evidence"]
+        .as_str()
+        .and_then(|raw| serde_json::from_str::<Value>(raw).ok());
+    let canonical = stored.as_ref().is_some_and(|v| {
+        v["schema_version"] == "1.0" && v["event_id"].is_string() && v["event_id"] == n["event_id"]
+    });
+    let aggregate = stored
+        .as_ref()
+        .is_some_and(|v| !v["event_count"].is_null() || !v["window_seconds"].is_null());
+    let event_bound = canonical
+        && single_event
+        && n["schema_version"] == "1.0"
+        && n["request_id"].is_string()
+        && n["request_id"] == proof["request_id"]
+        && n["event_id"]
+            == proof[if a["source"] == "NGINX" {
+                "edge"
+            } else {
+                "audit"
+            }]["event_id"];
     let observed = if sensor || actor_group {
         None
     } else {
         observed_client(&a["src_ip"])
+    };
+    let request_ip = if event_bound && proof["status"] == "VERIFIED" {
+        observed_client(&proof["edge"]["client_ip"])
+    } else {
+        None
+    };
+    let bound = unique.and_then(|row| observed_client(&row["client_ip"]));
+    let conflict = native.zip(bound).is_some_and(|(a, b)| a != b)
+        || (event_bound && proof["status"] == "CONFLICT")
+        || observed.zip(request_ip).is_some_and(|(a, b)| a != b)
+        || detail["request_analysis"]["correlation"]["status"] == "AMBIGUOUS"
+        || detail["lua_shadow"]["status"] == "MISMATCHED";
+    let verified = if context || conflict || actor_group {
+        None
+    } else if sensor {
+        native.or(bound)
+    } else {
+        request_ip.filter(|ip| Some(*ip) == observed)
     };
     let (status, basis) = if actor_group {
         ("NOT_APPLICABLE", "ACTOR_GROUP")
@@ -62,7 +150,7 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     } else if verified.is_some() {
         (
             "VERIFIED",
-            if bound.is_some() {
+            if bound.is_some() || request_ip.is_some() {
                 "SIGNED_REQUEST_TRANSACTION"
             } else {
                 "TRUSTED_SENSOR_TRANSACTION"
@@ -73,12 +161,89 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     } else {
         ("UNAVAILABLE", "INSUFFICIENT_EVIDENCE")
     };
-    let network = ip(&a["network_src_ip"]).or_else(|| ip(&origin["network_src_ip"]));
-    json!({"client_ip":verified.or(observed),"verified_client_ip":verified,"network_source_ip":network,
-      "network_destination_ip":a["dest_ip"],"source_port":n["src_port"],"destination_port":n["dest_port"],
-      "protocol":a["proto"],"interface":origin["interface"],"peer_ip":n["peer_ip"],
-      "proxy_ip":if native.is_some() && origin["post_proxy"]==true {network}else{None},"observation_point":a["source"],
-      "status":status,"basis":basis})
+    let peer = ip(&n["peer_ip"]);
+    let network = ip(&a["network_src_ip"])
+        .or_else(|| ip(&origin["network_src_ip"]))
+        .or_else(|| {
+            if a["source"] == "NGINX" && !aggregate {
+                peer
+            } else {
+                None
+            }
+        });
+    let mut result = json!({"client_ip":verified.or(observed),"observed_client_ip":observed,
+      "verified_client_ip":verified,"network_source_ip":network,"network_destination_ip":a["dest_ip"],
+      "source_port":n["src_port"],"destination_port":n["dest_port"],"protocol":a["proto"],
+      "interface":origin["interface"],"peer_ip":peer,
+      "proxy_ip":if native.is_some() && !conflict && origin["post_proxy"]==true {network}else{None},
+      "observation_point":a["source"],"status":status,"basis":basis,
+      "canonical_scope":if aggregate {"TRIGGER_REQUEST"}else{"ALERT_EVENT"}});
+    let mut states = json!({});
+    for key in [
+        "client_ip",
+        "observed_client_ip",
+        "verified_client_ip",
+        "network_source_ip",
+        "network_destination_ip",
+        "source_port",
+        "destination_port",
+        "protocol",
+        "interface",
+        "peer_ip",
+        "proxy_ip",
+    ] {
+        let client = matches!(
+            key,
+            "client_ip" | "verified_client_ip" | "observed_client_ip"
+        );
+        let (state, reason) = if key == "verified_client_ip" && conflict {
+            ("CONFLICT", basis)
+        } else if !result[key].is_null() {
+            if client && verified.is_some() && key != "observed_client_ip" {
+                ("VERIFIED", basis)
+            } else {
+                ("OBSERVED", "SOURCE_RECORD")
+            }
+        } else if (client && (context || actor_group)) || (sensor && key == "peer_ip") {
+            ("NOT_APPLICABLE", "OUTSIDE_OBSERVATION_ROLE")
+        } else if key == "verified_client_ip" {
+            (
+                "UNVERIFIED",
+                if aggregate {
+                    "AGGREGATE_SUBJECT"
+                } else {
+                    "NO_EXACT_CLIENT_PROOF"
+                },
+            )
+        } else if key == "proxy_ip" {
+            (
+                if context {
+                    "NOT_APPLICABLE"
+                } else {
+                    "UNAVAILABLE"
+                },
+                "NO_PROXY_ROLE_EVIDENCE",
+            )
+        } else if !n.is_null()
+            && !sensor
+            && matches!(
+                key,
+                "interface"
+                    | "network_source_ip"
+                    | "network_destination_ip"
+                    | "source_port"
+                    | "destination_port"
+                    | "peer_ip"
+            )
+        {
+            ("NOT_COLLECTED", "ABSENT_IN_SOURCE_CONTRACT_OR_RECORD")
+        } else {
+            ("UNAVAILABLE", "NO_RETAINED_VALUE")
+        };
+        states[key] = json!({"status":state,"reason":reason});
+    }
+    result["fields"] = states;
+    result
 }
 
 #[cfg(test)]

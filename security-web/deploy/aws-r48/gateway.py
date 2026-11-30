@@ -117,6 +117,8 @@ map $r48_observed $r49_log_host {{
 }}
 log_format r48_access escape=json '{{"timestamp":"$time_iso8601","request_id":"$request_id",'
     '"event_id":"r51-main-$request_id",'
+    '"peer_ip":"$realip_remote_addr","src_port":"$realip_remote_port",'
+    '"dest_ip":"$server_addr","dest_port":"$server_port","http_version":"$server_protocol",'
     '"client_ip":"$remote_addr","http_method":"$request_method","uri_path":"$r49_log_path",'
     '"status":$status,"dispatch":"$r49_log_dispatch","http_host":"$r49_log_host",'
     '"route_group":"$r51_route_group","observation_leg":"$r51_leg",'

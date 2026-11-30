@@ -6,6 +6,27 @@ SELECT jsonb_build_object(
     FROM detector_alert_links l JOIN normalized_events n
       ON n.request_id=l.request_id AND n.source=a.source AND n.source_instance=l.source_instance
     WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID'),
+ 'request_binding', (
+    SELECT jsonb_build_object('request_id',l.request_id,'flow_id',s.flow_id,'tx_id',s.tx_id::text,
+      'sensor_instance',s.generation,'proof_digest',c.result->'proof_sha256',
+      'edge',e.rows->0,'audit',u.rows->0)
+    FROM detector_alert_links l
+    JOIN request_correlations c ON c.request_id=l.request_id
+      AND c.result @> '{"status":"MATCHED","late_event":false,"basis":"EDGE_RESPONSE_ID_AND_HTTP_CONSISTENCY"}'
+    JOIN suricata_lua_shadow s ON s.generation=c.result->>'sensor_instance'
+      AND s.flow_id=c.result->>'flow_id' AND s.tx_id::text=c.result->>'tx_id'
+      AND s.request_id=l.request_id AND s.proof_present AND s.receipt_present AND NOT s.mismatched
+    JOIN LATERAL (SELECT jsonb_agg(n.canonical) AS rows FROM
+      (SELECT canonical FROM normalized_events WHERE request_id=l.request_id AND source='NGINX' LIMIT 2) n
+    ) e ON jsonb_array_length(e.rows)=1
+    JOIN LATERAL (SELECT jsonb_agg(n.canonical) AS rows FROM
+      (SELECT canonical FROM normalized_events WHERE request_id=l.request_id AND source='STUDENT_AUDIT' LIMIT 2) n
+    ) u ON jsonb_array_length(u.rows)=1
+    WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID' AND a.source IN ('NGINX','STUDENT_AUDIT')
+      AND e.rows->0->>'event_id'='r51-main-'||l.request_id AND e.rows->0 @> '{"ai_projection":true}'
+      AND u.rows->0->>'source_instance'='aws-r47'
+      AND (CASE WHEN a.source='NGINX' THEN e.rows ELSE u.rows END)->0->>'source_instance'=l.source_instance
+ ),
  'rule_id', COALESCE(substring(a.rule_name FROM 'SID ([1-9][0-9]*):'),
    CASE WHEN a.source <> 'SURICATA' THEN a.rule_code END),
  'lua_shadow', (SELECT to_jsonb(s)-'alert_id' FROM suricata_lua_alert_status s WHERE s.alert_id=a.id),

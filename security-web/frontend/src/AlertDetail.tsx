@@ -11,9 +11,38 @@ import {
   RequestAnalysis,
 } from "./RequestEvidence";
 import { useEffect, useRef, useState } from "react";
+type HttpMetadata = {
+  http_method?: string | null;
+  uri_path?: string | null;
+  status_code?: number | null;
+  latency_ms?: number | null;
+  request_bytes?: number | null;
+  response_bytes?: number | null;
+};
 export type Detail = {
+  linked_request_json?: string | null;
+  linked_request_evidence?: {
+    status: string;
+    request_id: string;
+    edge: {
+      source_instance: string;
+      client_ip: string | null;
+      peer_ip: string | null;
+    };
+    audit: {
+      source_instance: string;
+      client_ip: string | null;
+      peer_ip: string | null;
+    };
+    flow_id: string;
+    tx_id: string;
+  } | null;
   investigation?: {
+    normalized?: HttpMetadata | null;
     network: {
+      fields?: Record<string, { status: string; reason: string }>;
+      canonical_scope?: string;
+      observed_client_ip?: string | null;
       client_ip: string | null;
       verified_client_ip: string | null;
       status: string;
@@ -174,6 +203,11 @@ export function AlertDetail({
     data?.investigation?.network.verified_client_ip === a.client_ip
       ? a.client_ip
       : null;
+  const net = data?.investigation?.network;
+  const http = data?.investigation?.normalized;
+  const linked = data?.linked_request_evidence;
+  const field = (key: string, value: string | number | null | undefined) =>
+    value ?? net?.fields?.[key]?.status ?? "UNAVAILABLE";
   const hasHttp =
     evidence?.method != null ||
     evidence?.url != null ||
@@ -214,20 +248,33 @@ export function AlertDetail({
               "Thời gian": new Date(a.occurred_at).toLocaleString("vi-VN"),
               Nguồn: a.source,
               "Mức độ": `S${a.severity}`,
-              "Client IP":
-                data?.investigation?.network.client_ip ?? "Chưa xác minh",
-              "Client IP đã xác minh": data?.investigation?.network.verified_client_ip,
-              "Điểm quan sát": data?.investigation?.network.observation_point,
-              "Bằng chứng Client IP": data?.investigation?.network.basis,
-              "Trạng thái quy thuộc": data?.investigation?.network.status,
-              "IP nguồn mạng": data?.investigation?.network.network_source_ip,
-              "Peer IP": data?.investigation?.network.peer_ip,
-              "Proxy IP": data?.investigation?.network.proxy_ip,
-              "Cổng nguồn": data?.investigation?.network.source_port ?? evidence.srcPort,
-              "IP đích quan sát": data?.investigation?.network.network_destination_ip ?? a.dest_ip,
-              "Cổng đích": data?.investigation?.network.destination_port ?? evidence.destPort,
-              "Giao thức": data?.investigation?.network.protocol ?? a.proto,
-              "Giao diện mạng": data?.investigation?.network.interface ?? evidence.interface,
+              "Client IP": field("client_ip", net?.client_ip),
+              "Client IP quan sát": field(
+                "observed_client_ip",
+                net?.observed_client_ip,
+              ),
+              "Client IP đã xác minh": field(
+                "verified_client_ip",
+                net?.verified_client_ip,
+              ),
+              "Điểm quan sát": net?.observation_point,
+              "Phạm vi metadata chuẩn hóa": net?.canonical_scope,
+              "Bằng chứng Client IP": net?.basis,
+              "Trạng thái quy thuộc": net?.status,
+              "IP nguồn mạng": field(
+                "network_source_ip",
+                net?.network_source_ip,
+              ),
+              "Peer IP": field("peer_ip", net?.peer_ip),
+              "Proxy IP": field("proxy_ip", net?.proxy_ip),
+              "Cổng nguồn": field("source_port", net?.source_port),
+              "IP đích quan sát": field(
+                "network_destination_ip",
+                net?.network_destination_ip,
+              ),
+              "Cổng đích": field("destination_port", net?.destination_port),
+              "Giao thức": field("protocol", net?.protocol),
+              "Giao diện mạng": field("interface", net?.interface),
               "Luật phát hiện": a.rule_name,
               "Rule ID / SID": data.rule_id ?? app?.code,
               Nhóm: a.category,
@@ -299,15 +346,40 @@ export function AlertDetail({
           </h3>
           <EvidenceFields
             values={{
-              "Request ID": requestId ?? evidence.requestId,
-              "Flow ID": data.link?.flow_id ?? evidence.flowId,
-              "Transaction ID": data.link?.tx_id ?? evidence.txId,
+              "Request ID":
+                requestId ?? (networkOnly ? "NOT_APPLICABLE" : "UNAVAILABLE"),
+              "Flow ID": data.link?.flow_id ?? evidence.flowId ?? "UNAVAILABLE",
+              "Transaction ID":
+                data.link?.tx_id ??
+                evidence.txId ??
+                (networkOnly ? "NOT_APPLICABLE" : "UNAVAILABLE"),
               ...(!networkOnly && {
-                "Phương thức": directHttp?.http_method ?? evidence.method,
-                "Đường dẫn": directHttp?.uri_path ?? evidence.url,
-                "Mã phản hồi": directHttp?.status_code ?? evidence.status,
+                "Kích thước request (byte)":
+                  http?.request_bytes ??
+                  (http ? "NOT_COLLECTED" : "UNAVAILABLE"),
+                "Kích thước response (byte)":
+                  http?.response_bytes ??
+                  (http ? "NOT_COLLECTED" : "UNAVAILABLE"),
+                "Phương thức":
+                  directHttp?.http_method ??
+                  http?.http_method ??
+                  evidence.method ??
+                  "UNAVAILABLE",
+                "Đường dẫn":
+                  directHttp?.uri_path ??
+                  http?.uri_path ??
+                  evidence.url ??
+                  "UNAVAILABLE",
+                "Mã phản hồi":
+                  directHttp?.status_code ??
+                  http?.status_code ??
+                  evidence.status ??
+                  "UNAVAILABLE",
                 "Thời gian xử lý (ms)":
-                  directHttp?.latency_ms ?? evidence.latency,
+                  directHttp?.latency_ms ??
+                  http?.latency_ms ??
+                  evidence.latency ??
+                  "UNAVAILABLE",
               }),
             }}
           />
@@ -315,6 +387,28 @@ export function AlertDetail({
             <p className="muted">
               Phân tích HTTP không áp dụng cho cảnh báo TCP này.
             </p>
+          )}
+          {linked && (
+            <section aria-label="Bằng chứng của request liên kết">
+              <h3>Bằng chứng của request liên kết</h3>
+              <EvidenceFields
+                values={{
+                  "Request ID liên kết": linked.request_id,
+                  "Trạng thái bằng chứng request": linked.status,
+                  "Flow ID của request": linked.flow_id,
+                  "Transaction ID của request": linked.tx_id,
+                  "Client do NGINX ghi nhận": linked.edge.client_ip,
+                  "Peer tại NGINX": linked.edge.peer_ip ?? "NOT_COLLECTED",
+                  "Client do Student Audit ghi nhận": linked.audit.client_ip,
+                  "Peer tại Student Audit":
+                    linked.audit.peer_ip ?? "NOT_COLLECTED",
+                }}
+              />
+              <JsonEvidence
+                title="Provenance của request liên kết (JSON)"
+                text={data.linked_request_json}
+              />
+            </section>
           )}
           {flowHttp.length > 0 && (
             <>
@@ -368,7 +462,11 @@ export function AlertDetail({
           />
           <JsonEvidence
             key={`detection-${a.id}`}
-            title="Bằng chứng phát hiện đã lưu (JSON)"
+            title={
+              data.detection_json
+                ? "Bằng chứng phát hiện đã lưu (JSON)"
+                : "Bản ghi phát hiện riêng (JSON)"
+            }
             text={data.detection_json}
             initiallyOpen={!!data.detection_json}
           />

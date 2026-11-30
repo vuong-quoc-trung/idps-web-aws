@@ -563,6 +563,10 @@ async fn alert_detail(
             } else {
                 related.as_ref()
             };
+            let binding = detail.as_object_mut().and_then(|d| d.remove("request_binding"))
+                .and_then(investigation::request_evidence);
+            detail["linked_request_json"] = serde_json::json!(binding.as_ref().and_then(|v| serde_json::to_string_pretty(v).ok()));
+            detail["linked_request_evidence"] = serde_json::json!(binding);
             let network=investigation::network(&detail,normalized);
             detail["investigation"]=serde_json::json!({
                 "version":"1.0","network":network,"normalized":normalized,"normalized_json_text":normalized.map(|v|v.to_string()),
