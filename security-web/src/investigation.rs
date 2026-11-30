@@ -49,10 +49,20 @@ pub fn request_evidence(binding: Value) -> Option<Value> {
     };
     let edge = project("edge", "NGINX")?;
     let audit = project("audit", "STUDENT_AUDIT")?;
+    let sensor = binding.get("sensor").cloned().and_then(|v| crate::events::canonical_evidence(v).ok())
+        .filter(|v| v["source"]=="SURICATA" && v["event_type"]=="http_request" && v["flow_id"]==binding["flow_id"])
+        .map(|v| json!({
+            "source":"SURICATA","source_instance":v["source_instance"],"event_id":v["event_id"],
+            "timestamp":v["timestamp"],"network_source_ip":v["suricata_origin"]["network_src_ip"],
+            "network_destination_ip":v["dest_ip"],"source_port":v["src_port"],"destination_port":v["dest_port"],
+            "interface":v["suricata_origin"]["interface"],"protocol":v["transport"]
+        }));
+    let ambiguous_sensor = binding["sensor_count"].as_u64().is_some_and(|n| n > 1);
     let keys = ["client_ip", "http_method", "uri_path", "status_code"];
-    let status = if keys
-        .iter()
-        .any(|k| !edge[*k].is_null() && !audit[*k].is_null() && edge[*k] != audit[*k])
+    let status = if ambiguous_sensor
+        || keys
+            .iter()
+            .any(|k| !edge[*k].is_null() && !audit[*k].is_null() && edge[*k] != audit[*k])
     {
         "CONFLICT"
     } else if keys
@@ -66,7 +76,8 @@ pub fn request_evidence(binding: Value) -> Option<Value> {
     Some(json!({"status":status,
         "basis":"SIGNED_REQUEST_TRANSACTION","scope":"REQUEST","request_id":binding["request_id"],
         "sensor_instance":binding["sensor_instance"],"flow_id":binding["flow_id"],
-        "tx_id":binding["tx_id"],"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
+        "tx_id":binding["tx_id"],"sensor_status":if ambiguous_sensor {"CONFLICT"}else if sensor.is_some() {"OBSERVED"}else{"UNAVAILABLE"},
+        "sensor":sensor,"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
 }
 
 pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {

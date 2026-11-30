@@ -22,6 +22,15 @@ type HttpMetadata = {
 export type Detail = {
   linked_request_json?: string | null;
   linked_request_evidence?: {
+    sensor_status?: string;
+    sensor?: {
+      network_source_ip: string | null;
+      network_destination_ip: string | null;
+      source_port: number | null;
+      destination_port: number | null;
+      interface: string | null;
+      protocol: string | null;
+    } | null;
     status: string;
     request_id: string;
     edge: {
@@ -404,6 +413,21 @@ export function AlertDetail({
                     linked.audit.peer_ip ?? "NOT_COLLECTED",
                 }}
               />
+              <h4>Suricata tại transaction HTTP</h4>
+              {linked.sensor ? (
+                <EvidenceFields
+                  values={{
+                    "IP nguồn tại sensor": linked.sensor.network_source_ip,
+                    "IP đích tại sensor": linked.sensor.network_destination_ip,
+                    "Cổng nguồn tại sensor": linked.sensor.source_port,
+                    "Cổng đích tại sensor": linked.sensor.destination_port,
+                    "Interface tại sensor": linked.sensor.interface,
+                    "Giao thức tại sensor": linked.sensor.protocol,
+                  }}
+                />
+              ) : (
+                <p>{linked.sensor_status ?? "UNAVAILABLE"}</p>
+              )}
               <JsonEvidence
                 title="Provenance của request liên kết (JSON)"
                 text={data.linked_request_json}

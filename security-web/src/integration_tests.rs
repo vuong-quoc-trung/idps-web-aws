@@ -2167,6 +2167,76 @@ async fn final_fix_signed_request_socket_and_revocation(pool: PgPool) {
     assert_eq!(proof["audit"]["peer_ip"], "127.0.0.1");
     assert_eq!(proof["flow_id"], flow);
     assert!(!proof.to_string().contains("private-canary"));
+    assert_eq!(proof["sensor_status"], "UNAVAILABLE");
+    let mut sensor_state = state(pool.clone());
+    let config = Arc::make_mut(&mut sensor_state.ingestion);
+    config.collect_all = true;
+    config.suricata_origin.generation_host = true;
+    let mut eve = json!({"host":format!("ws-generation-{sensor}"),"timestamp":edge["timestamp"],
+        "event_type":"http","flow_id":u64::MAX,"tx_id":1,"in_iface":"lo","src_ip":"127.0.0.2",
+        "dest_ip":"127.0.0.3","src_port":45123,"dest_port":18080,"proto":"TCP",
+        "http":{"http_method":"GET","url":"/catalog","status":200}});
+    let sensor_log = TempLog::new();
+    std::fs::write(sensor_log.file(), format!("{eve}\n")).unwrap();
+    ingest::scan(
+        &sensor_state,
+        "SURICATA",
+        sensor_log.file().to_str().unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        read().await["linked_request_evidence"]["sensor_status"],
+        "UNAVAILABLE"
+    );
+    let exact_log = TempLog::new();
+    eve["tx_id"] = json!(0);
+    std::fs::write(exact_log.file(), format!("{eve}\n")).unwrap();
+    ingest::scan(
+        &sensor_state,
+        "SURICATA",
+        exact_log.file().to_str().unwrap(),
+    )
+    .await
+    .unwrap();
+    let joined = read().await;
+    assert_eq!(
+        joined["linked_request_evidence"]["sensor_status"],
+        "OBSERVED"
+    );
+    assert_eq!(
+        joined["linked_request_evidence"]["sensor"]["network_source_ip"],
+        "127.0.0.2"
+    );
+    assert_eq!(
+        joined["investigation"]["network"]["network_source_ip"],
+        "192.0.2.9"
+    );
+
+    // A second distinct EVE observation claiming the same transaction must revoke the binding.
+    let duplicate_log = TempLog::new();
+    eve["src_port"] = json!(45124);
+    std::fs::write(duplicate_log.file(), format!("{eve}\n")).unwrap();
+    ingest::scan(
+        &sensor_state,
+        "SURICATA",
+        duplicate_log.file().to_str().unwrap(),
+    )
+    .await
+    .unwrap();
+    let ambiguous = read().await;
+    assert_eq!(
+        ambiguous["linked_request_evidence"]["sensor_status"],
+        "CONFLICT"
+    );
+    assert!(ambiguous["linked_request_evidence"]["sensor"].is_null());
+    assert!(ambiguous["investigation"]["network"]["verified_client_ip"].is_null());
+    sqlx::query(
+        "DELETE FROM normalized_events WHERE source='SURICATA' AND canonical->>'src_port'='45124'",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
     for sql in [
         "UPDATE suricata_lua_shadow SET mismatched=true",
         "UPDATE suricata_lua_shadow SET mismatched=false,tx_id=1",

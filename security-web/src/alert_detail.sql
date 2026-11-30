@@ -9,7 +9,8 @@ SELECT jsonb_build_object(
  'request_binding', (
     SELECT jsonb_build_object('request_id',l.request_id,'flow_id',s.flow_id,'tx_id',s.tx_id::text,
       'sensor_instance',s.generation,'proof_digest',c.result->'proof_sha256',
-      'edge',e.rows->0,'audit',u.rows->0)
+      'edge',e.rows->0,'audit',u.rows->0,
+      'sensor_count',v.observations,'sensor',CASE WHEN v.observations=1 THEN v.rows->0 END)
     FROM detector_alert_links l
     JOIN request_correlations c ON c.request_id=l.request_id
       AND c.result @> '{"status":"MATCHED","late_event":false,"basis":"EDGE_RESPONSE_ID_AND_HTTP_CONSISTENCY"}'
@@ -22,6 +23,16 @@ SELECT jsonb_build_object(
     JOIN LATERAL (SELECT jsonb_agg(n.canonical) AS rows FROM
       (SELECT canonical FROM normalized_events WHERE request_id=l.request_id AND source='STUDENT_AUDIT' LIMIT 2) n
     ) u ON jsonb_array_length(u.rows)=1
+    -- Indexed envelope of the correlator's 65 s maximum age and 1 ms clock guard.
+    -- Generation and both transaction identifiers are required within that envelope.
+    CROSS JOIN LATERAL (
+      SELECT count(*) observations,jsonb_agg(n.canonical) AS rows FROM (
+        SELECT canonical FROM normalized_events WHERE source='SURICATA' AND event_type='http_request'
+          AND occurred_at BETWEEN c.observed_at - interval '66 seconds' AND c.observed_at + interval '1 millisecond'
+          AND source_instance='suricata-'||s.generation AND canonical->>'flow_id'=s.flow_id
+          AND canonical#>>'{suricata_origin,tx_id}'=s.tx_id::text LIMIT 2
+      ) n
+    ) v
     WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID' AND a.source IN ('NGINX','STUDENT_AUDIT')
       AND e.rows->0->>'event_id'='r51-main-'||l.request_id AND e.rows->0 @> '{"ai_projection":true}'
       AND u.rows->0->>'source_instance'='aws-r47'
