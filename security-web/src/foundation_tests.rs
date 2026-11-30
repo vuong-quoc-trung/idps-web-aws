@@ -924,3 +924,53 @@ async fn post_proxy_origin_persists_replay_restart_search_and_stats(pool: PgPool
     assert_eq!(detail["alert"]["client_ip_verified"], true);
     assert_eq!(detail["alert"]["network_src_ip"], "192.168.20.1");
 }
+
+/// Optional AWS acceptance against the existing Phase 1 rollback rehearsal copy.
+/// Uses local peer authentication. The entire detector episode is rolled back.
+#[tokio::test]
+#[ignore = "requires the named PostgreSQL 1–22 rehearsal copy on EC2"]
+async fn p03_final_actor_group_on_restored_copy() -> Result<()> {
+    let pool =
+        PgPool::connect("postgresql:///ws_p03final_drill_archive?host=/var/run/postgresql").await?;
+    let mut tx = pool.begin().await?;
+    let db: String = sqlx::query_scalar("SELECT current_database()")
+        .fetch_one(&mut *tx)
+        .await?;
+    assert_eq!(db, "ws_p03final_drill_archive");
+    let instance = format!("p03-drill-{}", rand::random::<u64>());
+    for n in 1..=5 {
+        let mut e = CanonicalEvent::new("STUDENT_AUDIT", Utc::now());
+        e.source_instance = instance.clone();
+        e.event_id = format!("{instance}-{n}");
+        e.request_id = Some(format!("{n:032x}"));
+        e.client_ip = Some(format!("192.0.2.{n}").parse()?);
+        e.user_id = Some(format!("hmac-sha256:{}", "a".repeat(64)));
+        e.status_code = Some(404);
+        e.security = Some(events::SecuritySignals {
+            reasons: vec!["OBJECT_ACCESS_DENIED".into()],
+            account_hmac: None,
+            object_hmac: Some(format!("hmac-sha256:{n:064x}")),
+            forbidden_fields: vec![],
+        });
+        e.validate()?;
+        security_detection::observe(&mut tx, &e, &e.event_id).await?;
+    }
+    let (id, no_ip): (i64,bool) = sqlx::query_as(
+        "SELECT id,src_ip IS NULL FROM security_alerts WHERE signature='APP-1012' AND evidence::jsonb->>'source_instance'=$1"
+    ).bind(&instance).fetch_one(&mut *tx).await?;
+    assert!(no_ip);
+    let (version, sha) = https_research::candidate_identity();
+    let detail: serde_json::Value = sqlx::query_scalar(include_str!("alert_detail.sql"))
+        .bind(id)
+        .bind(true)
+        .bind(version)
+        .bind(sha)
+        .fetch_one(&mut *tx)
+        .await?;
+    assert_eq!(detail["rule_id"], "APP-1012");
+    let view = investigation::network(&detail, None);
+    assert_eq!(view["status"], "NOT_APPLICABLE");
+    assert!(view["client_ip"].is_null() && view["verified_client_ip"].is_null());
+    tx.rollback().await?;
+    Ok(())
+}
