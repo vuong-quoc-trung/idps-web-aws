@@ -373,3 +373,68 @@ PHASE_1_FINAL_STATUS = FOUNDATION_ACCEPTED
 PHASE_2_READINESS = READY_FOR_RUNTIME_PARITY_ONLY
 NEXT_PROMPT = P04_AI_ROOT_CAUSE_ANALYSIS_AND_RUNTIME_PARITY
 ```
+
+## P03-FINAL-FIX · AWS data completeness · 30/11/2026
+
+### 1. Nguyên nhân của #124, #125 và Student Audit
+
+#124 là TCP SYN Burst. Một bản ghi EVE có đủ 5-tuple và interface nhưng thiếu transaction HTTP. Link lưu trong DB là `FLOW_CONTEXT`. #125 có một edge, một audit, một transaction sensor và kết quả `MATCHED`; API cũ dừng ở `SOURCE_REPORTED_ADDRESS`. NGINX lúc đó chỉ ghi địa chỉ client vào access log. Cổng và địa chỉ socket ingress của #125 vì thế vẫn thiếu. #46 là cảnh báo Student Audit tổng hợp theo cửa sổ. Bằng chứng của request kích hoạt có phạm vi hẹp hơn chủ thể của cả cảnh báo. [Field Coverage Matrix](../../release/v1/p03-final-fix-field-coverage.md)
+
+### 2. Các bản sửa từ nguồn đến Dashboard
+
+NGINX hiện ghi socket peer/local, hai cổng và phiên bản HTTP qua biến nội bộ. Collector đọc metadata vào canonical hiện hữu. Định danh request và cơ chế dedup được giữ nguyên. Detail API bổ sung status và reason theo trường, projection riêng cho edge, audit, sensor và JSON giữ chính xác ID lớn. Join cần `MATCHED` đúng hạn, bằng chứng hai chiều, duy nhất edge/audit, đúng generation/flow/TX. Tuple sensor cần thêm một canonical HTTP khớp trong thời hạn correlator. Alert Detail trình bày các điểm quan sát, metadata HTTP, byte count và phạm vi trigger. Tìm kiếm theo mã luật giờ trả về cùng alert dù người dùng nhập chữ thường. [SQL detail](../../security-web/src/alert_detail.sql) · [Resolver](../../security-web/src/investigation.rs) · [Giao diện](../../security-web/frontend/src/AlertDetail.tsx)
+
+### 3. Attribution và Prevention Safety Review
+
+#125 và #134 đạt `VERIFIED / SIGNED_REQUEST_TRANSACTION` ở địa chỉ client của request tại edge. Danh tính người dùng và địa chỉ trước NAT nằm ngoài phạm vi chứng minh. #124 giữ `NOT_APPLICABLE / FLOW_CONTEXT`. #46 giữ client của cảnh báo tổng hợp ở mức quan sát. Review `AlertDetail`, `block_ip` và `firewall` xác nhận prefill còn cần cờ xác minh sẵn có của alert cùng địa chỉ trùng DTO, và backend có bước kiểm riêng khi yêu cầu chặn. Kết quả kiểm tra trên tiến trình đang chạy là `AUTO_BLOCK=false`. G07 tiếp tục mở cho nghiệm thu thực thi. [Điểm vào API](../../security-web/src/main.rs) · [Kiểm tra đối tượng](../../security-web/src/firewall.rs)
+
+### 4. Nghiệm thu dữ liệu và regression
+
+| Phiên bản và phạm vi | Kết quả |
+|---|---|
+| `42e3d80`, cohort AWS 11:00 UTC trước bổ sung projection sensor | 8 dòng edge, 8 request riêng, 8 transaction riêng, 8 MATCHED, đủ 8 input, 8 SCORED dưới hoặc bằng ngưỡng, 8 quyết định advisory và 0 action firewall. Search/filter, pagination, dashboard, Student login/catalog/logout và SSE qua trình duyệt đạt. SSE nhận đúng một dòng #133 trong danh sách. |
+| `2295a11`, cohort AWS [11:39:38, 11:39:48) UTC | Một GET lành tính sinh #134, 1/1 input → MATCHED → SCORED → DB → API. Hybrid ghi ALERT, không có firewall action trong cửa sổ. Ngưỡng R37 vẫn là 0.7664756774902344. |
+| `2295a11`, EVE/access/audit → PostgreSQL → HTTPS → Firefox | #124, #125, #46 và #134 có giá trị và trạng thái khớp. Kiểm tra 8 trường mạng mỗi alert. Với #46, #125, #134, kiểm thêm 6 trường sensor mỗi transaction. #124 không xuất hiện projection request. |
+| Local, các phần bị ảnh hưởng | 8 ca Rust đầu, 12 ca correlator/pipeline và 8 ca frontend. Sau sửa search và guard transaction, 7 ca Rust liên quan đạt. Test mới kiểm cả tx khác, trùng, sai receipt, trễ, mâu thuẫn, replay, ID 64-bit và lọc dữ liệu. Một fixture ban đầu tạo EVE sau thời điểm decision quá dung sai. Đã chỉnh timestamp fixture về thời điểm quan sát và kiểm lại qua ingest, PostgreSQL và API. |
+
+Khi chọn alert mới theo thời gian, dùng biên giây tương ứng với độ phân giải `occurred_at` của NGINX. Funnel dùng thời gian collector nhận dữ liệu. Đăng nhập admin và truy cập ẩn danh được kiểm trên AWS; viewer và các trường hợp trust âm được kiểm trong PostgreSQL cô lập. [Regression](../../security-web/src/integration_tests.rs) · [Số liệu, thời gian và phạm vi theo bản](../../release/v1/p03-final-fix-serving.json)
+
+### 5. Phiên bản đang phục vụ và rollback
+
+EC2 trả về PID **490096** lúc **11:40:17 UTC**, chạy `/opt/websentinel-v1/2295a11/security/pbl4-security-demo`. SHA-256 binary là `887e112c3985c02daa782a21efe7f5b5f676bc3c785d31cb3f2118360f556645`. HTML, JS, CSS của hai website qua HTTPS khớp artifact. Đã kiểm config NGINX trước reload, định dạng log hiệu lực, model, các service và outbox bằng 0 tại điểm đọc. Security DB ở 1–22, Student ở V1–V2, bản rollback cũ ở 1–20. Bản sửa này tương thích trên 1–22. Bundle và lệnh chuyển về `42e3d80` đã lưu trên EC2. Diễn tập phục hồi dữ liệu thuộc P03-FINAL. G13 vẫn cần backup độc lập ngoài root volume. [Serving manifest](../../release/v1/p03-final-fix-serving.json)
+
+Kiểm tra bàn giao lúc **06:43:16 ngày 01/12/2026 (giờ Việt Nam)** xác nhận cùng PID, binary, config NGINX, systemd drop-in và hash HTML qua HTTPS của cả hai website. Sáu service cùng timer rotation đều active.
+
+### 6. Issue Register và điều kiện chuyển P04
+
+| Issue | Trạng thái và tiêu chí |
+|---|---|
+| FIX-01 · đủ dữ liệu và phạm vi attribution | CLOSED trong các mẫu AWS ở trên. Socket ingress có ở request mới. Proof hợp lệ được sử dụng, network-only và aggregate giữ đúng phạm vi. |
+| FIX-02 · tìm theo mã luật | CLOSED. Trên bản cuối, truy vấn theo `scanner_ua` trả về 6 cảnh báo NGINX mang đúng rule code, gồm #134. |
+| FIX-03 · tuple của transaction Suricata đã lưu | CLOSED. Ba transaction đối chiếu đủ sáu trường tới DOM. Fixture nhiều tx trong cùng flow và hai observation cùng tx đều giữ đúng ranh giới. |
+| P03-01, P03-02, P03-03, P03-04 | OPEN cho backup độc lập, corpus detector, nhãn AI độc lập và vận hành dài hạn. G03, G06, G07, G10–G11, G13, G15 tiếp tục mở. |
+| P03-05 | UNVERIFIED đối với 60 request lịch sử thiếu output. Chưa có chứng cứ để quy nguyên nhân hoặc tái dựng. |
+
+P04 có thể dùng cohort, binding, biên nhận và phiên bản model đã xác minh để phân tích runtime parity. Đánh giá Recall/FPR cần nhãn độc lập. [Checkpoint và bằng chứng máy đọc](../../release/v1/p03-final-fix-serving.json)
+
+```text
+CP1_STATUS = VERIFIED_SOURCE_DB_API_DOM
+CP2_STATUS = VERIFIED_ON_AWS
+CP3_STATUS = VERIFIED_SCOPED_REGRESSION_AND_READ_ONLY_POLICY_REVIEW
+CP4_STATUS = AWS_VERIFIED
+ALERT_124_ROOT_CAUSE = NETWORK_ONLY_FLOW_CONTEXT_NO_HTTP_TRANSACTION
+ALERT_125_ROOT_CAUSE = LEGACY_EDGE_SOCKET_NOT_COLLECTED_AND_SIGNED_REQUEST_EVIDENCE_OMITTED
+DATA_COLLECTION_COMPLETENESS_STATUS = ACCEPTED_FOR_DECLARED_SOURCE_SCOPE
+DATA_ENRICHMENT_STATUS = AWS_VERIFIED_EXACT_TRANSACTION
+ALERT_DETAIL_COMPLETENESS_STATUS = AWS_VERIFIED_FOUR_SAMPLES
+CLIENT_IP_ATTRIBUTION_STATUS = AWS_VERIFIED_WITH_SOURCE_AND_REQUEST_SCOPE
+PREVENTION_SAFETY_REVIEW_STATUS = READ_ONLY_REVIEW_COMPLETE_G07_OPEN
+AWS_DEPLOYMENT_STATUS = DEPLOYED_AND_VERIFIED
+FINAL_SERVING_VERSION_VERIFIED = YES
+FINAL_SERVING_COMMIT = 2295a11da4f9f99233e02496a41df499a391b374
+REMAINING_FIXABLE_FOUNDATION_ISSUES = 0_KNOWN_WITHIN_SCOPE
+P03_FINAL_FIX_STATUS = ACCEPTED
+PHASE_1_FINAL_STATUS = FOUNDATION_ACCEPTED
+PHASE_2_READINESS = READY_FOR_RUNTIME_PARITY_ONLY
+NEXT_PROMPT = P04_AI_ROOT_CAUSE_ANALYSIS_AND_RUNTIME_PARITY
+```

@@ -327,5 +327,6 @@
     "version": "r37-hgb-uri100-v1",
     "threshold": 0.7664756774902344,
     "operator": ">"
-  }
+  },
+  "superseded_by": "p03-final-fix-serving.json"
 }
