@@ -19,6 +19,11 @@ export type Detail = {
       status: string;
       basis: string;
       network_source_ip: string | null;
+      network_destination_ip: string | null;
+      source_port: number | null;
+      destination_port: number | null;
+      protocol: string | null;
+      observation_point: string | null;
       peer_ip: string | null;
       proxy_ip: string | null;
       interface: string | null;
@@ -211,17 +216,18 @@ export function AlertDetail({
               "Mức độ": `S${a.severity}`,
               "Client IP":
                 data?.investigation?.network.client_ip ?? "Chưa xác minh",
+              "Client IP đã xác minh": data?.investigation?.network.verified_client_ip,
+              "Điểm quan sát": data?.investigation?.network.observation_point,
               "Bằng chứng Client IP": data?.investigation?.network.basis,
               "Trạng thái quy thuộc": data?.investigation?.network.status,
               "IP nguồn mạng": data?.investigation?.network.network_source_ip,
               "Peer IP": data?.investigation?.network.peer_ip,
               "Proxy IP": data?.investigation?.network.proxy_ip,
-              Interface: data?.investigation?.network.interface,
-              "Cổng nguồn": evidence.srcPort,
-              "IP đích quan sát": a.dest_ip,
-              "Cổng đích": evidence.destPort,
-              "Giao thức": a.proto,
-              "Giao diện mạng": evidence.interface,
+              "Cổng nguồn": data?.investigation?.network.source_port ?? evidence.srcPort,
+              "IP đích quan sát": data?.investigation?.network.network_destination_ip ?? a.dest_ip,
+              "Cổng đích": data?.investigation?.network.destination_port ?? evidence.destPort,
+              "Giao thức": data?.investigation?.network.protocol ?? a.proto,
+              "Giao diện mạng": data?.investigation?.network.interface ?? evidence.interface,
               "Luật phát hiện": a.rule_name,
               "Rule ID / SID": data.rule_id ?? app?.code,
               Nhóm: a.category,
