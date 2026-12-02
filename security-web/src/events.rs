@@ -374,7 +374,29 @@ pub fn canonical_evidence(mut stored: Value) -> Result<Value> {
     let event: CanonicalEvent = serde_json::from_value(stored.clone())?;
     let safe = serde_json::to_value(event.display_view()?)?;
     redact_canonical_values(&mut stored, &safe);
+    stored
+        .as_object_mut()
+        .context("Canonical object required")?
+        .remove("session_hmac");
+    // Mixed-interface AWS acquisition used the capture profile flag on both legs.
+    // Correct the investigation copy only when a pinned physical interface proves ingress.
+    if operations::aws_staging()
+        && let Ok(device) = env::var("AWS_MANUAL_WEB_INTERFACE")
+    {
+        project_ingress(&mut stored, &device);
+    }
     Ok(stored)
+}
+
+fn project_ingress(row: &mut Value, device: &str) {
+    if row["source"] == "SURICATA"
+        && !device.is_empty()
+        && device != "lo"
+        && row["suricata_origin"]["interface"] == device
+        && row["suricata_origin"]["post_proxy"] == true
+    {
+        row["suricata_origin"]["post_proxy"] = false.into();
+    }
 }
 
 fn redact_canonical_values(stored: &mut Value, safe: &Value) {
@@ -436,6 +458,7 @@ fn redact_detection_values(key: &str, value: &mut Value) {
                     "apikey",
                     "sessionid",
                     "sessionkey",
+                    "sessionhmac",
                 ]
                 .iter()
                 .any(|pattern| key.contains(pattern))
@@ -467,7 +490,11 @@ fn redact_detection_values(key: &str, value: &mut Value) {
             }
         }
         Value::String(s) => {
-            if matches!(key, "uri_path" | "group_endpoint" | "endpoints") && s.starts_with('/') {
+            if matches!(key, "subject" | "subject_hmac_or_ip") && valid_hmac(s) {
+                *value = Value::Null;
+            } else if matches!(key, "uri_path" | "group_endpoint" | "endpoints")
+                && s.starts_with('/')
+            {
                 *s = detection::redact_target(s).0;
             } else if matches!(key, "subject_hmac_or_ip" | "subject")
                 && s != "proxy"
@@ -559,7 +586,9 @@ fn socket_port(value: &Value) -> Result<Option<u16>> {
     if value.is_null() || value == "" || value == "-" {
         return Ok(None);
     }
-    let port = value.as_u64().or_else(|| value.as_str()?.parse().ok())
+    let port = value
+        .as_u64()
+        .or_else(|| value.as_str()?.parse().ok())
         .context("Invalid socket port")?;
     Ok(Some(u16::try_from(port)?))
 }
@@ -692,11 +721,14 @@ pub fn parse_with_origin(
                 .as_f64()
                 .or_else(|| value["latency_seconds"].as_f64().map(|n| n * 1000.0));
             event.user_agent = text(&value, "user_agent");
-            event.transport = Some(match value["http_version"].as_str() {
-                Some("HTTP/1.0" | "HTTP/1.1" | "HTTP/2.0") => "TCP",
-                Some("HTTP/3.0") => "UDP",
-                _ => "HTTP",
-            }.into());
+            event.transport = Some(
+                match value["http_version"].as_str() {
+                    Some("HTTP/1.0" | "HTTP/1.1" | "HTTP/2.0") => "TCP",
+                    Some("HTTP/3.0") => "UDP",
+                    _ => "HTTP",
+                }
+                .into(),
+            );
             event.request_bytes = value["request_bytes"].as_u64();
             event.response_bytes = value["response_bytes"].as_u64();
             signals = value.get("rule_signals").cloned();
@@ -1043,7 +1075,15 @@ mod tests {
         assert_eq!(view["suricata_origin"]["interface"], "lo");
         assert_eq!(view["flow"], normalized["flow"]);
         assert_eq!(view["flow_id"], normalized["flow_id"]);
-        assert_eq!(view["session_hmac"], normalized["session_hmac"]);
+        assert!(view.get("session_hmac").is_none());
+        assert!(normalized["session_hmac"].is_string());
+        let mut projected = view.clone();
+        project_ingress(&mut projected, "eth0");
+        assert_eq!(projected["suricata_origin"]["post_proxy"], true);
+        projected["suricata_origin"]["interface"] = "eth0".into();
+        project_ingress(&mut projected, "eth0");
+        assert_eq!(projected["suricata_origin"]["post_proxy"], false);
+        assert_eq!(projected["suricata_origin"]["client_ip_verified"], false);
         assert!(view.as_object().unwrap().contains_key("client_ip") && view["client_ip"].is_null());
     }
 

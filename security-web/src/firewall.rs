@@ -316,7 +316,7 @@ pub async fn enqueue_tx(
         .bind(ip.to_string()).bind(action).bind(reason).bind(actor).bind(event).bind(ttl as f64).fetch_one(&mut **tx).await?)
 }
 
-async fn block_budget(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, ip: IpAddr) -> Result<bool> {
+pub(crate) async fn block_budget(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, ip: IpAddr) -> Result<bool> {
     let duplicate:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM blocked_ips WHERE ip=$1::inet AND active AND expires_at>now()) OR EXISTS(SELECT 1 FROM firewall_actions WHERE ip=$1::inet AND action='BLOCK' AND (status='PENDING' OR created_at>now()-interval '30 seconds'))").bind(ip.to_string()).fetch_one(&mut **tx).await?;
     let rate:i64=sqlx::query_scalar("SELECT count(*) FROM firewall_actions WHERE action='BLOCK' AND created_at>now()-interval '60 seconds'").fetch_one(&mut **tx).await?;
     Ok(!duplicate && rate < 10)
@@ -370,7 +370,7 @@ where
     if !locked {
         return Ok(false);
     }
-    let job = sqlx::query_as::<_, Job>("SELECT id,host(ip)::text ip,action,reason,event_id,source,expires_at FROM firewall_actions WHERE status='PENDING' ORDER BY id LIMIT 1 FOR UPDATE")
+    let job = sqlx::query_as::<_, Job>("SELECT id,host(ip)::text ip,action,reason,event_id,source,expires_at FROM firewall_actions WHERE status='PENDING' AND source<>'AUTO_PEER_TEST' ORDER BY id LIMIT 1 FOR UPDATE")
         .fetch_optional(&mut *tx).await?;
     let Some(job) = job else {
         return Ok(false);
@@ -641,6 +641,9 @@ pub async fn observation(state: &AppState) -> serde_json::Value {
     // inspection; the native worker persists applied leases in SQLite instead.
     let rows=sqlx::query_as::<_,BlockedIpRow>("SELECT host(ip)::text ip,reason,blocked_at,unblocked_at,active,expires_at FROM blocked_ips WHERE active AND (expires_at IS NULL OR expires_at>now()) ORDER BY blocked_at DESC")
         .fetch_all(&state.pool).await.ok();
+    if peer_acceptance::configured() {
+        return peer_acceptance::observation(&state.pool,&rows).await;
+    }
     let snapshot = run(&state.firewall_cmd, "list-json", None, None)
         .await
         .and_then(|s| {

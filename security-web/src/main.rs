@@ -24,6 +24,7 @@ mod nginx_detection;
 mod operations;
 mod pipeline;
 mod prevention;
+mod peer_acceptance;
 #[cfg(test)]
 mod prevention_simulation;
 mod realtime;
@@ -344,7 +345,7 @@ async fn main() -> Result<()> {
         && !path.trim().is_empty()
     {
         anyhow::ensure!(
-            env::var("AUTO_BLOCK").unwrap_or("false".into()) == "false"
+            peer_acceptance::configured() || env::var("AUTO_BLOCK").unwrap_or("false".into()) == "false"
                 && (env::var("ENFORCEMENT_MODE").unwrap_or("OFF".into()) == "OFF"
                     || aws_firewall::configured()),
             "Lua shadow requires enforcement OFF or the dedicated AWS manual scope"
@@ -389,7 +390,11 @@ async fn main() -> Result<()> {
     tokio::spawn(ingest::retention_worker(state.clone()));
     tokio::spawn(metrics::sample_resources());
     tokio::spawn(operations::monitor());
-    tokio::spawn(firewall::worker(state.clone()));
+    if peer_acceptance::configured() {
+        tokio::spawn(peer_acceptance::worker(state.clone()));
+    } else {
+        tokio::spawn(firewall::worker(state.clone()));
+    }
     tokio::spawn(realtime::listen(state.pool.clone()));
     tokio::spawn(hybrid::worker(state.clone()));
     let addr = env::var("APP_ADDR").unwrap_or("127.0.0.1:3000".into());
@@ -520,8 +525,12 @@ async fn search_alerts(
     Ok(Json(result))
 }
 pub(crate) fn sanitize_alert_evidence(alert: &mut serde_json::Value) {
+    let record = alert_display_evidence(alert);
+    if let Some(post) = record.as_ref().and_then(|r| r["suricata_origin"]["post_proxy"].as_bool()) {
+        alert["suricata_post_proxy"] = post.into();
+    }
     alert["evidence"] = serde_json::Value::String(
-        alert_display_evidence(alert)
+        record
             .map(|record| record.to_string())
             .unwrap_or_default(),
     );
@@ -553,6 +562,9 @@ async fn alert_detail(
     result
         .map(|mut detail| {
             let stored = alert_display_evidence(&detail["alert"]);
+            if let Some(post) = stored.as_ref().and_then(|r|r["suricata_origin"]["post_proxy"].as_bool()) {
+                detail["alert"]["suricata_post_proxy"] = post.into();
+            }
             let is_canonical = stored
                 .as_ref()
                 .is_some_and(|v| v["schema_version"] == "1.0");
