@@ -3,7 +3,7 @@ use crate::*;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-const VERSION: &str = "hybrid-local-v1";
+const VERSION: &str = "hybrid-policy-v2";
 static LAST_REFRESH: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 
 pub fn last_successful_refresh() -> Option<DateTime<Utc>> {
@@ -118,15 +118,15 @@ pub fn evaluate(
     // Nginx/Suricata/AI may see the same payload: they are not independent votes.
     // Only separate request-bound application denials add behavioral support.
     let propose = rule_risk >= 70
-        && above
         && behavior
+        && !ambiguous
         && matched
         && fresh
         && !protected
         && ip.is_some_and(|ip| config.approved_clients.iter().any(|v| v == ip));
     let action = if propose {
         "PROPOSE_BLOCK"
-    } else if rule_risk >= 70 || (above && rule_risk > 0) || ambiguous && (rule_risk > 0 || above) {
+    } else if rule_risk >= 70 {
         "REVIEW"
     } else if rule_risk > 0 || above || behavior {
         "ALERT"
@@ -167,7 +167,7 @@ pub fn evaluate(
         } else {
             action
         };
-    let mut decision = json!({"request_id":row["request_id"],"policy_version":format!("{}-{}",VERSION,&hash(&json!(config))[..12]),"policy_config":config,"policy_action":action,"rule_risk_component":rule_risk,"ai_risk_component":ai_risk,"other_evidence_component":other,"final_risk":final_risk,"risk_semantics":"POLICY_RISK_NOT_ATTACK_PROBABILITY","policy_reason":reasons,"evidence_ids":ids,"rule_sources":sources,"ai":{"model_id":ai["model_version"],"feature_contract":ai["feature_profile"],"score":ai["score"],"threshold":ai["threshold"],"signal":if above {"ABOVE_THRESHOLD_UNCALIBRATED"} else if compatible {"BELOW_THRESHOLD_UNCALIBRATED"} else {"AI_UNAVAILABLE"},"status":ai["status"],"timestamp":ai["observed_at"],"latency_ms":ai["latency_ms"]},"correlation_confidence":if ambiguous {"AMBIGUOUS"} else if matched {"REQUEST_TRANSACTION_MATCHED"} else {"PARTIAL"},"independent_support":"AI_AND_PAYLOAD_RULES_DEPENDENT; separate application-denial behavior only","application_denials_distinct_requests":denials,"trusted_client_ip":ip,"protected_ip":protected,"fresh":fresh,"automatic_block":false,"http_timing":"POST_OBSERVATION; no retroactive HTTP blocking"});
+    let mut decision = json!({"request_id":row["request_id"],"policy_version":format!("{}-{}",VERSION,&hash(&json!(config))[..12]),"policy_config":config,"policy_action":action,"rule_risk_component":rule_risk,"ai_risk_component":ai_risk,"other_evidence_component":other,"final_risk":final_risk,"risk_semantics":"POLICY_RISK_NOT_ATTACK_PROBABILITY","policy_reason":reasons,"evidence_ids":ids,"rule_sources":sources,"ai":{"model_id":ai["model_version"],"feature_contract":ai["feature_profile"],"score":ai["score"],"threshold":ai["threshold"],"signal":if above {"ABOVE_THRESHOLD_UNCALIBRATED"} else if compatible {"BELOW_THRESHOLD_UNCALIBRATED"} else {"AI_UNAVAILABLE"},"status":ai["status"],"timestamp":ai["observed_at"],"latency_ms":ai["latency_ms"]},"correlation_confidence":if ambiguous {"AMBIGUOUS"} else if matched {"REQUEST_TRANSACTION_MATCHED"} else {"PARTIAL"},"independent_support":"AI_AND_PAYLOAD_RULES_DEPENDENT; separate application-denial behavior only","application_denials_distinct_requests":denials,"trusted_client_ip":ip,"protected_ip":protected,"fresh":fresh,"action_semantics":"HIGHEST_ELIGIBLE_POLICY_ACTION","automatic_block":false,"http_timing":"POST_OBSERVATION; no retroactive HTTP blocking"});
     if let Some(primary) = research {
         decision["control_ai"] = decision["ai"].take();
         decision["https_research"] = primary.clone();
@@ -212,7 +212,10 @@ async fn refresh(
         // Transaction correlation can inform detection on the decrypted hop.
         // It grants no client attribution on a loopback sensor.
         let origin = &state.ingestion.suricata_origin;
-        let ip = if proxy_present && ips.len() == 1 && !origin.local_egress() {
+        let ip = if proxy_present && ips.len() == 1 && !origin.local_egress()
+            && row["correlation"]["status"]=="MATCHED" && row["correlation"]["late_event"]==false
+            && sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM suricata_lua_shadow s WHERE generation=$1 AND flow_id=$2 AND tx_id=$3 AND request_id=$4 AND proof_present AND receipt_present AND NOT mismatched)").bind(row["correlation"]["sensor_instance"].as_str()).bind(row["correlation"]["flow_id"].as_str()).bind(row["correlation"]["tx_id"].as_i64()).bind(rid).fetch_one(&state.pool).await?
+        {
             Some(ips[0].as_str())
         } else {
             None
@@ -365,7 +368,7 @@ pub async fn list(
     }
     let proposals:Vec<Value>=sqlx::query_scalar("SELECT jsonb_build_object('id',id,'request_id',request_id,'ip',host(ip),'status',status,'created_at',created_at,'approved_by',approved_by,'action_id',action_id) FROM hybrid_proposals ORDER BY id DESC LIMIT 100").fetch_all(&state.pool).await.map_err(api_error)?;
     Ok(Json(
-        json!({"incidents":incidents,"proposals":proposals,"automatic_block":false,"enforcement_mode":state.safety.mode}),
+        json!({"incidents":incidents,"proposals":proposals,"action_semantics":"HIGHEST_ELIGIBLE_POLICY_ACTION","automatic_block":false,"enforcement_mode":state.safety.mode}),
     ))
 }
 #[derive(Deserialize)]
@@ -697,7 +700,7 @@ mod tests {
         );
     }
     #[test]
-    fn protected_stale_ambiguous_and_failed_ai_never_propose() {
+    fn protected_stale_or_ambiguous_never_propose() {
         let mut r = row();
         r["rules"] = json!([{"id":1,"severity":1,"source":"NGINX","basis":"REQUEST_ID"}]);
         let c = Config {
@@ -708,12 +711,18 @@ mod tests {
             (true, Some("10.203.17.2"), 0, true),
             (false, None, 0, true),
             (false, Some("10.203.17.2"), 121, true),
-            (false, Some("10.203.17.2"), 0, false),
         ] {
             assert_ne!(
                 evaluate(&r, &c, protected, ip, 3, age, ready)["policy_action"],
                 "PROPOSE_BLOCK"
             );
+        }
+        // Proposal is an admin review, independent of inference availability.
+        for status in ["MISSING", "INFERENCE_ERROR", "ABSTAIN", "LATE", "CONFLICT"] {
+            r["request_ai"]["status"] = json!(status);
+            let d = evaluate(&r, &c, false, Some("10.203.17.2"), 3, 0, false);
+            assert_eq!(d["policy_action"], "PROPOSE_BLOCK");
+            assert_eq!(d["automatic_block"], false);
         }
         r["correlation"]["status"] = json!("AMBIGUOUS");
         assert_ne!(

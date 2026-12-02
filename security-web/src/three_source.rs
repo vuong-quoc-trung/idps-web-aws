@@ -201,6 +201,13 @@ mod tests {
             let id:i64=sqlx::query_scalar("INSERT INTO security_alerts(occurred_at,source,event_type,rule_name,severity,action,evidence,event_key) VALUES(now(),'SURICATA','alert','test metadata',2,'ALERT','{}',$1) RETURNING id").bind(key).fetch_one(&pool).await.unwrap();
             sqlx::query("INSERT INTO detector_alert_links(alert_id,source_instance,flow_id,tx_id,link_basis) VALUES($1,$2,'123',$3,$4)").bind(id).bind(format!("suricata-{sensor}")).bind(txid).bind(basis).execute(&pool).await.unwrap();
         }
+        assert!(
+            view(rid.clone()).fetch_one(&pool).await.unwrap()["rules"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        sqlx::query("INSERT INTO suricata_lua_shadow(generation,flow_id,tx_id,request_id,record_hash,proof_present,receipt_present) VALUES($1,'123',0,$2,'fixture',true,true)").bind(&sensor).bind(&rid).execute(&pool).await.unwrap();
         let a = view(rid.clone()).fetch_one(&pool).await.unwrap();
         let b = view(other.clone()).fetch_one(&pool).await.unwrap();
         assert_eq!(a["rules"].as_array().unwrap().len(), 1);

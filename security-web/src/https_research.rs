@@ -170,8 +170,13 @@ pub fn advisory(row: &Value) -> Option<Value> {
     if v.is_null() {
         return None;
     }
-    let scored = v["status"] == "SCORED"
+    let slot = &SLOTS["slots"]["candidate"];
+    let scored = v["version"] == slot["version"]
+        && v["model_sha256"] == slot["sha256"]
+        && v["threshold"] == slot["threshold"]
+        && v["status"] == "SCORED"
         && v["request_id"] == row["request_id"]
+        && row["correlation"]["late_event"] != true
         && row["correlation"]["status"] != "AMBIGUOUS"
         && row["status"] != "UNCERTAIN_CORRELATION";
     let high = scored
@@ -181,6 +186,15 @@ pub fn advisory(row: &Value) -> Option<Value> {
             .is_some_and(|(s, t)| s > t);
     let status = if scored {
         "SCORED"
+    } else if v["status"] == "CONFLICT" {
+        "CONFLICT"
+    } else if v["status"] == "ABSTAIN"
+        && v["available_ns"]
+            .as_u64()
+            .zip(v["cutoff_ns"].as_u64().zip(v["guard_ns"].as_u64()))
+            .is_some_and(|(a, (c, g))| a > c.saturating_sub(g))
+    {
+        "LATE"
     } else if v["status"] == "INFERENCE_ERROR" {
         "INFERENCE_ERROR"
     } else {

@@ -38,7 +38,12 @@ LEFT JOIN LATERAL (
  SELECT jsonb_agg(jsonb_build_object('id',a.id,'source',a.source,'rule',a.rule_name,'severity',a.severity,'action',a.action,'occurred_at',a.occurred_at,'received_at',a.created_at,'basis',l.link_basis,'source_instance',l.source_instance,'flow_id',l.flow_id,'tx_id',l.tx_id) ORDER BY a.id) AS alerts
  FROM detector_alert_links l JOIN security_alerts a ON a.id=l.alert_id
  WHERE (l.link_basis='REQUEST_ID' AND l.request_id=s.request_id)
- OR (l.link_basis='SENSOR_TRANSACTION' AND s.correlation->>'status'='MATCHED' AND l.source_instance='suricata-'||(s.correlation->>'sensor_instance') AND l.flow_id=s.correlation->>'flow_id' AND l.tx_id=(s.correlation->>'tx_id')::bigint)
+ OR (l.link_basis='SENSOR_TRANSACTION' AND s.correlation->>'status'='MATCHED'
+   AND s.correlation->'late_event'='false'::jsonb
+   AND (l.request_id IS NULL OR l.request_id=s.request_id)
+   AND EXISTS (SELECT 1 FROM suricata_lua_shadow p WHERE p.request_id=s.request_id
+       AND p.generation=s.correlation->>'sensor_instance' AND p.flow_id=l.flow_id AND p.tx_id=l.tx_id
+       AND p.proof_present AND p.receipt_present AND NOT p.mismatched) AND l.source_instance='suricata-'||(s.correlation->>'sensor_instance') AND l.flow_id=s.correlation->>'flow_id' AND l.tx_id=(s.correlation->>'tx_id')::bigint)
 ) r ON true
 LEFT JOIN LATERAL (
  SELECT jsonb_agg(jsonb_build_object('id',a.id,'source',a.source,'rule',a.rule_name,'severity',a.severity,'occurred_at',a.occurred_at,'basis','FLOW_CONTEXT') ORDER BY a.id) AS alerts
