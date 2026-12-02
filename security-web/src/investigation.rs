@@ -172,8 +172,19 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     } else {
         None
     };
-    let bound = unique.and_then(|row| observed_client(&row["client_ip"]));
-    let conflict = native.zip(bound).is_some_and(|(a, b)| a != b)
+    let sensor_tx = sensor && detail["link"]["basis"] == "SENSOR_TRANSACTION";
+    let signed_client = if sensor_tx && proof["status"] == "VERIFIED" {
+        observed_client(&proof["edge"]["client_ip"])
+    } else {
+        None
+    };
+    let legacy_client = unique.and_then(|row| observed_client(&row["client_ip"]));
+    let bound = signed_client;
+    let conflict = native
+        .zip(bound.or(legacy_client))
+        .is_some_and(|(a, b)| a != b)
+        || bound.zip(legacy_client).is_some_and(|(a, b)| a != b)
+        || (sensor_tx && proof["status"] == "CONFLICT")
         || (event_bound && proof["status"] == "CONFLICT")
         || observed.zip(request_ip).is_some_and(|(a, b)| a != b)
         || detail["request_analysis"]["correlation"]["status"] == "AMBIGUOUS"
@@ -299,6 +310,9 @@ mod tests {
         assert_eq!(network(&d, None)["status"], "NOT_APPLICABLE");
         d["link"]["basis"] = json!("SENSOR_TRANSACTION");
         d["suricata_http"][0]["basis"] = json!("SENSOR_TRANSACTION");
+        assert!(network(&d, None)["verified_client_ip"].is_null());
+        d["linked_request_evidence"] =
+            json!({"status":"VERIFIED","edge":{"client_ip":"192.0.2.3"}});
         assert_eq!(network(&d, None)["verified_client_ip"], "192.0.2.3");
         d["suricata_http"][0]["client_ip"] = json!("192.0.2.4");
         let native = json!({"suricata_origin":{"tx_id":1,"client_ip_verified":true}});

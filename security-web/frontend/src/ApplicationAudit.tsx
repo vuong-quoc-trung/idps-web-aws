@@ -484,6 +484,7 @@ type Detail = {
   observed_at: string;
   canonical: Record<string, unknown> & { request_id: string | null };
   canonical_json: string;
+  transaction_id_text: string | null;
   network: Record<string, string | number | null> & {
     fields: Record<string, { status: string; reason: string }>;
   };
@@ -530,14 +531,6 @@ function AuditDetail({
   }, [api, id]);
   const canonical = data?.canonical;
   const analysisRequestId = data?.analysis_request_id;
-  const origin = canonical?.suricata_origin as
-    | {
-        network_src_ip?: string;
-        tx_id?: number;
-        interface?: string;
-        client_ip_verified?: boolean;
-      }
-    | undefined;
   return (
     <dialog
       ref={dialog}
@@ -576,7 +569,7 @@ function AuditDetail({
               "Giao thức": data.network.protocol ?? data.network.fields.protocol.status,
               "Giao diện mạng": data.network.interface ?? data.network.fields.interface.status,
               "Flow ID": canonical.flow_id,
-              "Transaction ID": origin?.tx_id,
+              "Transaction ID": data.transaction_id_text,
               "Vai trò": canonical.role,
               "Kết quả HTTP": canonical.outcome,
             }).map(([label, value]) => (

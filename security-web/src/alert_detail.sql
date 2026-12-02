@@ -1,6 +1,6 @@
 SELECT jsonb_build_object(
  'alert', to_jsonb(a) || jsonb_build_object('src_ip',CASE WHEN a.rule_code IS DISTINCT FROM 'APP-1012' THEN host(a.src_ip) END,'dest_ip',host(a.dest_ip),'client_ip',host(a.client_ip),'network_src_ip',host(a.network_src_ip)),
- 'link', (SELECT jsonb_build_object('basis',link_basis,'request_id',request_id,'flow_id',flow_id,'tx_id',tx_id)
+ 'link', (SELECT jsonb_build_object('basis',link_basis,'request_id',request_id,'flow_id',flow_id,'tx_id',tx_id,'transaction_id_text',tx_id::text)
           FROM detector_alert_links WHERE alert_id=a.id),
  'linked_normalized', (SELECT CASE WHEN count(*)=1 THEN jsonb_agg(n.canonical)->0 END
     FROM detector_alert_links l JOIN normalized_events n
@@ -24,7 +24,7 @@ SELECT jsonb_build_object(
  'suricata_http', COALESCE((
    SELECT jsonb_agg(to_jsonb(h) ORDER BY h.tx_id)
    FROM (
-     SELECT l.link_basis AS basis, s.request_id, s.flow_id, s.tx_id,
+     SELECT l.link_basis AS basis, s.request_id, s.flow_id, s.tx_id, s.tx_id::text AS transaction_id_text,
             host(n.client_ip) AS client_ip, n.http_method, n.uri_path, n.status_code, n.latency_ms,
             c.result->>'status' AS correlation_status, c.result->'sources' AS sources,
             jsonb_pretty(c.result) AS correlation_json, jsonb_pretty(to_jsonb(s)) AS sensor_proof_json

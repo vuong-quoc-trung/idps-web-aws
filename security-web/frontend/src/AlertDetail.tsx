@@ -76,12 +76,14 @@ export type Detail = {
     request_id: string | null;
     flow_id: string | null;
     tx_id: number | null;
+    transaction_id_text?: string | null;
   } | null;
   suricata_http?: {
     basis: "FLOW_CONTEXT" | "SENSOR_TRANSACTION";
     request_id: string;
     flow_id: string;
     tx_id: number;
+    transaction_id_text?: string | null;
     client_ip: string;
     http_method: string | null;
     uri_path: string | null;
@@ -359,7 +361,7 @@ export function AlertDetail({
                 requestId ?? (networkOnly ? "NOT_APPLICABLE" : "UNAVAILABLE"),
               "Flow ID": data.link?.flow_id ?? evidence.flowId ?? "UNAVAILABLE",
               "Transaction ID":
-                data.link?.tx_id ??
+                data.link?.transaction_id_text ?? data.link?.tx_id ??
                 evidence.txId ??
                 (networkOnly ? "NOT_APPLICABLE" : "UNAVAILABLE"),
               ...(!networkOnly && {
@@ -452,7 +454,7 @@ export function AlertDetail({
                       "Thời gian xử lý (ms)": http.latency_ms,
                       "Request ID": http.request_id,
                       "Flow ID": http.flow_id,
-                      "Transaction ID": http.tx_id,
+                      "Transaction ID": http.transaction_id_text ?? http.tx_id,
                       "Tương quan request": http.correlation_status,
                       "Nguồn liên kết": http.sources?.join(", "),
                     }}

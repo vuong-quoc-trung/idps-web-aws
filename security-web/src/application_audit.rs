@@ -240,16 +240,24 @@ pub async fn detail(
         "proto":event.transport,"client_ip":event.client_ip,
         "client_ip_verified":event.suricata_origin.as_ref().map(|o|o.client_ip_verified),
         "evidence":canonical.to_string()});
+    let tx_id = event
+        .suricata_origin
+        .as_ref()
+        .and_then(|origin| origin.tx_id);
+    let basis = match (event.source.as_str(), tx_id) {
+        ("SURICATA", Some(_)) => "SENSOR_TRANSACTION",
+        ("SURICATA", None) => "FLOW_CONTEXT",
+        _ => "SOURCE_EVENT",
+    };
     let mut net = investigation::network(
-        &json!({"alert":direct,"linked_request_evidence":binding,
-        "link":{"basis":if event.source=="SURICATA" && event.suricata_origin.as_ref().is_none_or(|o|o.tx_id.is_none()) {"FLOW_CONTEXT"} else {"SOURCE_EVENT"}}}),
+        &json!({"alert":direct,"linked_request_evidence":binding,"link":{"basis":basis,"tx_id":tx_id}}),
         Some(&canonical),
     );
     net["canonical_scope"] = json!("SOURCE_EVENT");
     let canonical_json = serde_json::to_string_pretty(&canonical).map_err(api_error)?;
     Ok(Json(
         json!({"id":id,"occurred_at":row.occurred_at,"observed_at":row.observed_at,
-        "canonical":canonical,"canonical_json":canonical_json,"network":net,"request_evidence":binding,"analysis_request_id":verified.map(|b| &b["request_id"]),
+        "canonical":canonical,"canonical_json":canonical_json,"transaction_id_text":tx_id.map(|id|id.to_string()),"network":net,"request_evidence":binding,"analysis_request_id":verified.map(|b| &b["request_id"]),
         "detections":detections,"related":related}),
     ))
 }
