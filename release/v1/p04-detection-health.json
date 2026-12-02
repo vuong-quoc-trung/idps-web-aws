@@ -1,0 +1,46 @@
+{
+  "from": "2026-12-01T09:48:00+00:00",
+  "until": "2026-12-02T09:48:00+00:00",
+  "retained_segments": 4,
+  "malformed_in_segments": 0,
+  "source_sid": {
+    "1000001": 50
+  },
+  "eve_types": {
+    "alert": 50
+  },
+  "http_points": {},
+  "packet_stats_in_window": {},
+  "declared": {
+    "tcp": 1,
+    "http": 26
+  },
+  "rules_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+  "loaded": [
+    "Info: detect: 1 rule files processed. 27 rules successfully loaded, 0 rules failed, 0 rules skipped"
+  ],
+  "journal_error_lines": 0,
+  "packet_stats_config": [
+    "stats:"
+  ],
+  "normalized_types": {
+    "alert": 50
+  },
+  "db_sid": {
+    "1000001": 50
+  },
+  "ingest_errors": 0,
+  "native_obs": {
+    "public_syn_only": true,
+    "internal_http_capture": true
+  },
+  "pid": "645814",
+  "vpc_cidrs": [
+    "172.31.0.0/16"
+  ],
+  "https_sid": {
+    "1000001": 50
+  },
+  "dom_ids_equal_api": true,
+  "dom_total": 50
+}
