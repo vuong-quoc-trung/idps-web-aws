@@ -128,6 +128,9 @@ pub fn require_execution() -> Result<()> {
     Ok(())
 }
 
+// Lease duration is independent of how long evidence remains fresh for admission.
+pub const AUTO_LEASE_SECONDS: i64 = 900;
+
 pub fn automatic_execution_enabled(mode: &str) -> bool {
     // C2 currently grants only a namespace-bound MANUAL capability.
     // Policy flags alone must never create an actionable automatic job.

@@ -16,7 +16,7 @@ import sys
 
 EDGE, PEER_IF, NS = "ws-c2-edge", "ws-c2-peer", "ws-c2-peer"
 SERVER, PEER = "10.254.63.1", "10.254.63.2"
-MAX_TTL = 300
+MAX_TTL = 86_400
 TABLE = "ws_aws_prevention"
 SET = ("inet", TABLE, "blocked_ips")
 RUNTIME = Path("/run/websentinel-aws-prevention")
@@ -94,6 +94,22 @@ def allowed(target, public):
             or target in (public["eip"], public["local"], public["gateway"])):
         return False
     return all(address not in ipaddress.IPv4Network(network) for network in ("192.0.0.0/24", "192.88.99.0/24"))
+
+
+def management_peer(target, connections):
+    # SSH clients and outbound HTTPS peers (including management agents).
+    address = ipaddress.ip_address(target)
+    for line in connections.splitlines():
+        fields = line.split()
+        if len(fields) < 4:
+            raise ValueError("Cannot verify established connections")
+        local, remote = fields[-2:]
+        host, port = remote.rsplit(":", 1)
+        if local.rsplit(":", 1)[1] == "22" or port == "443":
+            peer = ipaddress.ip_address(host.strip("[]").split("%", 1)[0])
+            if getattr(peer, "ipv4_mapped", None) == address or peer == address:
+                return True
+    return False
 
 
 def identity(*, verify_peer=False):
@@ -188,7 +204,7 @@ def respond(connection, scope, api_uid):
             "0::/websentinelr47.slice/websentinel-r47-security.service"):
         return
     line = connection.makefile("rb").readline(64)
-    verb = re.fullmatch(rb"(?:(STATUS)|(UNBLOCK|BLOCK) ([0-9.]{7,15})(?: ([1-9][0-9]{0,2}))?)\n", line)
+    verb = re.fullmatch(rb"(?:(STATUS)|(UNBLOCK|BLOCK) ([0-9.]{7,15})(?: ([1-9][0-9]{0,4}))?)\n", line)
     if not verb or connection.recv(1):
         return
     ttl = int(verb[4]) if verb[4] else None
@@ -205,6 +221,9 @@ def respond(connection, scope, api_uid):
     if any(not isinstance(entry, str) or not allowed(entry, public) for entry in entries):
         raise ValueError("Unexpected kernel set")
     changed = False
+    if ttl is not None and target != PEER and management_peer(
+            target, run("ss", "-Hnt", "state", "established")):
+        raise ValueError("Protected management peer")
     if ttl is not None and target not in entries:
         nft("add", "element", *SET, "{", target, "timeout", f"{ttl}s", "}")
         changed = True

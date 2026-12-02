@@ -23,3 +23,11 @@ class FirewallFingerprintTests(unittest.TestCase):
             original = actuator.fingerprint()
             self.assertNotEqual(actuator.fingerprint(), original)
             self.assertNotEqual(actuator.fingerprint(), original)
+
+    def test_management_peers_are_vetoed_without_using_client_headers(self):
+        target = "192.0.2.7"
+        self.assertTrue(actuator.management_peer(target, "0 0 10.0.0.1:22 [::ffff:192.0.2.7]:49152"))
+        self.assertTrue(actuator.management_peer(target, "0 0 10.0.0.1:49152 192.0.2.7:443"))
+        self.assertFalse(actuator.management_peer(target, "0 0 10.0.0.1:443 192.0.2.7:49152"))
+        with self.assertRaises(ValueError):
+            actuator.management_peer(target, "unparseable")

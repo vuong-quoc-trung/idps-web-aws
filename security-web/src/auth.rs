@@ -23,6 +23,7 @@ pub struct Identity {
 }
 #[derive(Clone)]
 struct Session {
+    admin_peer: Option<std::net::IpAddr>,
     identity: Identity,
     expires: Instant,
 }
@@ -70,6 +71,15 @@ impl Auth {
             attempts: Default::default(),
         })
     }
+    pub async fn public_block_safe(&self, target: std::net::IpAddr) -> bool {
+        let sessions = self.sessions.lock().await;
+        let mut admins = sessions
+            .values()
+            .filter(|s| s.expires > Instant::now() && s.identity.role == "admin")
+            .peekable();
+        admins.peek().is_some() && admins.all(|s| s.admin_peer.is_some_and(|p| p != target))
+    }
+
     pub(crate) async fn identity(&self, token: &str) -> Option<Identity> {
         let mut sessions = self.sessions.lock().await;
         sessions.retain(|_, s| s.expires > Instant::now());
@@ -86,6 +96,26 @@ fn token(req: &Request) -> Option<&str> {
         .ok()?
         .strip_prefix("Bearer ")
 }
+// This origin is a veto only. The serving edge overwrites this private header.
+fn admin_peer(
+    transport: Option<&axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    headers: &axum::http::HeaderMap,
+) -> Option<std::net::IpAddr> {
+    if std::env::var("WS_AWS_ADMIN_PEER_FROM_EDGE").as_deref() != Ok("1")
+        || !transport?.0.ip().is_loopback()
+    {
+        return None;
+    }
+    let mut values = headers.get_all("x-ws-admin-peer").iter();
+    let ip: std::net::IpAddr = values.next()?.to_str().ok()?.parse().ok()?;
+    if values.next().is_some() {
+        return None;
+    }
+    Some(match ip {
+        std::net::IpAddr::V6(v) => v.to_ipv4_mapped().map(std::net::IpAddr::V4).unwrap_or(ip),
+        _ => ip,
+    })
+}
 pub async fn guard(State(state): State<crate::AppState>, mut req: Request, next: Next) -> Response {
     let Some(identity) = state.auth.identity(token(&req).unwrap_or("")).await else {
         return StatusCode::UNAUTHORIZED.into_response();
@@ -97,6 +127,20 @@ pub async fn guard(State(state): State<crate::AppState>, mut req: Request, next:
         && identity.role != "admin"
     {
         return StatusCode::FORBIDDEN.into_response();
+    }
+    if identity.role == "admin" && crate::aws_firewall::configured() {
+        let peer = admin_peer(req.extensions().get(), req.headers());
+        if let Some(s) = state
+            .auth
+            .sessions
+            .lock()
+            .await
+            .get_mut(&token_hash(token(&req).unwrap_or("")))
+        {
+            if peer != s.admin_peer {
+                s.admin_peer = None;
+            }
+        }
     }
     req.extensions_mut().insert(identity);
     let mut response = next.run(req).await;
@@ -111,7 +155,12 @@ pub struct Login {
     username: String,
     password: String,
 }
-pub async fn login(State(state): State<crate::AppState>, Json(input): Json<Login>) -> Response {
+pub async fn login(
+    State(state): State<crate::AppState>,
+    transport: Option<axum::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
+    headers: axum::http::HeaderMap,
+    Json(input): Json<Login>,
+) -> Response {
     // Global bounded rate limit also bounds expensive password verification. No proxy-IP trust.
     let mut attempts = state.auth.attempts.lock().await;
     while attempts
@@ -161,6 +210,7 @@ pub async fn login(State(state): State<crate::AppState>, Json(input): Json<Login
     sessions.insert(
         token_hash(&token),
         Session {
+            admin_peer: admin_peer(transport.as_ref().map(|t| &t.0), &headers),
             identity: identity.clone(),
             expires: Instant::now() + Duration::from_secs(3600),
         },
@@ -232,11 +282,38 @@ pub fn test_auth() -> Auth {
 mod tests {
     use super::*;
     #[tokio::test]
+    async fn public_block_requires_every_active_admin_to_have_a_different_known_peer() {
+        let auth = test_auth();
+        let target = "192.0.2.11".parse().unwrap();
+        let other = "192.0.2.12".parse().unwrap();
+        let session = |peer| Session {
+            admin_peer: peer,
+            identity: Identity {
+                username: "tester".into(),
+                role: "admin".into(),
+            },
+            expires: Instant::now() + Duration::from_secs(60),
+        };
+        assert!(!auth.public_block_safe(target).await);
+        auth.sessions
+            .lock()
+            .await
+            .insert("a".into(), session(Some(other)));
+        assert!(auth.public_block_safe(target).await);
+        for peer in [None, Some(target)] {
+            auth.sessions.lock().await.insert("b".into(), session(peer));
+            assert!(!auth.public_block_safe(target).await);
+        }
+        auth.sessions.lock().await.get_mut("b").unwrap().expires = Instant::now();
+        assert!(auth.public_block_safe(target).await);
+    }
+    #[tokio::test]
     async fn expired_session_is_rejected() {
         let auth = test_auth();
         auth.sessions.lock().await.insert(
             token_hash("expired"),
             Session {
+                admin_peer: None,
                 identity: Identity {
                     username: "admin".into(),
                     role: "admin".into(),

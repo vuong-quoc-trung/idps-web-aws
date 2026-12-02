@@ -15,7 +15,10 @@ pub const PEER: &str = "10.254.63.2";
 pub const SCOPE: &str = "aws-private-ingress";
 pub const PUBLIC_SCOPE: &str = "aws-manual-web-ingress";
 pub const MIN_MANUAL_TTL: u64 = 60;
-pub const MAX_TTL: u64 = 300;
+pub const MAX_TTL: u64 = 86_400;
+pub fn delivery_ttl_limit() -> u64 {
+    if configured() { MAX_TTL } else { 300 }
+}
 const SOCKET: &str = "/run/websentinel-aws-prevention/actuator.sock";
 
 pub fn valid_manual_ttl(ttl: u64) -> bool {
@@ -162,7 +165,9 @@ mod tests {
         assert!(!valid_manual_ttl(59));
         assert!(valid_manual_ttl(60));
         assert!(valid_manual_ttl(300));
-        assert!(!valid_manual_ttl(301));
+        assert!(valid_manual_ttl(900));
+        assert!(valid_manual_ttl(86400));
+        assert!(!valid_manual_ttl(86401));
         // Workers send the remaining lease, which can be less than one minute.
         assert!(operation("block", peer, Some(1)).is_ok());
         assert!(operation("block", Some("127.0.0.1".parse().unwrap()), Some(3)).is_err());

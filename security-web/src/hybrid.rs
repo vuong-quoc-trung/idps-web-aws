@@ -382,7 +382,9 @@ pub async fn approve(
     Path(id): Path<i64>,
     Json(a): Json<Approval>,
 ) -> Result<Json<Value>, ApiError> {
-    if state.safety.mode != "MANUAL" || actor.role != "admin" || !(1..=300).contains(&a.ttl_seconds)
+    if state.safety.mode != "MANUAL"
+        || actor.role != "admin"
+        || !(1..=aws_firewall::delivery_ttl_limit()).contains(&a.ttl_seconds)
     {
         return Err(bad_request(
             "Manual mode, admin approval and bounded TTL required",
@@ -390,7 +392,7 @@ pub async fn approve(
     }
     if aws_firewall::configured() && !aws_firewall::valid_manual_ttl(a.ttl_seconds) {
         return Err(bad_request(
-            "Thời hạn chặn thủ công AWS phải từ 60 đến 300 giây",
+            "Thời hạn chặn thủ công AWS phải từ 60 đến 86.400 giây",
         ));
     }
     firewall::admit_manual(&state).await.map_err(bad_request)?;
@@ -432,6 +434,9 @@ pub async fn approve(
         return Err(bad_request("Proposal expired"));
     }
     let parsed = firewall::validate(&state, &ip).map_err(bad_request)?;
+    firewall::check_session_guard(&state, parsed)
+        .await
+        .map_err(bad_request)?;
     // One transaction owns proposal approval and the centralized response queue.
     let action = firewall::enqueue_tx(
         &mut tx,
@@ -443,7 +448,7 @@ pub async fn approve(
         a.ttl_seconds,
     )
     .await
-    .map_err(api_error)?;
+    .map_err(firewall::admission_error)?;
     sqlx::query(
         "UPDATE hybrid_proposals SET status='APPROVED',approved_by=$2,action_id=$3 WHERE id=$1",
     )

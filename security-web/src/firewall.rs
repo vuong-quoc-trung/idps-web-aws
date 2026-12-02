@@ -34,6 +34,16 @@ pub async fn admit_manual(state: &AppState) -> Result<()> {
     Ok(())
 }
 
+pub async fn check_session_guard(state: &AppState, ip: IpAddr) -> Result<()> {
+    if aws_firewall::configured() && aws_firewall::public_target(ip) {
+        anyhow::ensure!(
+            state.auth.public_block_safe(ip).await,
+            "Admin origin is protected or unverified"
+        );
+    }
+    Ok(())
+}
+
 pub fn validate(state: &AppState, value: &str) -> Result<IpAddr> {
     let parsed = network::Safety::parse_host(value)?;
     let aws = aws_firewall::configured();
@@ -256,6 +266,26 @@ pub async fn enqueue(
     tx.commit().await?;
     Ok(id)
 }
+#[derive(Debug)]
+pub struct BlockBudgetConflict;
+impl std::fmt::Display for BlockBudgetConflict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Duplicate block, response cooldown or rate limit")
+    }
+}
+impl std::error::Error for BlockBudgetConflict {}
+
+pub fn admission_error(error: anyhow::Error) -> ApiError {
+    if error.is::<BlockBudgetConflict>() {
+        (
+            StatusCode::CONFLICT,
+            Json(serde_json::json!({"message":error.to_string()})),
+        )
+    } else {
+        api_error(error)
+    }
+}
+
 pub async fn enqueue_tx(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     ip: IpAddr,
@@ -267,19 +297,22 @@ pub async fn enqueue_tx(
 ) -> Result<i64> {
     prevention::require_execution()?;
     anyhow::ensure!(
-        matches!(action, "BLOCK" | "UNBLOCK") && (1..=300).contains(&ttl),
+        matches!(action, "BLOCK" | "UNBLOCK")
+            && (1..=aws_firewall::delivery_ttl_limit()).contains(&ttl),
         "Invalid response action/TTL"
     );
     sqlx::query("SELECT pg_advisory_xact_lock(7272402)")
         .execute(&mut **tx)
         .await?;
     if action == "BLOCK" {
-        anyhow::ensure!(
-            block_budget(tx, ip).await?,
-            "Duplicate block, response cooldown or rate limit"
-        );
+        anyhow::ensure!(block_budget(tx, ip).await?, BlockBudgetConflict);
+    } else if let Some(id) = sqlx::query_scalar::<_, i64>(
+        "SELECT id FROM (SELECT * FROM firewall_actions WHERE ip=$1::inet ORDER BY id DESC LIMIT 1) latest
+         WHERE status='PENDING' AND action='UNBLOCK' AND source='API' AND actor=$2"
+    ).bind(ip.to_string()).bind(actor).fetch_optional(&mut **tx).await? {
+        return Ok(id);
     }
-    Ok(sqlx::query_scalar("INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at) VALUES($1::inet,$2,'API',$3,'PENDING',$4,$5,now()+make_interval(secs=>$6)) RETURNING id")
+    Ok(sqlx::query_scalar("INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at) VALUES($1::inet,$2,'API',$3,'PENDING',$4,$5,CASE WHEN $2='BLOCK' THEN now()+make_interval(secs=>$6) END) RETURNING id")
         .bind(ip.to_string()).bind(action).bind(reason).bind(actor).bind(event).bind(ttl as f64).fetch_one(&mut **tx).await?)
 }
 
@@ -385,11 +418,32 @@ where
     } else {
         validation
     };
+    let validation = if job.source == "AUTO" && validation.is_ok() {
+        let fresh = sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS(SELECT 1 FROM security_alerts WHERE id=$1 AND occurred_at BETWEEN now()-make_interval(secs=>$2) AND now())"
+        ).bind(job.event_id).bind(state.ingestion.max_response_age_seconds as f64).fetch_one(&mut *tx).await?;
+        if fresh {
+            validation
+        } else {
+            Err(anyhow::anyhow!("Automatic evidence expired"))
+        }
+    } else {
+        validation
+    };
+    let max_ttl = if job.source == "AUTO" {
+        prevention::AUTO_LEASE_SECONDS
+    } else {
+        aws_firewall::delivery_ttl_limit() as i64
+    };
     let ttl = if job.action == "BLOCK" {
         job.expires_at
-            .map(|at| (at - Utc::now()).num_seconds().clamp(1, 300) as u64)
+            .map(|at| (at - Utc::now()).num_seconds().clamp(1, max_ttl) as u64)
     } else {
         None
+    };
+    let validation = match validation {
+        Ok(ip) if job.action == "BLOCK" => check_session_guard(state, ip).await.map(|_| ip),
+        other => other,
     };
     let result = match validation {
         #[cfg(feature = "isolated-c2")]
@@ -409,7 +463,9 @@ where
         if let Some(id) = job.event_id {
             sqlx::query("UPDATE security_alerts SET action=$2 WHERE id=$1")
                 .bind(id)
-                .bind(if job.source == "API" {
+                .bind(if job.action == "UNBLOCK" {
+                    "UNBLOCK"
+                } else if job.source == "API" {
                     "BLOCK"
                 } else {
                     "AUTO-BLOCK"
@@ -662,7 +718,7 @@ pub async fn audit(
     State(state): State<AppState>,
     Query(query): Query<AuditQuery>,
 ) -> Result<Json<Vec<serde_json::Value>>, ApiError> {
-    let rows=sqlx::query_scalar::<_,serde_json::Value>("SELECT to_jsonb(a) FROM (SELECT id,host(ip) ip,action,actor,source,reason,status,details,created_at,completed_at,event_id FROM firewall_actions WHERE ($1::bigint IS NULL OR event_id=$1) ORDER BY id DESC LIMIT 100) a")
+    let rows=sqlx::query_scalar::<_,serde_json::Value>("SELECT to_jsonb(a) FROM (SELECT id,host(ip) ip,action,actor,source,reason,status,details,created_at,completed_at,expires_at,event_id FROM firewall_actions WHERE ($1::bigint IS NULL OR event_id=$1) ORDER BY id DESC LIMIT 100) a")
         .bind(query.event_id).fetch_all(&state.pool).await.map_err(api_error)?;
     Ok(Json(rows))
 }

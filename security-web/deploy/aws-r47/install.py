@@ -214,6 +214,7 @@ def gateway(base):
     }"""
     security = r"""    location / {
         proxy_pass http://127.0.0.1:3000;
+        proxy_set_header X-WS-Admin-Peer $realip_remote_addr;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Request-Id $request_id;

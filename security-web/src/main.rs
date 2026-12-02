@@ -395,11 +395,14 @@ async fn main() -> Result<()> {
     let addr = env::var("APP_ADDR").unwrap_or("127.0.0.1:3000".into());
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     info!(%addr, "security dashboard starting");
-    axum::serve(listener, router(state))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+    axum::serve(
+        listener,
+        router(state).into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await?;
     Ok(())
 }
 fn router(state: AppState) -> Router {
@@ -604,13 +607,16 @@ async fn block_ip(
     if req.reason.trim().is_empty() || req.reason.len() > 500 {
         return Err(bad_request("Reason must contain 1–500 characters"));
     }
+    firewall::check_session_guard(&state, ip)
+        .await
+        .map_err(bad_request)?;
     let ttl = req.ttl_seconds.unwrap_or(60);
     if aws_firewall::configured() && !aws_firewall::valid_manual_ttl(ttl) {
         return Err(bad_request(
-            "Thời hạn chặn thủ công AWS phải từ 60 đến 300 giây",
+            "Thời hạn chặn thủ công AWS phải từ 60 đến 86.400 giây",
         ));
     }
-    if !(1..=300).contains(&ttl) {
+    if !(1..=aws_firewall::delivery_ttl_limit()).contains(&ttl) {
         return Err(bad_request("TTL must be between 1 and 300 seconds"));
     }
     if let Some(event_id) = req.event_id {
@@ -640,7 +646,7 @@ async fn block_ip(
         ttl,
     )
     .await
-    .map_err(api_error)?;
+    .map_err(firewall::admission_error)?;
     tx.commit().await.map_err(api_error)?;
     Ok((
         StatusCode::ACCEPTED,

@@ -272,7 +272,7 @@ async fn save_alert(
         && firewall::validate(state, &ip.to_string()).is_ok()
     {
         sqlx::query("INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at) VALUES($1::inet,'BLOCK','AUTO',$2,'PENDING','system',$3,$4) ON CONFLICT(event_id) DO NOTHING")
-            .bind(ip.to_string()).bind(name).bind(id).bind(event.timestamp + chrono::Duration::seconds(state.ingestion.max_response_age_seconds)).execute(&mut **tx).await?;
+            .bind(ip.to_string()).bind(name).bind(id).bind(Utc::now() + chrono::Duration::seconds(prevention::AUTO_LEASE_SECONDS)).execute(&mut **tx).await?;
     }
     Ok(())
 }

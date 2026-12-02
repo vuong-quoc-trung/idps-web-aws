@@ -581,9 +581,9 @@ function App() {
       !unblock &&
       (!Number.isInteger(Number(ttl)) ||
         Number(ttl) < minimumTtl ||
-        Number(ttl) > 300)
+        Number(ttl) > (scopedAws ? 86400 : 300))
     ) {
-      setError(`Thời hạn chặn phải từ ${minimumTtl} đến 300 giây.`);
+      setError(`Thời hạn chặn phải từ ${minimumTtl} đến ${scopedAws ? 86400 : 300} giây.`);
       return;
     }
     if (unblock && !window.confirm(`Bỏ chặn ${address}?`)) return;
@@ -1574,11 +1574,11 @@ function App() {
                       />
                     </label>
                     <label>
-                      {scopedAws ? "Thời hạn (60–300 giây)" : "Thời hạn (giây)"}
+                      {scopedAws ? "Thời hạn (60–86.400 giây)" : "Thời hạn (giây)"}
                       <input
                         type="number"
                         min={scopedAws ? 60 : 1}
-                        max={300}
+                        max={scopedAws ? 86400 : 300}
                         step={1}
                         value={ttl}
                         onChange={(e) => setTtl(e.target.value)}

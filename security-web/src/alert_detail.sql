@@ -101,7 +101,7 @@ SELECT jsonb_build_object(
      AND src_ip = a.src_ip AND id <> a.id AND (NOT $2::boolean OR source <> 'AI_SHADOW') ORDER BY occurred_at DESC,id DESC LIMIT 10
  ) r), '[]'::jsonb),
  'firewall', COALESCE((SELECT jsonb_agg(to_jsonb(f)) FROM (
-   SELECT id,host(ip) AS ip,action,status,actor,source,reason,details,created_at,completed_at
+   SELECT id,host(ip) AS ip,action,status,actor,source,reason,details,created_at,completed_at,expires_at
    FROM firewall_actions WHERE event_id = a.id ORDER BY created_at DESC,id DESC
  ) f), '[]'::jsonb)
 ) FROM security_alerts a WHERE a.id = $1 AND (NOT $2::boolean OR a.source <> 'AI_SHADOW')
