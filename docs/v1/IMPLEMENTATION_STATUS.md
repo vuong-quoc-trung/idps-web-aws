@@ -626,3 +626,65 @@ P04_FINAL_FIX_STATUS = ACCEPTED_SCOPED
 UI_UX_PHASE_READINESS = READY_AFTER_OWNER_ACCEPTS_SCOPED_PREVENTION
 NEXT_PROMPT = OWNER_ACCEPTANCE_P04
 ```
+
+## P04-AUTO-VERIFY-AND-CLOSURE · bàn giao ngày 03/12/2026 (UTC+7)
+
+**Đã nghiệm thu Auto Ban cho một fixture NGINX SQLI trên peer namespace hiện hữu, bằng chính binary đang phục vụ.** Owner chấp nhận hoãn nghiệm thu HTTPS công khai. Candidate AWS là `dd9ffce02c8c8e8de41fd22b7968543f2d450ac4`. [Manifest, audit, readback và kết quả kiểm thử](../../release/v1/p04-auto-closure-serving.json)
+
+### 1. JSON và Hybrid
+
+| Mẫu | Kết quả trên AWS |
+|---|---|
+| TCP SYN #211 | Profile capture chung từng khiến JSON hiển thị post_proxy=true cả trên ingress vật lý. Projection hiện trả false tại interface ingress đã cấu hình. Verified Client IP vẫn null. Bản ghi HTTP nội bộ #3519 vẫn trả true. Dữ liệu nguồn và policy attribution được bảo toàn. |
+| Alert #210 / Audit #3520 | Worker ghi ba phiên bản của quyết định. Hai phiên bản đầu còn fresh, phiên bản lúc 15:54:00 UTC có STALE sau khoảng 122 giây. Khi mở Detail, API đọc phiên bản đã lưu. Hai lý do về attribution và freshness là veto đối với proposal chặn. Hybrid vẫn là ALERT. |
+| Privacy | Session HMAC có mặt trong canonical nội bộ #3520. API investigation và các chuỗi JSON lồng nhau đã lọc trường này trước khi trả cho browser. Cùng hàm projection phục vụ admin và viewer. Không ghi giá trị HMAC vào manifest. |
+| Protocol / instance | #3519 ghi TCP của EVE, #3520 ghi HTTP tại servlet. NGINX #210 ghi TCP và instance local theo identity của collector khi SECURITY_SENSOR_ID không đặt. Student dùng producer instance aws-r47. Các tên thuộc những observation point khác nhau. Giữ tương thích lịch sử và khóa dedup. |
+| Role | Student #3515 có phiên đăng nhập, role ADMIN, HTTP thành công, khớp DB/API. #3520 là CSRF ẩn danh, role null. |
+
+**Backlog P05.** Hiển thị riêng giao thức mạng và giao thức ứng dụng, nhãn instance/điểm quan sát và nguyên nhân thiếu dữ liệu. Phân biệt thời gian sự kiện và thời điểm worker đánh giá lại. Hiển thị múi giờ thống nhất, giữ UTC phục vụ đối soát và gộp các section JSON lặp.
+
+### 2. Auto Ban trên kernel
+
+Candidate sử dụng parser metadata NGINX và PolicyEngine Rule-only. Operator đưa tín hiệu SQLI có nhãn từ thư mục root vào tiến trình đang phục vụ. Mẫu chạy qua bộ ghi action với source AUTO_PEER_TEST và không tạo security_alert. SID 1000002 nằm ngoài bài thử đã chọn. Quyền Auto Ban công khai vẫn bằng 0.
+
+Actuator kiểm namespace inode, cặp veth và peer của socket UNIX. Kernel rule chỉ áp dụng OUTPUT của namespace ws-c2-peer, đúng cặp địa chỉ riêng và cổng TCP/443. Trong chế độ thử, AUTO_BLOCK=true, capability dành cho peer được bật và đường manual public bị khóa đối với tiến trình này. ENFORCEMENT_MODE vẫn có giá trị MANUAL để khóa đường AUTO tổng quát. Từng thao tác BLOCK kiểm safelist, địa chỉ host và peer của các phiên admin trước khi áp dụng.
+
+| Bước | Audit và kernel | Kiểm chứng kết nối |
+|---|---|---|
+| Admission 900 giây | Action #22 SUCCESS. Deadline DB đúng 900 giây từ admission. Khi nạp kernel, timeout còn 898 giây do thời gian chuyển lệnh. | Peer chuyển từ HTTPS 200 sang timeout. Hai website công khai trả 200 và SSM đọc được trạng thái. |
+| Replay và restart Security | Gửi lại cùng receipt và đổi PID từ 721740 sang 721965. Cùng hash binary, cùng action #22 và deadline. TTL còn lại giảm từ 896 xuống 884 giây. | Peer tiếp tục timeout, API trả DB/kernel SYNCED. |
+| Unblock | #23 SUCCESS, DB và set riêng cùng rỗng. | Peer trở lại HTTPS 200. |
+| Tự hết hạn | #24 SUCCESS, lease đối chứng 60 giây. Kernel xóa phần tử khi hết hạn. DB ghi inactive sau deadline 0,339 giây, trước khi tắt thử nghiệm. API đối soát DB/kernel rỗng. | Peer timeout khi lease còn hiệu lực và tự trở lại HTTPS 200. Lease #22 đã được giải phóng chủ động trước hạn. |
+
+### 3. Vận hành và tắt thử nghiệm
+
+Trên EC2, với cửa sổ thử được Owner phê duyệt và SSM độc lập, bật bằng `sudo /opt/websentinel-v1/dd9ffce/peer_acceptance.sh on`. Sau khi dịch vụ khởi động lại, đăng nhập Security Web từ đường quản trị riêng rồi dùng `sudo /opt/websentinel-v1/dd9ffce/peer_acceptance.sh ban`. Các lệnh `unblock` và `expiry-control` chỉ áp dụng cho peer này. Tắt và thu hồi phạm vi bằng `sudo /opt/websentinel-v1/dd9ffce/peer_acceptance.sh off`. Có timer tự disarm sau 22 phút. [Lệnh vận hành](../../security-web/deploy/aws-r48/peer_acceptance.sh)
+
+Sau lệnh off, AWS trả AUTO_BLOCK=false, MANUAL. Receipt, socket, override runtime và bảng nft riêng đã được gỡ. Host set có 0 phần tử. DB có 0 lease active, 0 pending job và 0 proposal chờ. Lý do tắt là **DISABLED_AFTER_VERIFIED_ACCEPTANCE**, phạm vi private peer.
+
+### 4. Serving readback và regression
+
+Lúc **00:17:42 ngày 03/12/2026 (UTC+7)**, Security PID 722619 chạy SHA-256 `dffcf04ebdda6704d73bb4eb2c6c7a8f756f82947350177b89729e8ce297f020`. Readback bàn giao lúc 06:32:46 ngày 03/12/2026 (UTC+7) xác nhận cùng binary, tám service active, 0 lease, 0 kernel entry và 0 pending job. Ledger Security 1–22 và Student V1–V2. Assets HTTPS hai website khớp manifest trước đó. JAR Student và frontend sử dụng artifact đã nghiệm thu. Đã kiểm lại R37 SCORED, threshold 0.7664756774902344, evidence VERIFIED và Hybrid ALERT sau khi tắt thử nghiệm. Regression đạt 10 Rust/PostgreSQL và 5 actuator. [Mã worker](../../security-web/src/peer_acceptance.rs) · [Bằng chứng runtime](../../release/v1/p04-auto-closure-serving.json)
+
+### 5. Gate và nghiệm thu 4G của Owner
+
+G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở. Để nghiệm thu Manual công khai, Owner giữ một phiên SSM và một phiên admin từ đường khác. Dùng một IPv4 4G do Owner kiểm soát độc quyền, đã xác minh không chung NAT với người khác hoặc đường quản trị. Ghi HTTPS 200 trước khi chặn; dùng Manual Block TTL 60 giây, ghi action ID, xác nhận timeout từ 4G và đường quản trị vẫn truy cập được. Chờ hết hạn rồi ghi HTTPS 200, DB/kernel rỗng và audit. Nếu cần thử Unblock sớm, dùng một lease riêng và đối chiếu trước/sau. Khi chưa có IP thử đáp ứng điều kiện này, G07 public tiếp tục mở.
+
+```text
+CP1_STATUS = ACCEPTED
+CP2_STATUS = AWS_DEPLOYED_VERIFIED
+CP3_STATUS = ACCEPTED_SCOPED
+JSON_SEMANTIC_PRIVACY_STATUS = VERIFIED
+HYBRID_REASON_STATUS = STORED_REEVALUATION_VERIFIED
+AUTO_BAN_TESTED_RULES = NGINX_SQLI_LABELED_FIXTURE
+AUTO_BAN_NAMESPACE_KERNEL_STATUS = VERIFIED_PRIVATE_PEER_ONLY
+AUTO_BAN_TTL_900S_ADMISSION_STATUS = VERIFIED_DB_KERNEL_RESTART
+AUTO_BAN_EXPIRY_MECHANISM_STATUS = VERIFIED_60S_NATURAL_EXPIRY
+AUTO_BLOCK_FINAL_STATE = false
+AUTO_BLOCK_DISABLED_REASON = DISABLED_AFTER_VERIFIED_ACCEPTANCE_PRIVATE_PEER
+PUBLIC_ENFORCEMENT_STATUS = OWNER_4G_ACCEPTANCE_DEFERRED
+FINAL_CANDIDATE_EVIDENCE_VALIDITY = VERIFIED_ON_SERVING_BINARY
+AWS_DEPLOYMENT_STATUS = DEPLOYED_VERIFIED
+FINAL_SERVING_COMMIT = dd9ffce02c8c8e8de41fd22b7968543f2d450ac4
+NEXT_PROMPT = P05_UI_UX_REDESIGN
+```
