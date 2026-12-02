@@ -236,7 +236,7 @@ def logrotate():
                "    postrotate\n        systemctl kill --kill-whom=main --signal=USR1 nginx.service\n    endscript\n")
         + target([AUDIT], "ws-r47-student")
         + target([STATE / "proof/correlation.jsonl"], "ws-r48-correlator")
-        + target([STATE / "sensor/eve.json", STATE / "sensor/chain.tsv"], "ws-r48-sensor",
+        + target([STATE / "sensor/eve.json", STATE / "sensor/chain.tsv", STATE / "sensor/stats.log"], "ws-r48-sensor",
                  f"    sharedscripts\n    postrotate\n        systemctl try-restart {SENSOR}\n    endscript\n")
     )
 

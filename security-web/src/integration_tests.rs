@@ -2271,3 +2271,26 @@ async fn final_fix_signed_request_socket_and_revocation(pool: PgPool) {
         .unwrap();
     assert!(read().await["linked_request_evidence"].is_null());
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p04_offline_http_metadata_eve_to_detail(pool: PgPool) {
+    use serde_json::Value;
+    let log = TempLog::new();
+    std::fs::write(log.file(), include_str!("../../release/v1/fixtures/http-metadata-alerts.eve")).unwrap();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    ingest::scan(&st,"SURICATA",log.file().to_str().unwrap()).await.unwrap();
+    let app = router(st);
+    let token = login(app.clone(),"viewer").await;
+    let rows: Vec<(i64,String,i16)> = sqlx::query_as("SELECT id,rule_code,severity FROM security_alerts ORDER BY rule_code")
+        .fetch_all(&pool).await.unwrap();
+    assert_eq!(rows.len(),2);
+    for ((id,code,severity), (expected,priority)) in rows.into_iter().zip([("SID 1000007",3),("SID 1000018",2)]) {
+        assert_eq!((code.as_str(),severity),(expected,priority));
+        let (status,d) = request(app.clone(),"GET",&format!("/api/alerts/{id}"),Some(&token),Value::Null).await;
+        assert_eq!(status,StatusCode::OK);
+        assert_eq!(d["alert"]["rule_code"],code);
+        assert_eq!(d["alert"]["severity"],priority);
+        assert!(d["investigation"]["network"]["verified_client_ip"].is_null());
+    }
+}

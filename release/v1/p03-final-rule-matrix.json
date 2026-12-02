@@ -25,7 +25,14 @@
       "aws_retained_observed": true,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "SERVING_OBSERVED_DETAIL_DB_API_DASHBOARD"
+      "aws_runtime_verified": "SERVING_OBSERVED_DETAIL_DB_API_DASHBOARD",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "NETWORK_PACKET_OR_FLOW",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -47,7 +54,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -69,7 +83,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -91,7 +112,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -113,7 +141,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -135,7 +170,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -157,7 +199,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "ENGINE_VALIDATED",
+        "offline_http_pipeline": "PIPELINE_VALIDATED",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -179,7 +228,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -201,7 +257,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -223,7 +286,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -245,7 +315,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -267,7 +344,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -289,7 +373,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -311,7 +402,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -333,7 +431,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -355,7 +460,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -377,7 +489,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -399,7 +518,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "ENGINE_VALIDATED",
+        "offline_http_pipeline": "PIPELINE_VALIDATED",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -421,7 +547,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -443,7 +576,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -465,7 +605,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -487,7 +634,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -509,7 +663,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -531,7 +692,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -553,7 +721,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -575,7 +750,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "SURICATA",
@@ -597,7 +779,14 @@
       "aws_retained_observed": false,
       "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
       "producer_verified": "UNVERIFIED_PER_RULE",
-      "aws_runtime_verified": "UNVERIFIED_PER_RULE"
+      "aws_runtime_verified": "UNVERIFIED_PER_RULE",
+      "p04_fix": {
+        "loaded": true,
+        "applicability": "HTTP_TRANSACTION",
+        "offline_http_engine": "NO_NEW_POSITIVE",
+        "offline_http_pipeline": "SEE_PRIOR_EVIDENCE",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "NGINX",
@@ -1319,5 +1508,20 @@
     "new_per_rule_quality_validations": 0,
     "current_automatically_authorized_rules": [],
     "scope": "Additional fixed-window evidence. Previous per-rule results retain their original version and date."
+  },
+  "p04_final_fix": {
+    "evidence": "p04-fix-detection.json",
+    "previous_end_to_end_counts": {
+      "SURICATA": {
+        "UNVERIFIED": 27
+      },
+      "NGINX": {
+        "UNVERIFIED": 12,
+        "AWS_VERIFIED_BENIGN_UA_SCOPE": 1
+      },
+      "STUDENT_AUDIT": {
+        "UNVERIFIED": 19
+      }
+    }
   }
 }

@@ -249,7 +249,8 @@ af-packet:
   inline: no
   checksum-validation: yes
 stats:
-  enabled: no
+  enabled: yes
+  interval: 60
 default-log-dir: {state}
 default-rule-path: {kit}
 classification-file: /etc/suricata/classification.config
@@ -257,6 +258,13 @@ reference-config-file: /etc/suricata/reference.config
 rule-files:
   - pbl4.rules
 outputs:
+  - stats:
+      enabled: yes
+      filename: stats.log
+      append: no
+      null-values: yes
+      totals: yes
+      threads: no
   - eve-log:
       enabled: yes
       filetype: regular
