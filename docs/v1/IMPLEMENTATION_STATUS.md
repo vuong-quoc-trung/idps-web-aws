@@ -438,3 +438,91 @@ PHASE_1_FINAL_STATUS = FOUNDATION_ACCEPTED
 PHASE_2_READINESS = READY_FOR_RUNTIME_PARITY_ONLY
 NEXT_PROMPT = P04_AI_ROOT_CAUSE_ANALYSIS_AND_RUNTIME_PARITY
 ```
+
+## P04-PREVENTION-FINAL
+
+**02/12/2026 · READY_FOR_OWNER_ACCEPTANCE.** EC2 đang phục vụ backend `2c1d801`, chế độ `MANUAL`, `AUTO_BLOCK=false`. Đã nghiệm thu vòng đời chặn trên peer riêng qua cùng API, worker và actuator đang phục vụ. Quyền Auto Ban hiện tại là **0/59 luật**. [Manifest và bằng chứng AWS](../../release/v1/p04-serving.json)
+
+### 1. Vì sao EVE chủ yếu có SID 1000001
+
+Từ 09:48 UTC ngày 01/12 đến trước 09:48 UTC ngày 02/12, bốn segment EVE còn lưu có 50 alert, tất cả là SID 1000001. Normalizer, PostgreSQL, API phân trang và Dashboard cùng trả 50. Tập ID của giao diện khớp API. Suricata báo nạp 27/27, 0 failed/skipped. Không ghi nhận lỗi ingest, lỗi engine trong journal đã đọc hoặc dòng JSON hỏng trong các segment. Bộ lọc ingress chỉ thu SYN. Sau TLS, 26 SID HTTP chỉ có thể đánh giá transaction mà sensor nhìn thấy trên leg nội bộ. EVE ghi 0 transaction HTTP trong cửa sổ này. Sau đó, một request kiểm thử lành tính có sensor receipt và xuất hiện trên giao diện. Hai thời điểm này giải thích được phân bố quan sát. Chưa thể kết luận tỷ lệ packet drop vì sensor tắt thống kê, hay chất lượng của từng SID HTTP vì thiếu corpus phù hợp. G03 tiếp tục mở. [Đối soát theo cửa sổ UTC](../../release/v1/p04-detection-health.json) · [Ma trận 59 luật](../../release/v1/p03-final-rule-matrix.json)
+
+### 2. Các lỗi đã sửa
+
+| Checkpoint | Phát hiện, sửa chữa và bằng chứng |
+|---|---|
+| CP1 · `abcbe0d` | Đối soát EVE → DOM trên bản đang phục vụ. Không phát hiện alert mất giữa các tầng trong cửa sổ trên. Ruleset giữ nguyên SHA. |
+| CP2 · `d04c152` | Proposal từng phụ thuộc AI legacy sẵn sàng và vượt ngưỡng. Tách quyền hành động của Rule khỏi AI, kiểm thời gian, phiên bản model và bằng chứng transaction khi ghép sensor. Regression phát hiện nhánh correlation mơ hồ cần giữ `ABSTAIN`; đã sửa và kiểm lại. [Hybrid](../../security-web/src/hybrid.rs) · [R37 Advisory](../../security-web/src/https_research.rs) |
+| CP3 · `114f9c2` | UI, API, worker và actuator từng giới hạn TTL ở 300 giây. Đồng bộ dải TTL thủ công AWS, lưu hạn gốc vào audit, trả HTTP 409 cho block trùng, dùng lại UNBLOCK đang chờ của cùng admin. Bổ sung veto cho phiên admin ở cả lúc tiếp nhận và lúc xử lý, cùng kiểm tra peer quản trị tại actuator. Sửa giá trị action liên kết khi Unblock thành công. [Worker](../../security-web/src/firewall.rs) · [Xác thực](../../security-web/src/auth.rs) · [Actuator](../../security-web/deploy/aws-r48/scoped_actuator.py) |
+| CP4 · `2c1d801` | Bộ đếm denial trước đây có thể gộp nhiều người dùng cùng IP NAT. Đã ràng buộc hành vi với cùng phiên audit có HMAC và kiểm bằng chứng riêng cho từng request. Duyệt và giao việc phải kiểm lại target cùng policy hiện hành. Fixture PostgreSQL bao gồm hai phiên cùng IP, edge chưa ký và sensor receipt xung đột. Chỉ triển khai lại backend cho sửa đổi này. [Hybrid và fixture NAT](../../security-web/src/hybrid.rs) |
+
+### 3. Policy thực tế và quyền theo nhóm luật
+
+Rule chọn **MAX** trên trọng số severity của các luật có liên kết request hợp lệ. Điểm S1–S5 lần lượt là 90, 70, 45, 20, 20. Điểm mô tả rủi ro bằng `min(100, rule_risk + legacy_ai_adjustment + behavior_adjustment)`. Hai adjustment mặc định tối đa 10 điểm mỗi loại. Legacy AI phải đúng contract và worker phải sẵn sàng. R37 được đọc riêng theo request, tối đa ALERT. Score thấp, thiếu, lỗi, trễ hoặc xung đột giữ nguyên quyền đánh giá của Rule. Mốc REVIEW áp dụng cho **rule_risk ≥ 70**. PROPOSE_BLOCK còn cần correlation MATCHED đúng hạn, bằng chứng denial của ít nhất ba request cùng phiên, request đủ mới, target được duyệt và vượt kiểm tra bảo vệ. Admin vẫn phải duyệt. Trên AWS danh sách client được duyệt rỗng, sensor post-proxy chưa có trust cho enforcement. Request #204 trên binary cuối có risk 45, MATCHED, SCORED, kết quả ALERT và target null. [Kết quả API sau triển khai](../../release/v1/p04-serving.json)
+
+| Nhóm | Quyền hiện tại và căn cứ |
+|---|---|
+| Suricata SID 1000002 và NGINX SQLI | Hai ứng viên trong policy mặc định. Với SID còn thiếu bằng chứng producer đúng revision trên điểm quan sát. Với NGINX đã kiểm từ tín hiệu edge tới API nhưng còn thiếu nghiệm thu producer cho phép hành động. Cả hai thiếu chuỗi chứng minh target tới đường thực thi công khai. |
+| Suricata SID 1000001 và 25 SID còn lại | Alert hoặc dữ liệu điều tra. SYN burst là quan sát mạng. Việc nạp thành công một SID không xác nhận nguyên nhân, client hoặc quyền chặn. |
+| 12 luật NGINX còn lại, 19 Student Audit, R37/Hybrid | Rule cung cấp tín hiệu theo phạm vi. AI chỉ tư vấn. Hybrid có thể đưa proposal nếu đủ điều kiện. Không nhóm nào có quyền tự cấp action. |
+
+Manual AWS nhận IPv4 đơn lẻ trong phạm vi actuator. TTL mặc định 60 giây, hợp lệ 60–86.400 giây. Thời hạn code dành cho Auto Ban là 900 giây, độc lập với tuổi bằng chứng được phép xét. Không có lease AUTO trên AWS. Profile đang chạy yêu cầu `MANUAL` và `AUTO_BLOCK=false`; post-proxy cũng kiểm tra hai điều kiện này khi khởi động. Không dùng việc đổi một biến để chứng nhận khả năng Auto Ban. [Admission](../../security-web/src/aws_firewall.rs) · [Chính sách capture](../../security-web/src/suricata_origin.rs) · [Lease tự động](../../security-web/src/prevention.rs)
+
+### 4. Block, Unblock, TTL và ranh giới an toàn
+
+| Ca nghiệm thu trên EC2 | Kết quả quan sát |
+|---|---|
+| Request #17 · TTL 60 giây | HTTPS của peer riêng trả 200 trước Block, timeout trong lease. Block trùng trả 409. Khởi động lại Security Web vẫn thấy DB và kernel khớp. Đến hạn, lease rời danh sách active, peer trở lại HTTP 200. Hai TTL ngoài biên 59 và 86.401 trả 400. |
+| #18 và #19 · TTL 86.400 giây, sau đó Unblock | Audit ghi đúng hạn 24 giờ. Kernel có phần tử và HTTPS timeout. Unblock được worker xác nhận, DB và kernel đồng bộ, HTTPS trở lại 200 ngay trong bài thử. |
+| #20 và #21 · binary cuối | Kiểm lại Manual Block 900 giây và Unblock qua API. Kernel và kết nối thay đổi theo cả hai chiều. Tất cả 5 action bắt đầu từ API, đều thành công và chỉ tác động peer namespace. Lần đọc cuối có 0 active DB, 0 kernel entry, 0 pending job và 0 proposal đang chờ. |
+
+Actuator giữ nguyên inode namespace và fingerprint của bảng nftables khi chuyển phiên bản. Địa chỉ loopback, nội bộ, host, gateway, proxy, EIP và safelist được bảo vệ. IMDS xác nhận VPC `172.31.0.0/16`. NGINX ghi đè thông tin socket peer dành cho veto của phiên admin, Rust chỉ nhận qua kết nối loopback tới backend. Khi nguồn admin không rõ, yêu cầu public Block bị từ chối. Actuator kiểm thêm peer SSH đang kết nối và peer HTTPS outbound, gồm đường quản trị SSM. Bằng chứng gồm regression và effective configuration. Không sử dụng địa chỉ quản trị, IP của người dùng hay IP bên thứ ba làm mục tiêu. Bài thử kernel chỉ xác minh HTTPS từ peer riêng. [Biên nhận từng action](../../release/v1/p04-serving.json)
+
+### 5. Phiên bản đang phục vụ và khả năng phục hồi
+
+Tại **10:29:59 UTC**, Security PID `690303` chạy executable của `2c1d801`, SHA-256 `5c0fc9775bcf6d91bf34a62ce55e1b0dede662fbb2d5a3792c05a7a3e846dd94`. Frontend và actuator đến từ `114f9c2`. Đã đối chiếu HTML/asset ngoài HTTPS cho cả hai website, đăng nhập/đăng xuất Student Web, trang Prevention và audit của admin, Alert Detail, SSE resync và `alert.created` lên DOM. Kiểm lại Alert Detail, SSE resync, AI, Hybrid và form TTL sau lần thay backend cuối. Cả tám service trong manifest đang active. Ledger Security 1–22, Student V1–V2. R37 URI100 giữ SHA-256 `91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff` và threshold `0.7664756774902344`. [Readback, SHA, test và timestamp](../../release/v1/p04-serving.json)
+
+Regression tập trung gồm 41 test Rust/PostgreSQL, 3 test actuator và 19 test frontend trước cutover đầu. Sau sửa NAT và kiểm lại proposal, chạy 16 test Rust liên quan, gồm fixture NAT mới. Các lượt có test trùng nhau. Không có migration trong P04. Đã kiểm sự hiện diện của hai script khôi phục component cùng cấu hình trước thay đổi trên guest. Nếu cần quay lại bản tiền P04, khôi phục binary cuối trước, sau đó khôi phục bộ component CP3. Giữ kênh quản trị độc lập và kiểm lại DB, kernel, HTTPS cùng các lease đang hoạt động. G13 vẫn mở cho bản sao độc lập và diễn tập phục hồi. [Manifest và thứ tự rollback](../../release/v1/p04-serving.json)
+
+### 6. Issue Register và quyết định bàn giao
+
+| Issue / gate | Trạng thái | Tiêu chí còn lại |
+|---|---|---|
+| P04-01 · G03 | PARTIAL | Đối soát SID đã xong trong cửa sổ công bố. Cần corpus có nhãn đúng revision và điểm quan sát để nghiệm thu thêm rule. Packet drop hiện UNVERIFIED. |
+| P04-02 · Rule-only, TTL, bảo vệ admin, NAT | CLOSED trong phạm vi đã kiểm | Các test, commit và action trong CP2–CP4 ở trên. |
+| P04-03 · G07 public HTTPS | OWNER_VERIFICATION_REQUIRED | Owner dùng một kết nối thử công khai riêng do mình kiểm soát và một đường quản trị độc lập. Ghi nhận HTTPS trước/trong/sau Block, Unblock và TTL, đối chiếu DB, kernel, audit cùng tính liên tục của đường quản trị. |
+| P04-04 · G07 Auto Ban | BLOCKED, 0 luật được phép | Nghiệm thu producer và attribution tới target cho ít nhất một rule đã nằm trong policy. Cần đường thực thi tự động phù hợp được phê duyệt và kiểm chứng trên AWS với cơ chế dừng và khôi phục. Bằng chứng public Manual chỉ đóng phần Manual. |
+| G06, G10–G11, G13, G15 | OPEN | Giữ nguyên giới hạn về nhãn AI, tải/độ ổn định, bản sao độc lập/khôi phục và Stable Release. |
+
+Owner có thể nhận phạm vi Manual hiện tại để chuyển giao UI/UX; giao diện phải duy trì riêng decision, action được cấp quyền, kết quả worker và kernel quan sát. Nếu Owner yêu cầu Auto Ban công khai trước khi nhận bàn giao, G07 tiếp tục chặn điều kiện đó. Thứ tự phase mới đã được bổ sung vào bản Master Plan trên nhánh v1. [Master Plan, mục 18](../../WEBSENTINEL_V1_MASTER_PLAN.md#18-proposed-master-engineering-plan)
+
+```text
+CP1_STATUS = AWS_VERIFIED_FIXED_WINDOW
+CP2_STATUS = RULE_ONLY_AND_ADVISORY_VERIFIED
+CP3_STATUS = AWS_VERIFIED_PRIVATE_PEER
+CP4_STATUS = AWS_DEPLOYED_VERIFIED_PUBLIC_GATE_OPEN
+
+SURICATA_SINGLE_SID_ROOT_CAUSE = SYN_ONLY_INGRESS_AND_ZERO_HTTP_TRANSACTIONS_IN_WINDOW
+DETECTION_HEALTH_STATUS = SCOPED_VERIFIED_G03_OPEN
+RULE_ONLY_DECISION_STATUS = VERIFIED_INDEPENDENT_OF_AI
+HYBRID_POLICY_STATUS = VERIFIED_SCOPED_V2_1
+AI_ADVISORY_STATUS = R37_ADVISORY_ONLY
+CLIENT_ATTRIBUTION_STATUS = VERIFIED_FOR_SAMPLED_TRANSACTION_PUBLIC_AUTO_TARGET_UNVERIFIED
+
+BLOCK_UNBLOCK_STATUS = AWS_PRIVATE_HTTPS_VERIFIED
+TTL_STATUS = MANUAL_60_EXPIRY_AND_86400_ADMISSION_VERIFIED_AUTO_900_INACTIVE
+PREVENTION_SAFETY_STATUS = SCOPED_VERIFIED_G07_OPEN
+KERNEL_ENFORCEMENT_STATUS = AWS_PRIVATE_NAMESPACE_VERIFIED
+PUBLIC_ENFORCEMENT_STATUS = OWNER_VERIFICATION_REQUIRED
+AUTO_BLOCK_EFFECTIVE_STATUS = FALSE_ZERO_AUTHORIZED_RULES
+
+AWS_DEPLOYMENT_STATUS = DEPLOYED_AND_VERIFIED
+FINAL_SERVING_VERSION_VERIFIED = TRUE
+FINAL_SERVING_COMMIT = 2c1d8013ba9c1528e079f0422f5417b8f47ada56
+
+REMAINING_ISSUES = P04-01_P04-03_P04-04_AND_PRIOR_RELEASE_GATES
+PHASE_PREVENTION_FINAL_STATUS = READY_FOR_OWNER_ACCEPTANCE
+OWNER_ACCEPTANCE_REQUIRED = YES_PUBLIC_HTTPS_AND_MANUAL_SCOPE_HANDOFF
+UI_UX_PHASE_READINESS = READY_AFTER_OWNER_ACCEPTS_MANUAL_SCOPE
+NEXT_PROMPT = OWNER_ACCEPTANCE_P04
+```

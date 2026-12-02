@@ -1303,5 +1303,21 @@
       "producer_verified": "UNVERIFIED_PER_RULE",
       "aws_runtime_verified": "UNVERIFIED_PER_RULE"
     }
-  ]
+  ],
+  "p04_observation": {
+    "evidence": "p04-detection-health.json",
+    "serving_handoff": "p04-serving.json",
+    "interval_utc": [
+      "2026-12-01T09:48:00+00:00",
+      "2026-12-02T09:48:00+00:00"
+    ],
+    "suricata_loaded": 27,
+    "observed_sid_counts": {
+      "1000001": 50
+    },
+    "http_transactions_in_window": 0,
+    "new_per_rule_quality_validations": 0,
+    "current_automatically_authorized_rules": [],
+    "scope": "Additional fixed-window evidence. Previous per-rule results retain their original version and date."
+  }
 }
