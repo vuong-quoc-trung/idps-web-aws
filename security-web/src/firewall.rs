@@ -435,6 +435,27 @@ where
     } else {
         aws_firewall::delivery_ttl_limit() as i64
     };
+    let validation = if aws_firewall::configured()
+        && job.action == "BLOCK"
+        && job.source == "API"
+        && validation.is_ok()
+    {
+        let rid = sqlx::query_scalar::<_, String>(
+            "SELECT request_id FROM hybrid_proposals WHERE action_id=$1",
+        )
+        .bind(job.id)
+        .fetch_optional(&mut *tx)
+        .await?;
+        if let Some(rid) = rid
+            && !hybrid::current_aws_proposal(&mut tx, state, &rid, &job.ip).await?
+        {
+            Err(anyhow::anyhow!("Hybrid target no longer authorized"))
+        } else {
+            validation
+        }
+    } else {
+        validation
+    };
     let ttl = if job.action == "BLOCK" {
         job.expires_at
             .map(|at| (at - Utc::now()).num_seconds().clamp(1, max_ttl) as u64)

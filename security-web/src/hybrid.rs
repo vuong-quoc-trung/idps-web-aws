@@ -3,7 +3,7 @@ use crate::*;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-const VERSION: &str = "hybrid-policy-v2";
+const VERSION: &str = "hybrid-policy-v2.1";
 static LAST_REFRESH: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 
 pub fn last_successful_refresh() -> Option<DateTime<Utc>> {
@@ -79,7 +79,10 @@ pub fn evaluate(
         if let Some(id) = rule["id"].as_i64() {
             ids.insert(format!("alert:{id}"));
         }
-        let severity = rule["severity"].as_u64().unwrap_or(5).clamp(1, 5) as usize;
+        let Some(severity @ 1..=5) = rule["severity"].as_u64() else {
+            continue;
+        };
+        let severity = severity as usize;
         rule_risk = rule_risk.max(config.severity_risk[severity - 1]);
         sources.insert(rule["source"].as_str().unwrap_or("UNKNOWN").to_owned());
     }
@@ -176,6 +179,38 @@ pub fn evaluate(
     decision
 }
 
+// A NAT address alone cannot group different users' denials. No session identifier
+// leaves PostgreSQL. One unique audit, signed edge and sensor receipt per request.
+async fn denial_evidence(
+    pool: &PgPool,
+    rid: &str,
+    ip: &str,
+    at: DateTime<Utc>,
+) -> Result<Vec<String>> {
+    Ok(sqlx::query_scalar(
+        "WITH anchor AS (
+            SELECT min(source_instance) AS instance, min(canonical->>'session_hmac') AS session
+            FROM normalized_events WHERE source='STUDENT_AUDIT' AND request_id=$1
+            HAVING count(*)=1 AND bool_and(client_ip IS NOT DISTINCT FROM $2::inet)
+        )
+        SELECT min(n.event_key) FROM anchor a JOIN normalized_events n
+          ON n.source='STUDENT_AUDIT' AND n.source_instance=a.instance
+          AND n.canonical->>'session_hmac'=a.session
+        JOIN request_correlations c ON c.request_id=n.request_id
+          AND c.result @> '{\"status\":\"MATCHED\",\"late_event\":false}'
+        JOIN suricata_lua_shadow s ON s.request_id=c.request_id
+          AND s.generation=c.result->>'sensor_instance' AND s.flow_id=c.result->>'flow_id'
+          AND s.tx_id::text=c.result->>'tx_id' AND s.proof_present AND s.receipt_present AND NOT s.mismatched
+        WHERE a.session ~ '^hmac-sha256:[0-9a-f]{64}$' AND n.client_ip=$2::inet
+          AND n.status_code IN (401,403) AND n.occurred_at BETWEEN $3::timestamptz-interval '120 seconds' AND $3::timestamptz
+          AND (SELECT count(*)=1 AND bool_and(e.client_ip IS NOT DISTINCT FROM $2::inet AND
+               e.canonical @> '{\"ai_projection\":true}') FROM normalized_events e
+               WHERE e.source='NGINX' AND e.request_id=n.request_id)
+          AND (SELECT count(*)=1 FROM normalized_events u WHERE u.source='STUDENT_AUDIT' AND u.request_id=n.request_id)
+        GROUP BY n.request_id ORDER BY min(n.event_key) LIMIT 100"
+    ).bind(rid).bind(ip).bind(at).fetch_all(pool).await?)
+}
+
 async fn refresh(
     state: &AppState,
     config: &Config,
@@ -237,29 +272,26 @@ async fn refresh(
                 .map(|v| v.with_timezone(&Utc))
                 .unwrap_or(Utc::now())
         });
-        let denials: i64 = if let Some(ip) = ip {
-            sqlx::query_scalar("SELECT count(DISTINCT COALESCE(request_id,event_key)) FROM normalized_events WHERE source='STUDENT_AUDIT' AND client_ip=$1::inet AND status_code IN (401,403) AND occurred_at BETWEEN $2-interval '120 seconds' AND $2").bind(ip).bind(at).fetch_one(&state.pool).await?
+        let denials = if let Some(ip) = ip {
+            denial_evidence(&state.pool, rid, ip, at).await?
         } else {
-            0
+            Vec::new()
         };
         let mut decision = evaluate(
             &row,
             config,
             protected,
             ip,
-            denials,
+            denials.len() as i64,
             (Utc::now() - at).num_seconds(),
             worker,
         );
-        if let Some(ip) = ip {
-            let evidence:Vec<String>=sqlx::query_scalar("SELECT event_key FROM normalized_events WHERE source='STUDENT_AUDIT' AND client_ip=$1::inet AND status_code IN (401,403) AND occurred_at BETWEEN $2-interval '120 seconds' AND $2 ORDER BY event_key LIMIT 100").bind(ip).bind(at).fetch_all(&state.pool).await?;
-            if let Some(ids) = decision["evidence_ids"].as_array_mut() {
-                ids.extend(
-                    evidence
-                        .into_iter()
-                        .map(|v| json!(format!("application:{v}"))),
-                );
-            }
+        if let Some(ids) = decision["evidence_ids"].as_array_mut() {
+            ids.extend(
+                denials
+                    .into_iter()
+                    .map(|key| json!(format!("application:{key}"))),
+            );
         }
         #[cfg(feature = "dev-hybrid-review")]
         if let Some(policy) = review {
@@ -376,6 +408,37 @@ pub struct Approval {
     ttl_seconds: u64,
     decision_fingerprint: String,
 }
+pub(crate) async fn current_aws_proposal(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    state: &AppState,
+    rid: &str,
+    ip: &str,
+) -> Result<bool> {
+    if !aws_firewall::configured() {
+        return Ok(true);
+    }
+    let origin = &state.ingestion.suricata_origin;
+    let config = Config::current()?;
+    if origin.local_egress()
+        || !origin.trusted_edge
+        || !config.approved_clients.iter().any(|client| client == ip)
+    {
+        return Ok(false);
+    }
+    let policy = format!("{}-{}", VERSION, &hash(&json!(config))[..12]);
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM hybrid_proposals p JOIN hybrid_incidents h USING(request_id)
+         JOIN request_correlations c USING(request_id) JOIN suricata_lua_shadow s ON s.request_id=c.request_id
+          AND s.generation=c.result->>'sensor_instance' AND s.flow_id=c.result->>'flow_id' AND s.tx_id::text=c.result->>'tx_id'
+         WHERE p.request_id=$1 AND p.ip=$2::inet AND p.status IN ('PENDING','APPROVED') AND h.decision->>'trusted_client_ip'=host($2::inet)
+          AND h.policy_version=$3 AND p.decision_fingerprint=h.evidence_fingerprint
+          AND h.decision->>'policy_action'='PROPOSE_BLOCK' AND h.decision->'protected_ip'='false'::jsonb
+          AND h.observed_at BETWEEN now()-make_interval(secs=>$4) AND now()
+          AND c.result @> '{\"status\":\"MATCHED\",\"late_event\":false}'
+          AND s.proof_present AND s.receipt_present AND NOT s.mismatched)"
+    ).bind(rid).bind(ip).bind(policy).bind(config.fresh_seconds as f64).fetch_one(&mut **tx).await?)
+}
+
 pub async fn approve(
     State(state): State<AppState>,
     Extension(actor): Extension<auth::Identity>,
@@ -430,8 +493,14 @@ pub async fn approve(
     .fetch_one(&mut *tx)
     .await
     .map_err(api_error)?;
-    if !age {
-        return Err(bad_request("Proposal expired"));
+    if !age
+        || !current_aws_proposal(&mut tx, &state, &rid, &ip)
+            .await
+            .map_err(api_error)?
+    {
+        return Err(bad_request(
+            "Proposal expired or its current evidence no longer authorizes this target",
+        ));
     }
     let parsed = firewall::validate(&state, &ip).map_err(bad_request)?;
     firewall::check_session_guard(&state, parsed)
@@ -735,6 +804,45 @@ mod tests {
             "PROPOSE_BLOCK"
         );
     }
+    #[sqlx::test(migrations = "./migrations")]
+    async fn denial_evidence_cannot_pool_nat_sessions_or_unsigned_requests(pool: PgPool) {
+        let at = Utc::now();
+        let target = "192.0.2.10";
+        let session = format!("hmac-sha256:{}", "a".repeat(64));
+        let other = format!("hmac-sha256:{}", "b".repeat(64));
+        let anchor = format!("{:032x}", 0);
+        let generation = "d".repeat(32);
+        for i in 0..5_i64 {
+            let rid = format!("{i:032x}");
+            let key = format!("audit-{i}");
+            let audit =
+                json!({"schema_version":"1.0","session_hmac":if i==2 {&other} else {&session}});
+            let edge = json!({"schema_version":"1.0","ai_projection":i!=3});
+            for (source, id, canonical) in [
+                ("NGINX", format!("edge-{i}"), edge),
+                ("STUDENT_AUDIT", key, audit),
+            ] {
+                sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,request_id,client_ip,event_type,status_code,canonical)
+                 VALUES($1,'1.0',$2,$2,$1,$3,$4,$5::inet,'request',403,$6)").bind(id).bind(source).bind(at).bind(&rid).bind(target).bind(canonical).execute(&pool).await.unwrap();
+            }
+            let correlation = json!({"status":"MATCHED","late_event":false,"sensor_instance":generation,"flow_id":"7","tx_id":i});
+            sqlx::query(
+                "INSERT INTO request_correlations(request_id,observed_at,result) VALUES($1,$2,$3)",
+            )
+            .bind(&rid)
+            .bind(at)
+            .bind(correlation)
+            .execute(&pool)
+            .await
+            .unwrap();
+            sqlx::query("INSERT INTO suricata_lua_shadow(generation,flow_id,tx_id,request_id,record_hash,proof_present,receipt_present,mismatched) VALUES($1,'7',$2,$3,'digest',true,true,$4)").bind(&generation).bind(i).bind(&rid).bind(i==4).execute(&pool).await.unwrap();
+        }
+        assert_eq!(
+            denial_evidence(&pool, &anchor, target, at).await.unwrap(),
+            ["audit-0", "audit-1"]
+        );
+    }
+
     #[test]
     fn low_ai_cannot_cancel_rule_and_flow_alert_not_request_rule() {
         let mut r = row();
