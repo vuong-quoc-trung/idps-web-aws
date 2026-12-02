@@ -14,6 +14,8 @@ const paths: Record<string, string> = {
   logout: "M9 4H4v16h5 M9 12h12 M17 8l4 4-4 4",
   arrow: "M5 12h14 M14 7l5 5-5 5",
   network: "M9 3h6v6H9z M3 16h6v5H3z M15 16h6v5h-6z M12 9v4 M6 16v-3h12v3",
+  sun: "M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M19 5l-1.5 1.5 M6.5 17.5 5 19 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z",
+  moon: "M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z",
   clock: "M12 8v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
 };
 export function Icon({

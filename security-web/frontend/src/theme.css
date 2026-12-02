@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light;
+  --canvas: #f0f4f9;
+  --surface: #ffffff;
+  --surface-raised: #e9eff7;
+  --surface-input: #f6f8fc;
+  --border: #d5deeb;
+  --border-control: #6d809b;
+  --text: #192a41;
+  --muted: #4d6078;
+  --accent: #175eb4;
+  --accent-bg: #deebfc;
+  --primary: #185eb1;
+  --on-primary: #ffffff;
+  --danger: #a6243e;
+  --danger-bg: #fae6eb;
+  --warn: #805209;
+  --warn-bg: #fff1d5;
+  --good: #12643e;
+  --good-bg: #e2f4ea;
+  --shadow: 0 2px 6px #17295112;
+  --radius: 10px;
+  --space-panel: clamp(14px, 1.7vw, 22px);
+  --mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-synthesis: none;
+  background: var(--canvas);
+  color: var(--text);
+  line-height: 1.5;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101725;
+  --surface: #172234;
+  --surface-raised: #233149;
+  --surface-input: #121d2e;
+  --border: #35465e;
+  --border-control: #7185a0;
+  --text: #eaf1fb;
+  --muted: #afc0d6;
+  --accent: #86bdff;
+  --accent-bg: #203c62;
+  --primary: #83b9fc;
+  --on-primary: #142138;
+  --danger: #ffb6c5;
+  --danger-bg: #492737;
+  --warn: #ffd48c;
+  --warn-bg: #483727;
+  --good: #9de0bb;
+  --good-bg: #213c37;
+  --shadow: 0 2px 6px #0004;
+}

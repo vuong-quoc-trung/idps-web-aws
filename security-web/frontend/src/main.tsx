@@ -1,3 +1,4 @@
+import { ThemeSwitch } from "./ThemeSwitch";
 import { RealtimeClock } from "./RealtimeClock";
 import { followAlerts, type StreamState } from "./alertStream";
 import { FirewallSync, type SyncReport } from "./FirewallSync";
@@ -159,6 +160,8 @@ type Health = {
   };
   healthy: boolean;
   monitoring_ready?: boolean;
+  enforcement_mode?: string;
+  auto_block_enabled?: boolean;
   prevention_state?: "DISABLED" | "UNAVAILABLE" | "READY" | "BLOCKED";
   database: boolean;
   firewall: boolean;
@@ -678,6 +681,7 @@ function App() {
   if (!session)
     return (
       <main className="login">
+        <div className="login-theme"><ThemeSwitch /></div>
         <form onSubmit={login}>
           <div className="login-emblem">
             <img src={securityLogo} alt="WebSentinel" width="64" height="64" />
@@ -763,7 +767,7 @@ function App() {
           <span className="brand-mark">
             <img src={securityLogo} alt="" width="46" height="46" />
           </span>
-          <span className="brand-wordmark">WebSentinel</span>
+          <span className="brand-wordmark">WebSentinel<small>Security Operations</small></span>
         </a>
         <button
           className="mobile-menu"
@@ -799,7 +803,7 @@ function App() {
             </span>
             <div>
               <strong>{session.user.username}</strong>
-              <p>{admin ? "Quản trị viên" : "Tài khoản"}</p>
+              <p>{admin ? "Quản trị viên" : "Chỉ xem"}</p>
             </div>
           </div>
           <button onClick={() => void logout()}>
@@ -809,6 +813,17 @@ function App() {
         </div>
       </aside>
       <main id="dashboard-content" tabIndex={-1}>
+        <div className="command-bar">
+          <div className="command-status">
+            <span>DB / Firewall <FirewallSync compact report={health?.sync} /></span>
+            <span>Prevention <strong>{health?.enforcement_mode ?? "Chưa xác minh"} · {health?.prevention_state ? preventionMessage(health.prevention_state) : "Chưa xác minh"}</strong></span>
+            <span>Auto Block <strong>{typeof health?.auto_block_enabled === "boolean" ? (health.auto_block_enabled ? "Bật" : "Tắt") : "Chưa xác minh"}</strong></span>
+          </div>
+          <div className="command-user">
+            <ThemeSwitch />
+            <span title={admin ? "Quản trị viên" : "Chỉ xem"}>{session.user.username} · {admin ? "Quản trị viên" : "Chỉ xem"}</span>
+          </div>
+        </div>
         <header>
           <div>
             <h1>
@@ -904,9 +919,6 @@ function App() {
         {tab === "overview" && (
           <div className="overview-layout">
             <section className="panel overview-toolbar">
-              <span>
-                DB / Firewall <FirewallSync compact report={health?.sync} />
-              </span>
               <label>
                 Khoảng thời gian
                 <select
