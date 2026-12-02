@@ -918,7 +918,8 @@ async fn alert_investigation_filters_and_links(pool: PgPool) {
     )
     .await;
     assert_eq!(detail["alert"]["proto"], "TCP");
-    assert_eq!(detail["related"].as_array().unwrap().len(), 1);
+    // A second alert at the same address on another day has no transaction evidence.
+    assert!(detail["related"].as_array().unwrap().is_empty());
     assert_eq!(detail["firewall"].as_array().unwrap().len(), 1);
     assert_eq!(detail["firewall"][0]["status"], "ERROR");
     let (audit_status, linked_audit) = request(
@@ -2293,4 +2294,37 @@ async fn p04_offline_http_metadata_eve_to_detail(pool: PgPool) {
         assert_eq!(d["alert"]["severity"],priority);
         assert!(d["investigation"]["network"]["verified_client_ip"].is_null());
     }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p04_signed_evidence_is_revoked_for_duplicate_source_and_late_receipts(pool: PgPool) {
+    let rid="a".repeat(32);
+    let sensor="b".repeat(32);
+    let now=Utc::now();
+    for source in ["STUDENT_AUDIT","NGINX"] {
+        let mut row=application_event(source,&now.to_rfc3339(),Some(&rid));
+        row.event_type="http_request".into();
+        row.source_instance="aws-r47".into();
+        row.role=None;
+        if source=="NGINX" {
+            row.event_id=format!("r51-main-{rid}");
+            row.ai_projection=true;
+            row.observation_leg=Some("signed".into());
+        }
+        insert_application_event(&pool,row).await;
+    }
+    let result=serde_json::json!({"status":"MATCHED","late_event":false,"basis":"EDGE_RESPONSE_ID_AND_HTTP_CONSISTENCY","sensor_instance":sensor,"flow_id":"9007199254740995","tx_id":4});
+    sqlx::query("INSERT INTO request_correlations(request_id,observed_at,result) VALUES($1,$2,$3)").bind(&rid).bind(now).bind(result).execute(&pool).await.unwrap();
+    sqlx::query("INSERT INTO suricata_lua_shadow(generation,flow_id,tx_id,request_id,record_hash,proof_present,receipt_present) VALUES($1,'9007199254740995',4,$2,'fixture',true,true)").bind(&sensor).bind(&rid).execute(&pool).await.unwrap();
+    let proof=investigation::binding_for(&pool,&rid).await.unwrap().unwrap();
+    assert_eq!(proof["status"],"VERIFIED");
+    assert_eq!(proof["flow_id"],"9007199254740995");
+    assert!(proof["audit"].get("session_hmac").is_none());
+    sqlx::query("UPDATE request_correlations SET result=jsonb_set(result,'{late_event}','true')").execute(&pool).await.unwrap();
+    assert!(investigation::binding_for(&pool,&rid).await.unwrap().is_none());
+    sqlx::query("UPDATE request_correlations SET result=jsonb_set(result,'{late_event}','false')").execute(&pool).await.unwrap();
+    let mut duplicate=application_event("STUDENT_AUDIT",&now.to_rfc3339(),Some(&rid));
+    duplicate.source_instance="aws-r47".into();
+    insert_application_event(&pool,duplicate).await;
+    assert!(investigation::binding_for(&pool,&rid).await.unwrap().is_none());
 }

@@ -128,9 +128,9 @@ public class AuditJsonlExporter {
         result.put("user_agent", event.userAgent());
         result.put("event_type", "http_request");
         result.put("outcome", event.statusCode() >= 400 ? "failure" : "success");
-        result.put("dest_ip", null);
-        result.put("src_port", null);
-        result.put("dest_port", null);
+        result.put("dest_ip", event.localIp());
+        result.put("src_port", event.peerPort());
+        result.put("dest_port", event.localPort());
         result.put("transport", "HTTP");
         result.put("flow_id", null);
         result.put("request_bytes", null);

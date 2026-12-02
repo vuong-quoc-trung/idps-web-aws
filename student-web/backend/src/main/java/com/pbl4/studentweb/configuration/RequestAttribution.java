@@ -27,7 +27,7 @@ public final class RequestAttribution {
         trusted = List.copyOf(networks);
     }
 
-    public record Identity(String clientIp, String peerIp, String requestId) {}
+    public record Identity(String clientIp, String peerIp, String requestId, String localIp, Integer peerPort, Integer localPort) {}
 
     public Identity resolve(HttpServletRequest request) {
         if (request.getAttribute(TrustedForwardingConfiguration.IDENTITY_ATTRIBUTE) instanceof Identity identity) return identity;
@@ -47,8 +47,11 @@ public final class RequestAttribution {
         }
         String supplied = trustedPeer ? singleHeader(request, "X-Request-ID") : null;
         String requestId = validRequestId(supplied) ? supplied : UUID.randomUUID().toString();
-        return new Identity(address(client), address(peer), requestId);
+        return new Identity(address(client), address(peer), requestId, address(literal(request.getLocalAddr())),
+                port(request.getRemotePort()), port(request.getLocalPort()));
     }
+
+    private static Integer port(int value) { return value > 0 && value <= 65535 ? value : null; }
 
     public static boolean validRequestId(String value) {
         return value != null && value.length() <= 128 && value.matches("[A-Za-z0-9._:-]{1,128}");

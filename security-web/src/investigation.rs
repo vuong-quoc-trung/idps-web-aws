@@ -16,6 +16,31 @@ fn observed_client(value: &Value) -> Option<IpAddr> {
 }
 /// Both observations are already bound to a current signed transaction by the
 /// SQL query. Reapply the canonical display boundary before exposing a projection.
+pub static ALERT_DETAIL: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| detail_query(include_str!("alert_detail.sql")));
+pub static AI_LOOKUP: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| detail_query(include_str!("ai_lookup.sql")));
+
+fn detail_query(template: &'static str) -> String {
+    template.replace(
+        "/*SIGNED_REQUEST_BINDING*/",
+        include_str!("request_binding.sql"),
+    )
+}
+
+pub async fn binding_for(pool: &sqlx::PgPool, rid: &str) -> sqlx::Result<Option<Value>> {
+    static SQL: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        detail_query(
+            "SELECT b.value FROM (SELECT $1::text AS rid) scope CROSS JOIN LATERAL (/*SIGNED_REQUEST_BINDING*/) b(value)",
+        )
+    });
+    Ok(sqlx::query_scalar::<_, Value>(&SQL)
+        .bind(rid)
+        .fetch_optional(pool)
+        .await?
+        .and_then(request_evidence))
+}
+
 pub fn request_evidence(binding: Value) -> Option<Value> {
     let project = |key: &str, source: &str| -> Option<Value> {
         let row = crate::events::canonical_evidence(binding.get(key)?.clone()).ok()?;
@@ -65,19 +90,27 @@ pub fn request_evidence(binding: Value) -> Option<Value> {
             .any(|k| !edge[*k].is_null() && !audit[*k].is_null() && edge[*k] != audit[*k])
     {
         "CONFLICT"
-    } else if keys
-        .iter()
-        .any(|k| edge[*k].is_null() || audit[*k].is_null())
+    } else if observed_client(&edge["client_ip"]).is_none()
+        || keys
+            .iter()
+            .any(|k| edge[*k].is_null() || audit[*k].is_null())
     {
         "UNVERIFIED"
     } else {
         "VERIFIED"
     };
+    let links = |key: &str| {
+        if status == "VERIFIED" {
+            binding[key].as_array().cloned().unwrap_or_default()
+        } else {
+            Vec::new()
+        }
+    };
     Some(json!({"status":status,
         "basis":"SIGNED_REQUEST_TRANSACTION","scope":"REQUEST","request_id":binding["request_id"],
         "sensor_instance":binding["sensor_instance"],"flow_id":binding["flow_id"],
         "tx_id":binding["tx_id"],"sensor_status":if ambiguous_sensor {"CONFLICT"}else if sensor.is_some() {"OBSERVED"}else{"UNAVAILABLE"},
-        "sensor":sensor,"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
+        "rules":links("rules"),"execution_history":links("history"),"sensor":sensor,"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
 }
 
 pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
@@ -176,14 +209,14 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let network = ip(&a["network_src_ip"])
         .or_else(|| ip(&origin["network_src_ip"]))
         .or_else(|| {
-            if a["source"] == "NGINX" && !aggregate {
+            if matches!(a["source"].as_str(), Some("NGINX" | "STUDENT_AUDIT")) && !aggregate {
                 peer
             } else {
                 None
             }
         });
     let mut result = json!({"client_ip":verified.or(observed),"observed_client_ip":observed,
-      "verified_client_ip":verified,"network_source_ip":network,"network_destination_ip":a["dest_ip"],
+      "verified_client_ip":verified,"network_source_ip":network,"network_destination_ip":a.get("dest_ip").filter(|v|!v.is_null()).unwrap_or(&n["dest_ip"]),
       "source_port":n["src_port"],"destination_port":n["dest_port"],"protocol":a["proto"],
       "interface":origin["interface"],"peer_ip":peer,
       "proxy_ip":if native.is_some() && !conflict && origin["post_proxy"]==true {network}else{None},

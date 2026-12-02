@@ -6,38 +6,18 @@ SELECT jsonb_build_object(
     FROM detector_alert_links l JOIN normalized_events n
       ON n.request_id=l.request_id AND n.source=a.source AND n.source_instance=l.source_instance
     WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID'),
- 'request_binding', (
-    SELECT jsonb_build_object('request_id',l.request_id,'flow_id',s.flow_id,'tx_id',s.tx_id::text,
-      'sensor_instance',s.generation,'proof_digest',c.result->'proof_sha256',
-      'edge',e.rows->0,'audit',u.rows->0,
-      'sensor_count',v.observations,'sensor',CASE WHEN v.observations=1 THEN v.rows->0 END)
-    FROM detector_alert_links l
-    JOIN request_correlations c ON c.request_id=l.request_id
-      AND c.result @> '{"status":"MATCHED","late_event":false,"basis":"EDGE_RESPONSE_ID_AND_HTTP_CONSISTENCY"}'
-    JOIN suricata_lua_shadow s ON s.generation=c.result->>'sensor_instance'
-      AND s.flow_id=c.result->>'flow_id' AND s.tx_id::text=c.result->>'tx_id'
-      AND s.request_id=l.request_id AND s.proof_present AND s.receipt_present AND NOT s.mismatched
-    JOIN LATERAL (SELECT jsonb_agg(n.canonical) AS rows FROM
-      (SELECT canonical FROM normalized_events WHERE request_id=l.request_id AND source='NGINX' LIMIT 2) n
-    ) e ON jsonb_array_length(e.rows)=1
-    JOIN LATERAL (SELECT jsonb_agg(n.canonical) AS rows FROM
-      (SELECT canonical FROM normalized_events WHERE request_id=l.request_id AND source='STUDENT_AUDIT' LIMIT 2) n
-    ) u ON jsonb_array_length(u.rows)=1
-    -- Indexed envelope of the correlator's 65 s maximum age and 1 ms clock guard.
-    -- Generation and both transaction identifiers are required within that envelope.
+ 'request_binding', (SELECT b.value FROM detector_alert_links l
     CROSS JOIN LATERAL (
-      SELECT count(*) observations,jsonb_agg(n.canonical) AS rows FROM (
-        SELECT canonical FROM normalized_events WHERE source='SURICATA' AND event_type='http_request'
-          AND occurred_at BETWEEN c.observed_at - interval '66 seconds' AND c.observed_at + interval '1 millisecond'
-          AND source_instance='suricata-'||s.generation AND canonical->>'flow_id'=s.flow_id
-          AND canonical#>>'{suricata_origin,tx_id}'=s.tx_id::text LIMIT 2
-      ) n
-    ) v
-    WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID' AND a.source IN ('NGINX','STUDENT_AUDIT')
-      AND e.rows->0->>'event_id'='r51-main-'||l.request_id AND e.rows->0 @> '{"ai_projection":true}'
-      AND u.rows->0->>'source_instance'='aws-r47'
-      AND (CASE WHEN a.source='NGINX' THEN e.rows ELSE u.rows END)->0->>'source_instance'=l.source_instance
- ),
+      SELECT l.request_id AS rid WHERE l.link_basis='REQUEST_ID' AND a.source IN ('NGINX','STUDENT_AUDIT')
+      UNION ALL SELECT s.request_id FROM suricata_lua_shadow s WHERE a.source='SURICATA'
+        AND l.link_basis='SENSOR_TRANSACTION' AND l.source_instance='suricata-'||s.generation
+        AND l.flow_id=s.flow_id AND l.tx_id=s.tx_id AND (l.request_id IS NULL OR l.request_id=s.request_id)
+    ) scope
+    CROSS JOIN LATERAL (/*SIGNED_REQUEST_BINDING*/) b(value)
+    WHERE l.alert_id=a.id AND (
+      (a.source IN ('NGINX','STUDENT_AUDIT') AND (CASE WHEN a.source='NGINX' THEN b.value->'edge' ELSE b.value->'audit' END)->>'source_instance'=l.source_instance)
+      OR (a.source='SURICATA' AND l.source_instance='suricata-'||(b.value->>'sensor_instance')
+        AND l.flow_id=b.value->>'flow_id' AND l.tx_id::text=b.value->>'tx_id'))),
  'rule_id', COALESCE(substring(a.rule_name FROM 'SID ([1-9][0-9]*):'),
    CASE WHEN a.source <> 'SURICATA' THEN a.rule_code END),
  'lua_shadow', (SELECT to_jsonb(s)-'alert_id' FROM suricata_lua_alert_status s WHERE s.alert_id=a.id),
@@ -51,7 +31,7 @@ SELECT jsonb_build_object(
      FROM detector_alert_links l
      JOIN suricata_lua_shadow s ON s.generation = substring(l.source_instance FROM 10)
        AND s.flow_id = l.flow_id
-       AND (l.link_basis = 'FLOW_CONTEXT' OR (l.link_basis = 'SENSOR_TRANSACTION' AND l.tx_id = s.tx_id))
+       AND l.link_basis = 'SENSOR_TRANSACTION' AND l.tx_id = s.tx_id
        AND (l.request_id IS NULL OR l.request_id = s.request_id)
      JOIN request_correlations c ON c.request_id = s.request_id
        AND c.result->>'status' = 'MATCHED'
@@ -95,11 +75,7 @@ SELECT jsonb_build_object(
    SELECT version,previous_status,status,actor,note,created_at FROM alert_triage_history
    WHERE alert_id=a.id ORDER BY version DESC LIMIT 50
  ) h), '[]'::jsonb),
- 'related', COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM (
-   SELECT id,occurred_at,rule_name,severity,source FROM security_alerts
-   WHERE a.rule_code IS DISTINCT FROM 'APP-1012' AND rule_code IS DISTINCT FROM 'APP-1012'
-     AND src_ip = a.src_ip AND id <> a.id AND (NOT $2::boolean OR source <> 'AI_SHADOW') ORDER BY occurred_at DESC,id DESC LIMIT 10
- ) r), '[]'::jsonb),
+ 'related', '[]'::jsonb,
  'firewall', COALESCE((SELECT jsonb_agg(to_jsonb(f)) FROM (
    SELECT id,host(ip) AS ip,action,status,actor,source,reason,details,created_at,completed_at,expires_at
    FROM firewall_actions WHERE event_id = a.id ORDER BY created_at DESC,id DESC

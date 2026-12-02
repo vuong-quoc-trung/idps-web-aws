@@ -7,7 +7,14 @@ import java.util.UUID;
 /** Request metadata only. Identity values stay in memory until pseudonymized by the exporter. */
 public record AuditEvent(String eventId, Instant timestamp, String requestId, String clientIp, String peerIp,
         Long userId, String username, String role, String sessionId, String httpMethod, String uriPath,
-        String queryString, int statusCode, long latencyMs, String userAgent, boolean truncated) {
+        String queryString, int statusCode, long latencyMs, String userAgent, boolean truncated,
+        String localIp, Integer peerPort, Integer localPort) {
+    public AuditEvent(String eventId, Instant timestamp, String requestId, String clientIp, String peerIp,
+            Long userId, String username, String role, String sessionId, String httpMethod, String uriPath,
+            String queryString, int statusCode, long latencyMs, String userAgent, boolean truncated) {
+        this(eventId, timestamp, requestId, clientIp, peerIp, userId, username, role, sessionId, httpMethod,
+             uriPath, queryString, statusCode, latencyMs, userAgent, truncated, null, null, null);
+    }
     private static final java.util.List<String> USER_AGENT_PRODUCTS = java.util.List.of(
         "sqlmap", "nikto", "dirbuster", "gobuster", "masscan", "acunetix", "nmap", "zgrab", "nuclei", "ffuf",
         "Mozilla", "Chromium", "Chrome", "Firefox", "Safari", "Edge", "curl", "wget", "python-requests",

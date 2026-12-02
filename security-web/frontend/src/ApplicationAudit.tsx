@@ -484,6 +484,9 @@ type Detail = {
   observed_at: string;
   canonical: Record<string, unknown> & { request_id: string | null };
   canonical_json: string;
+  network: Record<string, string | number | null> & {
+    fields: Record<string, { status: string; reason: string }>;
+  };
   analysis_request_id: string | null;
   detections: {
     id: number;
@@ -562,26 +565,16 @@ function AuditDetail({
               "Thời điểm (UTC)": data.occurred_at,
               Nguồn: canonical.source,
               "Request ID": canonical.request_id,
-              "Client IP":
-                origin && !origin.client_ip_verified
-                  ? "Chưa xác minh"
-                  : canonical.client_ip,
-              "Bằng chứng Client IP": origin
-                ? origin.client_ip_verified
-                  ? "Đã xác minh từ proxy tin cậy"
-                  : "Chưa xác minh"
-                : canonical.client_ip
-                  ? `Theo bản ghi ${canonical.source}`
-                  : null,
-              "IP nguồn mạng":
-                origin?.network_src_ip ??
-                canonical.peer_ip ??
-                (canonical.source === "NGINX" ? canonical.client_ip : null),
-              "Cổng nguồn": canonical.src_port,
-              "IP đích quan sát": canonical.dest_ip,
-              "Cổng đích": canonical.dest_port,
-              "Giao thức": canonical.transport,
-              "Giao diện mạng": origin?.interface,
+              "Client IP quan sát": data.network.observed_client_ip ?? data.network.fields.observed_client_ip.status,
+              "Client IP đã xác minh": data.network.verified_client_ip ?? data.network.fields.verified_client_ip.status,
+              "Căn cứ": data.network.basis,
+              "Peer tại ứng dụng / nguồn": data.network.peer_ip ?? data.network.fields.peer_ip.status,
+              "IP nguồn mạng": data.network.network_source_ip ?? data.network.fields.network_source_ip.status,
+              "Cổng nguồn": data.network.source_port ?? data.network.fields.source_port.status,
+              "IP đích quan sát": data.network.network_destination_ip ?? data.network.fields.network_destination_ip.status,
+              "Cổng đích": data.network.destination_port ?? data.network.fields.destination_port.status,
+              "Giao thức": data.network.protocol ?? data.network.fields.protocol.status,
+              "Giao diện mạng": data.network.interface ?? data.network.fields.interface.status,
               "Flow ID": canonical.flow_id,
               "Transaction ID": origin?.tx_id,
               "Vai trò": canonical.role,

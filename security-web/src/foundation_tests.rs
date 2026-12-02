@@ -913,7 +913,7 @@ async fn post_proxy_origin_persists_replay_restart_search_and_stats(pool: PgPool
             .fetch_one(&s.pool)
             .await
             .unwrap();
-    let detail: serde_json::Value = sqlx::query_scalar(include_str!("alert_detail.sql"))
+    let detail: serde_json::Value = sqlx::query_scalar(&investigation::ALERT_DETAIL)
         .bind(id)
         .bind(false)
         .bind(https_research::candidate_identity().0)
@@ -960,7 +960,7 @@ async fn p03_final_actor_group_on_restored_copy() -> Result<()> {
     ).bind(&instance).fetch_one(&mut *tx).await?;
     assert!(no_ip);
     let (version, sha) = https_research::candidate_identity();
-    let detail: serde_json::Value = sqlx::query_scalar(include_str!("alert_detail.sql"))
+    let detail: serde_json::Value = sqlx::query_scalar(&investigation::ALERT_DETAIL)
         .bind(id)
         .bind(true)
         .bind(version)

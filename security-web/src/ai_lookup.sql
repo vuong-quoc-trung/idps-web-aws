@@ -2,6 +2,7 @@
 WITH model_result AS (
 SELECT jsonb_build_object(
     'request_id', a.request_id,
+    'received_at',a.received_at,'model_version',a.observation->>'version',
     'status', CASE WHEN a.conflicted OR c.result->>'status'='AMBIGUOUS'
         THEN 'CONFLICT' ELSE a.observation->>'status' END,
     'score', CASE WHEN NOT a.conflicted AND c.result->>'status' IS DISTINCT FROM 'AMBIGUOUS'
@@ -49,7 +50,9 @@ SELECT COALESCE(m.result,jsonb_build_object('request_id',$1,'status','NO_AI_RECE
     || jsonb_build_object(
         'correlation_status', c.result->>'status', 'sources', c.result->'sources',
         'correlation_json', jsonb_pretty(c.result),
-        'late', c.result->'late_event', 'flow_id', c.result->>'flow_id', 'tx_id', c.result->'tx_id',
+        'late', c.result->'late_event', 'flow_id', c.result->>'flow_id', 'tx_id', c.result->>'tx_id',
+        'request_binding',(SELECT b.value FROM (SELECT k.request_id AS rid) scope CROSS JOIN LATERAL (/*SIGNED_REQUEST_BINDING*/) b(value)),
+        'observed_at',n.occurred_at,
         'client_ip', host(n.client_ip), 'http_method', n.http_method, 'uri_path', n.uri_path,
         'status_code', n.status_code, 'latency_ms', n.canonical->'latency_ms'
     ) AS result

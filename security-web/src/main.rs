@@ -542,7 +542,7 @@ async fn alert_detail(
     axum::extract::Path(id): axum::extract::Path<i64>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let (model, digest) = https_research::candidate_identity();
-    let result = sqlx::query_scalar::<_, serde_json::Value>(include_str!("alert_detail.sql"))
+    let result = sqlx::query_scalar::<_, serde_json::Value>(&investigation::ALERT_DETAIL)
         .bind(id)
         .bind(operations::aws_staging())
         .bind(model)
@@ -568,6 +568,11 @@ async fn alert_detail(
             };
             let binding = detail.as_object_mut().and_then(|d| d.remove("request_binding"))
                 .and_then(investigation::request_evidence);
+            if let Some(proof) = &binding {
+                let rules = proof["rules"].as_array().into_iter().flatten().filter(|r| r["id"] != id)
+                    .map(|r| serde_json::json!({"id":r["id"],"occurred_at":r["occurred_at"],"rule_name":r["rule_code"],"severity":r["severity"],"source":r["source"],"basis":r["basis"]})).collect::<Vec<_>>();
+                detail["related"]=serde_json::json!(rules);
+            }
             detail["linked_request_json"] = serde_json::json!(binding.as_ref().and_then(|v| serde_json::to_string_pretty(v).ok()));
             detail["linked_request_evidence"] = serde_json::json!(binding);
             let network=investigation::network(&detail,normalized);

@@ -169,7 +169,7 @@ pub async fn detail(
             "SELECT s.request_id FROM suricata_lua_shadow s JOIN request_correlations c USING (request_id)
              WHERE s.generation=$1 AND s.flow_id=$2 AND s.tx_id=$3
                AND s.proof_present AND s.receipt_present AND NOT s.mismatched
-               AND c.result->>'status'='MATCHED' AND c.result->>'sensor_instance'=s.generation
+               AND c.result->>'status'='MATCHED' AND c.result->'late_event'='false'::jsonb AND c.result->>'sensor_instance'=s.generation
                AND c.result->>'flow_id'=s.flow_id AND c.result->>'tx_id'=s.tx_id::text",
         )
         .bind(event.source_instance.strip_prefix("suricata-"))
@@ -181,9 +181,29 @@ pub async fn detail(
     } else {
         event.request_id.clone()
     };
-    let related = if let Some(request_id) = &request_id {
-        sqlx::query_as::<_, StoredEvent>("SELECT id,occurred_at,observed_at,canonical FROM normalized_events WHERE request_id=$1 AND id<>$2 ORDER BY occurred_at DESC,id DESC LIMIT 10")
-            .bind(request_id).bind(id).fetch_all(&state.pool).await.map_err(api_error)?
+    let binding = if let Some(rid) = &request_id {
+        investigation::binding_for(&state.pool, rid)
+            .await
+            .map_err(api_error)?
+            .filter(|b| {
+                let member = match event.source.as_str() {
+                    "NGINX" => "edge",
+                    "STUDENT_AUDIT" => "audit",
+                    "SURICATA" => "sensor",
+                    _ => return false,
+                };
+                b[member]["event_id"] == event.event_id
+                    && b[member]["source_instance"] == event.source_instance
+            })
+    } else {
+        None
+    };
+    let verified = binding
+        .as_ref()
+        .filter(|proof| proof["status"] == "VERIFIED");
+    let related = if let (Some(request_id), Some(proof)) = (&request_id, verified) {
+        sqlx::query_as::<_, StoredEvent>("SELECT id,occurred_at,observed_at,canonical FROM normalized_events WHERE request_id=$1 AND id<>$2 AND ((source='NGINX' AND source_instance=$3 AND source_event_id=$4) OR (source='STUDENT_AUDIT' AND source_instance=$5 AND source_event_id=$6)) ORDER BY occurred_at DESC,id DESC LIMIT 10")
+            .bind(request_id).bind(id).bind(proof["edge"]["source_instance"].as_str()).bind(proof["edge"]["event_id"].as_str()).bind(proof["audit"]["source_instance"].as_str()).bind(proof["audit"]["event_id"].as_str()).fetch_all(&state.pool).await.map_err(api_error)?
             .iter().map(StoredEvent::summary).collect::<Result<Vec<_>, _>>()?
     } else {
         Vec::new()
@@ -192,7 +212,8 @@ pub async fn detail(
         "SELECT a.id,a.rule_name,a.severity,a.evidence FROM security_alerts a
          LEFT JOIN detector_alert_links l ON l.alert_id=a.id
          WHERE a.source=$1 AND (
-           (l.link_basis='REQUEST_ID' AND l.request_id=$2 AND l.source_instance=$3)
+           (l.link_basis='REQUEST_ID' AND l.request_id=$2 AND l.source_instance=$3
+              AND (SELECT count(*)=1 FROM normalized_events WHERE request_id=$2 AND source=$1 AND source_instance=$3))
            OR ($1='SURICATA' AND a.event_key=(SELECT event_key FROM normalized_events WHERE id=$4)||':SURICATA')
          )
          ORDER BY a.id DESC LIMIT 10",
@@ -215,10 +236,20 @@ pub async fn detail(
         })
         .collect();
     let canonical = crate::events::canonical_evidence(row.canonical).map_err(api_error)?;
+    let direct = json!({"source":event.source,"src_ip":event.client_ip,"dest_ip":event.dest_ip,
+        "proto":event.transport,"client_ip":event.client_ip,
+        "client_ip_verified":event.suricata_origin.as_ref().map(|o|o.client_ip_verified),
+        "evidence":canonical.to_string()});
+    let mut net = investigation::network(
+        &json!({"alert":direct,"linked_request_evidence":binding,
+        "link":{"basis":if event.source=="SURICATA" && event.suricata_origin.as_ref().is_none_or(|o|o.tx_id.is_none()) {"FLOW_CONTEXT"} else {"SOURCE_EVENT"}}}),
+        Some(&canonical),
+    );
+    net["canonical_scope"] = json!("SOURCE_EVENT");
     let canonical_json = serde_json::to_string_pretty(&canonical).map_err(api_error)?;
     Ok(Json(
         json!({"id":id,"occurred_at":row.occurred_at,"observed_at":row.observed_at,
-        "canonical":canonical,"canonical_json":canonical_json,"analysis_request_id":request_id,
+        "canonical":canonical,"canonical_json":canonical_json,"network":net,"request_evidence":binding,"analysis_request_id":verified.map(|b| &b["request_id"]),
         "detections":detections,"related":related}),
     ))
 }

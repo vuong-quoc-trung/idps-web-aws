@@ -93,7 +93,14 @@ export function AnalysisFields({ result }: { result: AiResult }) {
     <EvidenceFields
       values={{
         "Request ID": result.request_id,
-        "Client IP từ NGINX": result.client_ip,
+        "Thời điểm tại NGINX (UTC)": result.observed_at,
+        "Thời điểm nhận kết quả AI (UTC)": result.received_at,
+        "Phiên bản model": result.model_version,
+        "Client IP từ NGINX": result.client_ip ?? "UNAVAILABLE",
+        "Attribution": result.request_evidence?.status ?? (result.correlation_status === "AMBIGUOUS" ? "CONFLICT" : "UNVERIFIED"),
+        "Căn cứ": result.request_evidence?.basis ?? "Chưa có giao dịch đã xác minh",
+        "Luật theo giao dịch": result.request_evidence?.rules.map(r => `${r.source} · ${r.rule_code} · S${r.severity}`).join(", ") || "Chưa có luật liên kết",
+        "Tác vụ Prevention liên kết": result.request_evidence?.execution_history.map(a => `#${a.id} ${a.action} · ${a.status}`).join(", ") || "Chưa có tác vụ liên kết",
         "Phương thức": result.http_method,
         "Đường dẫn": result.uri_path,
         "Mã phản hồi": result.status_code,

@@ -43,9 +43,16 @@ class RequestAttributionTests {
         var request = request("127.0.0.1", "192.0.2.1");
         request.addHeader("Forwarded", "for=203.0.113.99;proto=https;host=evil.invalid");
         request.addHeader("X-Forwarded-Host", "evil.invalid");
+        request.setRemotePort(42001);
+        request.setLocalAddr("127.0.0.1");
+        request.setLocalPort(8080);
         var filter = new TrustedForwardingConfiguration().trustedForwardedHeaders(resolver).getFilter();
         filter.doFilter(request, new MockHttpServletResponse(), (req, res) -> {
             assertThat(req.getRemoteAddr()).isEqualTo("192.0.2.1");
+            var socket = resolver.resolve((jakarta.servlet.http.HttpServletRequest) req);
+            assertThat(socket.peerPort()).isEqualTo(42001);
+            assertThat(socket.localPort()).isEqualTo(8080);
+            assertThat(socket.localIp()).isEqualTo("127.0.0.1");
             assertThat(resolver.resolve((jakarta.servlet.http.HttpServletRequest)req).peerIp()).isEqualTo("127.0.0.1");
             assertThat(((jakarta.servlet.http.HttpServletRequest)req).getServerName()).isNotEqualTo("evil.invalid");
         });

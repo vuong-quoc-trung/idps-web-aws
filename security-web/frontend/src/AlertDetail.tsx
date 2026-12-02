@@ -495,7 +495,7 @@ export function AlertDetail({
             initiallyOpen={!!data.detection_json}
           />
           <RawEvidenceAvailability />
-          <h3>Cảnh báo khác cùng IP nguồn</h3>
+          <h3>Cảnh báo thuộc cùng giao dịch đã xác minh</h3>
           {data.related.map((r) => (
             <button
               className="related-alert"
@@ -511,9 +511,7 @@ export function AlertDetail({
           ))}
           {!data.related.length && (
             <p>
-              {a.src_ip
-                ? "Không có cảnh báo khác cùng IP."
-                : "Không có IP nguồn để đối chiếu."}
+              Không có cảnh báo khác được liên kết theo giao dịch.
             </p>
           )}
           <h3>Tác vụ firewall liên kết trực tiếp</h3>

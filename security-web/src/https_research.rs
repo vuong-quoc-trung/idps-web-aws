@@ -230,13 +230,18 @@ pub async fn report(
         {
             return Err(bad_request("Request ID không hợp lệ"));
         }
-        let result: Option<Value> = sqlx::query_scalar(include_str!("ai_lookup.sql"))
+        let result: Option<Value> = sqlx::query_scalar(&investigation::AI_LOOKUP)
             .bind(request_id)
             .bind(version)
             .bind(digest)
             .fetch_optional(&state.pool)
             .await
             .map_err(api_error)?;
+        let result = result.map(|mut row| {
+            let binding=row.as_object_mut().and_then(|r|r.remove("request_binding")).and_then(investigation::request_evidence);
+            row["request_evidence"]=json!(binding);
+            row
+        });
         return Ok(Json(json!({"result": result})));
     }
     let summary: Value = sqlx::query_scalar(include_str!("ai_report.sql"))
@@ -329,7 +334,7 @@ mod tests {
                 .execute(&pool).await.unwrap();
         }
         let lookup = |key: String| {
-            sqlx::query_scalar::<_, Value>(include_str!("ai_lookup.sql"))
+            sqlx::query_scalar::<_, Value>(&investigation::AI_LOOKUP)
                 .bind(key)
                 .bind(candidate["version"].as_str().unwrap())
                 .bind(candidate["sha256"].as_str().unwrap())
