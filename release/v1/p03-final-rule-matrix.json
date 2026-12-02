@@ -190,14 +190,14 @@
       "enabled": "ENABLED_IN_OFFLINE_RULESET",
       "applicable": "CONDITIONAL",
       "disabled": false,
-      "tested_boundary": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
-      "evidence": "scripts/v1/check_benign_capture.py + release/v1/fixtures/benign-catalog.pcap",
-      "validated_end_to_end": "UNVERIFIED",
-      "limitation": "One ordinary HTTP transaction and flow. No approved revision-labelled positive or per-SID near-negative at the AWS observation point.",
+      "tested_boundary": "OFFLINE_NATIVE_ENGINE_TO_AUTHENTICATED_DETAIL_AND_BROWSER",
+      "evidence": "scripts/v1/check_http_metadata.py + p04-fix-detection.json + p04-final-fix-serving.json",
+      "validated_end_to_end": "OFFLINE_SYNTHETIC_SCOPED",
+      "limitation": "Positive and neutral control on the repository HTTP sensor profile. Independent labelled corpus and an applicable live positive at the AWS observation point remain pending.",
       "aws_beta_retained_observed": false,
       "aws_loaded": "VERIFIED_RULESET_27",
       "aws_retained_observed": false,
-      "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
+      "fixture_verified": "ENGINE_AND_PIPELINE_VALIDATED_SYNTHETIC_HTTP",
       "producer_verified": "UNVERIFIED_PER_RULE",
       "aws_runtime_verified": "UNVERIFIED_PER_RULE",
       "p04_fix": {
@@ -205,7 +205,9 @@
         "applicability": "HTTP_TRANSACTION",
         "offline_http_engine": "ENGINE_VALIDATED",
         "offline_http_pipeline": "PIPELINE_VALIDATED",
-        "independent": "INDEPENDENT_VALIDATION_PENDING"
+        "independent": "INDEPENDENT_VALIDATION_PENDING",
+        "offline_dom": "VERIFIED_SID_SEVERITY_FLOW_NATIVE_TRANSACTION",
+        "operating_scope": "Signed internal HTTP leg only. Fields relate to the projected transaction."
       }
     },
     {
@@ -509,14 +511,14 @@
       "enabled": "ENABLED_IN_OFFLINE_RULESET",
       "applicable": "CONDITIONAL",
       "disabled": false,
-      "tested_boundary": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
-      "evidence": "scripts/v1/check_benign_capture.py + release/v1/fixtures/benign-catalog.pcap",
-      "validated_end_to_end": "UNVERIFIED",
-      "limitation": "One ordinary HTTP transaction and flow. No approved revision-labelled positive or per-SID near-negative at the AWS observation point.",
+      "tested_boundary": "OFFLINE_NATIVE_ENGINE_TO_AUTHENTICATED_DETAIL_AND_BROWSER",
+      "evidence": "scripts/v1/check_http_metadata.py + p04-fix-detection.json + p04-final-fix-serving.json",
+      "validated_end_to_end": "OFFLINE_SYNTHETIC_SCOPED",
+      "limitation": "Positive and neutral control on the repository HTTP sensor profile. Independent labelled corpus and an applicable live positive at the AWS observation point remain pending.",
       "aws_beta_retained_observed": false,
       "aws_loaded": "VERIFIED_RULESET_27",
       "aws_retained_observed": false,
-      "fixture_verified": "ENGINE_LOAD_AND_BENIGN_TCP_HTTP_REPLAY",
+      "fixture_verified": "ENGINE_AND_PIPELINE_VALIDATED_SYNTHETIC_HTTP",
       "producer_verified": "UNVERIFIED_PER_RULE",
       "aws_runtime_verified": "UNVERIFIED_PER_RULE",
       "p04_fix": {
@@ -524,7 +526,9 @@
         "applicability": "HTTP_TRANSACTION",
         "offline_http_engine": "ENGINE_VALIDATED",
         "offline_http_pipeline": "PIPELINE_VALIDATED",
-        "independent": "INDEPENDENT_VALIDATION_PENDING"
+        "independent": "INDEPENDENT_VALIDATION_PENDING",
+        "offline_dom": "VERIFIED_SID_SEVERITY_FLOW_NATIVE_TRANSACTION",
+        "operating_scope": "Signed internal HTTP leg only. Fields relate to the projected transaction."
       }
     },
     {
@@ -896,7 +900,15 @@
       "aws_retained_observed": true,
       "fixture_verified": "LOCAL_NGINX_MAP_LOG_COLLECTOR_DB_AUTHENTICATED_DETAIL",
       "producer_verified": "AWS_EDGE_TO_AUTHENTICATED_API",
-      "aws_runtime_verified": "SERVING_PRODUCER_DB_DETAIL_SSE"
+      "aws_runtime_verified": "SERVING_PRODUCER_DB_DETAIL_SSE",
+      "p04_fix": {
+        "aws_detail_sse_dom": [
+          208,
+          210
+        ],
+        "scope": "Documented benign QA User-Agent at the public edge",
+        "independent": "INDEPENDENT_VALIDATION_PENDING"
+      }
     },
     {
       "source": "NGINX",
@@ -1522,6 +1534,24 @@
       "STUDENT_AUDIT": {
         "UNVERIFIED": 19
       }
-    }
+    },
+    "serving_manifest": "p04-final-fix-serving.json",
+    "per_rule_quality_gate": "OPEN",
+    "auto_authorized": 0,
+    "checked_registry": {
+      "SURICATA": 27,
+      "NGINX": 13,
+      "STUDENT_AUDIT": 19
+    },
+    "offline_native_http_engine_pipeline_dom": 2,
+    "eligible_fresh_requests": [
+      3,
+      1
+    ],
+    "fresh_http_transaction_counts": [
+      3,
+      1
+    ],
+    "observation_dates": "Previous fields retain the dates of the linked acceptance reports. Current P04-FINAL-FIX observations are scoped to the two windows in the serving manifest."
   }
 }

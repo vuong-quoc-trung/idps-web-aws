@@ -526,3 +526,103 @@ OWNER_ACCEPTANCE_REQUIRED = YES_PUBLIC_HTTPS_AND_MANUAL_SCOPE_HANDOFF
 UI_UX_PHASE_READINESS = READY_AFTER_OWNER_ACCEPTS_MANUAL_SCOPE
 NEXT_PROMPT = OWNER_ACCEPTANCE_P04
 ```
+
+## P04-FINAL-FIX · nghiệm thu AWS ngày 02/12/2026
+
+**Candidate đang phục vụ là d7e236a.** Detection và Unified Evidence được nghiệm thu trong các phạm vi dưới đây. Prevention thủ công có bằng chứng kernel trên peer riêng. AUTO_BLOCK đang tắt do chưa có quyền tự động đã nghiệm thu. [Serving manifest](../../release/v1/p04-final-fix-serving.json)
+
+### 1. Phân bố cảnh báo và mẫu số Suricata
+
+Từ 09:48 UTC ngày 01/12 đến trước 09:48 UTC ngày 02/12, NGINX và Student Audit đều có **0 request Student API** ở log nguồn và PostgreSQL. Tổng, eligible và out-of-scope đều bằng 0. EVE và DB ghi 50 cảnh báo TCP SID 1000001, 0 HTTP. Capture ingress chỉ lấy SYN tới dịch vụ công khai. HTTP giải mã thuộc leg Student nội bộ đã cấu hình. Tỷ lệ coverage của cửa sổ này không xác định. Hai cohort sau triển khai lần lượt có **3/3 và 1/1** request eligible, đúng một giao dịch EVE và một kết quả MATCHED mỗi request, 0 thiếu, 0 ngoài phạm vi. Proxy dùng User-Agent cố định trên leg này, xác minh 4/4 EVE. Tín hiệu UA gốc thuộc điểm quan sát NGINX. Đây là giới hạn áp dụng cho nhóm luật UA.
+
+Sensor trước đó tắt thống kê. CP1 bật tổng AF_PACKET có cả giá trị 0, lấy mẫu 60 giây và thêm rotation cho stats.log. Sau restart sensor, mẫu 15:52:35 UTC ghi 463 kernel packets, 0 kernel drops, 13 HTTP flows cộng dồn của generation. Mất gói trong cửa sổ cũ vẫn UNVERIFIED. [Cohort gốc và thống kê](../../release/v1/p04-fix-detection.json)
+
+### 2. Validation 59 luật
+
+| Nguồn | Phạm vi đã kiểm | Giới hạn |
+|---|---|---|
+| Suricata · 27 loaded | Ba PCAP tổng hợp có provenance, Suricata 8.0.3. Hai fixture metadata HTTP sinh đúng hai SID và severity đã định, control có HTTP và 0 alert. EVE qua collector, PostgreSQL, API quyền viewer và AlertDetail trong browser cục bộ. TCP SID 1000001 có bằng chứng AWS trước đó. | Hai luật HTTP đạt ENGINE_VALIDATED và PIPELINE_VALIDATED trong fixture. 24 luật HTTP còn lại thiếu dương tính cùng revision. Corpus độc lập còn thiếu. |
+| NGINX · 13 compiled | SCANNER_UA có producer → API → DOM và SSE trên AWS. Có 5 định danh từng quan sát. Bằng chứng fixture của các luật khác giữ nguyên theo tầng trong matrix. | Một kiểm thử lành tính kiểm tra đúng phạm vi UA. |
+| Student Audit · 19 compiled | 19 fixture canonical đã qua collector → DB → API, hai định danh có quan sát giữ lại. Ghi log Java của bốn request mới đã được đối chiếu tới DB. | Nghiệm thu hợp đồng producer theo request chưa đủ để xác nhận điều kiện kích hoạt từng luật. |
+
+Registry phục vụ trả 27/13/19, có 0 luật được phép Auto Ban. Ruleset, severity và ngưỡng giữ nguyên. G03 còn mở. [Rule Validation Matrix](../../release/v1/p03-final-rule-matrix.json)
+
+### 3. Producer, schema và pipeline
+
+Java exporter ghi ba giá trị socket thành literal null. Candidate lấy remote port và local address/port từ servlet trước forwarded-header filter, giữ peer thật và schema 1.0. Chỉ sáu class thay đổi trong 494 entry của JAR. Bản ghi #3471 vẫn có null lịch sử đúng nghĩa. API cũ cũng truy vấn cảnh báo liên quan theo IP, cho phép các request khác nhau xuất hiện cạnh nhau. Projection mới ràng buộc proof/receipt hiện hành, generation, flow, TX, đúng nguồn và đủ tính duy nhất. Bằng chứng mâu thuẫn không cấp liên kết điều tra đã xác minh. Hybrid trước đây trả cả proposal ngoài request khi dùng bộ lọc ID, nay lọc proposal và projection theo đúng request.
+
+### 4. Unified Evidence và dữ liệu mới
+
+Ở lần triển khai đầu, ba request có đủ ba nguồn, kết quả SCORED và persisted/API, gồm NGINX #208 và Student #3482–3484. Trên bản cuối, một request mới nối đúng Suricata HTTP #3519, Student #3520 và NGINX #210. Hash của tuple servlet và sensor đối chiếu từ log gốc tới HTTPS. Browser đối chiếu các trường display, TX dạng text, signed client, provenance, model/version, score/threshold, Rule và Hybrid ALERT. Execution History của giao dịch này rỗng. TCP #205 giữ FLOW_CONTEXT và không có Verified Client IP. NGINX lịch sử #204 còn proof. Student Alert #46 chỉ có chứng cứ cho request kích hoạt; Client IP của chủ thể tổng hợp vẫn UNVERIFIED ở API và DOM. [Field Coverage Matrix](../../release/v1/p03-final-fix-field-coverage.md)
+
+### 5. Prevention và Issue Register
+
+| Issue | Trạng thái thực tế | Điều kiện đóng |
+|---|---|---|
+| P04-01 / G03 · chất lượng luật | PARTIAL. Đã đóng thiếu mẫu số và thiếu telemetry cho các generation mới. | Corpus độc lập có quyền sử dụng, dương và đối chứng, revision và observation point phù hợp. |
+| P04-03 / G07 · HTTPS công khai | BLOCKED. P04 có 5/5 action Manual thành công trên peer namespace. Lần này HTTPS peer trả 200, API/DB/kernel khớp trạng thái rỗng. | Owner dùng kết nối thử công khai do mình kiểm soát và đường khôi phục độc lập, giám sát Block/Unblock/expiry. |
+| P04-04 / G07 · Auto Ban | BLOCKED. Profile MANUAL, 0/59 rule đủ quyền. Harness canary cũ yêu cầu socket, peer và attestation khác. EC2 hiện tại thiếu attestation đó. Fixture kiểm tra duplicate, lỗi, expiry, RBAC và phục hồi. TTL tự động 900 giây mới có bằng chứng contract. | Cần ít nhất một rule được duyệt với producer-to-target đã xác minh và actuator AUTO có quyền trong phạm vi kiểm soát. Chạy vòng đời 900 giây và xác minh khôi phục trước khi xét phạm vi công khai. |
+| P04-FIX · socket, ghép bằng chứng, Hybrid filter | CLOSED trong phạm vi fixture và cohort AWS đã ghi | Các commit CP2/CP4 có trong manifest. |
+
+Rule-only tiếp tục đánh giá độc lập. Hybrid chọn MAX trên trọng số Rule liên kết. R37 URI100 chỉ Advisory, tối đa ALERT, threshold 0.7664756774902344. TTL Manual 60–86.400 giây. Tại readback cuối lúc 16:08:54 UTC có 0 pending action/proposal, 0 lease DB còn hiệu lực, 0 phần tử kernel. [Bằng chứng CP3](../../release/v1/p04-fix-prevention.json)
+
+### 6. Phiên bản AWS và regression
+
+Lúc 15:53:17 UTC, Security PID 714381 chạy binary SHA-256 `341c40d3ed3bf68b4cf20e9027861540c62eca5217be4ae2ed87e36d82d70a30`. Student PID 713097 mở đúng inode JAR SHA-256 `696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa` từ CP2. Lần deploy cuối chỉ thay Security binary/assets. Hai website khớp hash HTTPS, tám service active, ledger Security 1–22, Student V1–V2. Manifest chứa effective config, model, ruleset và thứ tự khôi phục hai bộ drop-in. Đã kiểm tra Student login/logout, bốn API từ chối truy cập ẩn danh, SSE resync và alert.created. Regression có 11 test Java, 19 frontend và các nhóm Rust/PostgreSQL 14, 15, 13 test có chồng lặp. Các lượt có hai harness được ghi riêng theo tên test trong manifest.
+
+### 7. Bàn giao
+
+Owner có thể chấp nhận phạm vi Manual đã kiểm trên peer riêng để chuyển UI/UX, hoặc giữ G07 là điều kiện cho tới khi nghiệm thu công khai. Chưa có quyết định nhận phạm vi này. G06, G10, G11, G13 và G15 giữ trạng thái mở theo các bằng chứng chất lượng AI độc lập, tải/ổn định, khôi phục ngoài host và Stable Release.
+
+```text
+CP1_STATUS = ACCEPTED_SCOPED
+CP2_STATUS = ACCEPTED_SCOPED
+CP3_STATUS = PARTIAL
+CP4_STATUS = ACCEPTED_SCOPED
+
+SURICATA_SINGLE_SID_ROOT_CAUSE = PUBLIC_SYN_ONLY_AND_ZERO_ELIGIBLE_STUDENT_REQUESTS_IN_ORIGINAL_WINDOW
+SURICATA_HTTP_COVERAGE_STATUS = AWS_3_OF_3_AND_1_OF_1_EXACT_NATIVE_HTTP
+SURICATA_PACKET_LOSS_VISIBILITY = CURRENT_GENERATION_VERIFIED_HISTORICAL_UNVERIFIED
+SURICATA_RULE_VALIDATION_STATUS = 27_LOADED_2_HTTP_ENGINE_PIPELINE_DOM_VALIDATED_OFFLINE_G03_OPEN
+NGINX_RULE_VALIDATION_STATUS = 13_COMPILED_1_AWS_PRODUCER_TO_DOM_SCOPED
+STUDENT_RULE_VALIDATION_STATUS = 19_COMPILED_19_DOWNSTREAM_FIXTURES_PRODUCER_VALIDATION_PENDING
+DETECTION_PIPELINE_STATUS = ACCEPTED_SCOPED
+
+STUDENT_AUDIT_PRODUCER_STATUS = SERVING_JAR_AND_FRESH_JSONL_VERIFIED
+STUDENT_AUDIT_SCHEMA_STATUS = ADDITIVE_1_0_SOCKET_FIELDS_VERIFIED
+LEGACY_LOG_COMPATIBILITY_STATUS = VERIFIED_ON_RETAINED_RECORDS
+
+SURICATA_DETAIL_STATUS = ACCEPTED_SCOPED_HTTP_AND_FLOW_CONTEXT
+NGINX_DETAIL_STATUS = ACCEPTED_SCOPED
+STUDENT_AUDIT_DETAIL_STATUS = ACCEPTED_SCOPED
+AI_DETAIL_STATUS = ACCEPTED_SCOPED_R37
+UNIFIED_EVIDENCE_STATUS = ACCEPTED_SCOPED
+CLIENT_ATTRIBUTION_STATUS = VERIFIED_FOR_SIGNED_TRANSACTIONS
+FALSE_JOIN_REGRESSION_STATUS = TARGETED_REGRESSION_PASSED
+FRESH_DATA_VERIFICATION_STATUS = AWS_4_OF_4_ACROSS_TWO_RELEASE_WINDOWS
+
+RULE_ONLY_PREVENTION_STATUS = ACCEPTED_SCOPED
+HYBRID_POLICY_STATUS = MAX_RULE_RISK_VERIFIED
+AI_ADVISORY_STATUS = R37_MAX_ALERT
+MANUAL_PREVENTION_STATUS = ACCEPTED_SCOPED_PRIVATE_AWS_PEER
+AUTO_BAN_POLICY_STATUS = ZERO_OF_59_AUTHORIZED
+AUTO_BAN_NAMESPACE_STATUS = BLOCKED_MANUAL_PROFILE
+AUTO_BAN_PUBLIC_STATUS = BLOCKED_AUTHORIZATION_AND_PUBLIC_ACCEPTANCE
+AUTO_BAN_TTL_STATUS = 900_SECONDS_CONTRACT_AWS_AUTO_EXPIRY_UNVERIFIED
+PREVENTION_SAFETY_STATUS = FAIL_CLOSED_VERIFIED_SCOPED
+
+AUTO_BLOCK_FINAL_STATE = false
+AUTO_BLOCK_DISABLED_REASON = DISABLED_PENDING_AUTHORIZATION
+REMAINING_PREVENTION_BLOCKERS = P04-03_PUBLIC_PATH_AND_P04-04_AUTO_AUTHORITY
+
+AWS_DEPLOYMENT_STATUS = DEPLOYED_VERIFIED
+FINAL_SERVING_VERSION_VERIFIED = TRUE
+FINAL_SERVING_COMMIT = d7e236a36ba34417654a6b327407a2620fad32f0
+
+REMAINING_FIXABLE_ISSUES = NONE_IDENTIFIED_IN_TESTED_SCOPE
+REMAINING_EXTERNAL_BLOCKERS = INDEPENDENT_CORPUS_AND_AUTHORIZED_PREVENTION_ACCEPTANCE
+OPEN_RELEASE_GATES = G03,G06,G07,G10,G11,G13,G15
+P04_FINAL_FIX_STATUS = ACCEPTED_SCOPED
+UI_UX_PHASE_READINESS = READY_AFTER_OWNER_ACCEPTS_SCOPED_PREVENTION
+NEXT_PROMPT = OWNER_ACCEPTANCE_P04
+```

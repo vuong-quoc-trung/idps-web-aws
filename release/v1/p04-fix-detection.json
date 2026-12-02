@@ -92,5 +92,42 @@
     "STUDENT_AUDIT": {
       "UNVERIFIED": 19
     }
+  },
+  "post_change_evidence": {
+    "manifest": "p04-final-fix-serving.json",
+    "offline_dom": [
+      {
+        "sid": "1000018",
+        "severity": 2,
+        "source": "local SQLx viewer API output",
+        "component": "AlertDetail",
+        "signed_target": false,
+        "flow_and_transaction_display_verified": true
+      },
+      {
+        "sid": "1000007",
+        "severity": 3,
+        "source": "local SQLx viewer API output",
+        "component": "AlertDetail",
+        "signed_target": false,
+        "flow_and_transaction_display_verified": true
+      }
+    ],
+    "fresh_eligible_http": [
+      3,
+      1
+    ],
+    "fresh_exact_http": [
+      3,
+      1
+    ],
+    "original_client_ua_visible_at_internal_sensor": false,
+    "origin": "Effective NGINX sets a fixed upstream User-Agent. All four matching EVE HTTP transactions contain that value. Original UA classifier is measured at the edge.",
+    "capture_sample_since_sensor_restart": {
+      "capture.kernel_packets": 463,
+      "capture.kernel_drops": 0,
+      "app_layer.flow.http": 13,
+      "sensor_clock": "12/2/2026 -- 15:52:35 (uptime: 0d, 00h 28m 00s)"
+    }
   }
 }
