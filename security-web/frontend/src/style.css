@@ -3114,3 +3114,34 @@ button.source-card[aria-pressed="true"] {
 .ai-window p {
   margin-bottom: 4px;
 }
+
+/* Cap the implicit grid track so the result table scrolls inside its region. */
+.activity-center {
+  grid-template-columns: minmax(0, 1fr);
+}
+.activity-results {
+  min-width: 0;
+}
+.investigation .observation-section,
+.investigation .obs-detection {
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  border-radius: 8px;
+}
+.investigation .observation-section h3,
+.investigation .obs-detection h3 {
+  margin: 0 0 8px;
+}
+.investigation .observation-section .detail-fields,
+.investigation .obs-detection .detail-fields {
+  margin: 6px 0;
+}
+.connection-tuple > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.connection-tuple code {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
