@@ -784,3 +784,37 @@ NEXT_PROMPT = OWNER_UI_UX_ACCEPTANCE_P05
 [Ma trận 27 SID và điều kiện đóng gap](SURICATA_RULE_INVENTORY.md) · [Oracle của từng ca và SID](../../release/v1/p05-suricata-batch.json) · [Serving, các cohort, checksum và rollback](../../release/v1/p05-suricata-final-serving.json)
 
 **Tiếp theo:** Owner xem xét giới hạn detection và dữ liệu độc lập trước quyết định P06.
+
+## P05 · Suricata Post-TLS Coverage, 03/12/2026
+
+**ACCEPTED_SCOPED** trên AWS, candidate `ab6e391` từ `094ab7b`. Đường HTTPS công khai tiếp tục terminate tại NGINX. Suricata chỉ bắt HTTP của Student API được edge chuyển tiếp qua loopback.
+
+| Checkpoint | Kết quả |
+|---|---|
+| CP1 · Kiến trúc | Giữ leg ký hiện hữu cho Correlator/R37. Chuyển phần còn lại của Student API qua relay NGINX Stream trên loopback, dùng module có sẵn. Relay chuyển cả hai chiều của kết nối đã được NGINX tạo, giữ nguyên peer Java và chính sách HTTP của edge. Mirror của R37 vẫn chỉ phục vụ scorer. Thêm mirror sẽ cần xử lý buffering riêng và không quan sát response của giao dịch đang phục vụ. |
+| CP2 · Sensor và dữ liệu | Bỏ interface pre-TLS và tắt SID 1000001 rev 5 trên profile AWS. Catalog giữ lịch sử 27 SID. Nạp 26/0/0. Luồng HTTP ghi metadata theo allowlist vào sidecar, native EVE giữ alert đã tắt payload và app metadata. Dữ liệu proof/receipt vẫn nằm trong chain TSV hạn chế hiện hữu. Correlator chuyển tiếp theo generation/flow/tx, giữ tương thích nguồn cũ và checkpoint. |
+| CP3 · Cô lập | Suricata 8.0.3, 6 oracle vô hại kiểm query, User-Agent, body JSON/form/multipart, status và response header. Hai signed `MATCHED`, bốn direct ngoài Correlator. Collector/PostgreSQL giữ 6 dòng sau hai lần scan. 12 kiểm thử Python, 5 Rust theo tên riêng, 20 Node và 22 Vitest đạt. |
+| CP4 · Dữ liệu AWS | Browser thật ghi 5 request có ID. Cả 5 khớp method, trạng thái HTTP 200/204, native transaction và normalized event. Có 4 `MATCHED` và 1 direct `OUTSIDE_SIGNED_SCOPE`. Không có duplicate, trường hợp mất chưa giải thích hoặc ghép nhầm trong cohort. 4/4 signed có R37 input và receipt. Direct có 0/0. Browser thấy 26 luật nạp, 1 luật tắt. API ẩn danh trả 401. |
+| CP4 · Vận hành | Security PID 811398, Suricata PID 811386, 8/8 dịch vụ active. AF_PACKET ghi 720 packet, 0 kernel drop, 28 HTTP transaction tại 13:05:22Z. Hai website HTTPS 200. Model, Student JAR, Hybrid, ledger 1–22 và V1–V2, `MANUAL`, `AUTO_BLOCK=false`, 0 lease, 0 phần tử kernel và 0 job chờ được đối chiếu. |
+
+Security Group cho phép inbound IPv4 công khai qua TCP 80/443. Kernel có `tcp_syncookies=1`. NGINX có HTTPS, kiểm tra vhost và giới hạn body theo location. Cấu hình đối chiếu chưa thấy `limit_req` hay `limit_conn` đang áp dụng. Các lớp này tiếp tục kiểm soát truy cập và tài nguyên. Tín hiệu đếm SYN public đã rời phạm vi sensor.
+
+| Mẫu 20 thao tác HTTPS qua edge cục bộ | Trước 12:53Z | Sau ổn định 13:05Z |
+|---|---:|---:|
+| CPU host trung bình trong khoảng đo | 8,97% | 9,80% |
+| RAM sensor tại cuối lượt | 29,21 MiB | 23,97 MiB |
+| RAM host khả dụng cuối lượt | 6,14 GiB | 6,18 GiB |
+| Disk root, đọc / ghi | 0 / 29,28 MiB | 0 / 29,47 MiB |
+| TTFB trung vị, signed CSRF HTTP 200 | 20,01 ms | 22,11 ms |
+| TTFB trung vị, signed query HTTP 401 | 22,05 ms | 18,86 ms |
+| TTFB trung vị, direct HTTP 401 | 18,77 ms | 19,48 ms |
+
+Mỗi nhóm latency có bốn mẫu. Hai lượt đo dài khoảng 10,5 giây. Disk I/O là số liệu toàn host, cgroup chưa có số liệu I/O theo tiến trình. Số đo mô tả cohort ngắn và tải nền lúc chạy. G10/G11 tiếp tục mở.
+
+Kiểm tra privacy trên AWS rà 28 dòng HTTP metadata, các dòng DB của cohort và API được xác thực. Canary query/header xuất hiện 0 lần trong các lớp đó. Cửa sổ AWS không sinh native alert. Sáu alert của thử nghiệm cô lập cung cấp bằng chứng kiểm cấu hình native EVE. Bằng chứng áp dụng cho dữ liệu mới và các đường đã kiểm. Log lịch sử giữ nguyên retention.
+
+Quy mô sensor chuyển từ **11 áp dụng / 15 ngoài phạm vi / 1 chưa xác minh** sang **23 / 3 / 1**. Năm khoảng trống routing cũ có buffer tương ứng trên direct khi edge chuyển tiếp. Độ phủ phát hiện của năm SID vẫn chờ nghiệm thu độc lập. Sensor không quan sát Security Web, response tĩnh do edge sinh hoặc các yêu cầu dừng tại edge. Framing gốc trước HTTP parser của NGINX và authority bất thường của SID 1000017 còn giới hạn. Kiểm thử HTTP body phải tính đến giới hạn reassembly của libhtp.
+
+Rollback thủ công trên EC2 dùng `sudo /var/backups/websentinel-post-tls/ab6e391/rollback.sh manual`. Đã lưu bộ baseline và xác minh timer tự động dừng sau chấp nhận triển khai. Chưa diễn tập hồi phục trên production. G03, G06, G07 public, G10–G11, G13 và G15 giữ mở. Owner xem xét trước P06.
+
+[Manifest triển khai và số liệu](../../release/v1/p05-suricata-post-tls-serving.json) · [Ma trận 27 SID](SURICATA_RULE_INVENTORY.md) · [Triển khai và rollback](../../security-web/deploy/aws-r48/post_tls_deploy.py) · [Kiểm thử cô lập](../../security-web/deploy/aws-r48/test_post_tls.py)

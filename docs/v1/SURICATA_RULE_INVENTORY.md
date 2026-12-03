@@ -1,5 +1,45 @@
 # WebSentinel V1 · Kiểm kê và kiểm chứng phòng vệ Suricata
 
+## P05 · Nghiệm thu AWS sau TLS
+
+Serving `ab6e391`, Suricata 8.0.3, ruleset `1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2`. Invocation hiệu lực nạp **26** luật, **0** lỗi, **0** bỏ qua. Catalog vẫn giữ 27 định danh cùng lịch sử. SID 1000001 rev 5 đã rời profile AWS sau TLS. Các dòng HTTP giữ nguyên định nghĩa và bằng chứng Engine/Pipeline ngoại tuyến theo từng revision trong bảng lịch sử. Kiểm thử đợt này xác minh khả năng đọc buffer và đường chuyển giao trên profile mới. G03 tiếp tục `PENDING_G03` cho đánh giá độc lập. [Manifest AWS](../../release/v1/p05-suricata-post-tls-serving.json) · [Contract](../../contracts/observation-scope-v1.json)
+
+Bảng dưới cập nhật applicability từ **11 / 15 / 1** sang **23 / 3 / 1** theo thứ tự áp dụng, ngoài phạm vi, chưa xác minh. Năm khoảng trống do route cũ được chuyển sang `COVERAGE_UNVERIFIED`. URI và body tương ứng có thể tới sensor trên nhánh trực tiếp nếu NGINX chuyển tiếp. Kết quả này xác nhận đường đi của tín hiệu. Độ phủ chữ ký đầu cuối và các yêu cầu dừng ở edge chờ Final Integration.
+
+| SID | Nạp AWS | Sensor trước | Sensor sau | Phạm vi hệ thống sau | Bằng chứng hoặc giới hạn |
+|---:|---|---|---|---|---|
+| 1000001 | DISABLED_BY_POST_TLS_ARCHITECTURE | SENSOR_APPLICABLE | NOT_APPLICABLE | OUTSIDE_DESIGN_SCOPE | Đã tắt cho profile sau TLS. SG và SYN cookies bảo vệ ở tầng khác. Không còn tín hiệu SYN của sensor này. |
+| 1000002 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa. |
+| 1000003 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa. |
+| 1000004 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI raw trên leg nội bộ. Qua rewrite tại edge hoặc không vào API thì phạm vi khác. |
+| 1000005 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa. |
+| 1000006 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI của API được chuyển tiếp. Đường dẫn tĩnh hay yêu cầu bị kết thúc tại edge không thuộc phạm vi. |
+| 1000007 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERED_BY_EXISTING_CONTROL | User-Agent gốc thấy ở direct. Signed giữ giá trị cố định; đã quan sát SCANNER_UA tại NGINX. |
+| 1000008 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa. |
+| 1000009 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Thấy request và status do server gửi. Đếm theo nguồn mạng proxy, không suy ra danh tính. |
+| 1000010 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Thấy method. Scanner đếm theo nguồn mạng proxy, không coi cụm là một client. |
+| 1000011 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Multipart của request hợp lệ có thể vào direct. Phụ thuộc giới hạn của edge và bộ đệm parser. |
+| 1000012 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Buffer URI direct có mặt, bỏ giới hạn chỉ leg signed. Độ phủ tín hiệu trong vận hành chờ G03. |
+| 1000013 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Content-Type và body được chuyển tiếp, trong giới hạn parser. |
+| 1000014 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Content-Type và body được chuyển tiếp, trong giới hạn parser. |
+| 1000015 | LOADED | NOT_APPLICABLE | NOT_APPLICABLE | COVERAGE_UNVERIFIED | Framing HTTP/1 của client đã được edge phân tích. Leg upstream chỉ chứng minh framing của NGINX. |
+| 1000016 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Body được chuyển tiếp nếu edge chấp nhận, trong giới hạn parser. |
+| 1000017 | LOADED | UNVERIFIED | UNVERIFIED | COVERAGE_UNVERIFIED | Host thông thường được chuyển tiếp. Chưa có kết luận cho dạng authority mà chữ ký yêu cầu. |
+| 1000018 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Direct chuyển method được edge chấp nhận. Method bị từ chối tại edge nằm ngoài sensor. |
+| 1000019 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Chỉ header còn hiện diện sau xử lý và chuẩn hóa của NGINX. |
+| 1000020 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Có URI raw trên direct. Parser tại edge và rewrite vẫn giới hạn giá trị truyền tới leg này. |
+| 1000021 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | URI direct không bị giới hạn bởi allowlist signed. Chờ đối chứng độc lập. |
+| 1000022 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Có JSON qua direct. Body được giới hạn bởi edge và parser. |
+| 1000023 | LOADED | NOT_APPLICABLE | NOT_APPLICABLE | COVERAGE_UNVERIFIED | Nhiều trường Content-Length của client thuộc framing edge. Không dùng framing của kết nối NGINX thay thế. |
+| 1000024 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Chỉ header còn hiện diện sau xử lý và chuẩn hóa của NGINX. |
+| 1000025 | LOADED | SENSOR_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | POST, Content-Type và body form/JSON trên direct, trong giới hạn parser. |
+| 1000026 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Route ghi Student được chuyển tiếp trên direct. Method, URI và body phụ thuộc quyết định edge và giới hạn parser. |
+| 1000027 | LOADED | NOT_APPLICABLE | SENSOR_APPLICABLE | COVERAGE_UNVERIFIED | Route ghi Student được chuyển tiếp trên direct. Method, URI và body phụ thuộc quyết định edge và giới hạn parser. |
+
+Trên cả hai nhánh, sensor xem HTTP mà NGINX đã phân tích và tạo lại. Luật body SID 1000011, 1000013, 1000014, 1000016, 1000022 và 1000025–1000027 chịu giới hạn mặc định **4.096 byte** mỗi phía của libhtp trên Suricata 8.0.3 khi profile không ghi đè. NGINX vẫn lọc trước và định tuyến theo chính sách của từng vhost. Chữ ký về framing gốc của client nằm ngoài hai nhánh. Host bất thường của SID 1000017 chưa có hợp đồng nghiệm thu riêng. Frontend tĩnh, Security Web và yêu cầu bị chặn tại edge nằm ngoài cảm biến mới. SCANNER_UA ở NGINX tiếp tục là bằng chứng riêng cho nhánh ký. [Nguồn cấu hình libhtp 8.0.3](https://github.com/OISF/suricata/blob/suricata-8.0.3/src/app-layer-htp.h) · [Kiểm thử bộ đệm](../../security-web/deploy/aws-r48/test_post_tls.py)
+
+Nghiệm thu browser trên AWS đối soát **5/5** request chính xác theo Request ID và thế hệ/flow/transaction. Sensor quan sát method, sự hiện diện query, loại nội dung cho POST form, status 200/204 và loại phản hồi JSON. Mẫu ngoài AWS dùng dữ liệu tổng hợp để kiểm engine cho URI, User-Agent, body JSON/form/multipart và response header/status. HMAC proof/receipt chỉ đi qua chain TSV nội bộ hiện hữu. EVE alert không bật app metadata hoặc payload. Lua xuất HTTP metadata theo allowlist và bỏ URL đầy đủ, header và body. Cửa sổ AWS có 28 dòng metadata được rà soát và 0 native alert. Kiểm thử cô lập rà soát riêng 6 alert native từ các đầu vào vô hại.
+
 Đọc EC2 ngày 03/12/2026, đối chiếu candidate `e531754`, handoff `68beadc`, nhánh `feat/websentinel-v1`. Mốc kết thúc thống kê là **16:47:00 UTC+7 ngày 03/12/2026**, lấy đến phút chụp ảnh của Owner. Ảnh dùng bộ lọc trượt 24 giờ nên có thể lệch vài giây so với truy vấn cố định. Cột **AWS 24h / lưu** lần lượt đếm cảnh báo PostgreSQL trong **[02/12 09:47Z, 03/12 09:47Z)** và toàn bộ bản ghi còn lưu trước cùng mốc (đếm theo thời điểm xảy ra sự kiện). Cảnh báo sớm nhất của tập còn lưu là 26/11 00:56:50Z. Số 0 chỉ có ý nghĩa trong tập đã truy vấn. PCAP lab không góp vào hai số này.
 
 ## Trạng thái trước regression ngày 03/12 (commit 07a304d)
