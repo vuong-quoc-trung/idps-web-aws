@@ -161,5 +161,199 @@
       "status": "PASS"
     }
   },
-  "independent": "PENDING_G03"
+  "independent": "PENDING_G03",
+  "candidate": "094ab7b8e2892bfb430de4cd431b98d37af2ac1b",
+  "per_sid": {
+    "1000001": {
+      "native_revision": 5,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000002": {
+      "native_revision": 4,
+      "native_severity": 1,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000003": {
+      "native_revision": 3,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000004": {
+      "native_revision": 4,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000005": {
+      "native_revision": 3,
+      "native_severity": 1,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000006": {
+      "native_revision": 3,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000007": {
+      "native_revision": 3,
+      "native_severity": 3,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000008": {
+      "native_revision": 3,
+      "native_severity": 1,
+      "oracles": [
+        "test_time_blind_sqli_uri_and_post_with_benign_controls",
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000009": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000010": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_flood_threshold_per_client_keepalive_and_window"
+      ]
+    },
+    "1000011": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_web_shell_requires_executable_filename_and_code"
+      ]
+    },
+    "1000012": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_ssrf_destination_context_and_public_url_controls"
+      ]
+    },
+    "1000013": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_time_blind_sqli_uri_and_post_with_benign_controls"
+      ]
+    },
+    "1000014": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_ssrf_destination_context_and_public_url_controls"
+      ]
+    },
+    "1000015": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_http_framing_ambiguity"
+      ]
+    },
+    "1000016": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_external_xml_entity_and_benign_xml"
+      ]
+    },
+    "1000017": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_host_authority_and_normal_hosts"
+      ]
+    },
+    "1000018": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_method_policy_preserves_rest_and_cors"
+      ]
+    },
+    "1000019": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_new_header_signatures"
+      ]
+    },
+    "1000020": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_crlf_and_template_uri"
+      ]
+    },
+    "1000021": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_crlf_and_template_uri"
+      ]
+    },
+    "1000022": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_nosql_json_keys"
+      ]
+    },
+    "1000023": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_duplicate_content_length_adjacent_and_separated"
+      ]
+    },
+    "1000024": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_new_header_signatures"
+      ]
+    },
+    "1000025": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_boolean_union_post_body"
+      ]
+    },
+    "1000026": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_data_body_xss_command"
+      ]
+    },
+    "1000027": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_data_body_xss_command"
+      ]
+    }
+  },
+  "negative_control_limits": "Basic test checks the set of nine SIDs and its HTTP control, excluding the SYN and scanner-UA IDs from its generic negative assertion. The separate existing P04 benign control had zero alerts; SYN boundary completeness and independent field labels remain open."
 }

@@ -1,0 +1,288 @@
+{
+  "stage": "P05-SURICATA-FINAL-FIX",
+  "candidate_commit": "094ab7b8e2892bfb430de4cd431b98d37af2ac1b",
+  "predecessor": "p05-related-activity-serving.json",
+  "baseline_commit": "e531754e64a726d9c9b5165d9ffe2014a08fe922",
+  "runtime": {
+    "utc": "2026-12-03T11:52:33.222816+00:00",
+    "services": {
+      "websentinel-r47-security": [
+        "active",
+        804432
+      ],
+      "websentinel-r47-student": [
+        "active",
+        713097
+      ],
+      "websentinel-r48-sensor": [
+        "active",
+        804014
+      ],
+      "websentinel-r48-correlator": [
+        "active",
+        574407
+      ],
+      "websentinel-r47-scorer": [
+        "active",
+        574449
+      ],
+      "websentinel-aws-prevention": [
+        "active",
+        688863
+      ],
+      "nginx": [
+        "active",
+        465752
+      ],
+      "postgresql@18-main": [
+        "active",
+        573499
+      ]
+    },
+    "exe": "/opt/websentinel-v1/094ab7b/pbl4-security-demo",
+    "binary_sha256": "e3eda14d3bfc3a06e87071a10aec5b1669ec434eb46c4c1e6c51dbb08332c50f",
+    "enforcement": [
+      "ENFORCEMENT_MODE=MANUAL",
+      "AUTO_BLOCK=false"
+    ],
+    "receipt": {
+      "status": "LOADED",
+      "reviewed_gateway_sha256": "c18ef755531d81e4fefc566a29860b4a7a7c66f5c1d8e2d7dba8266c4855abe1",
+      "invocation": "44cd92162b5f42b787cde9a0193e929b",
+      "pid": 804014,
+      "loaded": 27,
+      "rules_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+      "config_sha256": "4f2bef320d5f5662b47d92c86e6016c7249d1edb38a078cd5ee6ead7606a1e23",
+      "loaded_at_us": 1796298299812396,
+      "sample_epoch": 1796298748
+    },
+    "student_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "r37_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "security_ledger": "{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22}",
+    "student_ledger": "{1,2}",
+    "leases_pending": "0|0",
+    "kernel_entries": 0,
+    "timer": "active",
+    "packet_counters": {
+      "capture.kernel_packets": 462,
+      "capture.kernel_drops": 0
+    }
+  },
+  "https_sha256": {
+    "assets/index-B_rLO5oZ.js": "b6b28828d387fe90350805d0981ceb5572c9b282e6c98e8e985c2df7defe64bd",
+    "assets/index-CmLq0ZEK.css": "75d569a666437a1f77b1b4cce88145b936587ec2a9a1ff086d36edb6adc61588",
+    "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+    "index.html": "8f17a6c733e998196adacdbfccf26c3b0721ddc4b6e8271e712c8a38bbbc5533",
+    "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64"
+  },
+  "browser_evidence": [
+    {
+      "name": "baseline",
+      "start_utc": "2026-12-03T11:25:06.348Z",
+      "end_utc": "2026-12-03T11:25:23.931Z",
+      "completed_steps": [
+        "security.visit",
+        "security.login",
+        "security.rules",
+        "security.reload",
+        "student.visit",
+        "student.login",
+        "student.catalog read",
+        "student.reload",
+        "student.logout"
+      ],
+      "sites": {
+        "security": {
+          "responses": 18,
+          "assets": 8,
+          "sse": 1,
+          "connections_used": 6
+        },
+        "student": {
+          "responses": 19,
+          "assets": 8,
+          "sse": 0,
+          "connections_used": 3
+        }
+      },
+      "eve_half_open_window_utc": [
+        "2026-12-03T11:25:00Z",
+        "2026-12-03T11:25:30Z"
+      ],
+      "eve_syn_alerts_in_window": 0,
+      "edge_signed_window_requests": 12,
+      "sensor_transactions_bound_to_those_requests": 12,
+      "with_receipt_matched": 9,
+      "with_proof_without_response_receipt": 3,
+      "edge_499": 3,
+      "sensor_http_occurring_inside_window": 9,
+      "missing_receipt_http_occurring_after_window": 3,
+      "identity_conflicts": 0,
+      "browser_limit": "Security reload clears the in-memory session. Security logout was not observed in this first pass."
+    },
+    {
+      "name": "acceptance",
+      "start_utc": "2026-12-03T11:47:42.256Z",
+      "end_utc": "2026-12-03T11:47:47.516Z",
+      "completed_steps": [
+        "security.visit",
+        "security.login",
+        "security.rules",
+        "security.logout",
+        "student.visit",
+        "student.login",
+        "student.catalog read",
+        "student.reload",
+        "student.logout"
+      ],
+      "sites": {
+        "security": {
+          "responses": 17,
+          "assets": 4,
+          "sse": 1,
+          "connections_used": 6
+        },
+        "student": {
+          "responses": 17,
+          "assets": 8,
+          "sse": 0,
+          "connections_used": 3
+        }
+      },
+      "eve_half_open_window_utc": [
+        "2026-12-03T11:47:40Z",
+        "2026-12-03T11:47:50Z"
+      ],
+      "eve_syn_alerts_in_window": 1,
+      "edge_signed_window_requests": 12,
+      "sensor_transactions_bound_to_those_requests": 12,
+      "with_receipt_matched": 9,
+      "with_proof_without_response_receipt": 3,
+      "edge_499": 3,
+      "sensor_http_occurring_inside_window": 9,
+      "missing_receipt_http_occurring_after_window": 3,
+      "identity_conflicts": 0
+    },
+    {
+      "name": "socket_control",
+      "start_utc": "2026-12-03T11:50:48.419Z",
+      "end_utc": "2026-12-03T11:50:54.137Z",
+      "completed_steps": [
+        "security.visit",
+        "security.login",
+        "security.rules",
+        "security.logout",
+        "student.visit",
+        "student.login",
+        "student.catalog read",
+        "student.reload",
+        "student.logout"
+      ],
+      "sites": {
+        "security": {
+          "responses": 17,
+          "assets": 4,
+          "sse": 1,
+          "connections_used": 6
+        },
+        "student": {
+          "responses": 17,
+          "assets": 8,
+          "sse": 0,
+          "connections_used": 3
+        }
+      },
+      "eve_half_open_window_utc": [
+        "2026-12-03T11:50:46Z",
+        "2026-12-03T11:50:56Z"
+      ],
+      "eve_syn_alerts_in_window": 0,
+      "edge_signed_window_requests": 10,
+      "sensor_transactions_bound_to_those_requests": 10,
+      "with_receipt_matched": 9,
+      "with_proof_without_response_receipt": 1,
+      "edge_499": 1,
+      "sensor_http_occurring_inside_window": 9,
+      "missing_receipt_http_occurring_after_window": 1,
+      "identity_conflicts": 0
+    }
+  ],
+  "rules_ui_aws": {
+    "total": 27,
+    "loaded": 27,
+    "engine": 27,
+    "pipeline": 27,
+    "applicable": 11,
+    "missing": {
+      "HTTP_OBSERVED_RESPONSE_RECEIPT_MISSING": 3
+    },
+    "nodes_with_current_load_label": 27,
+    "representative_suricata_details_opened": true,
+    "anonymous_rules_http": 401
+  },
+  "fresh_alert": {
+    "id": 231,
+    "eve_normalized_database": [
+      1,
+      1,
+      1
+    ],
+    "basis": "FLOW_CONTEXT",
+    "browser_response_ids_matched_at_student_edge": 7,
+    "of_those_sharing_alert_network_address": 7,
+    "of_those_sharing_alert_source_port": 0,
+    "whole_burst_ground_truth": "UNVERIFIED"
+  },
+  "socket_control": {
+    "owned_target_sockets_sampled": 13,
+    "syn_sent_to_established": 13,
+    "eve_syn_alerts": 0,
+    "evidence_scope": "Ephemeral browser-process socket metadata on client, destination constrained to approved websites. Source ports were not preserved in the seven exact request-ID joins. No inference about retransmission or the composition of alert #231."
+  },
+  "rules": {
+    "receipt": "Same live systemd invocation and PID, exact one rules file, 27 loaded, 0 failed, 0 skipped",
+    "revision_sha_source": "docs/v1/SURICATA_RULE_INVENTORY.md",
+    "engine": "8.0.3",
+    "batch_evidence": "p05-suricata-batch.json",
+    "severity": "SID 1000001 priority 2, revision 5 unchanged"
+  },
+  "regression": {
+    "engine_oracle_cases": 15,
+    "engine_skipped": 0,
+    "sids_with_native_revision_priority_checked": 27,
+    "isolated_pg_viewer_details": 27,
+    "rust_cases": [
+      "offline_engine_batch_to_viewer",
+      "missing_receipt_projection_preserves_terminal_reason",
+      "p02_cohort_through_collector_registry_and_authenticated_metrics",
+      "load_is_scoped_to_recent_live_invocation_and_build"
+    ],
+    "frontend_node": 20,
+    "frontend_vitest": 22
+  },
+  "helper_units": {
+    "websentinel-sensor-status.service": "b8e793fa4a38614c894ecb3b38b03106e20da5e725fb6b3be1007770c6baf2a3",
+    "websentinel-sensor-status.timer": "4ffe85c9ec48e511777028050bbb0acfa92e490dc1d4c7c97ae97a9a96bd139a"
+  },
+  "publisher_sha256": "92fb0f4005c7e430bab5e6b6a1fda7c737f3ad29ad2f96f7b6708212ae509adf",
+  "rollback": {
+    "command": "sudo /var/backups/websentinel-p05-suri/094ab7b/rollback.sh manual",
+    "previous_binary": "/opt/websentinel-v1/e531754/pbl4-security-demo",
+    "previous_binary_sha256": "b5781e38ad9c15eb3bc0c665afe2936ee3a1cf26c171824ad7dbbacb49315a51",
+    "previous_index": "/var/backups/websentinel-p05-suri/094ab7b/index.html",
+    "previous_https_index_sha256": "597726af97e0a3b61a3f3c09539a170fd85aaf850da76f71212ecacd435821bf",
+    "retained_content_hashed_assets": true,
+    "scope": "Restore index, retire this Security ExecStart override, disable publisher timer, reload systemd and restart Security only. No schema change. Not rehearsed on serving instance."
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "status": "ACCEPTED_SCOPED",
+  "next": "OWNER_REVIEW_SURICATA"
+}

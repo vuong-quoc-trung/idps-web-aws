@@ -767,3 +767,20 @@ NEXT_PROMPT = OWNER_UI_UX_ACCEPTANCE_P05
 
 - EC2 phục vụ `e531754`, `MANUAL`, `AUTO_BLOCK=false`. Hash ruleset khớp baseline. Engine nạp 27 SID, 0 failed, 0 skipped. Trong 24 giờ kết thúc lúc 16:47 UTC+7, 24 cảnh báo rev 5/S2 khớp EVE, normalized và DB. #225, #226 và #228 là các flow riêng. Bằng chứng còn lưu không đủ xác định tác nhân hoặc FPR.
 - Có 24/24 request signed với HTTP sensor cùng generation/flow/transaction, 21 đủ biên nhận để MATCHED. Ba request 499 thiếu receipt và có disposition MISSING. Hai SID HTTP có fixture dương/control trên ruleset hiện tại, thêm sáu SID có kết quả lịch sử cho định nghĩa trùng từng byte. Pipeline được kiểm chứng theo SID cho một luật trên AWS và hai luật trong lab. G03 mở. [Ma trận 27 SID, số đếm và giới hạn](SURICATA_RULE_INVENTORY.md)
+
+## P05 — Suricata Final Fix, 03/12/2026
+
+**ACCEPTED_SCOPED**, candidate `094ab7b`, từ serving `e531754`. G03 chờ corpus độc lập và nghiệm thu coverage toàn hệ thống.
+
+| Checkpoint | Kết quả |
+|---|---|
+| CP1 · SID 1000001 | Ba lượt Chromium, 27 bước hoàn tất. Ba cửa sổ EVE ghi 0, 1 và 0 cảnh báo. #231 trùng cửa sổ nhưng chưa quy thuộc được cả cụm SYN. #225/#226/#228 vẫn thiếu ground truth. Giữ rev 5, S2. |
+| CP2 · engine và pipeline | Suricata 8.0.3 chạy regression có sẵn, 14 ca mở rộng + 1 ca cơ bản, không skip. 27 SID đúng rev/priority, 27 EVE native → 27 normalized → 27 alert → 27 detail của viewer, kiểm lại sau scan lần hai. Sensor áp dụng 11, ngoài phạm vi 15, chưa xác minh 1. Năm khoảng trống tín hiệu cụ thể được ghi trong ma trận. |
+| CP3 · chất lượng thông tin | API pipeline bổ sung lý do chi tiết dựa trên transaction có cùng generation/flow/tx. Cả 3 request lịch sử 499 có HTTP/proof, thiếu receipt, vẫn MISSING. Trang Luật đọc bằng chứng journal của đúng invocation qua publisher chỉ đọc, đối chiếu PID, hash, độ mới. Mất chứng cứ chuyển về chưa xác minh. Engine, pipeline, quan sát thực và applicability có trường riêng. Đã sửa số lượng 24 → 27 trong EXTENDED_RULES.md. |
+| CP4 · AWS | Chromium xác nhận 27 mục báo đã nạp, detail Suricata mở được, API ẩn danh 401. Năm asset HTTPS khớp build. 8 dịch vụ active, Security PID 804432. AF_PACKET ghi 462 packet và 0 kernel drop tại 11:52:33Z trong generation đang chạy. Student JAR và model R37 khớp hash trước đó. MANUAL, AUTO_BLOCK=false, 0 lease, 0 phần tử kernel, 0 action chờ. Hai ledger lần lượt 1–22 và V1–V2. |
+
+Đã thay Security binary, index và bundle JavaScript, bổ sung publisher/timer của trạng thái sensor. Giữ bản phục hồi tại `/var/backups/websentinel-p05-suri/094ab7b/`. Để phục hồi trên EC2, dùng `sudo /var/backups/websentinel-p05-suri/094ab7b/rollback.sh manual`, sau đó đối chiếu readback với manifest tiền nhiệm. Phạm vi này không bao gồm diễn tập G13.
+
+[Ma trận 27 SID và điều kiện đóng gap](SURICATA_RULE_INVENTORY.md) · [Oracle của từng ca và SID](../../release/v1/p05-suricata-batch.json) · [Serving, các cohort, checksum và rollback](../../release/v1/p05-suricata-final-serving.json)
+
+**Tiếp theo:** Owner xem xét giới hạn detection và dữ liệu độc lập trước quyết định P06.
