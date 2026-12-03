@@ -1,3 +1,5 @@
+import { Timestamp } from "./InvestigationDrawer";
+import { utcFromVietnamInput, vietnamInput } from "./presentation";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { RealtimeClock } from "./RealtimeClock";
 import { followAlerts, type StreamState } from "./alertStream";
@@ -267,7 +269,7 @@ function App() {
     if (value)
       filterParams.set(
         key,
-        key === "from" || key === "to" ? new Date(value).toISOString() : value,
+        key === "from" || key === "to" ? utcFromVietnamInput(value) : value,
       );
   });
   const extraFilters = filterParams.toString();
@@ -586,7 +588,9 @@ function App() {
         Number(ttl) < minimumTtl ||
         Number(ttl) > (scopedAws ? 86400 : 300))
     ) {
-      setError(`Thời hạn chặn phải từ ${minimumTtl} đến ${scopedAws ? 86400 : 300} giây.`);
+      setError(
+        `Thời hạn chặn phải từ ${minimumTtl} đến ${scopedAws ? 86400 : 300} giây.`,
+      );
       return;
     }
     if (unblock && !window.confirm(`Bỏ chặn ${address}?`)) return;
@@ -681,7 +685,9 @@ function App() {
   if (!session)
     return (
       <main className="login">
-        <div className="login-theme"><ThemeSwitch /></div>
+        <div className="login-theme">
+          <ThemeSwitch />
+        </div>
         <form onSubmit={login}>
           <div className="login-emblem">
             <img src={securityLogo} alt="WebSentinel" width="64" height="64" />
@@ -738,6 +744,16 @@ function App() {
   const hybridAge =
     Date.parse(health?.checked_at ?? "") - Date.parse(hybridSample ?? "");
   const hybridCurrent = hybridAge >= 0 && hybridAge < 15_000;
+  const openManualFromEvidence =
+    admin && preventionReady && (dedicatedIngress || publicManual)
+      ? (source: string | null, reason: string) => {
+          setSelectedAlert(null);
+          setError("");
+          setIp(source ?? "");
+          setReason(reason);
+          setTab("blocked");
+        }
+      : undefined;
   const tabs = [
     ["overview", "Tổng quan"],
     ["alerts", "Cảnh báo"],
@@ -767,7 +783,9 @@ function App() {
           <span className="brand-mark">
             <img src={securityLogo} alt="" width="46" height="46" />
           </span>
-          <span className="brand-wordmark">WebSentinel<small>Security Operations</small></span>
+          <span className="brand-wordmark">
+            WebSentinel<small>Security Operations</small>
+          </span>
         </a>
         <button
           className="mobile-menu"
@@ -815,13 +833,34 @@ function App() {
       <main id="dashboard-content" tabIndex={-1}>
         <div className="command-bar">
           <div className="command-status">
-            <span>DB / Firewall <FirewallSync compact report={health?.sync} /></span>
-            <span>Prevention <strong>{health?.enforcement_mode ?? "Chưa xác minh"} · {health?.prevention_state ? preventionMessage(health.prevention_state) : "Chưa xác minh"}</strong></span>
-            <span>Auto Block <strong>{typeof health?.auto_block_enabled === "boolean" ? (health.auto_block_enabled ? "Bật" : "Tắt") : "Chưa xác minh"}</strong></span>
+            <span>
+              DB / Firewall <FirewallSync compact report={health?.sync} />
+            </span>
+            <span>
+              Prevention{" "}
+              <strong>
+                {health?.enforcement_mode ?? "Chưa xác minh"} ·{" "}
+                {health?.prevention_state
+                  ? preventionMessage(health.prevention_state)
+                  : "Chưa xác minh"}
+              </strong>
+            </span>
+            <span>
+              Auto Block{" "}
+              <strong>
+                {typeof health?.auto_block_enabled === "boolean"
+                  ? health.auto_block_enabled
+                    ? "Bật"
+                    : "Tắt"
+                  : "Chưa xác minh"}
+              </strong>
+            </span>
           </div>
           <div className="command-user">
             <ThemeSwitch />
-            <span title={admin ? "Quản trị viên" : "Chỉ xem"}>{session.user.username} · {admin ? "Quản trị viên" : "Chỉ xem"}</span>
+            <span title={admin ? "Quản trị viên" : "Chỉ xem"}>
+              {session.user.username} · {admin ? "Quản trị viên" : "Chỉ xem"}
+            </span>
           </div>
         </div>
         <header>
@@ -913,9 +952,34 @@ function App() {
           </p>
         )}
         {tab === "application-audit" && (
-          <ApplicationAudit api={api} refreshSignal={applicationAuditRefresh} />
+          <ApplicationAudit
+            api={api}
+            refreshSignal={applicationAuditRefresh}
+            onManualBlock={
+              openManualFromEvidence
+                ? (source, id) =>
+                    openManualFromEvidence(
+                      source,
+                      `Rà soát sự kiện audit #${id}`,
+                    )
+                : undefined
+            }
+          />
         )}
-        {tab === "ai" && <Ai api={api} />}
+        {tab === "ai" && (
+          <Ai
+            api={api}
+            onManualBlock={
+              openManualFromEvidence
+                ? (source, requestId) =>
+                    openManualFromEvidence(
+                      source,
+                      `Rà soát request ${requestId}`,
+                    )
+                : undefined
+            }
+          />
+        )}
         {tab === "overview" && (
           <div className="overview-layout">
             <section className="panel overview-toolbar">
@@ -936,13 +1000,8 @@ function App() {
               <p className="muted">
                 {stats && (
                   <small>
-                    {new Date(stats.from).toLocaleString("vi-VN", {
-                      hour12: false,
-                    })}{" "}
-                    →{" "}
-                    {new Date(stats.to).toLocaleString("vi-VN", {
-                      hour12: false,
-                    })}{" "}
+                    <Timestamp value={stats.from} /> →{" "}
+                    <Timestamp value={stats.to} />{" "}
                   </small>
                 )}
                 {!stats && (
@@ -983,23 +1042,8 @@ function App() {
                       setFilter("");
                       setSeverity(index === 1 ? "1" : "");
                       setAlertFilters({
-                        from: stats?.from
-                          ? new Date(
-                              new Date(stats.from).getTime() -
-                                new Date(stats.from).getTimezoneOffset() *
-                                  60000,
-                            )
-                              .toISOString()
-                              .slice(0, 16)
-                          : "",
-                        to: stats?.to
-                          ? new Date(
-                              new Date(stats.to).getTime() -
-                                new Date(stats.to).getTimezoneOffset() * 60000,
-                            )
-                              .toISOString()
-                              .slice(0, 16)
-                          : "",
+                        from: vietnamInput(stats?.from),
+                        to: vietnamInput(stats?.to),
                         source: "",
                         action: "",
                         dest_ip: "",
@@ -1035,10 +1079,7 @@ function App() {
                     <span className="recent-alert-title">{a.rule_name}</span>
                     <span className="recent-alert-meta">
                       <span>
-                        #{a.id} ·{" "}
-                        {new Date(a.occurred_at).toLocaleString("vi-VN", {
-                          hour12: false,
-                        })}
+                        #{a.id} · <Timestamp value={a.occurred_at} />
                       </span>
                       <span className={`source-label source-${a.source}`}>
                         {a.source}
@@ -1075,11 +1116,8 @@ function App() {
               {!stats?.types.length ? (
                 <p>Chưa có cảnh báo.</p>
               ) : (
-                stats.types.map((t, index) => (
+                stats.types.map((t) => (
                   <div className="type-row attack-row" key={t.name}>
-                    <span className="type-rank" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     <div className="type-main">
                       <span>{t.name}</span>
                       <div className="type-track" aria-hidden="true">
@@ -1096,7 +1134,7 @@ function App() {
               )}
             </section>
             <section className="panel overview-sources">
-              <h2>Nguồn dữ liệu</h2>
+              <h2>Pipeline quan sát</h2>
               {["SURICATA", "NGINX", "STUDENT_AUDIT"].map((source) => {
                 const w = health?.watchers[source];
                 return (
@@ -1118,22 +1156,32 @@ function App() {
                             : "Chưa xác định"}
                     </span>
                     <small>
-                      {stats
-                        ? fmt(stats.observation_counts?.[source] ?? 0)
-                        : "—"}{" "}
+                      {stats ? fmt(stats.observation_counts?.[source]) : "—"}{" "}
                       quan sát
                     </small>
                     <small>
                       Dữ liệu gần nhất:{" "}
-                      {w?.last_data_at
-                        ? new Date(w.last_data_at).toLocaleString("vi-VN", {
-                            hour12: false,
-                          })
-                        : "Chưa ghi nhận"}
+                      {w?.last_data_at ? (
+                        <Timestamp value={w.last_data_at} />
+                      ) : (
+                        "Chưa ghi nhận"
+                      )}
                     </small>
                   </div>
                 );
               })}
+              <section className="pipeline-advisory">
+                <strong>AI tư vấn · tối đa ALERT</strong>
+                <span>
+                  Worker Hybrid ·{" "}
+                  {hybridCurrent
+                    ? "Có lần cập nhật gần đây"
+                    : "Chưa xác minh hoạt động gần đây"}
+                </span>
+                <button type="button" onClick={() => setTab("ai")}>
+                  Xem giám sát AI
+                </button>
+              </section>
               <button onClick={() => setTab("status")}>
                 Xem trạng thái hệ thống
               </button>
@@ -1164,9 +1212,7 @@ function App() {
                         </strong>
                         <small>
                           Severity {row.severity} · Gần nhất:{" "}
-                          {new Date(row.last_seen).toLocaleString("vi-VN", {
-                            hour12: false,
-                          })}
+                          <Timestamp value={row.last_seen} />
                         </small>
                       </div>
                       <span className="count-pill">{row.count}</span>
@@ -1273,8 +1319,67 @@ function App() {
         )}
         {tab === "alerts" && (
           <section className="panel">
+            <div className="page-switch">
+              <button type="button" aria-current="page">
+                Cảnh báo
+              </button>
+              <button type="button" onClick={() => setTab("application-audit")}>
+                Sự kiện / Log
+              </button>
+              <button type="button" onClick={() => setTab("ai")}>
+                Quan sát AI
+              </button>
+            </div>
             <form
-              className="filters"
+              className="open-record"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const value = Number(
+                  new FormData(event.currentTarget).get("id"),
+                );
+                if (Number.isSafeInteger(value) && value > 0)
+                  setSelectedAlert(value);
+              }}
+            >
+              <label>
+                Mã cảnh báo
+                <input
+                  name="id"
+                  inputMode="numeric"
+                  type="number"
+                  min="1"
+                  max={Number.MAX_SAFE_INTEGER}
+                  required
+                />
+              </label>
+              <button type="submit">Mở cảnh báo</button>
+            </form>
+            <div
+              className="source-chips"
+              role="group"
+              aria-label="Lọc nhanh nguồn cảnh báo"
+            >
+              {[
+                ["", "Tất cả"],
+                ["SURICATA", "Suricata"],
+                ["NGINX", "NGINX"],
+                ["STUDENT_AUDIT", "Student Audit"],
+              ].map(([source, label]) => (
+                <button
+                  key={source}
+                  type="button"
+                  aria-pressed={source === alertFilters.source}
+                  onClick={() => {
+                    setAlertFilters((current) => ({ ...current, source }));
+                    setPage(0);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <form
+              className="filters alert-filters"
               onSubmit={(e) => {
                 e.preventDefault();
                 setFilter(search);
@@ -1288,7 +1393,7 @@ function App() {
               }}
             >
               <label>
-                Tìm rule hoặc IP
+                Tìm mã luật hoặc IP
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -1305,12 +1410,14 @@ function App() {
                 >
                   <option value="">Tất cả</option>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <option key={n}>{n}</option>
+                    <option key={n} value={n}>
+                      S{n}
+                    </option>
                   ))}
                 </select>
               </label>
               <label>
-                Từ (giờ địa phương)
+                Từ (UTC+7)
                 <input
                   type="datetime-local"
                   value={alertFilters.from}
@@ -1321,7 +1428,7 @@ function App() {
                 />
               </label>
               <label>
-                Đến (không gồm mốc này)
+                Đến (UTC+7, không gồm)
                 <input
                   type="datetime-local"
                   value={alertFilters.to}
@@ -1330,24 +1437,6 @@ function App() {
                     setPage(0);
                   }}
                 />
-              </label>
-              <label>
-                Nguồn
-                <select
-                  value={alertFilters.source}
-                  onChange={(e) => {
-                    setAlertFilters({
-                      ...alertFilters,
-                      source: e.target.value,
-                    });
-                    setPage(0);
-                  }}
-                >
-                  <option value="">Tất cả</option>
-                  <option>NGINX</option>
-                  <option>SURICATA</option>
-                  <option value="STUDENT_AUDIT">Student Audit</option>
-                </select>
               </label>
               <label>
                 Trạng thái xử lý
@@ -1432,9 +1521,7 @@ function App() {
                   {alerts.map((a) => (
                     <tr key={a.id} className={feedbackClass(a.id)}>
                       <td>
-                        {new Date(a.occurred_at).toLocaleString("vi-VN", {
-                          hour12: false,
-                        })}
+                        <Timestamp value={a.occurred_at} />
                       </td>
                       <td>
                         <strong className="alert-rule-name">
@@ -1586,7 +1673,9 @@ function App() {
                       />
                     </label>
                     <label>
-                      {scopedAws ? "Thời hạn (60–86.400 giây)" : "Thời hạn (giây)"}
+                      {scopedAws
+                        ? "Thời hạn (60–86.400 giây)"
+                        : "Thời hạn (giây)"}
                       <input
                         type="number"
                         min={scopedAws ? 60 : 1}
@@ -1597,6 +1686,31 @@ function App() {
                         required
                       />
                     </label>
+                    <div
+                      className="ttl-options"
+                      role="group"
+                      aria-label="Chọn nhanh thời hạn"
+                    >
+                      {[
+                        ["60", "1 phút"],
+                        ["900", "15 phút"],
+                        ["3600", "1 giờ"],
+                        ["86400", "24 giờ"],
+                      ]
+                        .filter(
+                          ([seconds]) => scopedAws || Number(seconds) <= 300,
+                        )
+                        .map(([seconds, label]) => (
+                          <button
+                            key={seconds}
+                            type="button"
+                            aria-pressed={ttl === seconds}
+                            onClick={() => setTtl(seconds)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                    </div>
                     <button className="primary" disabled={busy}>
                       Gửi yêu cầu chặn
                     </button>
@@ -1628,25 +1742,24 @@ function App() {
                           : blocked.database == null
                             ? "Có trong kernel · Chưa đọc được DB"
                             : row && blocked.kernel.includes(address)
-                              ? "Có trong cả DB và kernel"
+                              ? "Đã đối chiếu DB và kernel"
                               : row
-                                ? "Chỉ có trong DB"
-                                : "Chỉ có trong kernel"}
+                                ? "Chỉ có trong DB · chưa xác minh hiệu lực"
+                                : "Chỉ có trong kernel · chưa đối soát DB"}
                       </p>
                       <p>Lý do: {row?.reason ?? "Không có bản ghi DB"}</p>
                       {row?.expires_at && (
                         <p>
-                          Hết hạn{" "}
-                          {new Date(row.expires_at).toLocaleString("vi-VN")}
+                          Hết hạn <Timestamp value={row.expires_at} />
                         </p>
                       )}
                       <small>
                         Thời điểm chặn:{" "}
-                        {row
-                          ? new Date(row.blocked_at).toLocaleString("vi-VN", {
-                              hour12: false,
-                            })
-                          : "Không xác định"}
+                        {row ? (
+                          <Timestamp value={row.blocked_at} />
+                        ) : (
+                          "Không xác định"
+                        )}
                       </small>
                     </div>
                     {admin && preventionReady && (
@@ -1697,9 +1810,10 @@ function App() {
                   <tr>
                     <th scope="col">ID / Thời gian</th>
                     <th scope="col">Người thực hiện / Nguồn yêu cầu</th>
-                    <th scope="col">Thao tác / IP</th>
-                    <th scope="col">Lý do</th>
-                    <th scope="col">Kết quả</th>
+                    <th scope="col">Thao tác được cấp quyền</th>
+                    <th scope="col">Quyết định liên kết / Lý do</th>
+                    <th scope="col">Kết quả thực thi</th>
+                    <th scope="col">Hiệu lực đã xác minh</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1708,9 +1822,7 @@ function App() {
                       <td>
                         #{a.id}
                         <small>
-                          {new Date(a.created_at).toLocaleString("vi-VN", {
-                            hour12: false,
-                          })}
+                          <Timestamp value={a.created_at} />
                         </small>
                       </td>
                       <td>
@@ -1718,14 +1830,16 @@ function App() {
                         <small>{auditSource(a.source)}</small>
                       </td>
                       <td>
-                        {a.action} {a.ip}
+                        {a.action} <code>{a.ip}</code>
+                      </td>
+                      <td>
                         {a.event_id !== null && (
                           <button onClick={() => setSelectedAlert(a.event_id)}>
                             Cảnh báo #{a.event_id}
                           </button>
                         )}
+                        <small>{a.reason}</small>
                       </td>
-                      <td>{a.reason}</td>
                       <td>
                         <span
                           className={`badge ${a.status === "SUCCESS" ? "good" : a.status === "ERROR" ? "danger" : "warn"}`}
@@ -1734,15 +1848,18 @@ function App() {
                         </span>
                         <small>
                           Hoàn tất:{" "}
-                          {a.completed_at
-                            ? new Date(a.completed_at).toLocaleString("vi-VN", {
-                                hour12: false,
-                              })
-                            : a.status === "PENDING"
-                              ? "Đang chờ"
-                              : "Chưa có dữ liệu"}
+                          {a.completed_at ? (
+                            <Timestamp value={a.completed_at} />
+                          ) : a.status === "PENDING" ? (
+                            "Đang chờ"
+                          ) : (
+                            "Chưa có dữ liệu"
+                          )}
                         </small>
                         {a.details && <p>{a.details}</p>}
+                      </td>
+                      <td>
+                        <span className="muted">Chưa xác minh theo tác vụ</span>
                       </td>
                     </tr>
                   ))}
@@ -1888,9 +2005,9 @@ function App() {
                           <small>
                             {" "}
                             Đã lưu lúc{" "}
-                            {new Date(
-                              r.verification.last_alert.ingested_at,
-                            ).toLocaleString("vi-VN")}
+                            <Timestamp
+                              value={r.verification.last_alert.ingested_at}
+                            />
                             . Đây là lịch sử, không xác nhận bản triển khai hiện
                             tại đã qua kiểm thử.
                           </small>
@@ -2001,11 +2118,7 @@ function App() {
                   const watcher = health?.watchers[name];
                   const collection = health?.collection?.[name];
                   const time = (value: string | null | undefined) =>
-                    value
-                      ? new Date(value).toLocaleString("vi-VN", {
-                          hour12: false,
-                        })
-                      : "Chưa ghi nhận";
+                    value ? <Timestamp value={value} /> : "Chưa ghi nhận";
                   return (
                     <article
                       className={`panel source-health source-${name}`}
@@ -2094,11 +2207,11 @@ function App() {
               </p>
               <p className="muted">
                 Mẫu mạng/đĩa:{" "}
-                {stats?.system.sampled_at
-                  ? new Date(stats.system.sampled_at).toLocaleString("vi-VN", {
-                      hour12: false,
-                    })
-                  : "Đang chờ mẫu đầu tiên"}{" "}
+                {stats?.system.sampled_at ? (
+                  <Timestamp value={stats.system.sampled_at} />
+                ) : (
+                  "Đang chờ mẫu đầu tiên"
+                )}{" "}
               </p>
               {stats?.system.network_error && (
                 <p className="error">{stats.system.network_error}.</p>
@@ -2178,20 +2291,18 @@ function App() {
         )}
         {selectedAlert !== null && (
           <AlertDetail
+            key={selectedAlert}
             id={selectedAlert}
             admin={admin}
             onChanged={() => void refresh()}
             api={api}
-            manualPeer={scopedAws ? dedicatedPeer : undefined}
             onOpenManualBlock={
-              admin && preventionReady && (dedicatedIngress || publicManual)
-                ? (source) => {
-                    setSelectedAlert(null);
-                    setError("");
-                    setIp(source ?? "");
-                    setReason(`Rà soát cảnh báo #${selectedAlert}`);
-                    setTab("blocked");
-                  }
+              openManualFromEvidence
+                ? (source) =>
+                    openManualFromEvidence(
+                      source,
+                      `Rà soát cảnh báo #${selectedAlert}`,
+                    )
                 : undefined
             }
             onBlock={

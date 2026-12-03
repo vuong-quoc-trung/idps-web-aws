@@ -1,3 +1,5 @@
+import { utcFromVietnamInput, vietnamInput } from "./presentation.ts";
+
 export type AuditFilters = {
   from: string;
   to: string;
@@ -12,9 +14,8 @@ export const auditPageSize = 25;
 
 export function defaultAuditFilters(now = Date.now()): AuditFilters {
   const date = new Date(now - 24 * 60 * 60 * 1000);
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return {
-    from: local.toISOString().slice(0, 16),
+    from: vietnamInput(date.toISOString()),
     to: "",
     source: "STUDENT_AUDIT",
     client_ip: "",
@@ -25,7 +26,7 @@ export function defaultAuditFilters(now = Date.now()): AuditFilters {
   };
 }
 
-/** datetime-local uses the browser timezone; only UTC instants go over the API. */
+/** The filter uses UTC+7; only UTC instants go over the API. */
 export function auditQuery(filters: AuditFilters, offset: number): string {
   const params = new URLSearchParams({
     limit: String(auditPageSize),
@@ -35,7 +36,12 @@ export function auditQuery(filters: AuditFilters, offset: number): string {
   for (const [key, value] of Object.entries(filters)) {
     if (!value.trim()) continue;
     if (key === "from" || key === "to") {
-      const date = new Date(value);
+      let date: Date;
+      try {
+        date = new Date(utcFromVietnamInput(value));
+      } catch {
+        throw new Error("Thời gian lọc không hợp lệ.");
+      }
       if (!Number.isFinite(date.getTime()))
         throw new Error("Thời gian lọc không hợp lệ.");
       instants[key] = date;

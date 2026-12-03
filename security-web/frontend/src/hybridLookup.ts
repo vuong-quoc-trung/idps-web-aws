@@ -4,7 +4,10 @@ export type RequestProof = {
   request_id: string;
   flow_id: string;
   tx_id: string;
-  edge: { client_ip: string | null };
+  edge: Record<string, unknown> & { client_ip: string | null };
+  audit?: Record<string, unknown> | null;
+  sensor?: Record<string, unknown> | null;
+  sensor_status?: string;
   rules: { id: number; source: string; rule_code: string; severity: number }[];
   execution_history: { id: number; action: string; status: string }[];
 };

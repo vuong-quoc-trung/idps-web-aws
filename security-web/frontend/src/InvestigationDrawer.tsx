@@ -1,0 +1,214 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Icon } from "./Icon";
+import { localTime, presentField, type FieldState } from "./presentation";
+
+export function Timestamp({ value }: { value?: string | null }) {
+  return value ? (
+    <time className="timestamp" dateTime={value} title={value}>
+      {localTime(value)}
+    </time>
+  ) : (
+    "—"
+  );
+}
+
+export function EvidenceGrid({
+  values,
+  states = {},
+}: {
+  values: Record<string, unknown>;
+  states?: Record<string, FieldState | undefined>;
+}) {
+  return (
+    <dl className="detail-fields">
+      {Object.entries(values).map(([label, value]) => {
+        const field = presentField(value, states[label]);
+        return (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {field.text}
+              {field.reason && <small>{field.reason}</small>}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+export function TechnicalJson({
+  records,
+}: {
+  records: { title: string; text?: string | null }[];
+}) {
+  const [feedback, setFeedback] = useState("");
+  const seen = new Set<string>();
+  const unique = records.flatMap(({ title, text }) => {
+    if (!text) return [];
+    // Whitespace outside JSON strings is formatting. Keep the original text for copy.
+    const key = text.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (token) =>
+      token.startsWith('"') ? token : "",
+    );
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ title, text }];
+  });
+  if (!unique.length)
+    return <p className="muted">API chưa cung cấp JSON cho bản ghi này.</p>;
+  return (
+    <div className="technical-json">
+      {unique.map(({ title, text }, index) => (
+        <details className="json-evidence" key={title + index}>
+          <summary>{title}</summary>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                setFeedback("Đã sao chép: " + title);
+              } catch {
+                setFeedback("Chọn văn bản bên dưới để sao chép.");
+              }
+            }}
+          >
+            Sao chép JSON
+          </button>
+          <pre tabIndex={0} aria-label={title}>
+            {text}
+          </pre>
+        </details>
+      ))}
+      <p role="status">{feedback}</p>
+    </div>
+  );
+}
+
+const sections = [
+  "Quan sát trực tiếp",
+  "Bằng chứng liên kết",
+  "Hybrid & Prevention",
+  "JSON kỹ thuật",
+];
+
+export function InvestigationDrawer({
+  title,
+  subtitle,
+  meta,
+  action,
+  onClose,
+  error,
+  panels,
+}: {
+  title: string;
+  subtitle?: string;
+  meta?: ReactNode;
+  action?: ReactNode;
+  onClose: () => void;
+  error?: string;
+  panels?: [ReactNode, ReactNode, ReactNode, ReactNode];
+}) {
+  const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const [selected, setSelected] = useState(0);
+  useEffect(() => {
+    const node = dialog.current;
+    const previous = document.activeElement;
+    node?.showModal();
+    close.current?.focus();
+    return () => {
+      if (node?.open) node.close();
+      if (previous instanceof HTMLElement && previous.isConnected)
+        previous.focus();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      className="alert-drawer investigation"
+      aria-labelledby={id}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <div className="investigation-top">
+        <div className="drawer-heading">
+          <div>
+            <p className="muted">Điều tra</p>
+            <h2 id={id}>{title}</h2>
+          </div>
+          <button ref={close} type="button" onClick={onClose}>
+            Đóng <kbd>Esc</kbd>
+          </button>
+        </div>
+        {subtitle && <p className="drawer-subtitle">{subtitle}</p>}
+        <div className="investigation-meta">
+          {meta}
+          {action}
+        </div>
+        {panels && (
+          <div
+            role="tablist"
+            aria-label="Góc nhìn điều tra"
+            className="investigation-tabs"
+          >
+            {sections.map((label, i) => (
+              <button
+                key={label}
+                ref={(node) => {
+                  tabButtons.current[i] = node;
+                }}
+                type="button"
+                role="tab"
+                id={id + "-tab-" + i}
+                aria-selected={selected === i}
+                aria-controls={id + "-panel"}
+                tabIndex={selected === i ? 0 : -1}
+                onClick={() => setSelected(i)}
+                onKeyDown={(event) => {
+                  const positions: Record<string, number> = {
+                    ArrowLeft: (i + 3) % 4,
+                    ArrowRight: (i + 1) % 4,
+                    Home: 0,
+                    End: 3,
+                  };
+                  const next = positions[event.key];
+                  if (next === undefined) return;
+                  event.preventDefault();
+                  setSelected(next);
+                  tabButtons.current[next]?.focus();
+                }}
+              >
+                <Icon
+                  name={["network", "application-audit", "blocked", "audit"][i]}
+                />
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {!panels && !error && <p role="status">Đang tải chi tiết…</p>}
+      {panels && (
+        <div
+          className="investigation-body"
+          key={selected}
+          role="tabpanel"
+          id={id + "-panel"}
+          aria-labelledby={id + "-tab-" + selected}
+          tabIndex={0}
+        >
+          {panels[selected]}
+        </div>
+      )}
+    </dialog>
+  );
+}

@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { lookupHybrid, type AiResult } from "./hybridLookup";
 import {
-  AnalysisEvidence,
-  AnalysisFields,
-  RawEvidenceAvailability,
+  InvestigationDrawer,
+  TechnicalJson,
+  Timestamp,
+} from "./InvestigationDrawer";
+import {
+  AiFields,
+  AiLink,
+  aiPrefill,
+  analysisJson,
+  DecisionHistory,
+  LinkedEvidence,
 } from "./RequestEvidence";
 
 type Api = (path: string, options?: RequestInit) => Promise<unknown>;
@@ -71,7 +79,14 @@ function useReport<T>(
   return sample?.key === key ? sample : undefined;
 }
 
-export function Ai({ api }: { api: Api }) {
+export function Ai({
+  api,
+  onManualBlock,
+}: {
+  api: Api;
+  onManualBlock?: (ip: string | null, requestId: string) => void;
+}) {
+  const [drawer, setDrawer] = useState(false);
   const [input, setInput] = useState("");
   const [requestId, setRequestId] = useState("");
   const loadReport = useCallback(
@@ -98,7 +113,7 @@ export function Ai({ api }: { api: Api }) {
   return (
     <section className="panel ai-panel" aria-label="Kết quả AI">
       <div className="application-audit-heading">
-        <h2>AI</h2>
+        <h2>Phân tích AI</h2>
         <span className={`badge ${ready ? "good" : "warn"}`}>
           {ready
             ? "Đang hoạt động"
@@ -107,9 +122,7 @@ export function Ai({ api }: { api: Api }) {
               : "Chưa xác minh hoạt động"}
         </span>
       </div>
-      <p className="muted">
-        Auto-ban AI đang tắt. Điểm AI dùng để tư vấn cho Hybrid.
-      </p>
+      <p className="advisory-label">Tư vấn cho Hybrid · tối đa ALERT</p>
       {report?.failed && <p role="status">Không cập nhật được kết quả AI.</p>}
       <div className="ai-analysis">
         <div className="ai-counts">
@@ -144,6 +157,7 @@ export function Ai({ api }: { api: Api }) {
         onSubmit={(event) => {
           event.preventDefault();
           setRequestId(input.trim().toLowerCase());
+          setDrawer(true);
         }}
       >
         <label>
@@ -159,25 +173,63 @@ export function Ai({ api }: { api: Api }) {
         </label>
         <button type="submit">Tra cứu</button>
       </form>
-      {requestId &&
-        (match?.failed ? (
-          <p role="status">Không tra cứu được kết quả.</p>
-        ) : match?.value ? (
-          <>
-            <AnalysisFields result={match.value} />
-            <AnalysisEvidence
-              key={match.value.request_id}
-              result={match.value}
-            />
-            <RawEvidenceAvailability />
-          </>
-        ) : (
-          <p role="status">
-            {match?.value === null
-              ? "Chưa có kết quả cho Request ID này."
-              : "Đang tra cứu…"}
-          </p>
-        ))}
+      {drawer && requestId && (
+        <InvestigationDrawer
+          title="Kết quả phân tích AI"
+          subtitle={requestId}
+          onClose={() => setDrawer(false)}
+          error={
+            match?.failed
+              ? "Không tra cứu được kết quả."
+              : match?.value === null
+                ? "Chưa có kết quả cho Request ID này."
+                : undefined
+          }
+          meta={
+            match?.value && (
+              <>
+                <span className="badge">Tư vấn</span>
+                <code>{match.value.model_version ?? "—"}</code>
+                <span className="badge">{resultLabel(match.value)}</span>
+                <span className="badge">
+                  Hybrid · {match.value.hybrid ?? "Chưa xác minh"}
+                </span>
+              </>
+            )
+          }
+          action={
+            match?.value &&
+            onManualBlock && (
+              <button
+                type="button"
+                onClick={() =>
+                  onManualBlock(aiPrefill(true, match.value!), requestId)
+                }
+              >
+                Chặn thủ công
+              </button>
+            )
+          }
+          panels={
+            match?.value
+              ? [
+                  <AiFields result={match.value} />,
+                  <>
+                    <AiLink result={match.value} />
+                    <LinkedEvidence proof={match.value.request_evidence} />
+                  </>,
+                  <DecisionHistory
+                    api={api}
+                    requestId={requestId}
+                    occurredAt={match.value.observed_at}
+                    result={match.value}
+                  />,
+                  <TechnicalJson records={analysisJson(match.value)} />,
+                ]
+              : undefined
+          }
+        />
+      )}
       <h3>50 kết quả AI mới nhất còn lưu</h3>
       {rows.length > 0 ? (
         <div className="table-wrap">
@@ -187,6 +239,8 @@ export function Ai({ api }: { api: Api }) {
                 <th>Request ID</th>
                 <th>Thời điểm</th>
                 <th>Trạng thái</th>
+                <th>Client IP / Quy thuộc</th>
+                <th>HTTP</th>
                 <th>Điểm bất thường</th>
                 <th>Ngưỡng AI</th>
                 <th>Hybrid</th>
@@ -201,13 +255,25 @@ export function Ai({ api }: { api: Api }) {
                       onClick={() => {
                         setInput(row.request_id);
                         setRequestId(row.request_id);
+                        setDrawer(true);
                       }}
                     >
                       {row.request_id}
                     </button>
                   </td>
-                  <td>{new Date(row.received_at!).toLocaleString("vi-VN")}</td>
+                  <td>
+                    <Timestamp value={row.received_at} />
+                  </td>
                   <td>{resultLabel(row)}</td>
+                  <td>
+                    <code>{row.client_ip ?? "—"}</code>
+                    <small>{row.request_evidence?.status ?? "—"}</small>
+                  </td>
+                  <td>
+                    {[row.http_method, row.uri_path]
+                      .filter(Boolean)
+                      .join(" ") || "—"}
+                  </td>
                   <td>{row.score?.toFixed(6) ?? "—"}</td>
                   <td>{row.threshold?.toFixed(6) ?? "—"}</td>
                   <td>{row.hybrid ?? "—"}</td>

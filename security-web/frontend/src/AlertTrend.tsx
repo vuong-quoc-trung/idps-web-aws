@@ -1,3 +1,4 @@
+import { localTime } from "./presentation";
 import { useState } from "react";
 
 export type TrendPoint = {
@@ -65,11 +66,15 @@ export function AlertTrend({
     new Date(date).toLocaleString(
       "vi-VN",
       range === "7d"
-        ? { day: "2-digit", month: "2-digit" }
-        : { hour: "2-digit", minute: "2-digit", hour12: false },
+        ? { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit" }
+        : {
+            timeZone: "Asia/Ho_Chi_Minh",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          },
     );
-  const fullTime = (date: string) =>
-    new Date(date).toLocaleString("vi-VN", { hour12: false });
+  const fullTime = (date: string) => localTime(date) + " (UTC+7) · " + date;
   const active = hover === null ? null : rows[hover];
   return (
     <>

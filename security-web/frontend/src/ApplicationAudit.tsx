@@ -1,11 +1,26 @@
+import { guardedIp } from "./presentation";
 import { startAuditPolling } from "./auditPolling";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  EvidenceFields,
-  JsonEvidence,
-  RawEvidenceAvailability,
-  RequestAnalysis,
+  EvidenceGrid,
+  InvestigationDrawer,
+  TechnicalJson,
+  Timestamp,
+} from "./InvestigationDrawer";
+import {
+  AiFields,
+  AiLink,
+  analysisJson,
+  Attribution,
+  DecisionHistory,
+  EvidenceTime,
+  HttpFields,
+  LinkedEvidence,
+  NetworkFields,
+  useRequestAnalysis,
+  type NetworkEvidence,
 } from "./RequestEvidence";
+import type { RequestProof } from "./hybridLookup";
 import { Icon } from "./Icon";
 import { EmptyState } from "./UiState";
 import {
@@ -51,15 +66,15 @@ const sourceName = (source: string) =>
   ({ STUDENT_AUDIT: "Student audit", NGINX: "Nginx", SURICATA: "Suricata" })[
     source
   ] ?? source;
-const time = (value: string) =>
-  new Date(value).toLocaleString("vi-VN", { hour12: false });
 
 export function ApplicationAudit({
   api,
   refreshSignal,
+  onManualBlock,
 }: {
   api: Api;
   refreshSignal: number;
+  onManualBlock?: (ip: string | null, id: number) => void;
 }) {
   const [draft, setDraft] = useState<Filters>(defaults);
   const [filters, setFilters] = useState(draft);
@@ -185,7 +200,8 @@ export function ApplicationAudit({
                   {watcher?.last_data_at && (
                     <span className="muted">
                       {" "}
-                      · dữ liệu gần nhất {time(watcher.last_data_at)}
+                      · dữ liệu gần nhất{" "}
+                      <Timestamp value={watcher.last_data_at} />
                     </span>
                   )}
                 </li>
@@ -194,11 +210,35 @@ export function ApplicationAudit({
           </ul>
         </div>
       )}
+      <form
+        className="open-record"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = Number(new FormData(event.currentTarget).get("id"));
+          if (Number.isSafeInteger(value) && value > 0) {
+            lastTrigger.current = event.currentTarget.querySelector("button");
+            setSelected(value);
+          }
+        }}
+      >
+        <label>
+          Mã sự kiện audit
+          <input
+            name="id"
+            inputMode="numeric"
+            type="number"
+            min="1"
+            max={Number.MAX_SAFE_INTEGER}
+            required
+          />
+        </label>
+        <button type="submit">Mở sự kiện</button>
+      </form>
       <form className="filters audit-filters" onSubmit={apply}>
         {(
           [
-            ["from", "Từ thời điểm (bao gồm)"],
-            ["to", "Đến thời điểm (không gồm)"],
+            ["from", "Từ (UTC+7, bao gồm)"],
+            ["to", "Đến (UTC+7, không gồm)"],
           ] as const
         ).map(([key, label]) => (
           <label key={key}>
@@ -395,7 +435,7 @@ export function ApplicationAudit({
               {data.items.map((e) => (
                 <tr key={e.id}>
                   <td>
-                    <time dateTime={e.occurred_at}>{time(e.occurred_at)}</time>
+                    <Timestamp value={e.occurred_at} />
                   </td>
                   <td>
                     <span className={`source-label source-${e.source}`}>
@@ -415,9 +455,7 @@ export function ApplicationAudit({
                       : `${e.latency_ms.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ms`}
                   </td>
                   <td className="audit-request-id mono">
-                    <span title={e.request_id ?? undefined}>
-                      {e.request_id ? `${e.request_id.slice(0, 12)}…` : "—"}
-                    </span>
+                    <span className="identifier">{e.request_id ?? "—"}</span>
                     {e.request_id && <CopyRequestId value={e.request_id} />}
                   </td>
                   <td>
@@ -465,6 +503,7 @@ export function ApplicationAudit({
       {selected !== null && (
         <AuditDetail
           id={selected}
+          onManualBlock={onManualBlock}
           api={api}
           onSelect={open}
           onCorrelate={correlate}
@@ -485,9 +524,8 @@ type Detail = {
   canonical: Record<string, unknown> & { request_id: string | null };
   canonical_json: string;
   transaction_id_text: string | null;
-  network: Record<string, string | number | null> & {
-    fields: Record<string, { status: string; reason: string }>;
-  };
+  network: NetworkEvidence;
+  request_evidence?: RequestProof | null;
   analysis_request_id: string | null;
   detections: {
     id: number;
@@ -503,161 +541,179 @@ function AuditDetail({
   onClose,
   onSelect,
   onCorrelate,
+  onManualBlock,
 }: {
   id: number;
   api: Api;
   onClose: () => void;
   onSelect: (id: number) => void;
   onCorrelate: (requestId: string) => void;
+  onManualBlock?: (ip: string | null, id: number) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [data, setData] = useState<Detail | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
+  const [load, setLoad] = useState<{
+    id: number;
+    data?: Detail;
+    error?: string;
+  }>();
   useEffect(() => {
     const controller = new AbortController();
-    setData(null);
-    setError("");
     api(`/api/application-audit/${id}`, { signal: controller.signal })
-      .then((value: Detail) => {
-        if (!controller.signal.aborted) setData(value);
+      .then((data: Detail) => {
+        if (!controller.signal.aborted) setLoad({ id, data });
       })
-      .catch((e: Error) => {
-        if (!controller.signal.aborted) setError(e.message);
+      .catch((error: Error) => {
+        if (!controller.signal.aborted) setLoad({ id, error: error.message });
       });
     return () => controller.abort();
   }, [api, id]);
-  const canonical = data?.canonical;
-  const analysisRequestId = data?.analysis_request_id;
+  const data = load?.id === id ? load.data : undefined;
+  const requestId = data?.analysis_request_id;
+  const analysis = useRequestAnalysis(api, requestId);
   return (
-    <dialog
-      ref={dialog}
-      className="alert-drawer"
+    <InvestigationDrawer
+      title={`Sự kiện audit #${id}`}
       onClose={onClose}
-      aria-labelledby="audit-detail-title"
-    >
-      <div className="drawer-heading">
-        <h2 id="audit-detail-title">Sự kiện audit #{id}</h2>
-        <button autoFocus onClick={() => dialog.current?.close()}>
-          Đóng
-        </button>
-      </div>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {!data && !error && <p role="status">Đang tải chi tiết…</p>}
-      {data && canonical && (
-        <>
-          <h3>Thông tin tổng quan và mạng</h3>
-          <dl className="detail-fields">
-            {Object.entries({
-              "Thời điểm (UTC)": data.occurred_at,
-              Nguồn: canonical.source,
-              "Request ID": canonical.request_id,
-              "Client IP quan sát": data.network.observed_client_ip ?? data.network.fields.observed_client_ip.status,
-              "Client IP đã xác minh": data.network.verified_client_ip ?? data.network.fields.verified_client_ip.status,
-              "Căn cứ": data.network.basis,
-              "Peer tại ứng dụng / nguồn": data.network.peer_ip ?? data.network.fields.peer_ip.status,
-              "IP nguồn mạng": data.network.network_source_ip ?? data.network.fields.network_source_ip.status,
-              "Cổng nguồn": data.network.source_port ?? data.network.fields.source_port.status,
-              "IP đích quan sát": data.network.network_destination_ip ?? data.network.fields.network_destination_ip.status,
-              "Cổng đích": data.network.destination_port ?? data.network.fields.destination_port.status,
-              "Giao thức": data.network.protocol ?? data.network.fields.protocol.status,
-              "Giao diện mạng": data.network.interface ?? data.network.fields.interface.status,
-              "Flow ID": canonical.flow_id,
-              "Transaction ID": data.transaction_id_text,
-              "Vai trò": canonical.role,
-              "Kết quả HTTP": canonical.outcome,
-            }).map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value == null ? "Không có dữ liệu" : String(value)}</dd>
-              </div>
-            ))}
-          </dl>
-          {(canonical.http_method != null ||
-            canonical.uri_path != null ||
-            canonical.status_code != null) && (
-            <>
-              <h3>Chi tiết HTTP Request</h3>
-              <EvidenceFields
-                values={{
-                  "Phương thức": canonical.http_method as string | undefined,
-                  "Đường dẫn": canonical.uri_path as string | undefined,
-                  "Mã phản hồi": canonical.status_code as number | undefined,
-                  "Thời gian xử lý (ms)": canonical.latency_ms as
-                    number | undefined,
-                }}
-              />
-            </>
-          )}
-          {analysisRequestId && /^[a-f0-9]{32}$/.test(analysisRequestId) && (
-            <RequestAnalysis
-              key={analysisRequestId}
-              api={api}
-              requestId={analysisRequestId}
-            />
-          )}
-          {!!data.detections?.length && (
-            <>
-              <h3>Thông tin phát hiện</h3>
-              {data.detections.map((item) => (
-                <div key={item.id}>
-                  <p>
-                    #{item.id} · {item.rule} · S{item.severity}
-                  </p>
-                  {item.evidence_json && (
-                    <JsonEvidence
-                      title="Bằng chứng phát hiện đã lưu (JSON)"
-                      text={item.evidence_json}
-                    />
-                  )}
-                </div>
-              ))}
-            </>
-          )}
-          <JsonEvidence
-            key={id}
-            title="Sự kiện chuẩn hóa (JSON)"
-            text={data.canonical_json}
-            initiallyOpen
-          />
-          <RawEvidenceAvailability />
-          <h3>Quan sát cùng Request ID</h3>
-          {analysisRequestId ? (
-            <>
-              <button onClick={() => onCorrelate(analysisRequestId)}>
-                Lọc tất cả nguồn theo Request ID này
-              </button>
-              {data.related.length === 0 && (
-                <p>Chưa có quan sát khác cùng Request ID.</p>
-              )}
-              {data.related.map((r) => (
-                <button
-                  className="related-alert"
-                  key={r.id}
-                  onClick={() => onSelect(r.id)}
-                >
-                  #{r.id} · {sourceName(r.source)} ·{" "}
-                  {r.http_method ?? r.event_type} {r.uri_path ?? ""}
-                  <small>
-                    {time(r.occurred_at)} · HTTP {r.status_code ?? "—"}
-                  </small>
-                </button>
-              ))}
-            </>
-          ) : (
-            <p className="muted">
-              Chưa có Request ID đủ căn cứ để liên kết sự kiện này.
-            </p>
-          )}
-        </>
-      )}
-    </dialog>
+      error={load?.id === id ? load.error : undefined}
+      action={
+        data &&
+        onManualBlock && (
+          <button
+            type="button"
+            onClick={() => {
+              const proof = data.request_evidence;
+              const eligibleIp =
+                proof?.request_id === requestId &&
+                proof?.status === "VERIFIED" &&
+                proof?.basis === "SIGNED_REQUEST_TRANSACTION"
+                  ? proof.edge.client_ip
+                  : null;
+              onManualBlock(
+                guardedIp(true, eligibleIp, {
+                  status: data.network.status,
+                  verifiedIp: data.network.verified_client_ip,
+                }),
+                id,
+              );
+            }}
+          >
+            Chặn thủ công
+          </button>
+        )
+      }
+      meta={
+        data && (
+          <>
+            <span className="source-label">
+              {sourceName(String(data.canonical.source))}
+            </span>
+            {data.network.status && (
+              <span
+                className={`badge ${data.network.status === "VERIFIED" ? "good" : "warn"}`}
+              >
+                {data.network.status}
+              </span>
+            )}
+            {typeof data.canonical.source_instance === "string" && (
+              <code>{data.canonical.source_instance}</code>
+            )}
+            <span className="badge">
+              Hybrid · {analysis?.result?.hybrid ?? "Chưa xác minh"}
+            </span>
+          </>
+        )
+      }
+      panels={
+        data
+          ? [
+              <>
+                <EvidenceTime
+                  label="Thời điểm sự kiện · UTC+7"
+                  value={data.occurred_at}
+                />
+                <NetworkFields
+                  network={data.network}
+                  canonical={data.canonical}
+                />
+                <HttpFields
+                  record={data.canonical}
+                  txId={data.transaction_id_text}
+                />
+                <EvidenceGrid
+                  values={{
+                    "Event ID": data.canonical.event_id,
+                    "Vai trò": data.canonical.role,
+                    "Kết quả nghiệp vụ": data.canonical.outcome,
+                  }}
+                />
+                {!!data.detections.length && (
+                  <section>
+                    <h3>Phát hiện từ sự kiện</h3>
+                    <ul>
+                      {data.detections.map((d) => (
+                        <li key={d.id}>
+                          #{d.id} · {d.rule} · S{d.severity}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </>,
+              <>
+                <Attribution network={data.network} />
+                <LinkedEvidence proof={data.request_evidence} />
+                {analysis?.result && (
+                  <section className="observation">
+                    <h3>AI liên kết theo Request ID</h3>
+                    <AiFields result={analysis.result} />
+                    <AiLink result={analysis.result} />
+                  </section>
+                )}
+                {analysis?.error && <p role="status">{analysis.error}</p>}
+                {requestId && (
+                  <button type="button" onClick={() => onCorrelate(requestId)}>
+                    Lọc các nguồn theo Request ID này
+                  </button>
+                )}
+                {!!data.related.length && (
+                  <section>
+                    <h3>Quan sát liên kết</h3>
+                    {data.related.map((r) => (
+                      <button
+                        className="related-alert"
+                        key={r.id}
+                        onClick={() => onSelect(r.id)}
+                      >
+                        #{r.id} · {sourceName(r.source)} ·{" "}
+                        {r.http_method ?? r.event_type} {r.uri_path ?? ""}
+                        <small>
+                          <Timestamp value={r.occurred_at} /> · HTTP{" "}
+                          {r.status_code ?? "—"}
+                        </small>
+                      </button>
+                    ))}
+                  </section>
+                )}
+              </>,
+              <DecisionHistory
+                api={api}
+                requestId={requestId}
+                occurredAt={data.occurred_at}
+                result={analysis?.result}
+              />,
+              <TechnicalJson
+                records={[
+                  { title: "Sự kiện chuẩn hóa", text: data.canonical_json },
+                  ...data.detections.map((d) => ({
+                    title: `Phát hiện #${d.id} · ${d.rule}`,
+                    text: d.evidence_json,
+                  })),
+                  ...analysisJson(analysis?.result),
+                ]}
+              />,
+            ]
+          : undefined
+      }
+    />
   );
 }
 

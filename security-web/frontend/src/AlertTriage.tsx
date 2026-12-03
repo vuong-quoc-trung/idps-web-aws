@@ -1,3 +1,4 @@
+import { Timestamp } from "./InvestigationDrawer";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { triageLabels } from "./operations";
 export type TriageAlert = {
@@ -98,8 +99,9 @@ export function AlertTriage({
           <>
             {" "}
             · Cập nhật bởi {record.triage_actor} ·{" "}
-            {record.triage_updated_at &&
-              new Date(record.triage_updated_at).toLocaleString("vi-VN")}
+            {record.triage_updated_at && (
+              <Timestamp value={record.triage_updated_at} />
+            )}
           </>
         )}
       </p>
@@ -167,7 +169,7 @@ export function AlertTriage({
                 {triageLabels[h.previous_status]} → {triageLabels[h.status]}
               </strong>
               <small>
-                {h.actor} · {new Date(h.created_at).toLocaleString("vi-VN")}
+                {h.actor} · <Timestamp value={h.created_at} />
               </small>
               <p>{h.note}</p>
             </li>

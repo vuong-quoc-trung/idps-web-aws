@@ -1,0 +1,117 @@
+export type FieldState = { status: string; reason?: string | null };
+
+const labels: Record<string, string> = {
+  OBSERVED: "Đã quan sát",
+  VERIFIED: "Đã xác minh",
+  UNVERIFIED: "Chưa xác minh",
+  NOT_APPLICABLE: "Không áp dụng",
+  NOT_COLLECTED: "Chưa thu thập",
+  REDACTED: "Đã ẩn theo chính sách",
+  CONFLICT: "Mâu thuẫn",
+  UNAVAILABLE: "Không khả dụng",
+  EXPIRED: "Đã hết hạn",
+};
+const reasons: Record<string, string> = {
+  NO_EXACT_CLIENT_PROOF: "Chưa có bằng chứng xác minh đúng giao dịch.",
+  ABSENT_IN_SOURCE_CONTRACT_OR_RECORD:
+    "Trường không có trong hợp đồng hoặc bản ghi nguồn.",
+  OUTSIDE_OBSERVATION_ROLE: "Trường nằm ngoài phạm vi quan sát của nguồn.",
+  AGGREGATE_SUBJECT:
+    "Đối tượng của cảnh báo tổng hợp chưa được xác minh theo giao dịch.",
+  NO_PROXY_ROLE_EVIDENCE: "Bản ghi chưa cung cấp bằng chứng về vai trò proxy.",
+  NO_RETAINED_VALUE: "Bản ghi còn lưu không chứa giá trị.",
+  STALE_OR_FUTURE_INCIDENT_NO_BLOCK_PROPOSAL:
+    "Tại lần đánh giá đã lưu, thời điểm sự kiện nằm ngoài cửa sổ cho phép đề xuất chặn.",
+  IP_BLOCK_PROHIBITED_PROTECTED_OR_AMBIGUOUS_ATTRIBUTION:
+    "Policy giới hạn đề xuất do bảo vệ địa chỉ hoặc bằng chứng quy thuộc chưa đủ.",
+};
+
+export function presentField(value: unknown, state?: FieldState) {
+  const available =
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean";
+  return {
+    text: available
+      ? String(value)
+      : state
+        ? (labels[state.status] ?? state.status)
+        : "—",
+    reason: state?.reason ? (reasons[state.reason] ?? state.reason) : undefined,
+  };
+}
+
+const vietnamTime = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  dateStyle: "short",
+  timeStyle: "medium",
+  hourCycle: "h23",
+});
+
+export function localTime(value: string): string {
+  const date = new Date(value);
+  return Number.isFinite(date.valueOf()) ? vietnamTime.format(date) : "—";
+}
+export function utcFromVietnamInput(value: string): string {
+  return new Date(value + "+07:00").toISOString();
+}
+export function vietnamInput(instant?: string): string {
+  return instant
+    ? new Date(Date.parse(instant) + 7 * 3600_000).toISOString().slice(0, 23)
+    : "";
+}
+
+export function identifier(
+  text: unknown,
+  legacy?: unknown,
+): string | undefined {
+  if (typeof text === "string") return text;
+  if (
+    typeof legacy === "string" ||
+    (typeof legacy === "number" && Number.isSafeInteger(legacy))
+  )
+    return String(legacy);
+}
+
+export function guardedIp(
+  admin: boolean,
+  candidate: string | null | undefined,
+  proof: { status?: string; verifiedIp?: string | null },
+): string | null {
+  return admin &&
+    candidate &&
+    proof.status === "VERIFIED" &&
+    proof.verifiedIp === candidate
+    ? candidate
+    : null;
+}
+
+export function evidenceObject(text?: string | null): Record<string, unknown> {
+  try {
+    const value = JSON.parse(text ?? "");
+    if (value && typeof value === "object" && !Array.isArray(value))
+      return value;
+  } catch {
+    /* The source text stays available for investigation. */
+  }
+  return {};
+}
+
+export function preventionLayers({
+  decision,
+  action,
+  execution,
+  enforcement,
+}: {
+  decision?: string | null;
+  action?: string | null;
+  execution?: string | null;
+  enforcement?: string | null;
+}) {
+  return {
+    "Quyết định": decision,
+    "Thao tác được cấp quyền": action,
+    "Kết quả thực thi": execution,
+    "Hiệu lực đã xác minh": enforcement,
+  };
+}
