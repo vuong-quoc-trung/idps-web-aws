@@ -1,0 +1,196 @@
+{
+  "schema_version": "serving-ui-1.0",
+  "stage": "P05_UI_UX_REDESIGN",
+  "branch": "feat/websentinel-v1",
+  "predecessor": "p04-auto-closure-serving.json",
+  "checkpoints": {
+    "cp1": "c983349",
+    "cp2": "daaf03faee2f3d7e405c2847c1310107af9136e7"
+  },
+  "frontend_assets_commit": "daaf03faee2f3d7e405c2847c1310107af9136e7",
+  "build": {
+    "command": "npm run build",
+    "node": "v24.21.0",
+    "vite": "8.3.5",
+    "archive_sha256": "cb40caada0676f97dea04d539c83ead64210b909cd33308830482d5f85b03d30",
+    "frontend_package_lock_sha256": "19ca9ba5d04a6589e56c6cf6e92ed62b43906e01214475cec81b4f2311d2be66"
+  },
+  "https_sha256": {
+    "assets/index-QyI7ZuVh.css": "9bb40a1e96881cca1b72ce53f3ab641d3f6022d8d4c560000e41389a40be0412",
+    "assets/index-oj62Mc9a.js": "12902e020bcdc4e4e7397efeccbd6200cee2d46eb7c2cd4bb58ee3151b6530a1",
+    "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+    "index.html": "6876aaf99fc68a019d5eea29a38823f87c90098ba2d017cc2f068c97099218ff",
+    "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64"
+  },
+  "student_https": 200,
+  "anonymous_security_api": 401,
+  "runtime": {
+    "preflight_utc": "2026-12-03T00:06:29Z",
+    "readback_utc": "2026-12-03T00:10:22Z",
+    "backend_serving_commit": "dd9ffce02c8c8e8de41fd22b7968543f2d450ac4",
+    "backend_sha256": "dffcf04ebdda6704d73bb4eb2c6c7a8f756f82947350177b89729e8ce297f020",
+    "backend_pid_before": 722619,
+    "backend_pid_after": 722619,
+    "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "r37_onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "r37_threshold_api_value": 0.7664756774902344,
+    "suricata_rules_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+    "suricata_config_sha256": "4f2bef320d5f5662b47d92c86e6016c7249d1edb38a078cd5ee6ead7606a1e23",
+    "active_services": {
+      "websentinel-r47-security": 722619,
+      "websentinel-r47-student": 713097,
+      "websentinel-r48-sensor": 750928,
+      "websentinel-r48-correlator": 574407,
+      "websentinel-r47-scorer": 574449,
+      "websentinel-aws-prevention": 688863,
+      "nginx": 465752,
+      "postgresql@18-main": 573499
+    },
+    "ledgers": {
+      "security": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "student": [
+        1,
+        2
+      ]
+    },
+    "prevention": {
+      "mode": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_actions": 0
+    }
+  },
+  "rollback": {
+    "previous_index_sha256": "22497c750f421ac557835fb431956471717dc6177b44774044ee713ee410f33a",
+    "index_backup": "/var/backups/websentinel-p05/daaf03faee2f3d7e405c2847c1310107af9136e7/index.html",
+    "active_dist": "/opt/websentinel-v1/d7e236a/security/frontend/dist",
+    "previous_hashed_assets_retained": true,
+    "method": "Stage backup index on the same filesystem and rename it over index.html. Check rollback HTTPS digest."
+  },
+  "browser": {
+    "mode": "live",
+    "samples": [
+      211,
+      210,
+      46,
+      3520,
+      3515,
+      "AI_SIGNED_REQUEST"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "theme": "light",
+        "routes": 8
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "theme": "dark",
+        "routes": 8
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "theme": "light",
+        "routes": 8
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "theme": "dark",
+        "routes": 8
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "routes": 8
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "routes": 8
+      }
+    ],
+    "pageErrors": [],
+    "consoleErrors": [],
+    "sseConnections": 2,
+    "reconnect": {
+      "initialRows": 25,
+      "finalRows": 25,
+      "receivedAdditionalConnection": true,
+      "resyncFrames": 2
+    },
+    "states": [
+      "loading",
+      "error",
+      "empty",
+      "disconnected",
+      "reconnected"
+    ],
+    "simulatedErrorConsole": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "beforeDetail": true,
+    "csv": true,
+    "manualTtlPresets": [
+      60,
+      900,
+      3600,
+      86400
+    ],
+    "engine": "Chromium",
+    "screenshots": "docs/v1/evidence/p05",
+    "baseline_theme": "legacy dark",
+    "recent_ids_before_after_sse_have_no_duplicates": true,
+    "contrast_min_on_tested_text_pairs": {
+      "light": 5.28,
+      "dark": 5.7
+    }
+  },
+  "tests": {
+    "legacy_node": {
+      "passed": 19
+    },
+    "vitest": {
+      "passed": 9
+    },
+    "source_commit": "9a57fd3459d84af7753e8f05229cfd4c12590ab3"
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
+}

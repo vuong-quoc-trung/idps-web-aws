@@ -688,3 +688,26 @@ AWS_DEPLOYMENT_STATUS = DEPLOYED_VERIFIED
 FINAL_SERVING_COMMIT = dd9ffce02c8c8e8de41fd22b7968543f2d450ac4
 NEXT_PROMPT = P05_UI_UX_REDESIGN
 ```
+
+## P05 — Security Web UI/UX Redesign · 03/12/2026 (UTC+7)
+
+1. **Giao diện.** Shell phong cách Fluent/SOC dùng token chung cho Đăng nhập, Tổng quan, Cảnh báo, Audit ứng dụng, AI, IP bị chặn, Nhật ký thao tác, Luật phát hiện và Trạng thái hệ thống. Hybrid nằm trong ngăn điều tra. Sáng/Tối áp dụng trước khi React hiển thị, theo lựa chọn đã lưu hoặc chế độ hệ thống ở lần đầu. Tổng quan dùng KPI, biểu đồ và số liệu pipeline từ API. Top Bar hiện profile Prevention và DB/Firewall sync. Khi status API thiếu cờ AUTO_BLOCK, giao diện hiển thị **Chưa xác minh**.
+2. **Ngăn điều tra.** Cảnh báo, Audit và AI dùng chung bốn tab cho quan sát trực tiếp, bằng chứng liên kết, Hybrid/Prevention và JSON. Chromium đối chiếu #211 TCP theo flow với Verified Client IP không áp dụng, #210 có căn cứ SIGNED_REQUEST_TRANSACTION và timestamp worker độc lập, #3520 có giao thức ứng dụng HTTP và vai trò để trống, #3515 có vai trò ADMIN, #46 theo phạm vi tổng hợp và một chi tiết AI theo Request ID. Giá trị thiếu có nhãn theo trạng thái DTO. Trường null thiếu metadata dùng dấu gạch. Thời gian hiển thị UTC+7 với timestamp gốc ở chi tiết và tooltip. JSON giữ nguyên text để sao chép số 64-bit. Transaction ID bằng 0 có regression riêng. Alert Search hỗ trợ mã luật/IP và khoảng thời gian. Lọc endpoint dùng Audit ứng dụng theo hợp đồng API hiện hành.
+3. **An toàn.** Admin mở form chặn thủ công qua điều kiện quyền và trạng thái hiện hữu. Prefill cần bằng chứng quy thuộc VERIFIED khớp IP ứng viên. Chromium xác nhận các preset 60, 900, 3.600 và 86.400 giây. AI lấy phiên bản, điểm và ngưỡng từ DTO, hiển thị ngưỡng R37 `0.7664756774902344`, toán tử `>` và giới hạn tư vấn ALERT. Lịch sử tách quyết định, thao tác, kết quả và xác minh hiệu lực. Danh sách hiện tại nhận thông tin đối chiếu kernel qua API. Các lượt nghiệm thu UI chỉ thao tác form và đọc trạng thái.
+4. **Nghiệm thu.** Node test hiện có 19/19, Vitest mới 9/9. Chromium qua HTTPS mở cả 8 màn hình ở 1920×1080, 1366×768, 390×844 trên hai theme. Luồng bình thường có 0 lỗi console/JavaScript và 0 tràn ngang trang. Kiểm bàn phím chuyển tab, Escape và khôi phục focus. SSE tạo 2 kết nối và nhận 2 frame resync, 25 hàng trước/sau đều duy nhất. Kiểm CSV và các trạng thái loading, empty, 503 và mất kết nối trong trình duyệt. Tương phản thấp nhất của các cặp màu chữ đo được là 5,28:1 ở Sáng và 5,70:1 ở Tối. Student Web HTTP 200, Security API ẩn danh HTTP 401. Ảnh đã che nội dung điều tra và tài khoản. Bản trước có giao diện tối, bản sau có hai theme. [Ảnh trước](evidence/p05/before) · [Ảnh sau](evidence/p05/after)
+5. **Serving và chuyển giao.** EC2 stage JS/CSS và bootstrap theme, sau đó thay HTML bằng đổi tên nguyên tử. Bản HTML cũ và các assets hashed cũ tạo đường rollback. Năm file qua HTTPS đều khớp SHA-256. Đo trước/sau ghi nhận cùng 8 PID active, Security PID `722619` và binary `dd9ffce`, Student JAR, R37 ONNX, Suricata ruleset, ledger Security 1–22/Student V1–V2, MANUAL và AUTO_BLOCK=false. Có 0 lease, 0 phần tử kernel và 0 action đang chờ. P05 đủ điều kiện bàn giao P06. G03, G06, G07 public, G10–G11, G13 và G15 giữ mở. [Manifest và rollback](../../release/v1/p05-ui-serving.json)
+
+```text
+CP1_STATUS = ACCEPTED
+CP2_STATUS = ACCEPTED
+CP3_STATUS = AWS_HTTPS_AND_BROWSER_VERIFIED
+DESIGN_SYSTEM_AND_THEME_STATUS = VERIFIED_BOTH_THEMES
+UNIFIED_INVESTIGATION_UI_STATUS = VERIFIED_FOUR_SOURCES
+P04_PRESENTATION_BACKLOG_STATUS = VERIFIED_ON_AWS_SAMPLES
+PREVENTION_AND_AI_UI_SAFETY_STATUS = VERIFIED_SCOPED
+FRONTEND_TESTS_STATUS = 19_LEGACY_PLUS_9_VITEST_PASSED
+AWS_ASSETS_DEPLOYED_AND_VERIFIED = TRUE
+BACKEND_AND_PREVENTION_UNCHANGED = VERIFIED
+FINAL_SERVING_COMMIT = daaf03faee2f3d7e405c2847c1310107af9136e7 (UI), dd9ffce02c8c8e8de41fd22b7968543f2d450ac4 (Rust)
+NEXT_PROMPT = P06_AI_ROOT_CAUSE_ANALYSIS
+```
