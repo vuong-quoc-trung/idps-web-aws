@@ -25,7 +25,7 @@ function directIpLabel(proof: DirectAttribution): string {
       && proof.basis === "DIRECT_EDGE_WITNESS_AND_AUDIT"
       && proof.prevention_eligible === false
       && proof.client_ip && !isLoopback(proof.client_ip))
-    return `${proof.client_ip} (Đã xác minh)`;
+    return proof.client_ip;
   return unknownClient;
 }
 
@@ -54,12 +54,12 @@ export function sourceIpLabel(a: {
       : (a.src_ip ?? "—");
   if (a.direct_attribution) return directIpLabel(a.direct_attribution);
   if (a.client_ip_verified && a.client_ip && !isLoopback(a.client_ip))
-    return `${a.client_ip} (Đã xác minh)`;
+    return a.client_ip;
   if (a.network_src_ip)
     return isLoopback(a.network_src_ip)
       ? "Client IP chưa xác minh"
-      : `${a.network_src_ip} (IP mạng)`;
+      : a.network_src_ip;
   if (a.suricata_post_proxy || (a.src_ip && isLoopback(a.src_ip)))
     return "Client IP chưa xác minh";
-  return a.src_ip ? `${a.src_ip} (IP mạng / lịch sử)` : "Client IP chưa xác minh";
+  return a.src_ip ? a.src_ip : "Client IP chưa xác minh";
 }

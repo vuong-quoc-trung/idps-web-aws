@@ -9,6 +9,8 @@ import {
   activityFilters,
   activityIdentity,
   aiSeed,
+  auditGroupSeed,
+  directInvestigationSeed,
   linkedEvidenceState,
   networkSeed,
 } from "../src/relatedActivity";
@@ -20,7 +22,7 @@ const record = { kind: "alerts", source: "SURICATA", ref: "226" } as const;
 const ip = "192.0.2.14";
 const seed = {
   ip,
-  role: "IP nguồn mạng tại Suricata",
+  role: "IP nguồn mạng quan sát tại Suricata",
   status: "OBSERVED",
 } as const;
 
@@ -67,7 +69,7 @@ describe("same-IP investigation", () => {
         verified_client_ip: ip,
         observed_client_ip: "192.0.2.9",
       }),
-    ).toEqual({ ip, role: "Client IP", status: "VERIFIED" });
+    ).toEqual({ ip, role: "Client IP xác minh để điều tra", status: "VERIFIED" });
     expect(
       networkSeed({
         status: "OBSERVED",
@@ -75,6 +77,27 @@ describe("same-IP investigation", () => {
         observation_point: "STUDENT_AUDIT",
       })?.status,
     ).toBe("OBSERVED");
+  });
+
+  it("uses the persisted observed IP subject and discards actor, proxy and request-only attribution", () => {
+    const group = {
+      subject_scope: "IP_GROUP", subject_ip: ip, subject_status: "OBSERVED",
+      subject_provenance: "STORED_ALERT_GROUP_ADDRESS", prevention_eligible: false,
+      trigger_reason: null, trigger: { client_ip: "192.0.2.9" },
+    } as const;
+    expect(auditGroupSeed(group)).toMatchObject({ip, status: "OBSERVED"});
+    expect(auditGroupSeed({...group, subject_scope: "ACTOR_GROUP"})).toBeUndefined();
+    expect(auditGroupSeed({...group, subject_ip: null})).toBeUndefined();
+    expect(auditGroupSeed({...group, subject_ip: "::ffff:127.0.0.1"})).toBeUndefined();
+    expect(auditGroupSeed({...group, subject_provenance: "TRIGGER_REQUEST"})).toBeUndefined();
+    const link = directInvestigationSeed({
+      scope: "INVESTIGATION_ONLY", status: "VERIFIED",
+      basis: "DIRECT_EDGE_WITNESS_AND_AUDIT", client_ip: ip,
+    });
+    const markup = renderToStaticMarkup(<RelatedActivity api={async () => {}} seed={link}
+      record={record} navigation={noNavigation} />);
+    expect(markup).toContain("Client IP xác minh để điều tra");
+    expect(markup).not.toContain("· Đã xác minh");
   });
 
   it("treats AI edge values as observations until proof is for the current request and matches", () => {

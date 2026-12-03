@@ -69,7 +69,7 @@ SELECT jsonb_build_object(
  'request_analysis', (SELECT jsonb_build_object('request_id',bound.rid,'correlation',c.result,
      'model_version',m.version,'model_status',CASE WHEN m.conflicted THEN 'CONFLICT' ELSE m.observation->>'status' END,
      'score',CASE WHEN NOT m.conflicted THEN m.observation->'score' END,'threshold',m.observation->'threshold',
-     'policy_version',h.policy_version,'policy_action',h.decision->'policy_action','policy_reasons',h.decision->'policy_reason',
+     'updated_at',h.updated_at,'policy_version',h.policy_version,'policy_action',h.decision->'policy_action','policy_reasons',h.decision->'policy_reason',
      'rule_risk',h.decision->'rule_risk_component',
      'disposition',j.stage,'reason',j.reason)
    FROM (SELECT min(rid) rid FROM (SELECT l.request_id rid FROM detector_alert_links l WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID' AND a.source<>'SURICATA'

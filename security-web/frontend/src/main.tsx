@@ -30,7 +30,7 @@ import { ActivityCenter } from "./ActivityCenter";
 import { AuditDetail } from "./ApplicationAudit";
 import { AiDetail } from "./Ai";
 import type { DetailTarget } from "./relatedActivity";
-import type { RelatedNavigation } from "./RelatedActivity";
+import type { RelatedNavigation, RelatedView } from "./RelatedActivity";
 import { navigation, readView, type View } from "./activity";
 import { RuntimeStatus } from "./RuntimeStatus";
 import { SourceLabel } from "./SourceLabel";
@@ -262,9 +262,13 @@ function App() {
   const [overviewAlert, setOverviewAlert] = useState<number | null>(null);
   const [detailTrail, setDetailTrail] = useState<{
     root: string;
-    entries: { target: DetailTarget; returnTab: number }[];
+    entries: { target: DetailTarget; returnTab: number; returnHistory?: RelatedView }[];
     initialTab: number;
+    initialHistory?: RelatedView;
   } | null>(null);
+  useEffect(() => {
+    if (!session) setDetailTrail(null);
+  }, [session]);
   const tab = route.view;
   function navigate(view: View, filters = new URLSearchParams()) {
     const hash = "#/" + view + (filters.size ? "?" + filters : "");
@@ -312,18 +316,20 @@ function App() {
       navigate(tab, params);
     }
   }
-  function openDetail(target: DetailTarget, returnTab = 2) {
+  function openDetail(target: DetailTarget, returnTab = 2, history?: RelatedView) {
     if (!rootKey || (detail?.kind === target.kind && detail.ref === target.ref))
       return;
     setDetailTrail({
       root: rootKey,
-      entries: [...(trail?.entries ?? []), { target, returnTab }],
-      initialTab: 0,
+      entries: [...(trail?.entries ?? []), { target, returnTab, returnHistory: history }],
+      initialTab: history ? 2 : 0,
+      initialHistory: history ? { ...history, page: 0 } : undefined,
     });
   }
   const relatedNavigation: RelatedNavigation = {
     initialTab: trail?.initialTab,
-    onOpen: openDetail,
+    initialHistory: trail?.initialHistory,
+    onOpen: (target, history) => openDetail(target, 2, history),
     onViewAll: navigate,
     onBack: trail?.entries.length
       ? () => {
@@ -332,6 +338,7 @@ function App() {
             ...trail,
             entries: trail.entries.slice(0, -1),
             initialTab: last.returnTab,
+            initialHistory: last.returnHistory,
           });
         }
       : undefined,
@@ -2032,6 +2039,7 @@ function App() {
               key={detail.ref}
               id={detail.ref}
               api={api}
+              runtimePrevention={{ mode: health?.enforcement_mode, autoBlock: health?.auto_block_enabled }}
               relatedNavigation={relatedNavigation}
               onClose={closeInvestigation}
               onSelect={(id) => openDetail({ kind: "logs", ref: id }, 1)}

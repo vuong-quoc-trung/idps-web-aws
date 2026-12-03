@@ -1991,7 +1991,18 @@ pub(crate) async fn check_audit_details(pool: &PgPool, codes: &[&str]) {
         assert_eq!(view["detection"]["rule_code"], code);
         assert!(view["detection"]["event_count"].as_u64().unwrap() > 0);
         assert!(view["network"]["verified_client_ip"].is_null());
+        let group = &view["student_audit_group"];
+        assert_eq!(group["prevention_eligible"], false);
+        if let Some(trigger) = group["trigger"].as_object() {
+            assert_eq!(trigger["request_id"], detail["link"]["request_id"]);
+            assert_eq!(trigger["provenance"], "DETECTOR_ALERT_LINK_AND_UNIQUE_AUDIT_EVENT");
+            for key in ["session_hmac", "user_id", "username", "cookie", "client_ip"] {
+                assert!(!trigger.contains_key(key));
+            }
+        }
         if code == "APP-1012" {
+            assert_eq!(group["subject_scope"], "ACTOR_GROUP");
+            assert!(group["subject_ip"].is_null());
             assert!(detail["alert"]["src_ip"].is_null());
             assert_eq!(view["network"]["status"], "NOT_APPLICABLE");
             assert!(view["network"]["client_ip"].is_null());
@@ -2022,6 +2033,11 @@ pub(crate) async fn check_audit_details(pool: &PgPool, codes: &[&str]) {
                     .iter()
                     .all(|r| r["ip"] != "192.0.2.5")
             );
+        } else {
+            assert_eq!(group["subject_scope"], "IP_GROUP");
+            assert_eq!(group["subject_status"], "OBSERVED");
+            assert_eq!(group["subject_ip"], detail["alert"]["src_ip"]);
+            assert_eq!(group["subject_provenance"], "STORED_ALERT_GROUP_ADDRESS");
         }
     }
 }

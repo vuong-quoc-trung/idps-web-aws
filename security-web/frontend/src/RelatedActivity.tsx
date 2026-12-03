@@ -43,10 +43,21 @@ type Page = {
   }[];
 };
 
+export type RelatedView = {
+  mode: Center;
+  source: string;
+  hours: HistoryHours;
+  end: string;
+  ip: string;
+  page: number;
+  snapshot?: string;
+};
+
 export type RelatedNavigation = {
   onBack?: () => void;
   initialTab?: number;
-  onOpen: (target: DetailTarget) => void;
+  initialHistory?: RelatedView;
+  onOpen: (target: DetailTarget, history?: RelatedView) => void;
   onViewAll: (kind: Center, filters: URLSearchParams) => void;
 };
 
@@ -70,11 +81,12 @@ export function RelatedActivity({
   navigation: RelatedNavigation;
   unavailableReason?: string;
 }) {
-  const [hours, setHours] = useState<HistoryHours>(24);
-  const [mode, setMode] = useState(record.kind);
-  const [source, setSource] = useState("");
-  const [page, setPage] = useState(0);
-  const [end, setEnd] = useState(() => new Date().toISOString());
+  const restored = navigation.initialHistory;
+  const [hours, setHours] = useState<HistoryHours>(restored?.hours ?? 24);
+  const [mode, setMode] = useState(restored?.mode ?? record.kind);
+  const [source, setSource] = useState(restored?.source ?? "");
+  const [page, setPage] = useState(restored?.page ?? 0);
+  const [end, setEnd] = useState(() => restored?.end ?? new Date().toISOString());
   const [attempt, retry] = useState(0);
   const [response, setResponse] = useState<{
     key: string;
@@ -87,6 +99,9 @@ export function RelatedActivity({
     : null;
   const filters = criteria?.toString() ?? "";
   const key = mode + "/" + filters;
+  const windowKey = `${seed?.ip ?? ""}/${hours}/${end}`;
+  const restoredSnapshot = restored && restored.ip === seed?.ip
+    && restored.hours === hours && restored.end === end ? restored.snapshot : undefined;
   const requestKey = key + "/" + page + "/" + attempt;
 
   useEffect(() => {
@@ -96,7 +111,7 @@ export function RelatedActivity({
       new URLSearchParams(filters),
       end,
       page,
-      snapshot.current?.key === key ? snapshot.current.value : undefined,
+      snapshot.current?.key === windowKey ? snapshot.current.value : restoredSnapshot,
     );
     if (mode === "alerts") query.set("facets", "true");
     const endpoint =
@@ -105,7 +120,7 @@ export function RelatedActivity({
       .then((result) => {
         if (abort.signal.aborted) return;
         const data = result as Page;
-        snapshot.current = { key, value: data.snapshot };
+        snapshot.current = { key: windowKey, value: data.snapshot };
         setResponse({ key: requestKey, data });
       })
       .catch((e: Error) => {
@@ -113,7 +128,7 @@ export function RelatedActivity({
           setResponse({ key: requestKey, error: e.message });
       });
     return () => abort.abort();
-  }, [api, end, filters, key, mode, page, requestKey]);
+  }, [api, end, filters, windowKey, mode, page, requestKey, restoredSnapshot]);
 
   if (!seed || !criteria)
     return (
@@ -136,10 +151,7 @@ export function RelatedActivity({
           <h3>
             Lịch sử cùng IP <code className="ip-address">{seed.ip}</code>
           </h3>
-          <p className="muted">
-            {seed.role} ·{" "}
-            {seed.status === "VERIFIED" ? "Đã xác minh" : "Quan sát được"}
-          </p>
+          <p className="muted">{seed.role}</p>
         </div>
         <label>
           Khoảng thời gian
@@ -305,7 +317,9 @@ export function RelatedActivity({
                     <td>
                       <button
                         type="button"
-                        onClick={() => navigation.onOpen(row)}
+                        onClick={() => navigation.onOpen(row, {
+                          mode, source, hours, end, ip: seed.ip, page, snapshot: data.snapshot,
+                        })}
                       >
                         {isAi ? "Chi tiết AI" : `Chi tiết #${ref}`}
                       </button>

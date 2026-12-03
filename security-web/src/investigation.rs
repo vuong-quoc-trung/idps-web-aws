@@ -258,6 +258,86 @@ pub fn sensor_http(detail: &Value, native: Option<&Value>) -> Option<Value> {
     }))
 }
 
+/// Keep the persisted episode subject separate from the request that opened it.
+pub fn student_audit_group(
+    detail: &Value,
+    detection: Option<&Value>,
+    linked: Option<&Value>,
+    network: &Value,
+) -> Option<Value> {
+    let alert = &detail["alert"];
+    let evidence = detection?;
+    let code = alert["rule_code"].as_str()?;
+    if alert["source"] != "STUDENT_AUDIT" || evidence["rule_code"] != code
+        || !crate::application_detection::RULES.iter().any(|rule| rule.code == code)
+        || network["canonical_scope"] != "TRIGGER_REQUEST"
+    {
+        return None;
+    }
+
+    let actor = code == "APP-1012";
+    let subject_ip = if !actor && network["status"] == "OBSERVED"
+        && network["basis"] == "SOURCE_REPORTED_ADDRESS"
+    {
+        observed_client(&alert["src_ip"]).filter(|candidate| {
+            ip(&network["observed_client_ip"]) == Some(*candidate)
+                && ip(&network["peer_ip"]) != Some(*candidate)
+                && ip(&network["proxy_ip"]) != Some(*candidate)
+        })
+    } else {
+        None
+    };
+
+    let link = &detail["link"];
+    let request_id = link["request_id"].as_str().filter(|_| link["basis"] == "REQUEST_ID");
+    let trigger = linked.filter(|row| {
+        request_id.is_some() && row["request_id"].as_str() == request_id
+            && row["source"] == "STUDENT_AUDIT" && row["event_type"] == "http_request"
+    }).map(|row| json!({
+        "request_id": row["request_id"], "event_id": row["event_id"],
+        "timestamp": row["timestamp"], "source_instance": row["source_instance"],
+        "http_method": row["http_method"], "uri_path": row["uri_path"],
+        "status_code": row["status_code"], "role": row["role"], "outcome": row["outcome"],
+        "provenance": "DETECTOR_ALERT_LINK_AND_UNIQUE_AUDIT_EVENT",
+    }));
+    Some(json!({
+        "subject_scope": if actor {"ACTOR_GROUP"} else {"IP_GROUP"},
+        "subject_ip": subject_ip,
+        "subject_status": if subject_ip.is_some() {"OBSERVED"} else {"UNAVAILABLE"},
+        "subject_provenance": if subject_ip.is_some() {Some("STORED_ALERT_GROUP_ADDRESS")} else {None},
+        "prevention_eligible": false,
+        "trigger_reason": if trigger.is_some() {None}
+            else if request_id.is_some() {Some("NO_UNIQUE_AUDIT_TRIGGER_EVENT")}
+            else {Some("NO_TRIGGER_REQUEST_LINK")},
+        "trigger": trigger,
+    }))
+}
+
+#[cfg(test)]
+#[test]
+fn student_group_subject_is_independent_of_trigger_and_proxy_addresses() {
+    let alert = json!({"alert":{"source":"STUDENT_AUDIT","rule_code":"APP-1005","src_ip":"192.0.2.10"},
+        "link":{"basis":"REQUEST_ID","request_id":"fixture-id"}});
+    let detection = json!({"rule_code":"APP-1005","window_seconds":60});
+    let trigger = json!({"request_id":"fixture-id","source":"STUDENT_AUDIT","event_type":"http_request",
+        "client_ip":"192.0.2.99","peer_ip":"127.0.0.1","role":"STAFF"});
+    let mut network = json!({"canonical_scope":"TRIGGER_REQUEST","status":"OBSERVED",
+        "basis":"SOURCE_REPORTED_ADDRESS","observed_client_ip":"192.0.2.10"});
+    let projected = student_audit_group(&alert, Some(&detection), Some(&trigger), &network).unwrap();
+    assert_eq!(projected["subject_ip"], "192.0.2.10");
+    assert_eq!(projected["trigger"]["role"], "STAFF");
+    assert!(projected["trigger"]["client_ip"].is_null());
+    assert_eq!(projected["prevention_eligible"], false);
+    network["peer_ip"] = json!("192.0.2.10");
+    let projected = student_audit_group(&alert, Some(&detection), Some(&trigger), &network).unwrap();
+    assert!(projected["subject_ip"].is_null());
+    let mut missing = alert;
+    missing["alert"]["src_ip"] = Value::Null;
+    network["peer_ip"] = Value::Null;
+    let projected = student_audit_group(&missing, Some(&detection), Some(&trigger), &network).unwrap();
+    assert!(projected["subject_ip"].is_null());
+}
+
 pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let a = &detail["alert"];
     let n = normalized.unwrap_or(&Value::Null);

@@ -655,8 +655,11 @@ async fn alert_detail(
                 detail["sensor_siblings"] = serde_json::Value::Null;
             }
             let network=investigation::network(&detail,normalized);
+            let student_audit_group = investigation::student_audit_group(
+                &detail, stored.as_ref().filter(|_| !is_canonical), related.as_ref(), &network,
+            );
             detail["investigation"]=serde_json::json!({
-                "version":"1.0","network":network,"normalized":normalized,"normalized_json_text":normalized.map(|v|v.to_string()),
+                "version":"1.0","network":network,"student_audit_group":student_audit_group,"normalized":normalized,"normalized_json_text":normalized.map(|v|v.to_string()),
                 "detection":stored.as_ref().filter(|_|!is_canonical),
                 "normalized_provenance":if is_canonical {"STORED_CANONICAL"}else if related.is_some() {"UNIQUE_REQUEST_SOURCE"}else{"UNAVAILABLE"},
                 "source_evidence":{"status":"UNAVAILABLE","reason":"NO_RETAINED_RAW_REFERENCE"},

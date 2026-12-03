@@ -258,7 +258,7 @@ export function ActivityCenter({
                 [
                   row.source === "SURICATA"
                     ? logClientIpLabel(row.source, row.data)
-                    : row.data.client_ip,
+                    : (logClientIpLabel(row.source, row.data) === "—" ? null : row.data.client_ip),
                   row.data.http_method,
                   row.data.uri_path,
                 ]
@@ -641,7 +641,7 @@ export function ActivityCenter({
                           <Timestamp value={row.occurred_at} />
                         </td>
                         <td>
-                          <code>{row.data.client_ip ?? "—"}</code>
+                          <code>{logClientIpLabel(source, row.data)}</code>
                           {row.data.attribution && (
                             <small>Quan sát từ NGINX</small>
                           )}
@@ -666,8 +666,7 @@ export function ActivityCenter({
                           <Timestamp value={row.occurred_at} />
                         </td>
                         <td>
-                          <code>{row.client_ip ?? "—"}</code>
-                          {row.client_ip_verified && <small>Đã xác minh</small>}
+                          <code>{logClientIpLabel(source, row)}</code>
                         </td>
                         <td>—</td>
                         <td>—</td>

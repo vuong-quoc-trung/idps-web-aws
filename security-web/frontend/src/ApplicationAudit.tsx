@@ -68,6 +68,7 @@ export function AuditDetail({
   onSelect,
   onCorrelate,
   onManualBlock,
+  runtimePrevention,
 }: {
   id: string;
   relatedNavigation: RelatedNavigation;
@@ -76,6 +77,7 @@ export function AuditDetail({
   onSelect: (id: string) => void;
   onCorrelate: (requestId: string) => void;
   onManualBlock?: (ip: string | null, id: string) => void;
+  runtimePrevention?: { mode?: string; autoBlock?: boolean };
 }) {
   const [load, setLoad] = useState<{
     id: string;
@@ -262,6 +264,7 @@ export function AuditDetail({
                 requestId={requestId}
                 occurredAt={data.occurred_at}
                 result={analysis?.result}
+                runtimePrevention={runtimePrevention}
               />,
               <>
                 <EvidenceGrid

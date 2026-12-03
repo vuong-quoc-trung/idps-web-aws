@@ -60,6 +60,24 @@ export function directInvestigationSeed(evidence?: {
   if (ip) return { ip, role: "Client IP xác minh để điều tra", status: "VERIFIED" };
 }
 
+export type AuditGroup = {
+  subject_scope: "IP_GROUP" | "ACTOR_GROUP";
+  subject_ip: string | null;
+  subject_status: "OBSERVED" | "UNAVAILABLE";
+  subject_provenance: string | null;
+  prevention_eligible: false;
+  trigger_reason: string | null;
+  trigger: Record<string, unknown> | null;
+};
+
+export function auditGroupSeed(group?: AuditGroup | null): HistorySeed | undefined {
+  if (group?.subject_scope !== "IP_GROUP" || group.subject_status !== "OBSERVED"
+      || group.subject_provenance !== "STORED_ALERT_GROUP_ADDRESS"
+      || group.prevention_eligible !== false) return;
+  const ip = address(group.subject_ip);
+  if (ip) return { ip, status: "OBSERVED", role: "IP chủ thể quan sát được của nhóm cảnh báo" };
+}
+
 export function networkSeed(
   network?: NetworkEvidence,
   nativeCapture?: boolean,
@@ -72,7 +90,7 @@ export function networkSeed(
     return;
   const verified = address(network.verified_client_ip);
   if (network.status === "VERIFIED" && verified)
-    return { ip: verified, role: "Client IP", status: "VERIFIED" };
+    return { ip: verified, role: "Client IP xác minh để điều tra", status: "VERIFIED" };
   const observed = address(network.observed_client_ip);
   if (network.status === "OBSERVED" && observed)
     return { ip: observed, role: "Client IP quan sát", status: "OBSERVED" };
@@ -86,7 +104,7 @@ export function networkSeed(
   ) {
     return {
       ip: source,
-      role: "IP nguồn mạng tại Suricata",
+      role: "IP nguồn mạng quan sát tại Suricata",
       status: "OBSERVED",
     };
   }
@@ -108,7 +126,7 @@ export function aiSeed(result: AiResult): HistorySeed | undefined {
     proof.edge.client_ip === ip;
   return {
     ip,
-    role: "Client IP tại NGINX",
+    role: verified ? "Client IP xác minh tại NGINX" : "Client IP quan sát tại NGINX",
     status: verified ? "VERIFIED" : "OBSERVED",
   };
 }

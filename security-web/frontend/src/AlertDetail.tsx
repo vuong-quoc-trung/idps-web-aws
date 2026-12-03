@@ -3,7 +3,7 @@ import {
   RelatedActivity,
   type RelatedNavigation,
 } from "./RelatedActivity";
-import { directInvestigationSeed, networkSeed } from "./relatedActivity";
+import { auditGroupSeed, directInvestigationSeed, networkSeed, type AuditGroup } from "./relatedActivity";
 import { DirectObservation } from "./DirectObservation";
 import { SourceLabel } from "./SourceLabel";
 import { presentField } from "./presentation";
@@ -64,6 +64,12 @@ type Detail = {
     policy_action?: string | null;
     policy_reasons?: string[] | null;
     rule_risk?: number | null;
+    updated_at?: string | null;
+    model_status?: string | null;
+    model_version?: string | null;
+    score?: number | null;
+    threshold?: number | null;
+    disposition?: string | null;
   } | null;
   sensor_siblings?: { id_text: string; rule_code: string; severity: number; occurred_at: string }[] | null;
   linked_request_json?: string | null;
@@ -71,6 +77,7 @@ type Detail = {
   investigation?: {
     normalized?: Record<string, unknown> | null;
     network: NetworkEvidence;
+    student_audit_group?: AuditGroup | null;
   };
   normalized_json?: string | null;
   detection_json?: string | null;
@@ -178,6 +185,30 @@ function SensorHttpPanel({ row }: { row: SensorHttpObservation }) {
   );
 }
 
+function TriggerAuditRequest({trigger, title}: {
+  trigger: NonNullable<AuditGroup["trigger"]>;
+  title: string;
+}) {
+  return (
+    <section className="observation-section">
+      <h3>{title}</h3>
+      <EvidenceGrid compact values={{
+        "Request ID": trigger.request_id,
+        "Mã sự kiện": trigger.event_id,
+        "Instance nguồn": trigger.source_instance,
+        "Phương thức": trigger.http_method,
+        "Tuyến đã lọc": trigger.uri_path,
+        "Mã HTTP": trigger.status_code,
+        "Vai trò": trigger.role,
+        "Kết quả audit": trigger.outcome,
+        "Nguồn bằng chứng": trigger.provenance,
+      }} />
+      {typeof trigger.timestamp === "string" &&
+        <EvidenceTime label="Thời điểm request" value={trigger.timestamp} />}
+    </section>
+  );
+}
+
 export function AlertDetail({
   id,
   api,
@@ -229,6 +260,14 @@ export function AlertDetail({
   const directProof = directSensor ? data?.direct_request_evidence : undefined;
   const directSeed = directInvestigationSeed(directProof);
   const aggregate = net?.canonical_scope === "TRIGGER_REQUEST";
+  const auditGroup = data?.investigation?.student_audit_group;
+  const groupSeed = auditGroupSeed(auditGroup);
+  const trigger = auditGroup?.trigger;
+  const triggerAnalysis = trigger?.request_id && trigger.request_id === data?.request_analysis?.request_id
+    ? data?.request_analysis : undefined;
+  const groupReason = auditGroup?.subject_scope === "ACTOR_GROUP"
+    ? "Cảnh báo gom theo actor và có thể gồm nhiều IP. Không có một IP đại diện để tra cứu."
+    : "Bản ghi không có IP quan sát hợp lệ của chủ thể cảnh báo.";
   const canonical = {
     ...(data?.investigation?.normalized ?? {}),
     ...evidenceObject(data?.normalized_json),
@@ -288,7 +327,7 @@ export function AlertDetail({
   );
   const origin = canonical.suricata_origin as
     { post_proxy?: boolean } | undefined;
-  const seed = directSeed ?? networkSeed(
+  const seed = directSeed ?? groupSeed ?? networkSeed(
     net,
     origin?.post_proxy === false || a?.suricata_post_proxy === false,
   );
@@ -352,6 +391,7 @@ export function AlertDetail({
           ? [
               <>
                 {aggregate && app ? (
+                  <>
                   <section className="observation-section aggregate-summary">
                     <h3>Tổng hợp hành vi</h3>
                     {app.reason !== "—" && <p>{app.reason}</p>}
@@ -359,12 +399,17 @@ export function AlertDetail({
                       compact
                       values={{
                         "Rule ID / SID": data.rule_id ?? app.code,
-                        "Số sự kiện trong cửa sổ": aggregateCount,
+                        "Số sự kiện trong cửa sổ": rawDetection.window_event_count ?? aggregateCount,
+                        "Số sự kiện cao nhất": rawDetection.window_event_count != null &&
+                          rawDetection.window_event_count !== aggregateCount ? aggregateCount : undefined,
                         "Cửa sổ (giây)": aggregateWindow,
+                        "Ngưỡng ghi trong bằng chứng": rawDetection.threshold,
+                        "Phạm vi gom nhóm": auditGroup?.subject_scope === "IP_GROUP" ? "Theo IP"
+                          : auditGroup?.subject_scope === "ACTOR_GROUP" ? "Theo actor" : undefined,
+                        "IP chủ thể quan sát được": groupSeed?.ip,
+                        "Nguồn IP chủ thể": groupSeed ? auditGroup?.subject_provenance : undefined,
                         Endpoint:
                           app.endpoint !== "—" ? app.endpoint : undefined,
-                        "Phạm vi":
-                          "Cảnh báo tổng hợp · bằng chứng request kích hoạt lưu riêng",
                         "Chính sách": policy,
                       }}
                     />
@@ -374,7 +419,10 @@ export function AlertDetail({
                     {app.last && (
                       <EvidenceTime label="Gần nhất" value={app.last} />
                     )}
+                    {auditGroup && !groupSeed && <p className="muted">{groupReason}</p>}
                   </section>
+                  {trigger && <TriggerAuditRequest trigger={trigger} title="Request kích hoạt" />}
+                  </>
                 ) : (
                   <>
                     <section className="obs-detection">
@@ -409,7 +457,7 @@ export function AlertDetail({
                 )}
               </>,
               <>
-                {!sensorHttp && <LinkedEvidenceEmpty
+                {!sensorHttp && !auditGroup && <LinkedEvidenceEmpty
                   basis={data.link?.basis ?? net?.basis}
                   attribution={net?.status}
                   correlation={analysis?.result?.correlation_status}
@@ -469,16 +517,16 @@ export function AlertDetail({
                   </section>
                 )}
                 {hasLinked && !sensorHttp && <Attribution network={net} />}
-                {aggregate && (
-                  <section className="observation">
-                    <h3>Request kích hoạt tổng hợp</h3>
-                    <DirectObservation
-                      source={a.source}
-                      canonical={canonical}
-                    />
-                  </section>
+                {auditGroup && (trigger
+                  ? <TriggerAuditRequest trigger={trigger} title="Thuộc request kích hoạt của cảnh báo tổng hợp" />
+                  : <section className="observation-section">
+                      <h3>Bằng chứng request kích hoạt</h3>
+                      <p>{auditGroup.trigger_reason === "NO_UNIQUE_AUDIT_TRIGGER_EVENT"
+                        ? "Có liên kết request đã lưu, nhưng thiếu một bản ghi Student Audit khớp duy nhất."
+                        : "Bản ghi tổng hợp không gắn với một request đơn lẻ."}</p>
+                    </section>
                 )}
-                <LinkedEvidence proof={data.linked_request_evidence} />
+                {(!auditGroup || trigger) && <LinkedEvidence proof={data.linked_request_evidence} />}
                 {!!flow.length && (
                   <section>
                     <h3>HTTP cùng flow</h3>
@@ -535,7 +583,7 @@ export function AlertDetail({
                 seed={seed}
                 record={{ kind: "alerts", source: a.source, ref: id }}
                 navigation={relatedNavigation}
-                unavailableReason={directSensor ? presentField(null, {
+                unavailableReason={auditGroup ? groupReason : directSensor ? presentField(null, {
                   status: directProof?.status ?? "UNVERIFIED",
                   reason: directProof?.reason ?? "NO_EXACT_CLIENT_PROOF",
                 }).reason : undefined}
@@ -550,10 +598,23 @@ export function AlertDetail({
                   ruleEvidence={data.rule_id ? `${data.rule_id} · S${a.severity} · ${a.action}` : undefined}
                   scopeReason={directSensor ? sensorHttp?.cross_source_reason : undefined}
                   runtimePrevention={runtimePrevention}
-                  storedDecision={directSeed ? directProof?.hybrid ?? undefined
+                  decisionScope={auditGroup ? "Quyết định dưới đây thuộc request kích hoạt đã lưu." : undefined}
+                  aiAdvisory={auditGroup ? (triggerAnalysis?.model_status
+                    ? `Request kích hoạt · R37 · ${triggerAnalysis.model_status}`
+                    : "Cảnh báo tổng hợp nằm ngoài phạm vi chấm điểm. Chưa có biên nhận R37 của request kích hoạt.") : undefined}
+                  storedDecision={auditGroup ? triggerAnalysis
+                    : directSeed ? directProof?.hybrid ?? undefined
                     : requestId && data.request_analysis?.request_id === requestId
                       ? data.request_analysis : undefined}
                 />
+                {triggerAnalysis?.model_status && (
+                  <EvidenceGrid compact values={{
+                    "Trạng thái biên nhận request": triggerAnalysis.model_status,
+                    "Phiên bản": triggerAnalysis.model_version,
+                    "Điểm": triggerAnalysis.score,
+                    "Ngưỡng": triggerAnalysis.threshold,
+                  }} />
+                )}
                 <button type="button" onClick={() => onAudit(id)}>
                   Xem nhật ký cảnh báo #{id}
                 </button>
@@ -573,7 +634,21 @@ export function AlertDetail({
                 />
                 <TechnicalJson
                   records={[
-                    { title: "Sự kiện chuẩn hóa", text: data.normalized_json },
+                    {
+                      title: auditGroup ? "Request kích hoạt đã lọc" : "Sự kiện chuẩn hóa",
+                      text: auditGroup ? (trigger ? JSON.stringify(trigger, null, 2) : undefined) : data.normalized_json,
+                    },
+                    {
+                      title: "Phạm vi chủ thể cảnh báo và nguồn gốc",
+                      text: auditGroup ? JSON.stringify({
+                        subject_scope: auditGroup.subject_scope,
+                        subject_status: auditGroup.subject_status,
+                        subject_provenance: auditGroup.subject_provenance,
+                        subject_ip: auditGroup.subject_ip,
+                        trigger_reason: auditGroup.trigger_reason,
+                        prevention_eligible: auditGroup.prevention_eligible,
+                      }, null, 2) : undefined,
+                    },
                     {
                       title: "Bằng chứng phát hiện đã lưu",
                       text: data.detection_json,

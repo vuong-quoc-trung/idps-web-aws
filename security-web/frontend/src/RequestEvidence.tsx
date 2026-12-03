@@ -355,6 +355,8 @@ export function DecisionHistory({
   result,
   actions = [],
   scopeReason,
+  decisionScope,
+  aiAdvisory,
   ruleEvidence,
   runtimePrevention,
   storedDecision,
@@ -365,6 +367,8 @@ export function DecisionHistory({
   result?: AiResult | null;
   actions?: Execution[];
   scopeReason?: string;
+  decisionScope?: string;
+  aiAdvisory?: string;
   ruleEvidence?: string;
   runtimePrevention?: { mode?: string; autoBlock?: boolean };
   storedDecision?: { policy_action?: string | null; policy_reasons?: string[] | null; rule_risk?: number | null; updated_at?: string | null };
@@ -423,13 +427,14 @@ export function DecisionHistory({
         label="Thời điểm worker cập nhật quyết định"
         value={incident?.updated_at ?? storedDecision?.updated_at}
       />
-      {(ruleEvidence || scopeReason || runtimePrevention) && (
+      {decisionScope && storedDecision?.policy_action && <p className="muted">{decisionScope}</p>}
+      {(ruleEvidence || scopeReason || aiAdvisory || runtimePrevention) && (
         <EvidenceGrid compact values={{
           "Bằng chứng phát hiện": ruleEvidence,
           "Điểm rủi ro từ luật": incident?.rule_risk_component ?? storedDecision?.rule_risk,
-          "AI tư vấn": scopeReason
+          "AI tư vấn": aiAdvisory ?? (scopeReason
             ? "Giao dịch ngoài phạm vi nhận xét của R37"
-            : result?.status ? `R37 · ${result.status}` : "Chưa có kết quả liên kết",
+            : result?.status ? `R37 · ${result.status}` : "Chưa có kết quả liên kết"),
           "Chế độ thực thi hiện tại": runtimePrevention?.mode,
           "Tự động chặn hiện tại": runtimePrevention?.autoBlock == null
             ? undefined : runtimePrevention.autoBlock ? "Bật" : "Tắt",

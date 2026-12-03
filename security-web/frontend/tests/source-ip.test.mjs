@@ -14,7 +14,7 @@ test("post-proxy source never silently falls back to proxy", () => {
       client_ip: "192.168.10.10",
       client_ip_verified: true,
     }),
-    "192.168.10.10 (Đã xác minh)",
+    "192.168.10.10",
   );
   assert.equal(
     sourceIpLabel({ ...a, network_src_ip: "127.77.0.1" }),
@@ -25,7 +25,7 @@ test("post-proxy source never silently falls back to proxy", () => {
   assert.equal(sourceIpLabel({...a, client_ip: "127.0.0.1", client_ip_verified:true}), "Client IP chưa xác minh");
   assert.equal(
     sourceIpLabel({ ...a, network_src_ip: "192.0.2.12" }),
-    "192.0.2.12 (IP mạng)",
+    "192.0.2.12",
   );
   assert.equal(
     sourceIpLabel({
@@ -39,7 +39,7 @@ test("post-proxy source never silently falls back to proxy", () => {
 test("legacy network identity and other sources remain distinct", () => {
   assert.equal(
     sourceIpLabel({ source: "SURICATA", src_ip: "192.168.10.10" }),
-    "192.168.10.10 (IP mạng / lịch sử)",
+    "192.168.10.10",
   );
   assert.equal(
     sourceIpLabel({ source: "NGINX", src_ip: "192.168.10.10" }),
@@ -54,7 +54,7 @@ test("direct investigation uses the same fail-closed label in both list formats"
     prevention_eligible: false, client_ip: "192.0.2.8",
   };
   for (const [proof, expected] of [
-    [direct, "192.0.2.8 (Đã xác minh)"],
+    [direct, "192.0.2.8"],
     [{ ...direct, status: "CONFLICT" }, "Client IP chưa xác minh"],
     [{ ...direct, prevention_eligible: true }, "Client IP chưa xác minh"],
     [{ ...direct, client_ip: "::ffff:127.77.0.1" }, "Client IP chưa xác minh"],
