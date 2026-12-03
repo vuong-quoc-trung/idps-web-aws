@@ -711,3 +711,31 @@ BACKEND_AND_PREVENTION_UNCHANGED = VERIFIED
 FINAL_SERVING_COMMIT = daaf03faee2f3d7e405c2847c1310107af9136e7 (UI), dd9ffce02c8c8e8de41fd22b7968543f2d450ac4 (Rust)
 NEXT_PROMPT = P06_AI_ROOT_CAUSE_ANALYSIS
 ```
+
+## P05-UX-FINAL-REFINEMENT · 03/12/2026 (UTC+7)
+
+- **Điều hướng và bộ lọc.** Sidebar có đúng 7 mục. Cảnh báo và Nhật ký giám sát có 4 card Suricata xanh dương, NGINX tím, Student Audit xanh lá, AI bạc/xám than. Tên nguồn, badge và biểu đồ dùng chung token màu ở cả hai theme. Bộ lọc nâng cao đóng mặc định. Card, URL, chip và kết quả cùng trạng thái bộ lọc đã áp dụng. Đường dẫn AI/Audit cũ điều hướng sang Nhật ký giám sát. CSV xuất trang hiện tại.
+- **API chỉ đọc.** Nhật ký hợp nhất canonical events với biên nhận của model đang phục vụ. PostgreSQL đếm theo nguồn, sắp xếp và phân trang trong cùng snapshot. Đối soát 24 giờ trước triển khai ghi nhận 131 bản ghi (45 Suricata, 30 NGINX, 32 Student Audit, 24 AI) và 24 cảnh báo độc lập. Hai trang 25 dòng không giao nhau. Cảnh báo dùng bản ghi đã lưu và AWS có 0 AI Advisory Alert trong tập được phép hiển thị. API chi tiết, định dạng trả về cũ và middleware phân quyền tiếp tục phục vụ. Các bộ lọc hiện giới hạn theo trường được API hỗ trợ ở từng nguồn.
+- **Điều tra và vận hành.** Drawer mở rộng, thích ứng theo nguồn và giữ bốn tab. #224 ưu tiên kết nối TCP. #210 ưu tiên HTTP và nhóm vai trò IP theo giá trị. #46 đưa tổng hợp hành vi lên đầu. #3520 để trống vai trò khi DTO thiếu giá trị, #3515 hiển thị ADMIN. AI dùng bảng và chi tiết rút gọn, giữ nguyên điểm, ngưỡng, trạng thái và bằng chứng liên kết. Timestamps hiển thị DD/MM/YYYY HH:mm:ss theo UTC+7 kèm UTC gốc phục vụ đối soát. Top Bar có Manual Block, Auto Ban, DB/Firewall và Realtime. Trang IP bị chặn bỏ mô tả địa chỉ kiểm thử, giữ workflow Admin và TTL mặc định 60 giây.
+- **Nghiệm thu AWS.** 19 legacy test, 16 Vitest và hai ca Rust auth đạt. Chromium dùng Admin trên AWS, kiểm API ẩn danh HTTP 401 và luồng bình thường có 0 lỗi console/JavaScript. Guard viewer được kiểm trong regression của UI. Đã kiểm Sáng/Tối tại 1920×1080, 1366×768 và 390×844. Sửa tràn trang do track bảng trên viewport hẹp bằng một lượt cập nhật assets. Lượt cuối kiểm lại Drawer, 2 SSE resync, phân trang, CSV, loading/empty/error và mẫu dữ liệu thật. Student Web trả HTTP 200. [Ảnh giao diện AWS](evidence/p05-ux-final)
+- **Serving và rollback.** EC2 phục vụ frontend `abcb919` và Security API `b54b871` (PID `781489`). Năm file HTTPS đều khớp SHA-256. Chỉ Security Web cần restart khi đổi binary; lượt chỉnh viewport chỉ thay assets. Runtime xác nhận 8 service active, Student JAR, Suricata ruleset, ONNX R37, ngưỡng 0.7664756774902344 và ledger Security 1–22/Student V1–V2 giữ nguyên. MANUAL, AUTO_BLOCK=false, 0 lease, 0 kernel entry, 0 tác vụ đang chờ. Đã xác minh SHA-256 của HTML và executable rollback. [Manifest và thứ tự rollback](../../release/v1/p05-ux-final-serving.json)
+- **Chuyển giao.** Nghiệm thu kỹ thuật theo phạm vi trên đã đạt. Owner xem và duyệt giao diện trước khi chuyển phase. G03, G06, G07 public, G10–G11, G13 và G15 vẫn mở.
+
+```text
+CP1_STATUS = ACCEPTED
+CP2_STATUS = ACCEPTED
+CP3_STATUS = AWS_BROWSER_VERIFIED
+SIDEBAR_7_ITEMS_STATUS = VERIFIED
+UNIFIED_ALERTS_AND_LOGS_STATUS = VERIFIED_SEPARATE_DATASETS
+FOUR_SOURCE_CARDS_AND_FILTER_STATUS = VERIFIED
+SOURCE_SPECIFIC_INVESTIGATION_STATUS = VERIFIED_AWS_SAMPLES
+AI_SIMPLIFIED_PRESENTATION_STATUS = VERIFIED_OBSERVATION_NO_ADVISORY_ALERT_FOUND
+TOP_BAR_AND_IP_BLOCK_UI_STATUS = VERIFIED_EFFECTIVE_RUNTIME
+BACKEND_CHANGE_SCOPE = READ_ONLY_LIST_FILTER_COUNT_STATUS
+REGRESSION_STATUS = 19_LEGACY_16_VITEST_2_RUST_PASSED
+AWS_DEPLOYMENT_STATUS = DEPLOYED_AND_VERIFIED
+FINAL_SERVING_VERSION = abcb919 (UI), b54b871 (Rust)
+P05_FINAL_TECHNICAL_STATUS = ACCEPTED
+OWNER_UI_UX_ACCEPTANCE = PENDING_OWNER_REVIEW
+NEXT_PROMPT = OWNER_UI_UX_ACCEPTANCE_P05
+```

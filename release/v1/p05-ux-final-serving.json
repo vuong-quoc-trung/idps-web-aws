@@ -1,0 +1,284 @@
+{
+  "schema_version": "serving-ux-final-1.0",
+  "stage": "P05-UX-FINAL-REFINEMENT",
+  "branch": "feat/websentinel-v1",
+  "predecessor": "p05-ui-serving.json",
+  "checkpoint_commits": {
+    "cp1_api": "b54b871fb787467e582d9e14b09134c8e4d04e9a",
+    "cp2_ui": "f8c6dbf2810e1cb5a7af94be3e55c52575ee5458",
+    "cp3_responsive_fix": "abcb9195c48fc140ca0f27d90540cc5f9a5cf416"
+  },
+  "frontend_assets_commit": "abcb9195c48fc140ca0f27d90540cc5f9a5cf416",
+  "backend_serving_commit": "b54b871fb787467e582d9e14b09134c8e4d04e9a",
+  "build": {
+    "frontend_command": "npm run build",
+    "backend_command": "cargo build --release --locked --offline",
+    "frontend_archive_sha256": "4207f62e10753066fda1bea7c709821652dabf9a1890c428145a2e0870c85f29",
+    "backend_archive_sha256": "d92aac3de17cd656ebc2e6a2fbea3cbbf91aed2a8b6e362e3a852be90fdefef5"
+  },
+  "https_sha256": {
+    "assets/index-CBcICpU4.css": "041c2bb79857644de18fa07571076091064231b217754092b8b81aef1a45c8e3",
+    "assets/index-o5Wmvyea.js": "17561bf5a094d65e87aa79516a0d928d01e04685a58e69d90c06e613dc4673f2",
+    "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+    "index.html": "3df6892a0ce3f367fa46db0ff64315666f4ee8283e633f774f2ecedcb5e9fd95",
+    "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64"
+  },
+  "student_https": 200,
+  "anonymous_monitoring_api": 401,
+  "runtime": {
+    "preflight_utc": "2026-12-03T06:52:54Z",
+    "readback_utc": "2026-12-03T07:04:50Z",
+    "security_pid_before": 722619,
+    "security_pid": 781489,
+    "security_binary": "/opt/websentinel-v1/b54b871/pbl4-security-demo",
+    "security_binary_sha256": "616ceade8cb247d30812c6f2eb0ef2ada8051208a744afe560e18313073297d9",
+    "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "r37_onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "r37_threshold": 0.7664756774902344,
+    "suricata_config_sha256": "4f2bef320d5f5662b47d92c86e6016c7249d1edb38a078cd5ee6ead7606a1e23",
+    "suricata_rules_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+    "ledgers": {
+      "security": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "student": [
+        1,
+        2
+      ]
+    },
+    "active_services": {
+      "websentinel-r47-security": 781489,
+      "websentinel-r47-student": 713097,
+      "websentinel-r48-sensor": 775399,
+      "websentinel-r48-correlator": 574407,
+      "websentinel-r47-scorer": 574449,
+      "websentinel-aws-prevention": 688863,
+      "nginx": 465752,
+      "postgresql@18-main": 573499
+    },
+    "prevention": {
+      "enforcement_mode": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_actions": 0
+    }
+  },
+  "read_only_api": {
+    "monitoring_logs": "Authenticated canonical events and current AI receipts, ordered and paginated together",
+    "alerts": "Count facets and exact filters on persisted alerts, preserves existing research-shadow exclusion in AWS",
+    "status": "auto_block_enabled from effective policy state",
+    "sql_read_only_24h_preflight": {
+      "log_total": 131,
+      "log_facets": {
+        "AI": 24,
+        "NGINX": 30,
+        "SURICATA": 45,
+        "STUDENT_AUDIT": 32
+      },
+      "ai_distinct": true,
+      "alert_total": 24,
+      "alert_facets": {
+        "NGINX": 3,
+        "SURICATA": 21
+      },
+      "log_snapshot_matches": true,
+      "ordered_across_pages": true,
+      "log_facet_sum_matches": true,
+      "log_disjoint_page_rows": true,
+      "ai_filter_matches_facet": true,
+      "alert_facet_sum_matches": true
+    }
+  },
+  "rollback": {
+    "dist": "/opt/websentinel-v1/d7e236a/security/frontend/dist",
+    "previous_index": "/var/backups/websentinel-p05ux/f8c6dbf2810e1cb5a7af94be3e55c52575ee5458/index.html",
+    "previous_index_sha256": "6876aaf99fc68a019d5eea29a38823f87c90098ba2d017cc2f068c97099218ff",
+    "previous_assets_retained": true,
+    "previous_executable": "/opt/websentinel-v1/dd9ffce/pbl4-security-demo",
+    "previous_executable_sha256": "dffcf04ebdda6704d73bb4eb2c6c7a8f756f82947350177b89729e8ce297f020",
+    "new_systemd_override": "/etc/systemd/system/websentinel-r47-security.service.d/zzzzzzzz-p05-ux.conf",
+    "sequence": [
+      "Restore previous index by same-filesystem rename and compare its HTTPS hash.",
+      "Disable the new ExecStart drop-in, reload systemd and restart only Security Web if reverting the API.",
+      "Verify previous PID replacement, executable digest, health and read-only runtime state."
+    ],
+    "backup_paths_and_previous_digests_verified": true
+  },
+  "frontend_tests": {
+    "legacy_node": 19,
+    "existing_vitest": 9,
+    "added_vitest": 7
+  },
+  "rust_regression": {
+    "auth_cases": 2,
+    "cargo_test_targets": 2
+  },
+  "browser": {
+    "screens": [
+      "01-overview-light.png",
+      "02-overview-dark.png",
+      "03-alerts-light.png",
+      "06-suricata-detail.png",
+      "07-nginx-detail.png",
+      "08-student-aggregate.png",
+      "04-monitoring-advanced.png",
+      "09-student-request.png",
+      "05-ai-table.png",
+      "10-ai-detail.png",
+      "11-blocked.png",
+      "12-narrow.png"
+    ],
+    "samples": [
+      "Suricata #224",
+      "NGINX #210",
+      "Student Alert #46",
+      "Student Event #3520",
+      "Student Event #3515",
+      "AI observation with request evidence"
+    ],
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "mode": "light",
+        "routes": 7
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "mode": "dark",
+        "routes": 7
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "mode": "light",
+        "routes": 7
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "mode": "dark",
+        "routes": 7
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "light",
+        "routes": 7
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "dark",
+        "routes": 7
+      }
+    ],
+    "console": [],
+    "javascript": [],
+    "resync": 2,
+    "aiAlerts": 0,
+    "compatibility": true,
+    "invalidLimit": 400,
+    "exactFilters": [
+      "Student Audit role",
+      "NGINX rule"
+    ],
+    "sseRows": [
+      25,
+      25
+    ],
+    "pageResults": [
+      25,
+      25
+    ],
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disconnected",
+      "reconnected"
+    ],
+    "simulatedConsole": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "engine": "Chromium",
+    "evidence_dir": "docs/v1/evidence/p05-ux-final",
+    "source_color_contrast": {
+      "suricata": {
+        "light": {
+          "hex": "#174f9a",
+          "min_contrast": 6.5
+        },
+        "dark": {
+          "hex": "#90c6ff",
+          "min_contrast": 6.69
+        }
+      },
+      "nginx": {
+        "light": {
+          "hex": "#604093",
+          "min_contrast": 6.45
+        },
+        "dark": {
+          "hex": "#d3b4ff",
+          "min_contrast": 6.74
+        }
+      },
+      "student": {
+        "light": {
+          "hex": "#236133",
+          "min_contrast": 6.08
+        },
+        "dark": {
+          "hex": "#b5e89b",
+          "min_contrast": 8.22
+        }
+      },
+      "ai": {
+        "light": {
+          "hex": "#394454",
+          "min_contrast": 7.94
+        },
+        "dark": {
+          "hex": "#e2e6ee",
+          "min_contrast": 8.96
+        }
+      }
+    },
+    "authenticated_account_scope": "Admin live; anonymous live; viewer guard covered by prior authenticated-read contract and local prefill test"
+  },
+  "owner_ui_ux_acceptance": "PENDING_OWNER_REVIEW",
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "next_prompt": "OWNER_UI_UX_ACCEPTANCE_P05"
+}
