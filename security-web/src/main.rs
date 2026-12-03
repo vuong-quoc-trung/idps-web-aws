@@ -19,6 +19,7 @@ mod ingest;
 mod investigation;
 mod lua_shadow;
 mod metrics;
+mod monitoring;
 mod network;
 mod nginx_detection;
 mod operations;
@@ -179,6 +180,10 @@ struct AlertQuery {
     action: Option<String>,
     dest_ip: Option<std::net::IpAddr>,
     triage_status: Option<String>,
+    rule_code: Option<String>,
+    client_ip: Option<IpAddr>,
+    snapshot: Option<DateTime<Utc>>,
+    facets: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -444,6 +449,7 @@ fn router(state: AppState) -> Router {
         .route("/api/blocked-ips/{ip}", delete(unblock_ip))
         .route("/api/audit", get(firewall::audit))
         .route("/api/application-audit", get(application_audit::list))
+        .route("/api/monitoring/logs", get(monitoring::list))
         .route("/api/ai/funnel", get(https_research::funnel))
         .route("/api/ai", get(https_research::report))
         .route("/api/hybrid-incidents", get(hybrid::list))
@@ -504,6 +510,11 @@ async fn search_alerts(
     {
         return Err(bad_request("Trạng thái xử lý không hợp lệ"));
     }
+    if [&q.search, &q.rule_code].into_iter().flatten().any(|s| s.len() > 512 || s.chars().any(char::is_control))
+        || q.offset.is_some_and(|offset| offset > 1_000_000)
+    {
+        return Err(bad_request("Điều kiện lọc ngoài giới hạn"));
+    }
     let mut result = sqlx::query_scalar::<_, serde_json::Value>(include_str!("alert_search.sql"))
         .bind(q.limit.unwrap_or(50).clamp(1, 200))
         .bind(q.offset.unwrap_or(0).max(0))
@@ -516,6 +527,10 @@ async fn search_alerts(
         .bind(q.dest_ip.map(|ip| ip.to_string()))
         .bind(q.triage_status)
         .bind(operations::aws_staging())
+        .bind(q.rule_code)
+        .bind(q.client_ip.map(|ip| ip.to_string()))
+        .bind(q.snapshot)
+        .bind(q.facets.unwrap_or(false))
         .fetch_one(&state.pool)
         .await
         .map_err(api_error)?;

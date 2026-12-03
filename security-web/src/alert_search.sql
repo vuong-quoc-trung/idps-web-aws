@@ -1,4 +1,5 @@
-WITH scoped AS NOT MATERIALIZED (
+WITH clock AS (SELECT LEAST(COALESCE($14::timestamptz, now()), now()) snapshot),
+scoped AS NOT MATERIALIZED (
  SELECT a.*, CASE WHEN rule_code IS DISTINCT FROM 'APP-1012' THEN src_ip END AS subject_ip
  FROM security_alerts a
 ), filtered AS MATERIALIZED (
@@ -11,10 +12,22 @@ WITH scoped AS NOT MATERIALIZED (
  AND ($4::smallint IS NULL OR severity = $4)
  AND ($5::timestamptz IS NULL OR occurred_at >= $5)
  AND ($6::timestamptz IS NULL OR occurred_at < $6)
- AND ($7::text IS NULL OR source = $7 OR ($7 = 'STUDENT_AUDIT' AND source = 'APPLICATION'))
+ AND ($12::text IS NULL OR lower(rule_code) = lower($12))
+ AND ($13::inet IS NULL OR subject_ip = $13::inet OR network_src_ip = $13::inet OR client_ip = $13::inet)
+ AND ($14::timestamptz IS NULL OR created_at <= (SELECT snapshot FROM clock))
+ AND ($15::boolean OR $7::text IS NULL OR source = $7
+    OR ($7 = 'STUDENT_AUDIT' AND source = 'APPLICATION') OR ($7 = 'AI' AND source = 'AI_SHADOW'))
  AND ($8::text IS NULL OR action = $8)
  AND ($9::text IS NULL OR dest_ip = $9::inet)
  AND ($10::text IS NULL OR triage_status = $10)
-), page AS (SELECT * FROM filtered ORDER BY occurred_at DESC, id DESC LIMIT $1 OFFSET $2)
-SELECT jsonb_build_object('total', (SELECT count(*) FROM filtered),
- 'items', COALESCE((SELECT jsonb_agg(to_jsonb(p)) FROM page p), '[]'::jsonb))
+), selected AS (
+ SELECT * FROM filtered WHERE $7::text IS NULL OR source = $7
+   OR ($7='STUDENT_AUDIT' AND source='APPLICATION') OR ($7='AI' AND source='AI_SHADOW')
+), page AS (SELECT * FROM selected ORDER BY occurred_at DESC, id DESC LIMIT $1 OFFSET $2),
+facets AS (
+ SELECT CASE source WHEN 'APPLICATION' THEN 'STUDENT_AUDIT' WHEN 'AI_SHADOW' THEN 'AI' ELSE source END AS source, count(*) AS total
+ FROM filtered WHERE $15::boolean GROUP BY 1
+)
+SELECT jsonb_build_object('total', (SELECT count(*) FROM selected), 'snapshot',(SELECT snapshot FROM clock),
+ 'source_counts',COALESCE((SELECT jsonb_object_agg(source,total) FROM facets),'{}'::jsonb),
+ 'items', COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.occurred_at DESC,p.id DESC) FROM page p), '[]'::jsonb))

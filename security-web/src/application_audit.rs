@@ -78,7 +78,7 @@ impl AuditQuery {
 }
 
 #[derive(Deserialize, FromRow)]
-struct StoredEvent {
+pub(crate) struct StoredEvent {
     id: i64,
     occurred_at: DateTime<Utc>,
     observed_at: DateTime<Utc>,
@@ -96,7 +96,7 @@ impl StoredEvent {
             .map_err(|_| api_error("Stored canonical event failed validation"))
     }
 
-    fn summary(&self) -> Result<Value, ApiError> {
+    pub(crate) fn summary(&self) -> Result<Value, ApiError> {
         let e = self.safe_event()?;
         Ok(
             json!({"id":self.id,"occurred_at":self.occurred_at,"observed_at":self.observed_at,
