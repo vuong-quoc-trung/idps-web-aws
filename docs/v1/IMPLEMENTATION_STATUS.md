@@ -890,10 +890,44 @@ Có 73 event key khác nhau. Cả 36 alert Suricata có một normalized native 
 | Issue | Trạng thái | Chủ trì và điều kiện đóng |
 |---|---|---|
 | P05C-03 · Direct cross-source | ACCEPTED_SCOPED | Security Architect. Đã xác minh luồng dữ liệu AWS mới và Alert Detail cô lập. Phạm vi chỉ điều tra. Lịch sử thiếu dấu xác minh giữ UNVERIFIED. |
-| P05U-01 · Direct IP ở bộ lọc trang | DEFERRED_WITH_REASON | Security Web. Mở rộng projection read-only cho bảng và bộ lọc cùng snapshot, có kiểm thử hiệu năng và revocation khi có bằng chứng mâu thuẫn. Cấm sử dụng làm quyền thực thi. |
+| P05U-01 · Direct IP ở bộ lọc trang | CLOSED | Đã nghiệm thu trên AWS trong mục [P05 · Final Direct List Projection](#p05--final-direct-list-projection). |
 | P05U-02 · NGINX non-API path và kiểm chứng ruleset | BLOCKED_EXTERNAL | Detection Owner. Cần đánh giá metadata an toàn ở edge cho scope path ngoài Student API và corpus độc lập. |
 | P05U-03 · Public enforcement | BLOCKED_EXTERNAL | Owner. Nghiệm thu có giám sát và đường khôi phục độc lập theo G07. |
 | P05U-04 · Backup ngoài root volume | BLOCKED_EXTERNAL | Owner/SRE. Đích độc lập được duyệt và restore drill cho cả hai DB. |
 | P05U-05 · Chất lượng AI | DEFERRED_WITH_REASON | AI Lead. Rà soát provenance, leakage, parity, domain shift, coverage, calibration và đánh giá độc lập trong P06. |
 
 Mở `G03, G06, G07 public, G10, G11, G13, G15`. Baseline Non-AI đủ để bắt đầu nghiên cứu AI theo phạm vi `READY_FOR_P06`. 73 alert lịch sử có provenance `UNKNOWN` ở cấp từng bản ghi, 4 request lành tính nghiệm thu được gắn provenance riêng và loại khỏi benchmark. P06 chưa bắt đầu. [P06 handoff](../../release/v1/p06-handoff.json)
+
+## P05 · Final Direct List Projection
+
+Ứng viên AWS `d978520dfaf3b06ae2a479d3541bc67ae3d51d55` đã nghiệm thu lúc `2026-12-03T17:29:04Z`. Nhánh `feat/websentinel-v1`. Thay Security binary và JavaScript/HTML. [Serving manifest, checksums và rollback](../../release/v1/p05-final-direct-list-serving.json)
+
+### Đối soát độc lập trước và sau sửa
+
+Cohort từ 00:08:57 đến 00:09:01 ngày 04/12/2026 ICT. Từng #385–#392 có đúng một sensor, một edge và một Student Audit. Digest và Client IP khớp theo đối soát hợp đồng. Tám phản hồi detail trước triển khai đã trả `VERIFIED`. Thiếu sót thuộc projection danh sách. #393 là cảnh báo Student Audit riêng và không được dùng làm căn cứ quy thuộc cho tám cảnh báo Suricata.
+
+| Cảnh báo | Luật | Drawer trước sửa | Danh sách, tìm kiếm, lọc IP và CSV sau sửa | Provenance |
+|---|---|---|---|---|
+| #385 | SID 1000012 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #386 | SID 1000013 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #387 | SID 1000014 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #388 | SID 1000016 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #389 | SID 1000020 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #390 | SID 1000021 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #391 | SID 1000022 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #392 | SID 1000025 | VERIFIED | Khớp đúng IP từ Drawer | UNKNOWN |
+| #393 | APP-1005 | Student Audit, ngoài proof direct | Ngoài cohort kiểm thử Suricata | UNKNOWN |
+
+
+### SQL, API và browser
+
+- List, tìm kiếm, lọc chính xác và Related Activity dùng cùng bộ xác minh với Drawer. Lớp chỉ đọc chiếu `direct_attribution`, phạm vi `INVESTIGATION_ONLY`. IP điều tra có mặt khi proof đủ. Digest, nội dung witness và quyền Prevention không được chiếu sang danh sách. `/api/logs` và `/api/monitoring/logs` dùng cùng handler.
+- PostgreSQL dùng chỉ mục hiện có cho candidate và đọc cùng snapshot cho số lượng, phân trang và projection. Mỗi lần đọc kiểm tra lại bằng chứng còn lưu. Duplicate hoặc conflict đến sau thu hồi IP cả khi client dùng mốc phân trang cũ. #250 vẫn hiển thị “Client IP chưa xác minh” và `DIRECT_WITNESS_NOT_RETAINED` trên browser. Không backfill.
+- AWS browser xác nhận 8/8 trên bảng, tìm nhanh, bộ lọc IP, Related Activity và CSV. Related Activity loại #385 khi đó là Drawer đang mở. Trong cửa sổ 30 phút, lọc IP trả 39 mục log Suricata. Nhật ký giám sát, Drawer log, CSV và API ẩn danh 401 đã kiểm tra.
+- Hai request đọc Student Web mới đều HTTPS 200. Một signed `MATCHED` và R37 `SCORED`. Một direct đủ chứng cứ ba nguồn và không vào funnel signed. Hai request kiểm thử có provenance riêng. Tất cả #385–#393 giữ `UNKNOWN` vì thiếu nhãn độc lập theo từng bản ghi. [P06 handoff](../../release/v1/p06-handoff.json)
+
+### Hiệu năng, regression và runtime
+
+- HTTPS công khai có 5 mẫu mỗi phép đo. Trung vị danh sách 53,2 → 51,3 ms. Trung vị bộ lọc IP 56,1 → 99,3 ms. Bản trước bỏ sót direct đã xác minh trong bộ lọc. Mẫu ngắn chưa đủ kết luận tải dài hạn. `EXPLAIN ANALYZE` shortlist đạt 0.509 ms cho 13 ứng viên. Bước đọc proof tám alert đạt 3.147 ms với chỉ mục hiện có. G10 tiếp tục mở.
+- 10 Rust và 43 frontend regression đạt. Test gồm duplicate, conflict, dữ liệu không còn dấu xác minh, pagination sau revocation, viewer RBAC, redaction và biên Prevention. Runtime xác nhận 8/8 dịch vụ, hai website 200, ledger 1–22 / V1–V2, `MANUAL`, `AUTO_BLOCK=false`, 0 lease, 0 kernel entry, 0 pending action. Hash NGINX Post-TLS, ruleset, Student JAR và R37 khớp baseline.
+- Rollback về `4bf8fdb` tại `/var/backups/websentinel-p05-direct-list/d978520/rollback.sh` với đối số `manual`. Timer đã tắt sau nghiệm thu. P05U-01 **CLOSED** và P06 **READY_FOR_P06**. Phiên nghiên cứu P06 chưa bắt đầu.

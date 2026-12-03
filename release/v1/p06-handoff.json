@@ -1,9 +1,9 @@
 {
   "status": "READY_FOR_P06",
-  "serving_commit": "4bf8fdba611d7615b6092bf087feefeacfc1794e",
-  "serving_manifest": "release/v1/p05-ultimate-non-ai-serving.json",
+  "serving_commit": "d978520dfaf3b06ae2a479d3541bc67ae3d51d55",
+  "serving_manifest": "release/v1/p05-final-direct-list-serving.json",
   "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
-  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--ultimate-non-ai-closure",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-direct-list-projection",
   "frozen_baseline": {
     "version": "r37-hgb-uri100-v1",
     "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
@@ -26,7 +26,9 @@
     "prevention": {
       "profile": "MANUAL",
       "auto_block": false
-    }
+    },
+    "direct_list_projection": "ACCEPTED_INVESTIGATION_ONLY",
+    "p05u_01": "CLOSED"
   },
   "documented_boundaries": [
     "Direct binding serves investigation only. Signed joins, R37 eligibility, prevention targets and action authorization use their original contracts.",
@@ -86,6 +88,87 @@
         "classification": "UNKNOWN",
         "records": 39,
         "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          385,
+          385
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          386,
+          386
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          387,
+          387
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          388,
+          388
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          389,
+          389
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          390,
+          390
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          391,
+          391
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          392,
+          392
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          393,
+          393
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Separate Student Audit alert. No independent record-level source label."
       }
     ],
     "new_controlled_cohort": {
@@ -98,7 +181,15 @@
     },
     "natural_traffic_labelled_rows": 0,
     "suspected_rows_assigned": 0,
-    "quality_ground_truth_from_alerts": false
+    "quality_ground_truth_from_alerts": false,
+    "p05u01_controlled_cohort": {
+      "class": "OWNER_TEST_CONFIRMED",
+      "actor": "Codex under owner authorization",
+      "purpose": "benign post-deployment pipeline acceptance",
+      "records": 2,
+      "scope": "one signed and one direct normal Student read with exact source reconciliation",
+      "exclude_from_natural_traffic_and_model_quality_benchmark": true
+    }
   },
   "p06_backlog": [
     "dataset provenance and independent labels",
