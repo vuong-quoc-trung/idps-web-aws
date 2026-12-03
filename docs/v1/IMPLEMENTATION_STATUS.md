@@ -762,3 +762,8 @@ FINAL_SERVING_VERSION = e531754
 OWNER_UI_UX_ACCEPTANCE = PENDING_OWNER_REVIEW
 NEXT_PROMPT = OWNER_UI_UX_ACCEPTANCE_P05
 ```
+
+## P05 · Kiểm kê phòng vệ Suricata, 03/12/2026
+
+- EC2 phục vụ `e531754`, `MANUAL`, `AUTO_BLOCK=false`. Hash ruleset khớp baseline. Engine nạp 27 SID, 0 failed, 0 skipped. Trong 24 giờ kết thúc lúc 16:47 UTC+7, 24 cảnh báo rev 5/S2 khớp EVE, normalized và DB. #225, #226 và #228 là các flow riêng. Bằng chứng còn lưu không đủ xác định tác nhân hoặc FPR.
+- Có 24/24 request signed với HTTP sensor cùng generation/flow/transaction, 21 đủ biên nhận để MATCHED. Ba request 499 thiếu receipt và có disposition MISSING. Hai SID HTTP có fixture dương/control trên ruleset hiện tại, thêm sáu SID có kết quả lịch sử cho định nghĩa trùng từng byte. Pipeline được kiểm chứng theo SID cho một luật trên AWS và hai luật trong lab. G03 mở. [Ma trận 27 SID, số đếm và giới hạn](SURICATA_RULE_INVENTORY.md)
