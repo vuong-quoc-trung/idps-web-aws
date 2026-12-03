@@ -612,3 +612,7 @@ Production đang phục vụ candidate `32193d3`. Foundation Non-AI được ngh
 G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở. G13 cần bản sao độc lập và restore drill cả hai database. P06 chưa bắt đầu.
 
 [Serving manifest](release/v1/p05-final-system-serving.json) · [Ma trận trường](docs/v1/P05_FIELD_COVERAGE.md) · [Handoff P06](release/v1/p06-handoff.json)
+
+### Bổ sung bàn giao P05 về quy thuộc direct sau TLS
+
+Liên kết điều tra nhánh direct dùng dấu xác minh sinh tại NGINX và xác nhận tại Suricata, rồi yêu cầu đúng một quan sát Student Audit đồng thuận. Phạm vi là điều tra. Signed Correlator, điều kiện chấm R37 và quyền Prevention dùng hợp đồng riêng. Dữ liệu lịch sử thiếu dấu xác minh tiếp tục hiển thị metadata tại sensor và lý do thiếu bằng chứng. [Ma trận trường](docs/v1/P05_FIELD_COVERAGE.md) · [Bàn giao AWS](release/v1/p05-ultimate-non-ai-serving.json) · [Điều kiện P06](release/v1/p06-handoff.json)

@@ -852,3 +852,48 @@ Rollback thủ công trên EC2 dùng `sudo /var/backups/websentinel-post-tls/ab6
 Rollback truy xuất được trên EC2 bằng `sudo /var/backups/websentinel-p05-closure/32193d3/rollback.sh manual`. Timer tự động đã dừng sau khi readback đạt. Chưa có restore drill trên production. R37 vẫn dùng ONNX cùng checksum, ABI URI100, ngưỡng `0.7664756774902344`, toán tử `>` và quyền advisory tối đa `ALERT`.
 
 [Ma trận trường](P05_FIELD_COVERAGE.md) · [Serving manifest](../../release/v1/p05-final-system-serving.json) · [Handoff P06](../../release/v1/p06-handoff.json)
+
+## P05 · Ultimate Non-AI Closure
+
+**Bàn giao**. Candidate `4bf8fdba611d7615b6092bf087feefeacfc1794e` thay `32193d3` trên EC2. Nghiệm thu `ACCEPTED_SCOPED` lúc 16:59:09Z ngày 03/12/2026. Security binary `ac7b084767f4663a72eae4d5582b0fca9d2af2dbef73416b43f458755da24bd9`, PID 833476 tại mốc đọc lại. Security ledger 1–22, Student ledger V1–V2, 8/8 dịch vụ active, hai website HTTPS 200. [Serving manifest](../../release/v1/p05-ultimate-non-ai-serving.json)
+
+### CP1 · Nguyên nhân và dữ liệu đã đối soát
+
+| Cohort | Cảnh báo Suricata | Giao dịch sensor | NGINX | Student Audit |
+|---|---:|---:|---:|---:|
+| #238–#250 | 8 | 7 | 5 | 0 |
+| #263 | 1 | 1 | 0 | 0 |
+| #275–#294 | 13 | 12 | 4 | 3 |
+| #334–#372 | 14 | 13 | 15 | 10 |
+| Tổng | **36** | **33** | **24** | **13** |
+
+Có 73 event key khác nhau. Cả 36 alert Suricata có một normalized native event và một HTTP sidecar cùng định danh sensor. #250 và #263 có GET, HTTP 401 và TX `0`. #250 là chuẩn hóa cũ chưa lưu nhóm Content-Type. #263 có nhóm `OTHER_OR_ABSENT`. Cả hai được ghi trước khi có dấu xác minh direct. Request ID nội bộ và cửa sổ thời gian chỉ giúp đối soát sự tồn tại của bằng chứng lịch sử.
+
+### CP2–CP5 · Sửa quy thuộc, hiển thị và đối soát Detection
+
+- `4940572` bổ sung dấu xác minh riêng cho từng request đi qua nhánh direct. NGINX ghi digest và ghi đè header do client gửi, Suricata tính digest từ quan sát của chính giao dịch, API yêu cầu đúng một bản ghi edge, một sensor và một Student Audit từ nguồn đã đăng ký. Phương thức, mã phản hồi và Client IP tại edge và Audit phải đồng thuận theo hợp đồng. Trường hợp thiếu, trùng ứng viên hoặc mâu thuẫn có reason riêng.
+- `direct_request_evidence` dùng phạm vi `INVESTIGATION_ONLY`. Khóa nội bộ và digest được lọc khỏi DTO trình duyệt. Drawer giữ riêng tuple tại sensor và Client IP đã xác minh, mở Related Activity theo IP với phạm vi ngữ cảnh. Hybrid hiển thị quyết định đã lưu nếu có. Hai mẫu lịch sử trả `DIRECT_WITNESS_NOT_RETAINED`. Không backfill. [Contract](../../contracts/observation-scope-v1.json) · [Ma trận trường](P05_FIELD_COVERAGE.md)
+- Bỏ nhãn “sensor nội bộ” và bỏ fallback loopback ở Cảnh báo, Nhật ký giám sát và CSV tương ứng. Năm tab tiếp tục dùng scope riêng. Cột kết nối ưu tiên Client IP đã xác minh từ dữ liệu hiện có của trang. Bằng chứng direct mới chỉ chiếu ở Alert Detail, nên bộ lọc chung vẫn dùng các cột IP gốc đã lập chỉ mục.
+- API trả đúng 27/13/19. `78a65da` sửa revision provenance cũ của 6 mục NGINX edge. `4bf8fdb` đánh dấu 26 SID `ENABLED_IN_RUNTIME` khi có load receipt của đúng invocation và đúng ruleset. Điều kiện nhận diện, phiên bản SID và quyền action giữ nguyên. Suricata receipt gắn invocation hiện hành ghi 26 loaded, 0 failed, 0 skipped, SID 1000001 disabled. Mẫu AF_PACKET có 574 packet, 0 drop, 0 reassembly gap, 19 HTTP transaction. Journal báo đặc tính offload của `lo` lúc khởi động. Giữ G03 mở cho đánh giá độc lập và mẫu capture theo thời gian dài hơn.
+- Trong 209 bản ghi Student API NGINX còn lưu của cohort mới nhất có đủ trường scanner, 0 scanner flag dương và 0 HTTP 404. Điều này giải thích vì sao không quan sát `SCANNER_UA` và không có đầu vào 404 cho `PATH_ENUMERATION_BURST` trong tập đó. `SENSITIVE_PATH_PROBE` cần quan sát nhóm path ở edge. Intake hiện hành dành cho Student API và lọc các path khác, nên lý do vắng cảnh báo của toàn bộ web ingress chưa xác minh. Student Audit có 13 cảnh báo APP-1002/1005/1018, cửa sổ 60 giây và 7 alert có định danh request kích hoạt. Giữ ngữ nghĩa aggregate ở các bản ghi còn lại. [Kiểm kê Suricata](SURICATA_RULE_INVENTORY.md) · [Kiểm kê NGINX và Student Audit](NGINX_AND_STUDENT_AUDIT_RULE_INVENTORY.md)
+
+### CP6–CP8 · Regression, runtime và điều kiện P06
+
+- **Regression**. 11 Rust, 12 Python Correlator, 20 Node và 22 Vitest đạt. NGINX 1.28.3 và Suricata 8.0.3 chạy harness cô lập, xác minh 4 cặp dấu direct, 2 signed `MATCHED`, 6 canary vô hại, privacy, chống giả mạo header và replay. PostgreSQL/API kiểm tra dữ liệu trùng, mâu thuẫn, TX `0`, ID 64-bit, RBAC viewer, Hybrid đã lưu và không tạo action. `238e599` sửa kỳ vọng test cũ vốn coi 10 bản ghi trùng Request ID là bằng chứng. Tìm kiếm vẫn trả 13 kết quả. API detail loại 12 ứng viên edge mơ hồ khỏi liên kết xác minh.
+- **AWS HTTP pipeline riêng**. Ở bước `238e599`, 4/4 request đọc có HTTP 200 và bộ quan sát đủ. 2 signed `MATCHED`, 2 R37 input marker và 2 receipt `SCORED`. 2 direct có đúng một edge, một sensor và một audit event, cùng dấu xác minh và Client IP, nằm ngoài phạm vi signed/R37. Cả 4 có Hybrid đã lưu `LOG_ONLY` và không sinh cảnh báo qua cohort kiểm thử. Chức năng Alert Detail mới được kiểm bằng fixture cô lập. AWS browser dùng cảnh báo lịch sử, không phát sinh alert kiểm thử. Diff từ `238e599` tới `4bf8fdb` chỉ cập nhật metadata registry. API cuối đọc lại registry, Alert Detail và kết quả AI của cohort.
+- **Browser**. Bảy mục Security Web, bốn Drawer lịch sử trên API 200 với năm tab và Escape, desktop 1440×900 tối và mobile 390×844 sáng, không tràn ngang hoặc lỗi JavaScript trong luồng chính. SSE nối lại sau khi ngắt cục bộ một lần, không trùng hàng. Search, pagination, CSV và trạng thái trống đã kiểm. Trên candidate cuối, browser kiểm tra Loading, Error, phục hồi và lý do không khả dụng của bản ghi lịch sử bằng can thiệp cục bộ vào một response. Security login 200, API ẩn danh 401, Student login 204 theo contract. Hai quan sát AI đã kiểm qua API với ngưỡng đủ chữ số.
+- **An toàn và phần lõi**. `MANUAL`, `AUTO_BLOCK=false`, 0 active lease, 0 kernel entry, 0 pending action. JAR Student, ruleset, ledgers, model ONNX, schema URI100, ngưỡng `0.7664756774902344` và toán tử `>` giữ nguyên. AI tối đa Advisory `ALERT`. Không có lỗi trong mẫu journal/Collector 10 phút sau bản direct. Lần restart bản registry ghi một probe HTTPS 502 trong chuyển tiếp. Sau readiness, hai website đều trả 200 và API/DOM cuối đạt kiểm tra.
+- **Tài nguyên và hồi phục**. Trung vị HTTPS loopback, n=5 mỗi website mỗi giai đoạn, Security 7,879 → 9,742 ms và Student 7,238 → 8,787 ms. RAM, CPU tích lũy và disk sectors lưu trong manifest với giới hạn mẫu sau restart. Rollback executable, config, Lua, assets và binary trước đã đối chiếu checksum. Cả hai timer rollback đã tắt sau nghiệm thu. Có rollback theo hai bước, registry về bản direct rồi bản direct về baseline trước. Dump cuối nhìn thấy 26/11/2026 16:02Z trên root EBS, 0 snapshot do tài khoản sở hữu. Chưa có bản backup độc lập hoặc restore drill production. G10/G11/G13 tiếp tục mở.
+
+### Issue Register và bàn giao
+
+| Issue | Trạng thái | Chủ trì và điều kiện đóng |
+|---|---|---|
+| P05C-03 · Direct cross-source | ACCEPTED_SCOPED | Security Architect. Đã xác minh luồng dữ liệu AWS mới và Alert Detail cô lập. Phạm vi chỉ điều tra. Lịch sử thiếu dấu xác minh giữ UNVERIFIED. |
+| P05U-01 · Direct IP ở bộ lọc trang | DEFERRED_WITH_REASON | Security Web. Mở rộng projection read-only cho bảng và bộ lọc cùng snapshot, có kiểm thử hiệu năng và revocation khi có bằng chứng mâu thuẫn. Cấm sử dụng làm quyền thực thi. |
+| P05U-02 · NGINX non-API path và kiểm chứng ruleset | BLOCKED_EXTERNAL | Detection Owner. Cần đánh giá metadata an toàn ở edge cho scope path ngoài Student API và corpus độc lập. |
+| P05U-03 · Public enforcement | BLOCKED_EXTERNAL | Owner. Nghiệm thu có giám sát và đường khôi phục độc lập theo G07. |
+| P05U-04 · Backup ngoài root volume | BLOCKED_EXTERNAL | Owner/SRE. Đích độc lập được duyệt và restore drill cho cả hai DB. |
+| P05U-05 · Chất lượng AI | DEFERRED_WITH_REASON | AI Lead. Rà soát provenance, leakage, parity, domain shift, coverage, calibration và đánh giá độc lập trong P06. |
+
+Mở `G03, G06, G07 public, G10, G11, G13, G15`. Baseline Non-AI đủ để bắt đầu nghiên cứu AI theo phạm vi `READY_FOR_P06`. 73 alert lịch sử có provenance `UNKNOWN` ở cấp từng bản ghi, 4 request lành tính nghiệm thu được gắn provenance riêng và loại khỏi benchmark. P06 chưa bắt đầu. [P06 handoff](../../release/v1/p06-handoff.json)

@@ -1,9 +1,9 @@
 {
   "status": "READY_FOR_P06",
-  "serving_commit": "32193d3a7a21001de1eae164b6e33c6126090b20",
-  "serving_manifest": "release/v1/p05-final-system-serving.json",
+  "serving_commit": "4bf8fdba611d7615b6092bf087feefeacfc1794e",
+  "serving_manifest": "release/v1/p05-ultimate-non-ai-serving.json",
   "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
-  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-system-closure-before-ai",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--ultimate-non-ai-closure",
   "frozen_baseline": {
     "version": "r37-hgb-uri100-v1",
     "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
@@ -19,16 +19,18 @@
     "post_tls_sensor": "ACCEPTED_SCOPED",
     "alert_detail": "ACCEPTED_SCOPED",
     "fresh_accounting": {
-      "MATCHED": 3,
-      "OUTSIDE_SIGNED_SCOPE": 1
+      "MATCHED": 2,
+      "OUTSIDE_SIGNED_SCOPE": 2
     },
-    "cross_source_direct": "DEFERRED_WITH_REASON",
-    "prevention": "MANUAL; AUTO_BLOCK=false"
+    "cross_source_direct": "VERIFIED_INVESTIGATION_ONLY",
+    "prevention": {
+      "profile": "MANUAL",
+      "auto_block": false
+    }
   },
   "documented_boundaries": [
-    "No direct Client IP attribution or signed linkage from sensor observation alone.",
-    "Current SID observations do not close G03. Use independent, approved evidence.",
-    "Do not use detector agreement, HTTP denial or policy output as ground truth for AI labels.",
+    "Direct binding serves investigation only. Signed joins, R37 eligibility, prevention targets and action authorization use their original contracts.",
+    "Use independent, approved evidence for G03. Do not use detector agreement, HTTP status, historical AI or Hybrid decisions as ground truth.",
     "Full release remains gated by independent evaluation, public enforcement, soak, recovery and sign-off."
   ],
   "open_gates": [
@@ -40,5 +42,70 @@
     "G13",
     "G15"
   ],
-  "started": false
+  "started": false,
+  "provenance": {
+    "classes": {
+      "OWNER_TEST_CONFIRMED": "Explicit controlled test plus record-level provenance and oracle. Approval, time and IP alone are insufficient.",
+      "OWNER_TEST_SUSPECTED": "Test association with partial record-level evidence; hold out from labelled data until resolved.",
+      "NATURAL_TRAFFIC": "Attributed production request with independent evidence excluding test lineage; does not imply a benign or malicious label.",
+      "UNKNOWN": "Per-record provenance is insufficient to apply another label. Preserve original metadata and exclude from labelled sets."
+    },
+    "historical_alert_assignments": [
+      {
+        "alert_id_range": [
+          238,
+          250
+        ],
+        "classification": "UNKNOWN",
+        "records": 13,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          263,
+          263
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          275,
+          294
+        ],
+        "classification": "UNKNOWN",
+        "records": 20,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          334,
+          372
+        ],
+        "classification": "UNKNOWN",
+        "records": 39,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      }
+    ],
+    "new_controlled_cohort": {
+      "class": "OWNER_TEST_CONFIRMED",
+      "actor": "Codex under owner authorization",
+      "purpose": "benign HTTP pipeline acceptance",
+      "records": 4,
+      "scope": "browser requests matched exactly to source records",
+      "exclude_from_natural_traffic_and_model_quality_benchmark": true
+    },
+    "natural_traffic_labelled_rows": 0,
+    "suspected_rows_assigned": 0,
+    "quality_ground_truth_from_alerts": false
+  },
+  "p06_backlog": [
+    "dataset provenance and independent labels",
+    "leakage and group-aware splits",
+    "offline/runtime URI100 parity",
+    "AWS domain shift and inference coverage",
+    "calibration and threshold evaluation",
+    "independent Recall, Balanced Accuracy and FPR estimates with uncertainty"
+  ]
 }

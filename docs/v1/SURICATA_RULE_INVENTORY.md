@@ -156,3 +156,9 @@ GROUP BY 1 ORDER BY 1;
 Candidate `32193d3` giữ cùng ruleset Post-TLS và invocation sensor đã nghiệm thu. Cửa sổ 13:11:30–13:11:50Z ngày 03/12/2026 có tám native alert HTTP trên bảy giao dịch direct. SID quan sát gồm 1000002, 1000003, 1000004, 1000005, 1000008, 1000012, 1000020 và 1000021. Mỗi cảnh báo có một bản ghi normalized native. Hai cảnh báo chung transaction có SID khác nhau. Status 401 từ sidecar, API và audit thống nhất trong cohort. Quan sát này chứng minh detector phát tín hiệu trong phạm vi direct và bằng chứng đi qua pipeline. Chất lượng độc lập, nhãn nguyên nhân và G03 tiếp tục mở. SID 1000001 vẫn tắt trên profile AWS.
 
 [#250 và cohort #238–#250](../../release/v1/p05-final-system-serving.json) · [Ma trận trường](P05_FIELD_COVERAGE.md)
+
+## Đối soát cohort bổ sung trước AI
+
+Đối soát theo ID trên AWS cho bốn cụm #238–#250, #263, #275–#294 và #334–#372. Tập có 36 alert Suricata trên 33 giao dịch sensor. Cả 36 có một normalized native event và một HTTP sidecar cùng định danh, gồm các nhóm nội dung JSON, XML và khác hoặc không có. Không trùng event key trong cohort. Những giao dịch sinh nhiều alert được phân biệt với replay. #250 và #263 đều giữ TX `0` và mã 401. Dữ liệu xảy ra trước hợp đồng xác minh direct mới.
+
+Runtime tiếp tục dùng ruleset Post-TLS SHA-256 `1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2`, 26 loaded, 0 failed, 0 skipped, SID 1000001 disabled. G03 tiếp tục mở vì các mẫu vận hành và regression cô lập chưa cung cấp đánh giá độc lập cho toàn bộ ma trận. Xem thêm [kiểm kê NGINX và Student Audit](NGINX_AND_STUDENT_AUDIT_RULE_INVENTORY.md), [ma trận trường](P05_FIELD_COVERAGE.md) và [bàn giao mới](../../release/v1/p05-ultimate-non-ai-serving.json).

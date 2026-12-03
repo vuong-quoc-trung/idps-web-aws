@@ -1,0 +1,504 @@
+{
+  "stage": "P05-ULTIMATE-NON-AI-CLOSURE",
+  "status": "ACCEPTED_SCOPED",
+  "baseline": "32193d3a7a21001de1eae164b6e33c6126090b20",
+  "serving_commit": "4bf8fdba611d7615b6092bf087feefeacfc1794e",
+  "evidence_cutoff_utc": "2026-12-03T16:59:09Z",
+  "deployment_accepted_utc": "2026-12-03T16:59:09Z",
+  "code_commit": "49405722d603c9e70b057df5773c70e02b430255",
+  "runtime": {
+    "binary_path": "/opt/websentinel-v1/4bf8fdb/pbl4-security-demo",
+    "binary_pid": 833476,
+    "binary_sha256": "ac7b084767f4663a72eae4d5582b0fca9d2af2dbef73416b43f458755da24bd9",
+    "services": {
+      "nginx": 465752,
+      "websentinel-r48-sensor": 831994,
+      "websentinel-r48-correlator": 811392,
+      "websentinel-r47-security": 833476,
+      "websentinel-r47-student": 713097,
+      "websentinel-r47-scorer": 574449,
+      "websentinel-aws-prevention": 688863,
+      "postgresql@18-main": 573499
+    },
+    "https_assets": {
+      "index-BfYREWqC.js": "b0f873df2a2f6eed39ba0a7f837207652c774ecbaaf17f093a910e35a60b3d79",
+      "index-CmLq0ZEK.css": "75d569a666437a1f77b1b4cce88145b936587ec2a9a1ff086d36edb6adc61588",
+      "index.html": "e3104000681c510d41cab37b5c67a7dcdf9a86e6861fcdd0cd7eee6eebbb760e"
+    },
+    "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "security_db_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "student_db_ledger": [
+      1,
+      2
+    ],
+    "registry": {
+      "suricata": 27,
+      "nginx": 13,
+      "student_audit": 19,
+      "total": 59,
+      "runtime_api_total": 59,
+      "sensor_enabled": 26,
+      "sensor_disabled": [
+        1000001
+      ],
+      "edge_provenance_entries_matches": 6
+    },
+    "sensor_receipt": {
+      "status": "LOADED",
+      "reviewed_gateway_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+      "nginx_main_sha256": "8d110b35662ece291dbae5b52e059c7a2d836b1ca4dc5a5dbd1f3e1170f932bf",
+      "invocation": "8c9afc24fa2044f4b9c9d6f5cd52686e",
+      "pid": 831994,
+      "loaded": 26,
+      "active_sids": [
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020,
+        1000021,
+        1000022,
+        1000023,
+        1000024,
+        1000025,
+        1000026,
+        1000027
+      ],
+      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+      "config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
+      "loaded_at_us": 1796316383420977,
+      "sample_epoch": 1796317104
+    },
+    "sensor_packet_sample": {
+      "sensor_pid": 831994,
+      "kernel_packets": 574,
+      "kernel_drops": 0,
+      "tcp_reassembly_gap": 0,
+      "http_transactions": 19,
+      "scope": "current invocation, short sample",
+      "offload_startup_warning": true
+    },
+    "enforcement": {
+      "profile": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_actions": 0
+    },
+    "ai": {
+      "version": "r37-hgb-uri100-v1",
+      "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "manifest_sha256": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "maximum_action": "ALERT"
+    },
+    "new_errors_last_10_minutes": {
+      "collector_ingestion": 0,
+      "nginx_journal": 0,
+      "security_journal": 0,
+      "sensor_journal": 0,
+      "correlator_journal": 0,
+      "scope": "snapshot at 238e599 before final registry-only restart"
+    },
+    "transient_security_health_probe_http_502_during_restart": 1
+  },
+  "build": {
+    "cargo": "cargo build --release --bin pbl4-security-demo --locked --offline",
+    "frontend": "npm run build",
+    "bundle": {
+      "artifacts": {
+        "direct-witness.js": "940954f92c49ca4fb87e27e726f34424e002a5d9bac26cdb2f9be21a4ff5f126",
+        "gateway.py": "35f46f517bc9e26d0628dae864cec81edcb16e9bfb7938bef76d85b4be1be104",
+        "index-BfYREWqC.js": "b0f873df2a2f6eed39ba0a7f837207652c774ecbaaf17f093a910e35a60b3d79",
+        "index-CmLq0ZEK.css": "75d569a666437a1f77b1b4cce88145b936587ec2a9a1ff086d36edb6adc61588",
+        "index.html": "e3104000681c510d41cab37b5c67a7dcdf9a86e6861fcdd0cd7eee6eebbb760e",
+        "post-tls-evidence.lua": "06d3f3ab4dcb486429d3f5822f872403a7d50309b519e059445e19d5351fc176",
+        "post_tls.py": "dba60bdef2c800260be91d52b3ddcde38de6aad97e49c5c4de791919c4e65f21",
+        "post_tls_deploy.py": "bc0c7bcfede76a54ee9475bd56882498f9e9cd57d121efd333d63879d3c9a99a",
+        "security.zst": "f3aeecf3f0bcecbed56c45d54c997abf310947274f25793aa221e21170e48f5b",
+        "site.conf": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+        "ultimate_closure_deploy.py": "ac9c181582108b230ceb2a6fa511f040cfc6e5e33a2372260edad2c026d8aa48"
+      },
+      "assets": [
+        "index-BfYREWqC.js",
+        "index-CmLq0ZEK.css"
+      ],
+      "binary_sha256": "d9500fe3cb4b53c60e6446108a524945e3a8bc9a3b07ab1290958ce9feeb3624",
+      "commit": "238e59924c17f04c15a64a226d0d91041a66e109",
+      "scope": "direct observation and investigation rollout"
+    },
+    "final_registry_refresh": {
+      "from": "238e59924c17f04c15a64a226d0d91041a66e109",
+      "commit": "4bf8fdba611d7615b6092bf087feefeacfc1794e",
+      "binary_sha256": "ac7b084767f4663a72eae4d5582b0fca9d2af2dbef73416b43f458755da24bd9",
+      "patch_sha256": "3f74ae12487c5af9b36099ca71601109b9840a4cf0cfefb00589afe7c7167cba",
+      "registry_sha256": "b7b85d405efaa00017c2fbd06f0108c21e9f2b7dfc9aff405d8ff0fb22a5906b",
+      "diff": [
+        "security-web/config/rule-inventory-v1.json",
+        "security-web/src/operations.rs"
+      ]
+    }
+  },
+  "historical": {
+    "cohorts": [
+      {
+        "reports": [
+          238,
+          250
+        ],
+        "suricata_alerts": 8,
+        "sensor_transactions": 7,
+        "nginx_alerts": 5,
+        "student_alerts": 0
+      },
+      {
+        "reports": [
+          263,
+          263
+        ],
+        "suricata_alerts": 1,
+        "sensor_transactions": 1,
+        "nginx_alerts": 0,
+        "student_alerts": 0
+      },
+      {
+        "reports": [
+          275,
+          294
+        ],
+        "suricata_alerts": 13,
+        "sensor_transactions": 12,
+        "nginx_alerts": 4,
+        "student_alerts": 3
+      },
+      {
+        "reports": [
+          334,
+          372
+        ],
+        "suricata_alerts": 14,
+        "sensor_transactions": 13,
+        "nginx_alerts": 15,
+        "student_alerts": 10
+      }
+    ],
+    "unique_event_keys": 73,
+    "suricata_native_eve_normalized": 36,
+    "suricata_exact_single_http_sidecar": 36,
+    "suricata_unique_transactions": 33,
+    "direct_backfill_performed": false,
+    "alerts": {
+      "250": {
+        "method": "GET",
+        "http_status": 401,
+        "tx_id": "0",
+        "content_type": "NOT_RETAINED_IN_LEGACY_NORMALIZATION",
+        "direct_binding_reason": "DIRECT_WITNESS_NOT_RETAINED"
+      },
+      "263": {
+        "method": "GET",
+        "http_status": 401,
+        "tx_id": "0",
+        "content_type": "OTHER_OR_ABSENT",
+        "direct_binding_reason": "DIRECT_WITNESS_NOT_RETAINED"
+      }
+    },
+    "latest_nginx_retained_student_api_rows": 209,
+    "latest_scanner_signal_positive": 0,
+    "latest_http_404": 0,
+    "latest_nginx_other_path_coverage": "Student API edge scope; sensitive raw non-API paths not attributable to this intake",
+    "student_audit": {
+      "aggregate_alerts": 13,
+      "linked_trigger_ids": 7,
+      "window_seconds": 60,
+      "codes": {
+        "APP-1002": 3,
+        "APP-1005": 7,
+        "APP-1018": 3
+      }
+    }
+  },
+  "fresh_browser_http_pipeline": {
+    "provenance": "authorized controlled benign browser cohort; request IDs matched exactly in database",
+    "rows": [
+      {
+        "seq": 1,
+        "leg": "signed",
+        "expected_http": 200,
+        "edge_count": 1,
+        "audit_count": 1,
+        "sensor_count": 1,
+        "edge_leg": "signed",
+        "witness_agrees": false,
+        "method_and_status_agree": true,
+        "audit_peer_verified": true,
+        "client_agrees": true,
+        "ai_input": true,
+        "r37_input_marker": 1,
+        "ai_receipt": "SCORED",
+        "model": "r37-hgb-uri100-v1",
+        "threshold": 0.7664756774902344,
+        "signed_proof": true,
+        "signed_result": "MATCHED",
+        "hybrid": "LOG_ONLY",
+        "unexpected_alerts": 0
+      },
+      {
+        "seq": 2,
+        "leg": "signed",
+        "expected_http": 200,
+        "edge_count": 1,
+        "audit_count": 1,
+        "sensor_count": 1,
+        "edge_leg": "signed",
+        "witness_agrees": false,
+        "method_and_status_agree": true,
+        "audit_peer_verified": true,
+        "client_agrees": true,
+        "ai_input": true,
+        "r37_input_marker": 1,
+        "ai_receipt": "SCORED",
+        "model": "r37-hgb-uri100-v1",
+        "threshold": 0.7664756774902344,
+        "signed_proof": true,
+        "signed_result": "MATCHED",
+        "hybrid": "LOG_ONLY",
+        "unexpected_alerts": 0
+      },
+      {
+        "seq": 3,
+        "leg": "direct",
+        "expected_http": 200,
+        "edge_count": 1,
+        "audit_count": 1,
+        "sensor_count": 1,
+        "edge_leg": "direct",
+        "witness_agrees": true,
+        "method_and_status_agree": true,
+        "audit_peer_verified": true,
+        "client_agrees": true,
+        "ai_input": false,
+        "r37_input_marker": 0,
+        "ai_receipt": null,
+        "model": null,
+        "threshold": null,
+        "signed_proof": false,
+        "signed_result": null,
+        "hybrid": "LOG_ONLY",
+        "unexpected_alerts": 0
+      },
+      {
+        "seq": 4,
+        "leg": "direct",
+        "expected_http": 200,
+        "edge_count": 1,
+        "audit_count": 1,
+        "sensor_count": 1,
+        "edge_leg": "direct",
+        "witness_agrees": true,
+        "method_and_status_agree": true,
+        "audit_peer_verified": true,
+        "client_agrees": true,
+        "ai_input": false,
+        "r37_input_marker": 0,
+        "ai_receipt": null,
+        "model": null,
+        "threshold": null,
+        "signed_proof": false,
+        "signed_result": null,
+        "hybrid": "LOG_ONLY",
+        "unexpected_alerts": 0
+      }
+    ],
+    "accounted": 4,
+    "signed_matched": 2,
+    "direct_investigation_three_source": 2,
+    "direct_outside_signed_scope": 2,
+    "triggered_alerts": 0,
+    "unexpected_prevention_actions": 0,
+    "capture_candidate": "238e59924c17f04c15a64a226d0d91041a66e109",
+    "same_implementation_final": true
+  },
+  "browser": {
+    "security_login_http": 200,
+    "student_login_http": 204,
+    "anonymous_alert_api_http": 401,
+    "routes": [
+      "overview",
+      "alerts",
+      "logs",
+      "blocked",
+      "audit",
+      "rules",
+      "status"
+    ],
+    "historical_drawers": [
+      250,
+      263,
+      275,
+      334
+    ],
+    "tabs_per_drawer": 5,
+    "escape": true,
+    "tested_viewports": [
+      {
+        "width": 1440,
+        "height": 900,
+        "theme": "dark"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light"
+      }
+    ],
+    "page_errors_main_flow": 0,
+    "page_horizontal_overflow_main_flow": 0,
+    "sse_connections_after_one_local_interrupt": 2,
+    "duplicate_list_rows_after_reconnect": 0,
+    "search": true,
+    "pagination": true,
+    "csv_download": true,
+    "empty_filter": true,
+    "ai_readback": {
+      "signed_scored": 2,
+      "score_comparison": ">",
+      "threshold": 0.7664756774902344,
+      "hybrid": "LOG_ONLY"
+    },
+    "limits": [
+      "New direct alert detail was exercised through isolated API fixture; no alert induced on AWS.",
+      "Viewer tests run in isolated integration; live browser used an authorized admin.",
+      "The ordinary path and error/recovery were exercised in browser. The forced 503 was intercepted locally in the browser."
+    ],
+    "registry_rechecked_on_final_candidate": true,
+    "drawer_loading_error_recovery_and_historical_reason_on_final_candidate": true,
+    "final_registry_and_detail_console_errors": 0
+  },
+  "regression": {
+    "rust_targeted_pass": 11,
+    "frontend_node_pass": 20,
+    "frontend_vitest_pass": 22,
+    "python_correlator_pass": 12,
+    "isolated_engine": {
+      "nginx": "1.28.3",
+      "suricata": "8.0.3",
+      "direct_witness_pairs": 4,
+      "signed_matched": 2,
+      "benign_buffer_oracles": 6,
+      "loaded": [
+        26,
+        0,
+        0
+      ],
+      "external_header_replaced": true,
+      "private_canaries_absent": true
+    },
+    "prior_test_expectation_replaced": "Request ID search still returns 13 rows; duplicate competing observations without signed proof return 0 verified relations."
+  },
+  "resource_sample": {
+    "n_per_site_per_period": 5,
+    "latency_median_ms": {
+      "security": {
+        "before": 7.879,
+        "after": 9.742
+      },
+      "student": {
+        "before": 7.238,
+        "after": 8.787
+      }
+    },
+    "systemd_memory_bytes": {
+      "security": {
+        "before": 149139456,
+        "after_startup": 4644864
+      },
+      "sensor": {
+        "before": 26484736,
+        "after_startup": 25255936
+      },
+      "student": {
+        "before": 325279744,
+        "after": 325320704,
+        "after_startup": 325976064
+      }
+    },
+    "root_disk_sectors_before": [
+      4075354,
+      1368669884
+    ],
+    "root_disk_sectors_after": [
+      4075354,
+      1370948332
+    ],
+    "limits": "Loopback HTTPS smoke only. CPU is cumulative across different process lifetimes. Disk counters are host totals. G10 and G11 remain open."
+  },
+  "rollback": {
+    "manual_executable": "/var/backups/websentinel-p05-registry/4bf8fdb/rollback.sh",
+    "argument": "manual",
+    "rollback_assets_verified_sha256": true,
+    "predecessor_binary_verified_sha256": true,
+    "auto_rollback_timer": "INACTIVE_AFTER_ACCEPTANCE",
+    "production_restore_drill": false,
+    "independent_backup_verified": false,
+    "last_visible_database_dump_utc": "2026-11-26T16:02:00Z",
+    "owned_snapshots": 0,
+    "direct_stage_executable": "/var/backups/websentinel-p05-direct/238e599/rollback.sh"
+  },
+  "remaining": {
+    "direct_investigation": "VERIFIED_SCOPED",
+    "page_direct_ip_projection": "Read-only direct verified IP is available in Alert Detail. List filters continue to use the native indexed IP fields.",
+    "edge_path_scope": "NGINX rule evidence intake is scoped to Student API; non-API path coverage is unverified.",
+    "historical_provenance": "UNKNOWN for the specific historical alert rows; preserve raw timestamps, evidence references and source records."
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "first_deployment_accepted_utc": "2026-12-03T16:51:16Z"
+}
