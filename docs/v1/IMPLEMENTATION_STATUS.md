@@ -739,3 +739,26 @@ P05_FINAL_TECHNICAL_STATUS = ACCEPTED
 OWNER_UI_UX_ACCEPTANCE = PENDING_OWNER_REVIEW
 NEXT_PROMPT = OWNER_UI_UX_ACCEPTANCE_P05
 ```
+
+## P05-RELATED-ACTIVITY-FINAL · 03/12/2026 (UTC+7)
+
+- **Drawer năm tab.** Hoạt động liên quan nằm giữa Bằng chứng liên kết và Hybrid & Prevention trên cả Cảnh báo lẫn Nhật ký giám sát. Sidebar vẫn có 7 mục. Tab mới tải khi được mở, tra cứu đúng IP quan sát hoặc client đã xác minh theo DTO, mặc định 24 giờ và hỗ trợ 1 giờ/7 ngày. Bốn card nguồn áp dụng số đếm và lọc theo cùng phạm vi. Quay lại mở đúng bản ghi trước trong một Drawer. Xem tất cả chuyển bộ lọc và snapshot sang trang tương ứng.
+- **Ngữ nghĩa bằng chứng.** #226 có FLOW_CONTEXT và thiếu giao dịch HTTP liên kết, nên Bằng chứng liên kết giải thích phạm vi kết nối mạng và chỉ đến tab phù hợp. #210 giữ bằng chứng giao dịch đã xác minh. #46 hiển thị thiếu IP phù hợp để tra cứu. Nhật ký cùng IP dùng cho ngữ cảnh điều tra. Correlator, Unified Evidence, Hybrid và Prevention giữ contract hiện hữu.
+- **API đọc và đối soát.** Hai API danh sách hiện hữu nhận IP chính xác cùng định danh bỏ qua theo nguồn/loại dữ liệu. So khớp trường client hoặc nguồn mạng đã lưu, loại bản ghi đang mở trước khi đếm và phân trang. Truy vấn PostgreSQL 7 ngày theo IP nguồn của #226 ghi nhận 23 cảnh báo và 467 nhật ký trước khi loại bản ghi mẫu ở từng loại. Phân trang giữ thứ tự và snapshot, hai trang không trùng. Window bị giới hạn tối đa 7 ngày. [Manifest và số liệu](../../release/v1/p05-related-activity-serving.json)
+- **Nghiệm thu AWS.** 19 Node test, 22 Vitest (6 mới) và một ca Rust targeted đạt. Chromium kiểm #226, #210, Student Audit #3520 và biên nhận AI của cùng request ở Sáng/Tối, desktop 1366×768 và màn hình hẹp 390×844. Đã kiểm tải khi mở tab, kết quả rỗng, hai trang 25 dòng, response cũ, điều hướng qua loại bản ghi khác và quay lại. Luồng bình thường có 0 lỗi console, API ẩn danh trả 401 và Student Web trả 200. [Sáu ảnh AWS đã che dữ liệu](evidence/p05-related-activity)
+- **Serving và rollback.** Frontend và Security API cùng candidate `e531754`. Năm SHA-256 HTTPS khớp bản build. Tám service active, Security PID `785337`. Readback xác nhận Student JAR, ruleset, R37 ONNX và ledger Security 1–22/Student V1–V2 khớp baseline. MANUAL, AUTO_BLOCK=false với 0 lease, 0 kernel entry, 0 tác vụ chờ. Đã đối chiếu HTML và binary cũ để rollback. G03, G06, G07 public, G10–G11, G13 và G15 vẫn mở.
+
+```text
+CP1_STATUS = ACCEPTED
+CP2_STATUS = AWS_BROWSER_VERIFIED
+INVESTIGATION_5_TABS_STATUS = VERIFIED
+RELATED_ACTIVITY_STATUS = VERIFIED_FOUR_SOURCES
+SAME_IP_QUERY_INTEGRITY = VERIFIED_EXACT_MATCH_SCOPE_AND_PAGINATION
+LINKED_EVIDENCE_EMPTY_STATE_STATUS = VERIFIED_FLOW_CONTEXT_AND_SIGNED_REQUEST
+BACKEND_CHANGE_SCOPE = EXISTING_READ_ONLY_LIST_FILTERS
+REGRESSION_STATUS = 19_LEGACY_22_VITEST_1_RUST_PASSED
+AWS_DEPLOYMENT_STATUS = DEPLOYED_AND_VERIFIED
+FINAL_SERVING_VERSION = e531754
+OWNER_UI_UX_ACCEPTANCE = PENDING_OWNER_REVIEW
+NEXT_PROMPT = OWNER_UI_UX_ACCEPTANCE_P05
+```
