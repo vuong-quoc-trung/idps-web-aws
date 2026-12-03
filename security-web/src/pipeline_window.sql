@@ -27,6 +27,28 @@ WITH messages AS (
     SELECT coalesce(terminal,'PENDING') status,count(*) n FROM cohort WHERE received GROUP BY 1
 ), reasons AS (
     SELECT reason,count(*) n FROM cohort WHERE received AND reason IS NOT NULL GROUP BY 1
+), missing_lua AS (
+    SELECT request_id FROM cohort WHERE received AND terminal='MISSING' AND reason='MISSING_LUA'
+), shadow_parts AS (
+    SELECT m.request_id, count(s.request_id) AS candidates,
+           bool_or(s.mismatched OR s.duplicate_count>0 OR s.last_seen>=$3) AS uncertain,
+           bool_and(s.proof_present) AS proof, bool_and(s.receipt_present) AS receipt,
+           count(n.id) AS http_records
+    FROM missing_lua m LEFT JOIN suricata_lua_shadow s
+      ON s.request_id=m.request_id AND s.first_seen<$3
+    LEFT JOIN normalized_events n ON n.source='SURICATA' AND n.event_type='http_request'
+      AND n.source_instance='suricata-'||s.generation AND n.canonical->>'flow_id'=s.flow_id
+      AND n.canonical->'suricata_origin'->>'tx_id'=s.tx_id::text AND n.observed_at<$3
+    GROUP BY m.request_id
+), lua_detail AS (
+    SELECT CASE WHEN candidates=0 THEN 'NO_RETAINED_LUA_RECORD'
+                WHEN candidates<>1 OR uncertain THEN 'AMBIGUOUS_EVIDENCE'
+                WHEN NOT proof AND NOT receipt THEN 'MISSING_PROOF_AND_RECEIPT'
+                WHEN NOT proof THEN 'MISSING_REQUEST_PROOF'
+                WHEN http_records=1 AND NOT receipt THEN 'HTTP_OBSERVED_RESPONSE_RECEIPT_MISSING'
+                WHEN NOT receipt THEN 'MISSING_RESPONSE_RECEIPT_HTTP_UNVERIFIED'
+                ELSE 'UNVERIFIED' END AS detail, count(*) AS n
+    FROM shadow_parts GROUP BY 1
 )
 SELECT jsonb_build_object('schema_version','pipeline-window-1','from',$1::timestamptz,'until',$2::timestamptz,
     'as_of',$3::timestamptz,'input_by_source',(SELECT jsonb_object_agg(source,counts) FROM by_source),
@@ -43,4 +65,5 @@ SELECT jsonb_build_object('schema_version','pipeline-window-1','from',$1::timest
     'revocations',(SELECT count(*) FROM cohort WHERE revoked AND received),
     'orphan_stages',(SELECT count(*) FROM cohort WHERE NOT received),
     'dispositions',(SELECT jsonb_object_agg(status,n) FROM dispositions),
+    'missing_lua_evidence',coalesce((SELECT jsonb_object_agg(detail,n) FROM lua_detail),'{}'::jsonb),
     'reasons',(SELECT jsonb_object_agg(reason,n) FROM reasons))

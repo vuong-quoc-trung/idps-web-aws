@@ -1,12 +1,28 @@
 // Read-only operational probes. Never invoke sudo, SSH, restart or sensor reload.
 use crate::*;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 static SAMPLE: OnceLock<RwLock<Value>> = OnceLock::new();
 fn sample() -> &'static RwLock<Value> {
     SAMPLE.get_or_init(|| RwLock::new(json!({})))
 }
 pub async fn snapshot() -> Value {
-    sample().read().await.clone()
+    let mut probe = sample().read().await.clone();
+    if probe["suricata_loaded_rules_verified"] == true
+        && !current_load(
+            &probe["suricata_load_evidence"],
+            &probe["suricata"],
+            probe["suricata_rules_file"]["matches_build"].as_bool(),
+            Utc::now().timestamp(),
+        )
+    {
+        probe["suricata_loaded_rules_verified"] = json!(false);
+        probe
+            .as_object_mut()
+            .unwrap()
+            .remove("suricata_load_evidence");
+    }
+    probe
 }
 pub fn aws_staging() -> bool {
     env::var("WS_OPERATIONS_PROFILE").as_deref() == Ok("aws-staging")
@@ -37,7 +53,7 @@ async fn service(unit: &str) -> Value {
         .args([
             "show",
             unit,
-            "--property=LoadState,ActiveState,SubState,WatchdogTimestampMonotonic",
+            "--property=LoadState,ActiveState,SubState,WatchdogTimestampMonotonic,InvocationID,MainPID",
         ])
         .kill_on_drop(true);
     match tokio::time::timeout(std::time::Duration::from_secs(2), command.output()).await {
@@ -57,6 +73,7 @@ async fn service(unit: &str) -> Value {
                 .zip(watchdog_us.filter(|t| *t > 0))
                 .map(|(up, stamp)| (up - stamp as f64 / 1_000_000.0).max(0.0));
             json!({"load":field("LoadState="),"active":field("ActiveState="),"sub":field("SubState="),
+                "invocation":field("InvocationID="),"pid":field("MainPID=").parse::<u32>().ok(),
                 "watchdog_age_seconds":watchdog_age_seconds})
         }
         _ => json!({"load":"unknown","active":"unknown","sub":"unknown"}),
@@ -104,6 +121,42 @@ async fn native_mode() -> &'static str {
         Some("inactive") => "OFF",
         _ => "UNVERIFIED",
     }
+}
+
+fn validation() -> &'static Value {
+    static DATA: OnceLock<Value> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../config/suricata-validation-v1.json"))
+            .expect("verified sensor matrix")
+    })
+}
+
+fn build_rules_hash() -> &'static str {
+    static HASH: OnceLock<String> = OnceLock::new();
+    HASH.get_or_init(|| {
+        format!(
+            "{:x}",
+            Sha256::digest(include_bytes!("../suricata/pbl4.rules"))
+        )
+    })
+}
+
+fn current_load(receipt: &Value, sensor: &Value, matches: Option<bool>, now: i64) -> bool {
+    let Some(sample) = receipt["sample_epoch"].as_i64() else {
+        return false;
+    };
+    matches == Some(true)
+        && sensor["active"] == "active"
+        && sensor["sub"] == "running"
+        && receipt["status"] == "LOADED"
+        && receipt["pid"].as_u64().is_some_and(|v| v > 0)
+        && receipt["pid"] == sensor["pid"]
+        && receipt["invocation"]
+            .as_str()
+            .is_some_and(|v| v.len() == 32)
+        && receipt["invocation"] == sensor["invocation"]
+        && receipt["rules_sha256"] == build_rules_hash()
+        && (0..=105).contains(&now.saturating_sub(sample))
 }
 
 pub async fn monitor() {
@@ -157,7 +210,25 @@ pub async fn monitor() {
         });
         report["sampled_at"] = json!(Utc::now());
         report["suricata_rules_file"] = json!({"path":path,"matches_build":matches});
-        report["suricata_loaded_rules_verified"] = json!(false);
+        let receipt: Value = if cloud {
+            tokio::fs::read("/run/websentinel-sensor-status/load.json")
+                .await
+                .ok()
+                .and_then(|data| serde_json::from_slice(&data).ok())
+                .unwrap_or(Value::Null)
+        } else {
+            Value::Null
+        };
+        let loaded = current_load(
+            &receipt,
+            &report["suricata"],
+            matches,
+            Utc::now().timestamp(),
+        );
+        report["suricata_loaded_rules_verified"] = json!(loaded);
+        if loaded {
+            report["suricata_load_evidence"] = receipt;
+        }
         *sample().write().await = report;
         tokio::time::sleep(std::time::Duration::from_secs(15)).await;
     }
@@ -187,13 +258,38 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
                 .iter()
                 .find(|r| r["source"] == source && r["code"] == code)
         });
+        let is_sensor = source == "SURICATA";
+        let loaded =
+            is_sensor && entry.is_some() && probe["suricata_loaded_rules_verified"] == true;
+        let sid = rule["sid"].to_string();
+        let validated = &validation()["records"][&sid];
+        let has_test = is_sensor
+            && validation()["rules_sha256"] == build_rules_hash()
+            && validated["severity"] == rule["severity"]
+            && entry
+                .and_then(|e| e["revision"].as_str())
+                .and_then(|s| s.parse::<u64>().ok())
+                .is_some_and(|r| Some(r) == validated["revision"].as_u64());
+        let sensor_scope = if loaded
+            && has_test
+            && validation()["reviewed_gateway_sha256"]
+                == probe["suricata_load_evidence"]["reviewed_gateway_sha256"]
+            && validation()["profile_config_sha256"]
+                == probe["suricata_load_evidence"]["config_sha256"]
+        {
+            validated["sensor"].as_str().unwrap_or("UNVERIFIED")
+        } else {
+            "UNVERIFIED"
+        };
         rule["registry"] = json!({
             "schema_version":"registry-1", "definition":entry,
             "declared":entry.is_some(),
             "compiled":if source=="SURICATA" {"EXTERNAL"} else {"COMPILED"},
-            "loaded":if source=="SURICATA" {"UNVERIFIED"} else {"BUILT_IN"},
+            "loaded":if loaded {"LOADED"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
             "enabled":if source=="SURICATA" {"UNVERIFIED"} else {"ENABLED_IN_BUILD"},
-            "applicable":"CONDITIONAL_ON_SOURCE_FIELDS_AND_PROFILE",
+            "applicable":if is_sensor {sensor_scope} else {"CONDITIONAL_ON_SOURCE_FIELDS_AND_PROFILE"},
+            "engine_validation":if has_test {&validated["engine"]} else {&Value::Null},
+            "pipeline_validation":if has_test {&validated["pipeline"]} else {&Value::Null},
             "observed":if last.is_some() {"OBSERVED"} else if evidence.is_ok() {"NO_RETAINED_ALERT"} else {"UNVERIFIED"},
             "validated":"UNVERIFIED", "disabled":if source=="SURICATA" {Value::Null} else {json!(false)},
             "evidence_scope":"current build and retained local alerts", "last_observation":observation
@@ -201,11 +297,39 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
         rule["verification"] = json!({
             "catalog":true,
             "implementation":if source=="SURICATA" {"EXTERNAL_SENSOR"} else {"RUNNING_BACKEND"},
-            "deployment":if source=="SURICATA" {"UNVERIFIED"} else {"BUILT_IN"},
+            "deployment":if loaded {"LOADED_CURRENT_INVOCATION"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
             "deployed_file_matches_build":if source=="SURICATA" {probe["suricata_rules_file"]["matches_build"].clone()} else {Value::Null},
             "evidence_available":evidence.is_ok(),
             "last_alert":observation,
             "tested_current_deployment":false
         });
+    }
+}
+
+#[cfg(test)]
+mod receipt_tests {
+    use super::*;
+    #[test]
+    fn load_is_scoped_to_recent_live_invocation_and_build() {
+        let invocation = "1".repeat(32);
+        let sensor = json!({"active":"active","sub":"running","pid":42,"invocation":invocation});
+        let receipt = json!({"sample_epoch":200,"invocation":invocation,"pid":42,
+                              "status":"LOADED","rules_sha256":build_rules_hash()});
+        assert!(current_load(&receipt, &sensor, Some(true), 201));
+        for now in [150, 306] {
+            assert!(!current_load(&receipt, &sensor, Some(true), now));
+        }
+        assert!(!current_load(&receipt, &sensor, Some(false), 201));
+        for (field, value) in [
+            ("invocation", json!("2".repeat(32))),
+            ("pid", json!(7)),
+            ("rules_sha256", json!("other")),
+            ("status", json!("UNVERIFIED")),
+        ] {
+            let mut changed = receipt.clone();
+            changed[field] = value;
+            assert!(!current_load(&changed, &sensor, Some(true), 201));
+        }
+        assert!(!current_load(&Value::Null, &sensor, Some(true), 201));
     }
 }

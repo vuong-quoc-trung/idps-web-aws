@@ -27,3 +27,7 @@ test("matching deployed file never claims the sensor has loaded it", () => {
   assert.match(ruleDeployment({ deployment: "BUILT_IN" }), /backend đang chạy/);
   assert.equal(Object.keys(triageLabels).length, 4);
 });
+
+test("load receipt for the active invocation has its own label", () => {
+  assert.match(ruleDeployment({deployment:"LOADED_CURRENT_INVOCATION"}), /Đã nạp trên sensor/);
+});

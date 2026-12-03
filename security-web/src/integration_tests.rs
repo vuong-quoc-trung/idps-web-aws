@@ -2328,3 +2328,66 @@ async fn p04_signed_evidence_is_revoked_for_duplicate_source_and_late_receipts(p
     insert_application_event(&pool,duplicate).await;
     assert!(investigation::binding_for(&pool,&rid).await.unwrap().is_none());
 }
+
+/// Input is a temporary file of real alert rows from the offline sensor regression.
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "requires WS_OFFLINE_ENGINE_EVE from the isolated engine batch"]
+async fn offline_engine_batch_to_viewer(pool: PgPool) {
+    let raw = std::fs::read(std::env::var("WS_OFFLINE_ENGINE_EVE").expect("offline EVE path")).unwrap();
+    let expected: BTreeMap<String, i16> = suricata_rule_catalog(&PolicyEngine::new(false, vec![], false))
+        .iter().map(|r| (format!("SID {}", r.sid), r.severity as i16)).collect();
+    let messages: Vec<serde_json::Value> = raw.split(|b| *b == b'\n').filter(|l| !l.is_empty())
+        .map(|l| serde_json::from_slice(l).unwrap()).collect();
+    assert_eq!(messages.len(), expected.len());
+    let log = TempLog::new();
+    std::fs::write(log.file(), raw).unwrap();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    for _ in 0..2 {
+        ingest::scan(&st, "SURICATA", log.file().to_str().unwrap()).await.unwrap();
+    }
+    let rows: Vec<(i64, String, i16)> = sqlx::query_as(
+        "SELECT id,rule_code,severity FROM security_alerts WHERE source='SURICATA' ORDER BY rule_code"
+    ).fetch_all(&pool).await.unwrap();
+    let actual: BTreeMap<_,_> = rows.iter().map(|(_,code,sev)| (code.clone(),*sev)).collect();
+    assert_eq!(actual, expected);
+    assert_eq!(rows.len(), expected.len());
+    let normalized: i64 = sqlx::query_scalar("SELECT count(*) FROM normalized_events WHERE source='SURICATA' AND event_type='alert'")
+        .fetch_one(&pool).await.unwrap();
+    assert_eq!(normalized as usize, messages.len());
+    let app = router(st);
+    let token = login(app.clone(), "viewer").await;
+    for (id, code, priority) in rows {
+        let (status, d) = request(app.clone(), "GET", &format!("/api/alerts/{id}"), Some(&token), serde_json::Value::Null).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(d["alert"]["rule_code"],code);
+        assert_eq!(d["alert"]["severity"],priority);
+        assert!(d["investigation"]["network"]["verified_client_ip"].is_null());
+    }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn missing_receipt_projection_preserves_terminal_reason(pool: PgPool) {
+    let rid="a".repeat(32);
+    let generation="b".repeat(32);
+    for (id,stage,reason) in [("r","RECEIVED","SIGNED_EDGE"),("m","MISSING","MISSING_LUA")] {
+        sqlx::query("INSERT INTO pipeline_journal(event_id,kind,request_id,stage,reason,cohort_at,observed_at) VALUES($1,'request',$2,$3,$4,now(),now())")
+            .bind(id).bind(&rid).bind(stage).bind(reason).execute(&pool).await.unwrap();
+    }
+    let read = || async {
+        sqlx::query_scalar::<_,serde_json::Value>(include_str!("pipeline_window.sql"))
+            .bind(Utc::now()-chrono::Duration::hours(1)).bind(Utc::now()).bind(Utc::now()).fetch_one(&pool).await.unwrap()
+    };
+    assert_eq!(read().await["missing_lua_evidence"]["NO_RETAINED_LUA_RECORD"],1);
+    sqlx::query("INSERT INTO suricata_lua_shadow(generation,flow_id,tx_id,request_id,record_hash,proof_present,receipt_present) VALUES($1,'19',0,$2,'digest',true,false)")
+        .bind(&generation).bind(&rid).execute(&pool).await.unwrap();
+    assert_eq!(read().await["missing_lua_evidence"]["MISSING_RESPONSE_RECEIPT_HTTP_UNVERIFIED"],1);
+    sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,observed_at,event_type,canonical) VALUES('native','1.0','SURICATA',$1,'native',now(),now(),'http_request',$2)")
+        .bind(format!("suricata-{generation}")).bind(serde_json::json!({"schema_version":"1.0","flow_id":"19","suricata_origin":{"tx_id":0}})).execute(&pool).await.unwrap();
+    let value=read().await;
+    assert_eq!(value["missing_lua_evidence"]["HTTP_OBSERVED_RESPONSE_RECEIPT_MISSING"],1);
+    assert_eq!(value["reasons"]["MISSING_LUA"],1);
+    assert_eq!(value["dispositions"]["MISSING"],1);
+    sqlx::query("UPDATE suricata_lua_shadow SET mismatched=true").execute(&pool).await.unwrap();
+    assert_eq!(read().await["missing_lua_evidence"]["AMBIGUOUS_EVIDENCE"],1);
+}

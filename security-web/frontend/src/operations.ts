@@ -25,6 +25,7 @@ export type Verification = {
 };
 export function ruleDeployment(v?: Verification) {
   if (!v) return "Chưa có kết quả kiểm tra";
+  if (v.deployment === "LOADED_CURRENT_INVOCATION") return "Đã nạp trên sensor · phiên đang chạy";
   if (v.deployment === "BUILT_IN") return "Logic có trong backend đang chạy";
   if (v.deployed_file_matches_build === true)
     return "File sensor khớp bản build; chưa xác minh đã nạp";

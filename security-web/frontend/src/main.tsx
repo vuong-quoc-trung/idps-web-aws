@@ -143,6 +143,7 @@ type Audit = {
   created_at: string;
 };
 type Rule = {
+  registry?: { declared?: boolean; engine_validation?: string; pipeline_validation?: string; applicable?: string };
   verification?: Verification;
   sid: number | null;
   code: string;
@@ -1644,6 +1645,14 @@ function App() {
                           : ""}
                       </p>
                       <p className="muted">{ruleDeployment(r.verification)}</p>
+                      {r.source === "SURICATA" && (
+                        <small>
+                          {r.registry?.declared ? "Đã khai báo" : "Khai báo chưa xác minh"} ·
+                          {" Engine: "}{r.registry?.engine_validation === "OFFLINE_ENGINE_VERIFIED" ? "đã kiểm thử ngoại tuyến" : "chưa đủ bằng chứng"} ·
+                          {" Pipeline: "}{r.registry?.pipeline_validation === "OFFLINE_PIPELINE_VERIFIED" ? "đã kiểm chứng trong lab" : "chưa đủ bằng chứng"} ·
+                          {" Phạm vi sensor: "}{r.registry?.applicable === "SENSOR_APPLICABLE" ? "áp dụng theo đầu vào" : r.registry?.applicable === "NOT_APPLICABLE" ? "ngoài điểm quan sát" : "chưa xác minh"}
+                        </small>
+                      )}
                       {r.verification?.last_alert ? (
                         <p>
                           <button

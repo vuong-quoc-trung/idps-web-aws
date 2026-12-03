@@ -1,7 +1,7 @@
 # Các nhóm phát hiện HTTP bổ sung
 
 Các chữ ký nằm trong `suricata/pbl4.rules`, dành cho Suricata 8.0.3 và HTTP nhìn thấy
-trên interface capture. Có 24 chữ ký trong danh mục, gồm các biến thể URI/body.
+trên interface capture. Có 27 chữ ký trong danh mục, gồm các biến thể URI/body.
 Backend normalize SID thành tên/category cố định, lưu cảnh báo và dùng hàng đợi
 firewall/audit hiện có khi operator bật chính sách. Không đổi canonical event hoặc
 feature schema AI, không thu thêm request body vào DB/log.
