@@ -15,25 +15,65 @@ export function Timestamp({ value }: { value?: string | null }) {
 export function EvidenceGrid({
   values,
   states = {},
+  compact = false,
 }: {
   values: Record<string, unknown>;
   states?: Record<string, FieldState | undefined>;
+  compact?: boolean;
 }) {
+  const fields = Object.entries(values).filter(
+    ([label, value]) =>
+      !compact || (value != null && value !== "") || Boolean(states[label]),
+  );
+  if (!fields.length) return null;
   return (
     <dl className="detail-fields">
-      {Object.entries(values).map(([label, value]) => {
+      {fields.map(([label, value]) => {
         const field = presentField(value, states[label]);
         return (
           <div key={label}>
             <dt>{label}</dt>
             <dd>
-              {field.text}
+              {typeof value === "string" &&
+              /(^|\s)(ID|Instance|Hash)(\s|$)/i.test(label) &&
+              value.length > 16 ? (
+                <CopyValue value={value} label={label} />
+              ) : /^(?:\d{1,3}\.){3}\d{1,3}$/.test(field.text) ? (
+                <span className="ip-address">{field.text}</span>
+              ) : (
+                field.text
+              )}
               {field.reason && <small>{field.reason}</small>}
             </dd>
           </div>
         );
       })}
     </dl>
+  );
+}
+
+export function CopyValue({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className="copy-value">
+      <code title={value} tabIndex={0}>
+        {value}
+      </code>
+      <button
+        type="button"
+        aria-label={`Sao chép ${label}`}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(value);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        {copied ? "Đã sao chép" : "Sao chép"}
+      </button>
+    </span>
   );
 }
 
@@ -94,6 +134,7 @@ const sections = [
 export function InvestigationDrawer({
   title,
   subtitle,
+  occurredAt,
   meta,
   action,
   onClose,
@@ -102,6 +143,7 @@ export function InvestigationDrawer({
 }: {
   title: string;
   subtitle?: string;
+  occurredAt?: string | null;
   meta?: ReactNode;
   action?: ReactNode;
   onClose: () => void;
@@ -113,6 +155,7 @@ export function InvestigationDrawer({
   const close = useRef<HTMLButtonElement>(null);
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const [selected, setSelected] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     const node = dialog.current;
     const previous = document.activeElement;
@@ -127,7 +170,7 @@ export function InvestigationDrawer({
   return (
     <dialog
       ref={dialog}
-      className="alert-drawer investigation"
+      className={`alert-drawer investigation${expanded ? " expanded" : ""}`}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
@@ -137,16 +180,26 @@ export function InvestigationDrawer({
       <div className="investigation-top">
         <div className="drawer-heading">
           <div>
-            <p className="muted">Điều tra</p>
             <h2 id={id}>{title}</h2>
           </div>
-          <button ref={close} type="button" onClick={onClose}>
-            Đóng <kbd>Esc</kbd>
-          </button>
+          <div className="drawer-controls">
+            <button
+              type="button"
+              className="drawer-expand"
+              aria-pressed={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? "Thu gọn" : "Mở rộng"}
+            </button>
+            <button ref={close} type="button" onClick={onClose}>
+              Đóng <kbd>Esc</kbd>
+            </button>
+          </div>
         </div>
         {subtitle && <p className="drawer-subtitle">{subtitle}</p>}
         <div className="investigation-meta">
           {meta}
+          {occurredAt && <Timestamp value={occurredAt} />}
           {action}
         </div>
         {panels && (

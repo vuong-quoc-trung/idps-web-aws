@@ -1,5 +1,5 @@
 import { Timestamp } from "./InvestigationDrawer";
-import { utcFromVietnamInput, vietnamInput } from "./presentation";
+import { vietnamInput } from "./presentation";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { RealtimeClock } from "./RealtimeClock";
 import { followAlerts, type StreamState } from "./alertStream";
@@ -25,8 +25,10 @@ import {
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import { AlertDetail } from "./AlertDetail";
-import { ApplicationAudit } from "./ApplicationAudit";
-import { Ai } from "./Ai";
+import { ActivityCenter } from "./ActivityCenter";
+import { navigation, readView, type View } from "./activity";
+import { RuntimeStatus } from "./RuntimeStatus";
+import { SourceLabel } from "./SourceLabel";
 import { Icon } from "./Icon";
 import { EmptyState } from "./UiState";
 import { AlertTrend, type TrendPoint } from "./AlertTrend";
@@ -214,7 +216,7 @@ function firewallMessage(code?: string | null, publicManual = false) {
     code === "IP ngoài phạm vi chặn thủ công AWS"
   )
     return publicManual
-      ? "EC2 chỉ chặn IPv4 công khai hoặc peer 10.254.63.2. Nếu máy truy cập qua NAT, dùng IPv4 công khai mà AWS quan sát."
+      ? "Địa chỉ nằm ngoài phạm vi chặn IPv4 được cấu hình."
       : "IP nằm ngoài phạm vi chặn đã được phép.";
   if (code === "FIREWALL_SCOPE_UNVERIFIED")
     return "Bảng đã khởi tạo, chưa xác minh cấu hình";
@@ -250,37 +252,49 @@ function App() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
-  const [tab, setTab] = useState("overview");
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("");
-  const [severity, setSeverity] = useState("");
-  const [selectedAlert, setSelectedAlert] = useState<number | null>(null);
-  const [totalAlerts, setTotalAlerts] = useState(0);
-  const [alertFilters, setAlertFilters] = useState({
-    from: "",
-    to: "",
-    source: "",
-    action: "",
-    dest_ip: "",
-    triage_status: "",
-  });
-  const filterParams = new URLSearchParams();
-  Object.entries(alertFilters).forEach(([key, value]) => {
-    if (value)
-      filterParams.set(
-        key,
-        key === "from" || key === "to" ? utcFromVietnamInput(value) : value,
-      );
-  });
-  const extraFilters = filterParams.toString();
-  const [page, setPage] = useState(0);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [route, setRoute] = useState(() => readView(window.location.hash));
+  const [overviewAlert, setOverviewAlert] = useState<number | null>(null);
+  const tab = route.view;
+  function navigate(view: View, filters = new URLSearchParams()) {
+    const hash = "#/" + view + (filters.size ? "?" + filters : "");
+    if (window.location.hash !== hash) history.pushState(null, "", hash);
+    setRoute({ view, filters });
+  }
+  const setTab = (view: View) => navigate(view);
+  useEffect(() => {
+    const sync = () => setRoute(readView(window.location.hash));
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+  const alertInRoute = route.filters.get("record");
+  const selectedAlert =
+    tab === "alerts"
+      ? alertInRoute &&
+        /^\d+$/.test(alertInRoute) &&
+        Number.isSafeInteger(Number(alertInRoute))
+        ? Number(alertInRoute)
+        : null
+      : overviewAlert;
+  const setSelectedAlert = (id: number | null) => {
+    if (tab !== "alerts") {
+      setOverviewAlert(id);
+      return;
+    }
+    const filters = new URLSearchParams(route.filters);
+    if (id != null) filters.set("record", String(id));
+    else filters.delete("record");
+    navigate(tab, filters);
+  };
   const [range, setRange] = useState("24h");
   const [stats, setStats] = useState<Stats | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
   const [auditEvent, setAuditEvent] = useState<number | null>(null);
   const [audit, setAudit] = useState<Audit[]>([]);
-  const [applicationAuditRefresh, setApplicationAuditRefresh] = useState(0);
+  const [activityRefresh, setActivityRefresh] = useState(0);
   const [rules, setRules] = useState<Rule[]>([]);
   const [ruleSearch, setRuleSearch] = useState("");
   const [ruleSeverity, setRuleSeverity] = useState("");
@@ -304,7 +318,7 @@ function App() {
     return () => clearTimeout(timer);
   }, [alertFeedback]);
   const refreshing = useRef(false);
-  const requestKey = `${session?.token ?? ""}:${page}:${filter}:${severity}:${range}:${extraFilters}:${auditEvent}`;
+  const requestKey = `${session?.token ?? ""}:${range}:${auditEvent}`;
   const latestKey = useRef(requestKey);
   latestKey.current = requestKey;
   const api = useCallback(
@@ -339,19 +353,12 @@ function App() {
       if (!session) return;
 
       try {
-        const results = await Promise.all([
-          api(
-            `/api/alerts/search?${extraFilters}&limit=25&offset=${page * 25}&search=${encodeURIComponent(filter)}${severity ? `&severity=${severity}` : ""}`,
-          ),
-          api(
-            `/api/stats?range=${range}${tracker.current.cursor() === null ? "" : `&after_alert_id=${tracker.current.cursor()}`}`,
-          ),
-        ]);
+        const result: Stats = await api(
+          `/api/stats?range=${range}${tracker.current.cursor() === null ? "" : `&after_alert_id=${tracker.current.cursor()}`}`,
+        );
         if (latestKey.current !== requestKey) return;
-        setAlerts(results[0].items);
-        setTotalAlerts(results[0].total);
-        setStats(results[1]);
-        const updates = results[1].alert_updates as AlertUpdates | undefined;
+        setStats(result);
+        const updates = result.alert_updates;
         tracker.current.accept(updates);
         const items = (updates?.items ?? []).filter((item) =>
           liveIds.has(item.id),
@@ -391,18 +398,7 @@ function App() {
         setError((e as Error).message);
       }
     },
-    [
-      session,
-      page,
-      filter,
-      severity,
-      range,
-      extraFilters,
-      auditEvent,
-      api,
-      requestKey,
-      effectsEnabled,
-    ],
+    [session, range, auditEvent, api, requestKey, effectsEnabled],
   );
   const loadAlerts = useRef(refreshAlerts);
   loadAlerts.current = refreshAlerts;
@@ -419,6 +415,7 @@ function App() {
         const ids = liveQueue.current;
         liveQueue.current = new Set();
         await loadAlerts.current(ids);
+        setActivityRefresh((value) => value + 1);
       }
     } finally {
       refreshing.current = false;
@@ -503,7 +500,7 @@ function App() {
         setPendingActionId(null);
         if (record.status === "SUCCESS") {
           setNotice(
-            `Yêu cầu #${pendingActionId} đã hoàn tất và được firewall xác nhận.`,
+            `Yêu cầu #${pendingActionId} đã hoàn tất. Xem trạng thái đối chiếu DB và kernel để kiểm tra hiệu lực hiện tại.`,
           );
         } else {
           setNotice("");
@@ -548,7 +545,6 @@ function App() {
       setAlertFeedback(null);
       feedbackCooldown.current = 0;
       setSession(responseData);
-      setPage(0);
       setNotice("");
     } catch (e) {
       setError((e as Error).message);
@@ -567,7 +563,6 @@ function App() {
       tracker.current.reset();
       setAlertFeedback(null);
       setSession(null);
-      setAlerts([]);
       setStats(null);
       setBlocked(null);
       setAudit([]);
@@ -637,50 +632,6 @@ function App() {
     } finally {
       setBusy(false);
     }
-  }
-  function exportPage() {
-    const cell = (value: unknown) =>
-      `"${String(value ?? "")
-        .replace(/^[=+@\-\t\r]/, "'$&")
-        .replaceAll('"', '""')}"`;
-    const csv = [
-      [
-        "ID",
-        "Thời gian",
-        "Nguồn",
-        "IP",
-        "Client IP",
-        "Network Source IP",
-        "Client IP verified",
-        "Rule",
-        "Severity",
-        "Hành động",
-        "Xử lý",
-      ],
-      ...alerts.map((a) => [
-        a.id,
-        a.occurred_at,
-        a.source,
-        sourceIpLabel(a),
-        a.client_ip,
-        a.network_src_ip,
-        a.client_ip_verified,
-        a.rule_name,
-        a.severity,
-        a.action,
-        triageLabels[a.triage_status ?? "NEW"],
-      ]),
-    ]
-      .map((row) => row.map(cell).join(","))
-      .join("\r\n");
-    const url = URL.createObjectURL(
-      new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "security-alerts-page.csv";
-    a.click();
-    URL.revokeObjectURL(url);
   }
   if (!session)
     return (
@@ -754,16 +705,7 @@ function App() {
           setTab("blocked");
         }
       : undefined;
-  const tabs = [
-    ["overview", "Tổng quan"],
-    ["alerts", "Cảnh báo"],
-    ["application-audit", "Audit ứng dụng"],
-    ["ai", "AI"],
-    ["blocked", "IP bị chặn"],
-    ["audit", "Nhật ký thao tác"],
-    ["rules", "Luật phát hiện"],
-    ["status", "Trạng thái hệ thống"],
-  ];
+  const tabs = navigation;
   const fmt = (v: number | null | undefined, suffix = "") =>
     v == null ? "Chưa có dữ liệu" : `${v.toLocaleString("vi-VN")}${suffix}`;
   return (
@@ -800,7 +742,7 @@ function App() {
           className={menuOpen ? "menu-open" : ""}
           aria-label="Điều hướng"
         >
-          {tabs.map(([id, label]) => (
+          {tabs.map(([id, label, icon]) => (
             <button
               key={id}
               aria-current={tab === id ? "page" : undefined}
@@ -809,7 +751,7 @@ function App() {
                 setMenuOpen(false);
               }}
             >
-              <Icon name={id} />
+              <Icon name={icon} />
               <span>{label}</span>
             </button>
           ))}
@@ -832,30 +774,7 @@ function App() {
       </aside>
       <main id="dashboard-content" tabIndex={-1}>
         <div className="command-bar">
-          <div className="command-status">
-            <span>
-              DB / Firewall <FirewallSync compact report={health?.sync} />
-            </span>
-            <span>
-              Prevention{" "}
-              <strong>
-                {health?.enforcement_mode ?? "Chưa xác minh"} ·{" "}
-                {health?.prevention_state
-                  ? preventionMessage(health.prevention_state)
-                  : "Chưa xác minh"}
-              </strong>
-            </span>
-            <span>
-              Auto Block{" "}
-              <strong>
-                {typeof health?.auto_block_enabled === "boolean"
-                  ? health.auto_block_enabled
-                    ? "Bật"
-                    : "Tắt"
-                  : "Chưa xác minh"}
-              </strong>
-            </span>
-          </div>
+          <RuntimeStatus health={health} stream={streamState} />
           <div className="command-user">
             <ThemeSwitch />
             <span title={admin ? "Quản trị viên" : "Chỉ xem"}>
@@ -867,7 +786,7 @@ function App() {
           <div>
             <h1>
               <span className="heading-icon">
-                <Icon name={tab} />
+                <Icon name={tabs.find(([id]) => id === tab)?.[2] ?? tab} />
               </span>
               {tabs.find(([id]) => id === tab)?.[1]}
             </h1>
@@ -895,22 +814,9 @@ function App() {
             </span>
             <div className="realtime-header">
               <RealtimeClock />
-              <span role="status" className={`sse-state sse-${streamState}`}>
-                SSE ·{" "}
-                {
-                  {
-                    connecting: "Đang kết nối",
-                    connected: "Đã kết nối",
-                    reconnecting: "Đang kết nối lại",
-                    disconnected: "Mất kết nối",
-                  }[streamState]
-                }
-              </span>
             </div>
             <button
               onClick={() => {
-                if (tab === "application-audit")
-                  setApplicationAuditRefresh((value) => value + 1);
                 setLoading(true);
                 void refresh().finally(() => setLoading(false));
               }}
@@ -951,33 +857,16 @@ function App() {
             {notice}
           </p>
         )}
-        {tab === "application-audit" && (
-          <ApplicationAudit
+        {(tab === "alerts" || tab === "logs") && (
+          <ActivityCenter
+            key={tab}
+            kind={tab}
+            params={route.filters}
+            navigate={(params) => navigate(tab, params)}
             api={api}
-            refreshSignal={applicationAuditRefresh}
-            onManualBlock={
-              openManualFromEvidence
-                ? (source, id) =>
-                    openManualFromEvidence(
-                      source,
-                      `Rà soát sự kiện audit #${id}`,
-                    )
-                : undefined
-            }
-          />
-        )}
-        {tab === "ai" && (
-          <Ai
-            api={api}
-            onManualBlock={
-              openManualFromEvidence
-                ? (source, requestId) =>
-                    openManualFromEvidence(
-                      source,
-                      `Rà soát request ${requestId}`,
-                    )
-                : undefined
-            }
+            refresh={activityRefresh}
+            watchers={health?.watchers}
+            onManualBlock={openManualFromEvidence}
           />
         )}
         {tab === "overview" && (
@@ -1038,19 +927,14 @@ function App() {
                         setTab("audit");
                         return;
                       }
-                      setSearch("");
-                      setFilter("");
-                      setSeverity(index === 1 ? "1" : "");
-                      setAlertFilters({
-                        from: vietnamInput(stats?.from),
-                        to: vietnamInput(stats?.to),
-                        source: "",
-                        action: "",
-                        dest_ip: "",
-                        triage_status: "",
-                      });
-                      setPage(0);
-                      setTab("alerts");
+                      const params = new URLSearchParams();
+                      if (index === 1) params.set("severity", "1");
+                      if (stats?.from && stats.to) {
+                        params.set("range", "custom");
+                        params.set("from", vietnamInput(stats.from));
+                        params.set("to", vietnamInput(stats.to));
+                      }
+                      navigate("alerts", params);
                     }}
                   >
                     {index === 2 ? "Xem nhật ký thao tác →" : "Xem cảnh báo →"}
@@ -1081,9 +965,7 @@ function App() {
                       <span>
                         #{a.id} · <Timestamp value={a.occurred_at} />
                       </span>
-                      <span className={`source-label source-${a.source}`}>
-                        {a.source}
-                      </span>
+                      <SourceLabel source={a.source} />
                       <span
                         className={`badge ${a.severity === 1 ? "danger" : a.severity === 2 ? "warn" : ""}`}
                       >
@@ -1178,8 +1060,13 @@ function App() {
                     ? "Có lần cập nhật gần đây"
                     : "Chưa xác minh hoạt động gần đây"}
                 </span>
-                <button type="button" onClick={() => setTab("ai")}>
-                  Xem giám sát AI
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("logs", new URLSearchParams({ source: "AI" }))
+                  }
+                >
+                  Xem nhật ký AI
                 </button>
               </section>
               <button onClick={() => setTab("status")}>
@@ -1317,337 +1204,45 @@ function App() {
             </section>
           </div>
         )}
-        {tab === "alerts" && (
-          <section className="panel">
-            <div className="page-switch">
-              <button type="button" aria-current="page">
-                Cảnh báo
-              </button>
-              <button type="button" onClick={() => setTab("application-audit")}>
-                Sự kiện / Log
-              </button>
-              <button type="button" onClick={() => setTab("ai")}>
-                Quan sát AI
-              </button>
-            </div>
-            <form
-              className="open-record"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const value = Number(
-                  new FormData(event.currentTarget).get("id"),
-                );
-                if (Number.isSafeInteger(value) && value > 0)
-                  setSelectedAlert(value);
-              }}
-            >
-              <label>
-                Mã cảnh báo
-                <input
-                  name="id"
-                  inputMode="numeric"
-                  type="number"
-                  min="1"
-                  max={Number.MAX_SAFE_INTEGER}
-                  required
-                />
-              </label>
-              <button type="submit">Mở cảnh báo</button>
-            </form>
-            <div
-              className="source-chips"
-              role="group"
-              aria-label="Lọc nhanh nguồn cảnh báo"
-            >
-              {[
-                ["", "Tất cả"],
-                ["SURICATA", "Suricata"],
-                ["NGINX", "NGINX"],
-                ["STUDENT_AUDIT", "Student Audit"],
-              ].map(([source, label]) => (
-                <button
-                  key={source}
-                  type="button"
-                  aria-pressed={source === alertFilters.source}
-                  onClick={() => {
-                    setAlertFilters((current) => ({ ...current, source }));
-                    setPage(0);
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <form
-              className="filters alert-filters"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setFilter(search);
-                setAlertFilters({
-                  ...alertFilters,
-                  dest_ip: String(
-                    new FormData(e.currentTarget).get("dest_ip") ?? "",
-                  ).trim(),
-                });
-                setPage(0);
-              }}
-            >
-              <label>
-                Tìm mã luật hoặc IP
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <label>
-                Mức độ
-                <select
-                  value={severity}
-                  onChange={(e) => {
-                    setSeverity(e.target.value);
-                    setPage(0);
-                  }}
-                >
-                  <option value="">Tất cả</option>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <option key={n} value={n}>
-                      S{n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Từ (UTC+7)
-                <input
-                  type="datetime-local"
-                  value={alertFilters.from}
-                  onChange={(e) => {
-                    setAlertFilters({ ...alertFilters, from: e.target.value });
-                    setPage(0);
-                  }}
-                />
-              </label>
-              <label>
-                Đến (UTC+7, không gồm)
-                <input
-                  type="datetime-local"
-                  value={alertFilters.to}
-                  onChange={(e) => {
-                    setAlertFilters({ ...alertFilters, to: e.target.value });
-                    setPage(0);
-                  }}
-                />
-              </label>
-              <label>
-                Trạng thái xử lý
-                <select
-                  value={alertFilters.triage_status}
-                  onChange={(e) => {
-                    setAlertFilters({
-                      ...alertFilters,
-                      triage_status: e.target.value,
-                    });
-                    setPage(0);
-                  }}
-                >
-                  <option value="">Tất cả</option>
-                  {Object.entries(triageLabels).map(([code, label]) => (
-                    <option key={code} value={code}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <details className="advanced-filters">
-                <summary>Bộ lọc nâng cao</summary>
-                <div className="advanced-fields">
-                  <label>
-                    Hành động
-                    <select
-                      value={alertFilters.action}
-                      onChange={(e) => {
-                        setAlertFilters({
-                          ...alertFilters,
-                          action: e.target.value,
-                        });
-                        setPage(0);
-                      }}
-                    >
-                      <option value="">Tất cả</option>
-                      <option>ALERT</option>
-                      <option>AUTO-BLOCK</option>
-                      <option>BLOCK</option>
-                    </select>
-                  </label>
-                  <label>
-                    IP đích chính xác
-                    <input
-                      name="dest_ip"
-                      defaultValue={alertFilters.dest_ip}
-                      placeholder="192.168.20.10"
-                    />
-                  </label>
-                </div>
-              </details>
-              <button>Tìm kiếm</button>
-              <button
-                type="button"
-                onClick={exportPage}
-                disabled={!alerts.length}
-              >
-                Xuất CSV trang này
-              </button>
-            </form>
-            <div
-              className="table-wrap"
-              tabIndex={0}
-              role="region"
-              aria-label="Bảng dữ liệu, có thể cuộn"
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Thời gian</th>
-                    <th scope="col">Nguồn / Rule</th>
-                    <th scope="col">IP nguồn → đích</th>
-                    <th scope="col">Mức độ</th>
-                    <th scope="col">Hành động</th>
-                    <th scope="col">Xử lý</th>
-                    <th scope="col">Tổng hợp ứng dụng</th>
-                    <th scope="col">Bằng chứng</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {alerts.map((a) => (
-                    <tr key={a.id} className={feedbackClass(a.id)}>
-                      <td>
-                        <Timestamp value={a.occurred_at} />
-                      </td>
-                      <td>
-                        <strong className="alert-rule-name">
-                          {a.rule_name}
-                        </strong>
-                        <small className={`source-label source-${a.source}`}>
-                          {a.source}
-                        </small>
-                      </td>
-                      <td>
-                        {sourceIpLabel(a)} → {a.dest_ip ?? "—"}
-                      </td>
-                      <td>
-                        <span
-                          className={
-                            a.severity === 1
-                              ? "badge danger"
-                              : a.severity === 2
-                                ? "badge warn"
-                                : "badge"
-                          }
-                        >
-                          {a.severity === 1
-                            ? "Cao · S1"
-                            : a.severity === 2
-                              ? "Trung bình · S2"
-                              : `Thấp · S${a.severity}`}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          className={`badge ${a.action === "AUTO-BLOCK" ? "good" : "warn"}`}
-                        >
-                          {a.action}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="badge">
-                          {triageLabels[a.triage_status ?? "NEW"] ??
-                            "Chưa xác định"}
-                        </span>
-                      </td>
-                      <td>
-                        {(() => {
-                          const app = applicationEvidence(a.evidence);
-                          return app ? (
-                            <>
-                              <strong>{app.count} sự kiện (đỉnh cửa sổ)</strong>
-                              <small>{app.endpoint}</small>
-                              <small>{app.reason}</small>
-                              <small>
-                                Đề xuất: {app.recommendation} · Không tự chặn
-                              </small>
-                            </>
-                          ) : (
-                            "—"
-                          );
-                        })()}
-                      </td>
-                      <td>
-                        <button onClick={() => setSelectedAlert(a.id)}>
-                          Chi tiết #{a.id}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!alerts.length && (
-              <EmptyState
-                title="Không có cảnh báo phù hợp."
-                description="Kiểm tra nguồn, khoảng thời gian và các bộ lọc đã chọn."
-              />
-            )}
-            <div className="pagination">
-              <button
-                disabled={page === 0 || loading}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Trước
-              </button>
-              <span>
-                {totalAlerts} kết quả · Trang {page + 1} /{" "}
-                {Math.max(1, Math.ceil(totalAlerts / 25))}
-              </span>
-              <button
-                disabled={(page + 1) * 25 >= totalAlerts || loading}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Tiếp
-              </button>
-            </div>
-          </section>
-        )}
         {tab === "blocked" && (
           <>
             <section className="panel">
               <h2>
                 <Icon name="blocked" />
-                Trạng thái firewall
+                Trạng thái Prevention
               </h2>
-              <FirewallSync report={blocked?.sync} />
+              <RuntimeStatus health={health} />
+              <div className="blocked-kpis">
+                <span>
+                  <strong>{blocked?.kernel?.length ?? "—"}</strong> IP trong
+                  kernel
+                </span>
+                <span>
+                  <strong>
+                    {stats?.jobs.find((job) => job.status === "PENDING")
+                      ?.count ?? (stats?.jobs ? 0 : "—")}
+                  </strong>{" "}
+                  tác vụ chờ
+                </span>
+              </div>
               {blocked?.error && health?.prevention_state !== "DISABLED" && (
-                <p>{firewallMessage(blocked.error)}</p>
+                <p role="status">{firewallMessage(blocked.error)}</p>
               )}
-              <p>{preventionMessage(health?.prevention_state)}</p>
-              {dedicatedIngress && (
-                <p>Ingress riêng · chỉ áp dụng cho {dedicatedPeer}.</p>
-              )}
-              {publicManual && (
-                <p>
-                  Chặn thủ công IPv4 công khai trên HTTP/HTTPS và peer{" "}
-                  {dedicatedPeer}. Địa chỉ hạ tầng được bảo vệ.
+            </section>
+            <section className="panel prevention-form">
+              <h2>Chặn thủ công</h2>
+              {(!admin || !preventionReady) && (
+                <p className="muted">
+                  {!admin
+                    ? "Chức năng dành cho quản trị viên."
+                    : "Chưa sẵn sàng tiếp nhận yêu cầu."}
                 </p>
               )}
-              <p>
-                IP thực tế:{" "}
-                {blocked?.kernel?.join(", ") ||
-                  (blocked?.kernel ? "Không có" : "Chưa đọc được")}
-              </p>
               {admin &&
                 preventionReady &&
                 (!scopedAws || dedicatedIngress || publicManual) && (
                   <form
-                    className="filters"
+                    className="filters manual-form"
                     onSubmit={(e) => {
                       e.preventDefault();
                       void action(dedicatedIngress ? dedicatedPeer : ip);
@@ -1720,7 +1315,7 @@ function App() {
             <section className="panel">
               <h2>
                 <Icon name="network" />
-                Danh sách từ DB và kernel
+                IP đang bị chặn
               </h2>
               {blocked && !blocked.database && (
                 <p>Chưa đọc được danh sách DB.</p>
@@ -1776,7 +1371,7 @@ function App() {
               {blocked?.kernel == null ? (
                 <p>Chưa xác định được trạng thái firewall.</p>
               ) : blocked.database?.length === 0 && !blocked.kernel.length ? (
-                <EmptyState title="Chưa có IP bị chặn trong DB và kernel." />
+                <EmptyState title="Chưa có IP bị chặn." />
               ) : null}
             </section>
           </>

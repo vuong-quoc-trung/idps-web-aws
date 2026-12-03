@@ -7,9 +7,9 @@ export type TrendPoint = {
   sources?: Record<string, number>;
 };
 const series = [
-  ["SURICATA", "Suricata", "#8cbfff"],
-  ["NGINX", "NGINX", "#ceb0ff"],
-  ["STUDENT_AUDIT", "Student Audit", "#73e2c0"],
+  ["SURICATA", "Suricata", "var(--source-suricata)"],
+  ["NGINX", "NGINX", "var(--source-nginx)"],
+  ["STUDENT_AUDIT", "Student Audit", "var(--source-student)"],
 ] as const;
 
 export function AlertTrend({

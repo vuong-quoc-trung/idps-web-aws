@@ -1,3 +1,6 @@
+import { DirectObservation } from "./DirectObservation";
+import { SourceLabel } from "./SourceLabel";
+import { presentField } from "./presentation";
 import { useEffect, useState } from "react";
 import {
   AlertTriage,
@@ -65,6 +68,7 @@ type Detail = {
     action: string;
     evidence: string;
     rule_name: string;
+    signature?: string | null;
   };
   related: {
     id: number;
@@ -159,10 +163,30 @@ export function AlertDetail({
   const flow =
     data?.suricata_http?.filter((row) => row.basis === "FLOW_CONTEXT") ?? [];
   const txId = identifier(data?.link?.transaction_id_text, data?.link?.tx_id);
+  const rawDetection = evidenceObject(data?.detection_json ?? a?.evidence);
+  const aggregateWindow =
+    typeof rawDetection.window_seconds === "number"
+      ? rawDetection.window_seconds
+      : undefined;
+  const aggregateCount =
+    typeof rawDetection.event_count === "number"
+      ? rawDetection.event_count
+      : undefined;
+  const policy =
+    typeof rawDetection.recommended_action === "string"
+      ? rawDetection.recommended_action
+      : undefined;
+  const direct = {
+    ...canonical,
+    request_id:
+      data?.link?.basis === "FLOW_CONTEXT" ? undefined : canonical.request_id,
+    flow_id: canonical.flow_id ?? data?.link?.flow_id,
+  };
   return (
     <InvestigationDrawer
       title={`Cảnh báo #${id}`}
       subtitle={a?.rule_name}
+      occurredAt={a?.occurred_at}
       onClose={onClose}
       error={actionError || (load?.id === id ? load.error : undefined)}
       meta={
@@ -171,20 +195,17 @@ export function AlertDetail({
             <span className={`badge severity severity-${a.severity}`}>
               S{a.severity}
             </span>
-            <span className="source-label">{a.source}</span>
+            <SourceLabel source={a.source} />
             {net?.status && (
               <span
                 className={`badge ${net.status === "VERIFIED" ? "good" : "warn"}`}
               >
-                {net.status}
+                {presentField(null, { status: net.status }).text}
               </span>
             )}
-            {typeof canonical.source_instance === "string" && !aggregate && (
-              <code>{canonical.source_instance}</code>
+            {analysis?.result?.hybrid && (
+              <span className="badge">Hybrid · {analysis.result.hybrid}</span>
             )}
-            <span className="badge">
-              Hybrid · {analysis?.result?.hybrid ?? "Chưa xác minh"}
-            </span>
           </>
         )
       }
@@ -217,49 +238,55 @@ export function AlertDetail({
         a && data
           ? [
               <>
-                <EvidenceTime
-                  label="Thời điểm xảy ra cảnh báo · UTC+7"
-                  value={a.occurred_at}
-                />
-                <EvidenceGrid
-                  values={{
-                    "Rule ID / SID": data.rule_id ?? app?.code,
-                    "Hành động phát hiện": a.action,
-                    "Phạm vi": net?.canonical_scope,
-                  }}
-                />
-                <NetworkFields
-                  network={
-                    aggregate
-                      ? { observation_point: a.source, protocol: net?.protocol }
-                      : net
-                  }
-                  canonical={aggregate ? {} : canonical}
-                />
-                {!aggregate && (
-                  <HttpFields
-                    record={{
-                      ...canonical,
-                      request_id:
-                        data.link?.basis === "FLOW_CONTEXT"
-                          ? undefined
-                          : canonical.request_id,
-                      flow_id: canonical.flow_id ?? data.link?.flow_id,
-                    }}
-                    txId={txId}
-                  />
-                )}
-                {app && (
-                  <section className="observation">
+                {aggregate && app ? (
+                  <section className="observation-section aggregate-summary">
                     <h3>Tổng hợp hành vi</h3>
-                    <p>{app.reason}</p>
-                    <p>
-                      {app.count} sự kiện (đỉnh cửa sổ) · {app.endpoint}
-                    </p>
-                    <EvidenceTime label="Lần đầu" value={app.first} />
-                    <EvidenceTime label="Gần nhất" value={app.last} />
-                    <p>{app.recommendation}</p>
+                    {app.reason !== "—" && <p>{app.reason}</p>}
+                    <EvidenceGrid
+                      compact
+                      values={{
+                        "Rule ID / SID": data.rule_id ?? app.code,
+                        "Số sự kiện trong cửa sổ": aggregateCount,
+                        "Cửa sổ (giây)": aggregateWindow,
+                        Endpoint:
+                          app.endpoint !== "—" ? app.endpoint : undefined,
+                        "Phạm vi":
+                          "Cảnh báo tổng hợp · bằng chứng request kích hoạt lưu riêng",
+                        "Chính sách": policy,
+                      }}
+                    />
+                    {app.first && (
+                      <EvidenceTime label="Lần đầu" value={app.first} />
+                    )}
+                    {app.last && (
+                      <EvidenceTime label="Gần nhất" value={app.last} />
+                    )}
                   </section>
+                ) : (
+                  <>
+                    <section className="obs-detection">
+                      <h3>Phát hiện</h3>
+                      <EvidenceGrid
+                        compact
+                        values={{
+                          "Rule ID / SID": data.rule_id ?? app?.code,
+                          "Hành động phát hiện": a.action,
+                          "Lý do":
+                            typeof rawDetection.reason === "string"
+                              ? rawDetection.reason
+                              : a.signature === a.rule_name
+                                ? undefined
+                                : a.signature,
+                        }}
+                      />
+                    </section>
+                    <DirectObservation
+                      source={a.source}
+                      canonical={direct}
+                      network={net}
+                      txId={txId}
+                    />
+                  </>
                 )}
               </>,
               <>
@@ -267,8 +294,10 @@ export function AlertDetail({
                 {aggregate && (
                   <section className="observation">
                     <h3>Request kích hoạt tổng hợp</h3>
-                    <NetworkFields network={undefined} canonical={canonical} />
-                    <HttpFields record={canonical} />
+                    <DirectObservation
+                      source={a.source}
+                      canonical={canonical}
+                    />
                   </section>
                 )}
                 <LinkedEvidence proof={data.linked_request_evidence} />
@@ -343,30 +372,36 @@ export function AlertDetail({
                   onChanged={onChanged}
                 />
               </>,
-              <TechnicalJson
-                records={[
-                  { title: "Sự kiện chuẩn hóa", text: data.normalized_json },
-                  {
-                    title: "Bằng chứng phát hiện đã lưu",
-                    text: data.detection_json,
-                  },
-                  {
-                    title: "Provenance của giao dịch liên kết",
-                    text: data.linked_request_json,
-                  },
-                  ...analysisJson(analysis?.result),
-                  ...(data.suricata_http ?? []).flatMap((r) => [
+              <>
+                <EvidenceGrid
+                  compact
+                  values={{ "Instance nguồn": canonical.source_instance }}
+                />
+                <TechnicalJson
+                  records={[
+                    { title: "Sự kiện chuẩn hóa", text: data.normalized_json },
                     {
-                      title: "Tương quan Suricata · " + r.request_id,
-                      text: r.correlation_json,
+                      title: "Bằng chứng phát hiện đã lưu",
+                      text: data.detection_json,
                     },
                     {
-                      title: "Biên nhận Suricata · " + r.request_id,
-                      text: r.sensor_proof_json,
+                      title: "Provenance của giao dịch liên kết",
+                      text: data.linked_request_json,
                     },
-                  ]),
-                ]}
-              />,
+                    ...analysisJson(analysis?.result),
+                    ...(data.suricata_http ?? []).flatMap((r) => [
+                      {
+                        title: "Tương quan Suricata · " + r.request_id,
+                        text: r.correlation_json,
+                      },
+                      {
+                        title: "Biên nhận Suricata · " + r.request_id,
+                        text: r.sensor_proof_json,
+                      },
+                    ]),
+                  ]}
+                />
+              </>,
             ]
           : undefined
       }

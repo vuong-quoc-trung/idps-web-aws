@@ -50,3 +50,16 @@
   --good-bg: #213c37;
   --shadow: 0 2px 6px #0004;
 }
+
+:root {
+  --source-suricata: #174f9a;
+  --source-nginx: #604093;
+  --source-student: #236133;
+  --source-ai: #394454;
+}
+:root[data-theme="dark"] {
+  --source-suricata: #90c6ff;
+  --source-nginx: #d3b4ff;
+  --source-student: #b5e89b;
+  --source-ai: #e2e6ee;
+}

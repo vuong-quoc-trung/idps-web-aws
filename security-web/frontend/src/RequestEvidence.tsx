@@ -62,7 +62,6 @@ export function EvidenceTime({
   return (
     <div className="evidence-time">
       <strong>{label}</strong> <Timestamp value={value} />
-      {value && <code>{value}</code>}
     </div>
   );
 }
@@ -299,11 +298,8 @@ export function AiFields({ result }: { result: AiResult }) {
   return (
     <>
       <p className="advisory-label">AI tư vấn · tối đa ALERT</p>
-      <EvidenceTime
-        label="Thời điểm nhận kết quả AI"
-        value={result.received_at}
-      />
       <EvidenceGrid
+        compact
         values={{
           "Request ID": result.request_id,
           "Phiên bản model": result.model_version,
