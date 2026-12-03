@@ -3145,3 +3145,81 @@ button.source-card[aria-pressed="true"] {
   max-width: 100%;
   overflow-x: auto;
 }
+
+.investigation-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.investigation .related-activity {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.related-heading,
+.related-controls,
+.related-segment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.related-heading,
+.related-controls {
+  justify-content: space-between;
+}
+.related-heading h3,
+.related-heading p,
+.related-window {
+  margin: 0 0 4px;
+}
+.related-heading label {
+  min-width: 116px;
+}
+.related-heading select,
+.related-segment button,
+.related-controls > button {
+  min-height: 36px;
+  padding: 5px 10px;
+}
+.related-segment button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.related-window {
+  font-size: 0.78rem;
+}
+.related-source-cards {
+  margin: 10px 0 14px;
+}
+.related-source-cards button.source-card {
+  min-height: 62px;
+  align-items: center;
+  align-content: center;
+  padding: 9px 10px;
+}
+.related-source-cards .source-card strong {
+  font-size: 1.06rem;
+  align-self: center;
+}
+.related-table table {
+  min-width: 660px;
+}
+.related-table td button {
+  white-space: nowrap;
+}
+@media (max-width: 550px) {
+  .investigation-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .investigation-tabs button {
+    min-height: 36px;
+  }
+  .drawer-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .related-heading {
+    gap: 4px;
+  }
+}

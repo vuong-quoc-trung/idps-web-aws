@@ -124,12 +124,13 @@ export function TechnicalJson({
   );
 }
 
-const sections = [
-  "Quan sát trực tiếp",
-  "Bằng chứng liên kết",
-  "Hybrid & Prevention",
-  "JSON kỹ thuật",
-];
+export const investigationTabs = [
+  ["Quan sát trực tiếp", "network"],
+  ["Bằng chứng liên kết", "application-audit"],
+  ["Hoạt động liên quan", "clock"],
+  ["Hybrid & Prevention", "blocked"],
+  ["JSON kỹ thuật", "audit"],
+] as const;
 
 export function InvestigationDrawer({
   title,
@@ -138,6 +139,8 @@ export function InvestigationDrawer({
   meta,
   action,
   onClose,
+  onBack,
+  initialTab = 0,
   error,
   panels,
 }: {
@@ -147,14 +150,16 @@ export function InvestigationDrawer({
   meta?: ReactNode;
   action?: ReactNode;
   onClose: () => void;
+  onBack?: () => void;
+  initialTab?: number;
   error?: string;
-  panels?: [ReactNode, ReactNode, ReactNode, ReactNode];
+  panels?: [ReactNode, ReactNode, ReactNode, ReactNode, ReactNode];
 }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(initialTab);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     const node = dialog.current;
@@ -183,6 +188,11 @@ export function InvestigationDrawer({
             <h2 id={id}>{title}</h2>
           </div>
           <div className="drawer-controls">
+            {onBack && (
+              <button type="button" onClick={onBack}>
+                ← Quay lại
+              </button>
+            )}
             <button
               type="button"
               className="drawer-expand"
@@ -208,7 +218,7 @@ export function InvestigationDrawer({
             aria-label="Góc nhìn điều tra"
             className="investigation-tabs"
           >
-            {sections.map((label, i) => (
+            {investigationTabs.map(([label, icon], i) => (
               <button
                 key={label}
                 ref={(node) => {
@@ -223,10 +233,12 @@ export function InvestigationDrawer({
                 onClick={() => setSelected(i)}
                 onKeyDown={(event) => {
                   const positions: Record<string, number> = {
-                    ArrowLeft: (i + 3) % 4,
-                    ArrowRight: (i + 1) % 4,
+                    ArrowLeft:
+                      (i + investigationTabs.length - 1) %
+                      investigationTabs.length,
+                    ArrowRight: (i + 1) % investigationTabs.length,
                     Home: 0,
-                    End: 3,
+                    End: investigationTabs.length - 1,
                   };
                   const next = positions[event.key];
                   if (next === undefined) return;
@@ -235,9 +247,7 @@ export function InvestigationDrawer({
                   tabButtons.current[next]?.focus();
                 }}
               >
-                <Icon
-                  name={["network", "application-audit", "blocked", "audit"][i]}
-                />
+                <Icon name={icon} />
                 {label}
               </button>
             ))}

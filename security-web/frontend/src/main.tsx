@@ -26,6 +26,10 @@ import { createRoot } from "react-dom/client";
 import "./style.css";
 import { AlertDetail } from "./AlertDetail";
 import { ActivityCenter } from "./ActivityCenter";
+import { AuditDetail } from "./ApplicationAudit";
+import { AiDetail } from "./Ai";
+import type { DetailTarget } from "./relatedActivity";
+import type { RelatedNavigation } from "./RelatedActivity";
 import { navigation, readView, type View } from "./activity";
 import { RuntimeStatus } from "./RuntimeStatus";
 import { SourceLabel } from "./SourceLabel";
@@ -254,15 +258,26 @@ function App() {
   const [loginBusy, setLoginBusy] = useState(false);
   const [route, setRoute] = useState(() => readView(window.location.hash));
   const [overviewAlert, setOverviewAlert] = useState<number | null>(null);
+  const [detailTrail, setDetailTrail] = useState<{
+    root: string;
+    entries: { target: DetailTarget; returnTab: number }[];
+    initialTab: number;
+  } | null>(null);
   const tab = route.view;
   function navigate(view: View, filters = new URLSearchParams()) {
     const hash = "#/" + view + (filters.size ? "?" + filters : "");
     if (window.location.hash !== hash) history.pushState(null, "", hash);
+    setDetailTrail(null);
+    setOverviewAlert(null);
     setRoute({ view, filters });
   }
   const setTab = (view: View) => navigate(view);
   useEffect(() => {
-    const sync = () => setRoute(readView(window.location.hash));
+    const sync = () => {
+      setDetailTrail(null);
+      setOverviewAlert(null);
+      setRoute(readView(window.location.hash));
+    };
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);
     return () => {
@@ -270,29 +285,73 @@ function App() {
       window.removeEventListener("hashchange", sync);
     };
   }, []);
-  const alertInRoute = route.filters.get("record");
-  const selectedAlert =
-    tab === "alerts"
-      ? alertInRoute &&
-        /^\d+$/.test(alertInRoute) &&
-        Number.isSafeInteger(Number(alertInRoute))
-        ? Number(alertInRoute)
-        : null
-      : overviewAlert;
+  const recordInRoute = route.filters.get("record");
+  const numericRecord = recordInRoute && /^[1-9]\d{0,18}$/.test(recordInRoute);
+  const rootDetail: DetailTarget | null =
+    (tab === "alerts" || tab === "logs") &&
+    recordInRoute &&
+    (numericRecord || (tab === "logs" && /^[0-9a-f]{32}$/.test(recordInRoute)))
+      ? { kind: tab, ref: recordInRoute }
+      : overviewAlert === null
+        ? null
+        : { kind: "alerts", ref: String(overviewAlert) };
+  const rootKey = rootDetail
+    ? `${tab}/${rootDetail.kind}/${rootDetail.ref}`
+    : "";
+  const trail = detailTrail?.root === rootKey ? detailTrail : null;
+  const detail = trail?.entries.at(-1)?.target ?? rootDetail;
+  const selectedAlert = detail?.kind === "alerts" ? detail.ref : null;
+  function closeInvestigation() {
+    setDetailTrail(null);
+    setOverviewAlert(null);
+    if (recordInRoute && (tab === "alerts" || tab === "logs")) {
+      const params = new URLSearchParams(route.filters);
+      params.delete("record");
+      navigate(tab, params);
+    }
+  }
+  function openDetail(target: DetailTarget, returnTab = 2) {
+    if (!rootKey || (detail?.kind === target.kind && detail.ref === target.ref))
+      return;
+    setDetailTrail({
+      root: rootKey,
+      entries: [...(trail?.entries ?? []), { target, returnTab }],
+      initialTab: 0,
+    });
+  }
+  const relatedNavigation: RelatedNavigation = {
+    initialTab: trail?.initialTab,
+    onOpen: openDetail,
+    onViewAll: navigate,
+    onBack: trail?.entries.length
+      ? () => {
+          const last = trail.entries.at(-1)!;
+          setDetailTrail({
+            ...trail,
+            entries: trail.entries.slice(0, -1),
+            initialTab: last.returnTab,
+          });
+        }
+      : undefined,
+  };
   const setSelectedAlert = (id: number | null) => {
+    if (id === null) {
+      closeInvestigation();
+      return;
+    }
+    setDetailTrail(null);
     if (tab !== "alerts") {
       setOverviewAlert(id);
       return;
     }
     const filters = new URLSearchParams(route.filters);
-    if (id != null) filters.set("record", String(id));
-    else filters.delete("record");
+    filters.set("record", String(id));
     navigate(tab, filters);
   };
   const [range, setRange] = useState("24h");
   const [stats, setStats] = useState<Stats | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
-  const [auditEvent, setAuditEvent] = useState<number | null>(null);
+  const [auditEvent, setAuditEvent] = useState<string | null>(null);
   const [audit, setAudit] = useState<Audit[]>([]);
   const [activityRefresh, setActivityRefresh] = useState(0);
   const [rules, setRules] = useState<Rule[]>([]);
@@ -866,7 +925,6 @@ function App() {
             api={api}
             refresh={activityRefresh}
             watchers={health?.watchers}
-            onManualBlock={openManualFromEvidence}
           />
         )}
         {tab === "overview" && (
@@ -1888,6 +1946,7 @@ function App() {
           <AlertDetail
             key={selectedAlert}
             id={selectedAlert}
+            relatedNavigation={relatedNavigation}
             admin={admin}
             onChanged={() => void refresh()}
             api={api}
@@ -1924,8 +1983,10 @@ function App() {
                   }
                 : undefined
             }
-            onClose={() => setSelectedAlert(null)}
-            onSelect={setSelectedAlert}
+            onClose={closeInvestigation}
+            onSelect={(id) =>
+              openDetail({ kind: "alerts", ref: String(id) }, 1)
+            }
             onAudit={(id) => {
               setSelectedAlert(null);
               setAudit([]);
@@ -1934,6 +1995,43 @@ function App() {
             }}
           />
         )}
+        {detail?.kind === "logs" &&
+          (/^[0-9a-f]{32}$/.test(detail.ref) ? (
+            <AiDetail
+              key={detail.ref}
+              id={detail.ref}
+              api={api}
+              relatedNavigation={relatedNavigation}
+              onClose={closeInvestigation}
+              onManualBlock={
+                openManualFromEvidence
+                  ? (ip, rid) =>
+                      openManualFromEvidence(ip, `Rà soát request ${rid}`)
+                  : undefined
+              }
+            />
+          ) : (
+            <AuditDetail
+              key={detail.ref}
+              id={detail.ref}
+              api={api}
+              relatedNavigation={relatedNavigation}
+              onClose={closeInvestigation}
+              onSelect={(id) => openDetail({ kind: "logs", ref: id }, 1)}
+              onCorrelate={(id) =>
+                navigate(
+                  "logs",
+                  new URLSearchParams({ request_id: id, range: "custom" }),
+                )
+              }
+              onManualBlock={
+                openManualFromEvidence
+                  ? (ip, id) =>
+                      openManualFromEvidence(ip, `Rà soát sự kiện audit #${id}`)
+                  : undefined
+              }
+            />
+          ))}
       </main>
     </div>
   );

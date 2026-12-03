@@ -1,3 +1,9 @@
+import {
+  LinkedEvidenceEmpty,
+  RelatedActivity,
+  type RelatedNavigation,
+} from "./RelatedActivity";
+import { networkSeed } from "./relatedActivity";
 import { DirectObservation } from "./DirectObservation";
 import { SourceLabel } from "./SourceLabel";
 import { presentField } from "./presentation";
@@ -69,6 +75,7 @@ type Detail = {
     evidence: string;
     rule_name: string;
     signature?: string | null;
+    suricata_post_proxy?: boolean | null;
   };
   related: {
     id: number;
@@ -92,6 +99,7 @@ type Detail = {
 export function AlertDetail({
   id,
   api,
+  relatedNavigation,
   onClose,
   onSelect,
   onAudit,
@@ -100,18 +108,19 @@ export function AlertDetail({
   admin,
   onChanged,
 }: {
-  id: number;
+  id: string;
+  relatedNavigation: RelatedNavigation;
   api: (path: string, options?: RequestInit) => Promise<any>;
   admin: boolean;
   onChanged: () => void;
   onClose: () => void;
   onSelect: (id: number) => void;
-  onAudit: (id: number) => void;
+  onAudit: (id: string) => void;
   onBlock?: (alert: Detail["alert"]) => Promise<void>;
   onOpenManualBlock?: (source: string | null) => void;
 }) {
   const [load, setLoad] = useState<{
-    id: number;
+    id: string;
     data?: Detail;
     error?: string;
   }>();
@@ -182,12 +191,27 @@ export function AlertDetail({
       data?.link?.basis === "FLOW_CONTEXT" ? undefined : canonical.request_id,
     flow_id: canonical.flow_id ?? data?.link?.flow_id,
   };
+  const hasLinked = !!(
+    data?.linked_request_evidence ||
+    flow.length ||
+    exact.length ||
+    data?.related.length ||
+    analysis?.result
+  );
+  const origin = canonical.suricata_origin as
+    { post_proxy?: boolean } | undefined;
+  const seed = networkSeed(
+    net,
+    origin?.post_proxy === false || a?.suricata_post_proxy === false,
+  );
   return (
     <InvestigationDrawer
       title={`Cảnh báo #${id}`}
       subtitle={a?.rule_name}
       occurredAt={a?.occurred_at}
       onClose={onClose}
+      onBack={relatedNavigation.onBack}
+      initialTab={relatedNavigation.initialTab}
       error={actionError || (load?.id === id ? load.error : undefined)}
       meta={
         a && (
@@ -290,7 +314,15 @@ export function AlertDetail({
                 )}
               </>,
               <>
-                <Attribution network={net} />
+                <LinkedEvidenceEmpty
+                  basis={data.link?.basis ?? net?.basis}
+                  attribution={net?.status}
+                  correlation={analysis?.result?.correlation_status}
+                  sensorStatus={data.linked_request_evidence?.sensor_status}
+                  hasHttp={exact.length > 0 || flow.length > 0}
+                  hasEvidence={hasLinked}
+                />
+                {hasLinked && <Attribution network={net} />}
                 {aggregate && (
                   <section className="observation">
                     <h3>Request kích hoạt tổng hợp</h3>
@@ -352,6 +384,12 @@ export function AlertDetail({
                   </section>
                 )}
               </>,
+              <RelatedActivity
+                api={api}
+                seed={seed}
+                record={{ kind: "alerts", source: a.source, ref: id }}
+                navigation={relatedNavigation}
+              />,
               <>
                 <DecisionHistory
                   api={api}
@@ -360,7 +398,7 @@ export function AlertDetail({
                   result={analysis?.result}
                   actions={data.firewall}
                 />
-                <button type="button" onClick={() => onAudit(a.id)}>
+                <button type="button" onClick={() => onAudit(id)}>
                   Xem nhật ký cảnh báo #{id}
                 </button>
                 <AlertTriage

@@ -1,4 +1,10 @@
 import {
+  LinkedEvidenceEmpty,
+  RelatedActivity,
+  type RelatedNavigation,
+} from "./RelatedActivity";
+import { aiSeed } from "./relatedActivity";
+import {
   InvestigationDrawer,
   EvidenceGrid,
   TechnicalJson,
@@ -17,11 +23,13 @@ import { aiOutcome } from "./activity";
 export function AiDetail({
   api,
   id,
+  relatedNavigation,
   onClose,
   onManualBlock,
 }: {
   api: Parameters<typeof useRequestAnalysis>[0];
   id: string;
+  relatedNavigation: RelatedNavigation;
   onClose: () => void;
   onManualBlock?: (ip: string | null, requestId: string) => void;
 }) {
@@ -32,6 +40,8 @@ export function AiDetail({
       title="Kết quả phân tích AI"
       occurredAt={result?.received_at ?? result?.observed_at}
       onClose={onClose}
+      onBack={relatedNavigation.onBack}
+      initialTab={relatedNavigation.initialTab}
       error={
         sample?.error ??
         (sample && !result ? "Chưa có kết quả cho Request ID này." : undefined)
@@ -83,7 +93,20 @@ export function AiDetail({
                   />
                 </section>
               </>,
-              <LinkedEvidence proof={result.request_evidence} />,
+              <>
+                <LinkedEvidenceEmpty
+                  attribution={result.request_evidence?.status}
+                  correlation={result.correlation_status}
+                  hasEvidence={!!result.request_evidence}
+                />
+                <LinkedEvidence proof={result.request_evidence} />
+              </>,
+              <RelatedActivity
+                api={api}
+                seed={aiSeed(result)}
+                record={{ kind: "logs", source: "AI", ref: id }}
+                navigation={relatedNavigation}
+              />,
               <DecisionHistory
                 api={api}
                 requestId={id}

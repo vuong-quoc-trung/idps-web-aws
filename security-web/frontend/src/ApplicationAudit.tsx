@@ -1,3 +1,9 @@
+import {
+  LinkedEvidenceEmpty,
+  RelatedActivity,
+  type RelatedNavigation,
+} from "./RelatedActivity";
+import { networkSeed } from "./relatedActivity";
 import { DirectObservation } from "./DirectObservation";
 import { presentField } from "./presentation";
 import { guardedIp } from "./presentation";
@@ -55,12 +61,14 @@ type Detail = {
 export function AuditDetail({
   id,
   api,
+  relatedNavigation,
   onClose,
   onSelect,
   onCorrelate,
   onManualBlock,
 }: {
   id: string;
+  relatedNavigation: RelatedNavigation;
   api: Api;
   onClose: () => void;
   onSelect: (id: string) => void;
@@ -96,6 +104,8 @@ export function AuditDetail({
           : undefined
       }
       onClose={onClose}
+      onBack={relatedNavigation.onBack}
+      initialTab={relatedNavigation.initialTab}
       error={load?.id === id ? load.error : undefined}
       action={
         data &&
@@ -164,7 +174,25 @@ export function AuditDetail({
                 )}
               </>,
               <>
-                <Attribution network={data.network} />
+                <LinkedEvidenceEmpty
+                  attribution={data.network.status}
+                  correlation={analysis?.result?.correlation_status}
+                  sensorStatus={data.request_evidence?.sensor_status}
+                  hasEvidence={
+                    !!(
+                      data.request_evidence ||
+                      requestId ||
+                      analysis?.result ||
+                      data.related.length
+                    )
+                  }
+                />
+                {(data.request_evidence ||
+                  requestId ||
+                  analysis?.result ||
+                  data.related.length > 0) && (
+                  <Attribution network={data.network} />
+                )}
                 <LinkedEvidence proof={data.request_evidence} />
                 {analysis?.result && (
                   <section className="observation">
@@ -199,6 +227,22 @@ export function AuditDetail({
                   </section>
                 )}
               </>,
+              <RelatedActivity
+                api={api}
+                seed={networkSeed(
+                  data.network,
+                  (
+                    data.canonical.suricata_origin as
+                      { post_proxy?: boolean } | undefined
+                  )?.post_proxy === false,
+                )}
+                record={{
+                  kind: "logs",
+                  source: String(data.canonical.source),
+                  ref: id,
+                }}
+                navigation={relatedNavigation}
+              />,
               <DecisionHistory
                 api={api}
                 requestId={requestId}

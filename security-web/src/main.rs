@@ -1,3 +1,4 @@
+mod activity_history;
 mod ai_shadow;
 #[cfg(test)]
 mod ai_verdict_contract;
@@ -184,6 +185,8 @@ struct AlertQuery {
     client_ip: Option<IpAddr>,
     snapshot: Option<DateTime<Utc>>,
     facets: Option<bool>,
+    same_ip: Option<IpAddr>,
+    omit: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -515,6 +518,7 @@ async fn search_alerts(
     {
         return Err(bad_request("Điều kiện lọc ngoài giới hạn"));
     }
+    let omitted = activity_history::exclusion(q.same_ip, q.from, q.to, q.omit.as_deref(), true)?;
     let mut result = sqlx::query_scalar::<_, serde_json::Value>(include_str!("alert_search.sql"))
         .bind(q.limit.unwrap_or(50).clamp(1, 200))
         .bind(q.offset.unwrap_or(0).max(0))
@@ -531,6 +535,9 @@ async fn search_alerts(
         .bind(q.client_ip.map(|ip| ip.to_string()))
         .bind(q.snapshot)
         .bind(q.facets.unwrap_or(false))
+        .bind(q.same_ip.map(|ip| ip.to_string()))
+        .bind(omitted.map(|record| record.0))
+        .bind(omitted.map(|record| record.1))
         .fetch_one(&state.pool)
         .await
         .map_err(api_error)?;

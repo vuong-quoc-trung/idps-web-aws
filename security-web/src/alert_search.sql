@@ -3,7 +3,7 @@ scoped AS NOT MATERIALIZED (
  SELECT a.*, CASE WHEN rule_code IS DISTINCT FROM 'APP-1012' THEN src_ip END AS subject_ip
  FROM security_alerts a
 ), filtered AS MATERIALIZED (
- SELECT id, occurred_at, source, event_type, host(subject_ip) AS src_ip, host(dest_ip) AS dest_ip,
+ SELECT id, id::text AS id_text, occurred_at, source, event_type, host(subject_ip) AS src_ip, host(dest_ip) AS dest_ip,
         host(client_ip) AS client_ip, host(network_src_ip) AS network_src_ip, client_ip_verified, suricata_post_proxy,
         proto, rule_code, rule_name, signature, category, severity, action, evidence, triage_status, triage_version, triage_actor, triage_updated_at
  FROM scoped
@@ -15,6 +15,11 @@ scoped AS NOT MATERIALIZED (
  AND ($12::text IS NULL OR lower(rule_code) = lower($12))
  AND ($13::inet IS NULL OR subject_ip = $13::inet OR network_src_ip = $13::inet OR client_ip = $13::inet)
  AND ($14::timestamptz IS NULL OR created_at <= (SELECT snapshot FROM clock))
+ AND ($16::inet IS NULL
+   OR network_src_ip = $16::inet
+   OR (rule_code IS DISTINCT FROM 'APP-1012' AND client_ip = $16::inet)
+   OR (source <> 'SURICATA' AND subject_ip = $16::inet))
+ AND ($17::text IS NULL OR source <> $17 OR id <> $18::text::bigint)
  AND ($15::boolean OR $7::text IS NULL OR source = $7
     OR ($7 = 'STUDENT_AUDIT' AND source = 'APPLICATION') OR ($7 = 'AI' AND source = 'AI_SHADOW'))
  AND ($8::text IS NULL OR action = $8)

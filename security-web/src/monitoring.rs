@@ -21,6 +21,8 @@ pub struct LogQuery {
     inference: Option<String>,
     flow_id: Option<String>,
     tx_id: Option<String>,
+    same_ip: Option<IpAddr>,
+    omit: Option<String>,
 }
 
 impl LogQuery {
@@ -69,10 +71,9 @@ pub async fn list(
     State(state): State<AppState>,
     Query(q): Query<LogQuery>,
 ) -> Result<Json<Value>, ApiError> {
-    let from = q
-        .from
-        .unwrap_or(DateTime::<Utc>::UNIX_EPOCH);
+    let from = q.from.unwrap_or(DateTime::<Utc>::UNIX_EPOCH);
     let (limit, offset) = q.validate(from)?;
+    let omitted = activity_history::exclusion(q.same_ip, q.from, q.to, q.omit.as_deref(), false)?;
     let (model, digest) = https_research::candidate_identity();
     let mut result = sqlx::query_scalar::<_, Value>(include_str!("monitoring.sql"))
         .bind(limit)
@@ -93,6 +94,9 @@ pub async fn list(
         .bind(q.inference)
         .bind(q.flow_id)
         .bind(q.tx_id)
+        .bind(q.same_ip.map(|ip| ip.to_string()))
+        .bind(omitted.map(|record| record.0))
+        .bind(omitted.map(|record| record.1))
         .fetch_one(&state.pool)
         .await
         .map_err(api_error)?;
@@ -121,5 +125,6 @@ pub async fn list(
             record.insert("data".into(), event.summary()?);
         }
     }
+    result["retention_days"] = json!(state.ingestion.retention_days);
     Ok(Json(result))
 }

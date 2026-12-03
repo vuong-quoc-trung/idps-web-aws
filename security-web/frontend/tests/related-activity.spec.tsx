@@ -1,0 +1,197 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  investigationTabs,
+  InvestigationDrawer,
+} from "../src/InvestigationDrawer";
+import { RelatedActivity, LinkedEvidenceEmpty } from "../src/RelatedActivity";
+import {
+  activityFilters,
+  activityIdentity,
+  aiSeed,
+  linkedEvidenceState,
+  networkSeed,
+} from "../src/relatedActivity";
+import { navigation, normalizeFilters, pageQuery } from "../src/activity";
+import type { AiResult } from "../src/hybridLookup";
+
+const noNavigation = { onOpen: () => {}, onViewAll: () => {} };
+const record = { kind: "alerts", source: "SURICATA", ref: "226" } as const;
+const ip = "192.0.2.14";
+const seed = {
+  ip,
+  role: "IP nguồn mạng tại Suricata",
+  status: "OBSERVED",
+} as const;
+
+describe("same-IP investigation", () => {
+  it("retains seven sidebar targets and the five drawer tabs in order", () => {
+    expect(navigation).toHaveLength(7);
+    expect(investigationTabs.map(([label]) => label)).toEqual([
+      "Quan sát trực tiếp",
+      "Bằng chứng liên kết",
+      "Hoạt động liên quan",
+      "Hybrid & Prevention",
+      "JSON kỹ thuật",
+    ]);
+    const body = renderToStaticMarkup(
+      <InvestigationDrawer
+        title="test"
+        panels={[1, 2, 3, 4, 5]}
+        onClose={() => {}}
+      />,
+    );
+    expect(body.match(/role="tab"/g)).toHaveLength(5);
+  });
+
+  it("separates observed network source from verified client and refuses proxy or aggregate fallback", () => {
+    const tcp = {
+      observation_point: "SURICATA",
+      basis: "FLOW_CONTEXT",
+      status: "NOT_APPLICABLE",
+      network_source_ip: ip,
+    };
+    expect(networkSeed(tcp, true)).toEqual(seed);
+    expect(networkSeed(tcp, false)).toBeUndefined();
+    expect(networkSeed(tcp)).toBeUndefined();
+    expect(networkSeed({ ...tcp, proxy_ip: ip }, true)).toBeUndefined();
+    expect(
+      networkSeed({ ...tcp, network_source_ip: "::ffff:127.0.0.1" }, true),
+    ).toBeUndefined();
+    expect(
+      networkSeed({ ...tcp, canonical_scope: "TRIGGER_REQUEST" }, true),
+    ).toBeUndefined();
+    expect(
+      networkSeed({
+        status: "VERIFIED",
+        verified_client_ip: ip,
+        observed_client_ip: "192.0.2.9",
+      }),
+    ).toEqual({ ip, role: "Client IP", status: "VERIFIED" });
+    expect(
+      networkSeed({
+        status: "OBSERVED",
+        observed_client_ip: ip,
+        observation_point: "STUDENT_AUDIT",
+      })?.status,
+    ).toBe("OBSERVED");
+  });
+
+  it("treats AI edge values as observations until proof is for the current request and matches", () => {
+    const result: AiResult = {
+      request_id: "receipt",
+      status: "SCORED",
+      score: 0.3,
+      hybrid: null,
+      client_ip: ip,
+      request_evidence: {
+        status: "VERIFIED",
+        basis: "SIGNED_REQUEST_TRANSACTION",
+        request_id: "other",
+        flow_id: "1",
+        tx_id: "0",
+        edge: { client_ip: ip },
+        rules: [],
+        execution_history: [],
+      },
+    };
+    expect(aiSeed(result)?.status).toBe("OBSERVED");
+    expect(
+      aiSeed({ ...result, correlation_status: "AMBIGUOUS" }),
+    ).toBeUndefined();
+    expect(
+      aiSeed({
+        ...result,
+        request_evidence: {
+          ...result.request_evidence!,
+          request_id: result.request_id,
+        },
+      })?.status,
+    ).toBe("VERIFIED");
+  });
+
+  it("bounds time and translates exact IP, identity exclusion, source and snapshot into existing list queries", () => {
+    const end = "2026-12-03T06:00:00.000Z";
+    for (const [hours, expected] of [
+      [1, "2026-12-03T05:00:00.000Z"],
+      [24, "2026-12-02T06:00:00.000Z"],
+      [168, "2026-11-26T06:00:00.000Z"],
+    ] as const) {
+      const route = activityFilters(
+        seed,
+        record,
+        "alerts",
+        "NGINX",
+        hours,
+        end,
+      );
+      route.set("snapshot", end);
+      const query = pageQuery(normalizeFilters("alerts", route), end, 1);
+      expect(query.get("same_ip")).toBe(ip);
+      expect(query.get("from")).toBe(expected);
+      expect(query.get("to")).toBe(end);
+      expect(query.get("snapshot")).toBe(end);
+      expect(query.get("omit")).toBe("SURICATA:226");
+      expect(query.get("source")).toBe("NGINX");
+      expect(query.get("offset")).toBe("25");
+      expect(query.has("search")).toBe(false);
+    }
+    expect(activityFilters(seed, record, "logs", "", 24, end).has("omit")).toBe(
+      false,
+    );
+    expect(activityIdentity(record)).not.toBe(
+      activityIdentity({ ...record, source: "NGINX" }),
+    );
+    expect(activityIdentity(record)).not.toBe(
+      activityIdentity({ ...record, kind: "logs" }),
+    );
+  });
+
+  it("avoids requests and confirmed counts on initial server rendering and without an IP", () => {
+    const api = async () => {
+      throw new Error("A render must not fetch data");
+    };
+    const withIp = renderToStaticMarkup(
+      <RelatedActivity
+        api={api}
+        seed={seed}
+        record={record}
+        navigation={noNavigation}
+      />,
+    );
+    expect(withIp.match(/class="source-card source-/g)).toHaveLength(4);
+    expect(withIp).toContain("Đang tra cứu lịch sử");
+    expect(withIp).not.toContain(">0</strong>");
+    const missing = renderToStaticMarkup(
+      <RelatedActivity api={api} record={record} navigation={noNavigation} />,
+    );
+    expect(missing).toContain("Chưa đủ dữ liệu");
+    expect(missing).not.toContain("Đang tra cứu");
+  });
+
+  it("uses flow context only when confirmed, with separate conflict and availability states", () => {
+    const flow = renderToStaticMarkup(
+      <LinkedEvidenceEmpty basis="FLOW_CONTEXT" attribution="NOT_APPLICABLE" />,
+    );
+    expect(flow).toContain("cấp giao dịch HTTP");
+    expect(flow).toContain("Hoạt động liên quan");
+    expect(
+      linkedEvidenceState({
+        basis: "FLOW_CONTEXT",
+        hasHttp: true,
+        hasEvidence: true,
+      }),
+    ).toBeUndefined();
+    expect(
+      linkedEvidenceState({ basis: "FLOW_CONTEXT", attribution: "CONFLICT" })
+        ?.title,
+    ).toBe("Bằng chứng mâu thuẫn");
+    expect(linkedEvidenceState({ attribution: "UNAVAILABLE" })?.title).toBe(
+      "Dữ liệu không khả dụng",
+    );
+    expect(linkedEvidenceState({ attribution: "UNVERIFIED" })?.title).toBe(
+      "Chưa xác minh",
+    );
+    expect(linkedEvidenceState({})?.title).toBe("Chưa có bằng chứng liên kết");
+  });
+});

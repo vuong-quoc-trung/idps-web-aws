@@ -54,6 +54,8 @@ export const ranges = [
 
 export const filterLabels = {
   rule_code: "Rule ID / SID",
+  same_ip: "Cùng IP",
+  omit: "Bản ghi đang xem",
   client_ip: "IP chính xác",
   dest_ip: "IP đích",
   endpoint: "Endpoint",
@@ -118,6 +120,15 @@ export function normalizeFilters(kind: Center, input: URLSearchParams) {
   for (const key of allowed) {
     const value = input.get(key)?.trim();
     if (value) output.set(key, value);
+  }
+  const sameIp = input.get("same_ip");
+  if (sameIp && mode === "custom") {
+    output.set("same_ip", sameIp);
+    const omitted = input.get("omit");
+    if (omitted) output.set("omit", omitted);
+    const snapshot = input.get("snapshot");
+    if (snapshot && Number.isFinite(Date.parse(snapshot)))
+      output.set("snapshot", snapshot);
   }
   return output;
 }

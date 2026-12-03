@@ -13,8 +13,6 @@ import {
   type Center,
   type FilterKey,
 } from "./activity";
-import { AuditDetail } from "./ApplicationAudit";
-import { AiDetail } from "./Ai";
 import { Icon } from "./Icon";
 import { Timestamp } from "./InvestigationDrawer";
 import { SourceLabel } from "./SourceLabel";
@@ -27,6 +25,7 @@ type Api = (path: string, options?: RequestInit) => Promise<any>;
 type Watcher = { state: string; last_data_at?: string | null };
 type Alert = {
   id: number;
+  id_text?: string;
   occurred_at: string;
   source: string;
   rule_name: string;
@@ -113,7 +112,6 @@ export function ActivityCenter({
   api,
   refresh,
   watchers,
-  onManualBlock,
 }: {
   kind: Center;
   params: URLSearchParams;
@@ -121,7 +119,6 @@ export function ActivityCenter({
   api: Api;
   refresh: number;
   watchers?: Record<string, Watcher>;
-  onManualBlock?: (source: string | null, reason: string) => void;
 }) {
   const isAlerts = kind === "alerts";
   const applied = normalizeFilters(kind, params);
@@ -150,12 +147,13 @@ export function ActivityCenter({
   const scope = current?.page;
   const rows = scope?.items ?? [];
   const conditions = Array.from(applied).filter(
-    ([key]) => key !== "source" && key !== "range",
+    ([key]) =>
+      key !== "source" &&
+      key !== "range" &&
+      key !== "omit" &&
+      key !== "snapshot",
   );
   const filtersDirty = normalizeFilters(kind, draft).toString() !== filterKey;
-  const record = params.get("record");
-  const validAiRecord = record && /^[0-9a-f]{32}$/.test(record);
-  const numericRecord = record && /^\d{1,19}$/.test(record);
 
   function setValue(key: string, value: string) {
     const next = new URLSearchParams(draft);
@@ -582,6 +580,7 @@ export function ActivityCenter({
               onClick={() => {
                 const next = new URLSearchParams(applied);
                 next.delete(key);
+                if (key === "from" || key === "to") next.delete("same_ip");
                 applyFilters(next);
               }}
               aria-label={`Bỏ lọc ${filterLabels[key as FilterKey] ?? key}`}
@@ -625,7 +624,7 @@ export function ActivityCenter({
                 {rows.map((row) => {
                   const source = sourceKey(row.source);
                   const isLog = "data" in row;
-                  const id = isLog ? row.ref : String(row.id);
+                  const id = isLog ? row.ref : (row.id_text ?? String(row.id));
                   const rowKey = `${kind}:${source}:${id}`;
                   if (isLog && aiTable)
                     return (
@@ -795,36 +794,6 @@ export function ActivityCenter({
           </div>
         )}
       </div>
-      {!isAlerts && validAiRecord && (
-        <AiDetail
-          id={record}
-          api={api}
-          onClose={() => open(null)}
-          onManualBlock={
-            onManualBlock
-              ? (ip, rid) => onManualBlock(ip, `Rà soát request ${rid}`)
-              : undefined
-          }
-        />
-      )}
-      {!isAlerts && !validAiRecord && numericRecord && (
-        <AuditDetail
-          api={api}
-          id={record}
-          onClose={() => open(null)}
-          onSelect={open}
-          onCorrelate={(id) =>
-            applyFilters(
-              new URLSearchParams({ request_id: id, range: "custom" }),
-            )
-          }
-          onManualBlock={
-            onManualBlock
-              ? (ip, id) => onManualBlock(ip, `Rà soát sự kiện audit #${id}`)
-              : undefined
-          }
-        />
-      )}
     </section>
   );
 }

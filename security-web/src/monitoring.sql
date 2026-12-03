@@ -7,7 +7,8 @@ WITH args AS (
    $9::inet AS ip, $10::text AS rid, $11::text AS method,
    $12::integer AS http_status, $13::text AS role, $14::text AS model,
    $15::text AS digest, $16::text AS inference,
-   $17::text AS flow, $18::text AS tx
+   $17::text AS flow, $18::text AS tx, $19::inet AS same_ip,
+   $20::text AS omit_source, $21::text AS omit_ref
 ), candidates AS MATERIALIZED (
  SELECT e.source, e.id::text AS ref, e.occurred_at,
         NULL::jsonb AS analysis, e.id AS event_id
@@ -18,6 +19,11 @@ WITH args AS (
    AND (a.search IS NULL OR strpos(lower(concat_ws(' ', e.event_type, e.uri_path, e.request_id)), lower(a.search)) > 0)
    AND (a.endpoint IS NULL OR strpos(e.uri_path, a.endpoint) > 0)
    AND (a.ip IS NULL OR e.client_ip = a.ip)
+   AND (a.same_ip IS NULL OR e.client_ip = a.same_ip
+        OR (CASE WHEN e.source='SURICATA'
+                     AND pg_input_is_valid(e.canonical#>>'{suricata_origin,network_src_ip}', 'inet')
+                 THEN (e.canonical#>>'{suricata_origin,network_src_ip}')::inet END) = a.same_ip)
+   AND (a.omit_source IS NULL OR (e.source, e.id::text) <> (a.omit_source, a.omit_ref))
    AND (a.rid IS NULL OR e.request_id = a.rid)
    AND (a.method IS NULL OR e.http_method = a.method)
    AND (a.http_status IS NULL OR e.status_code = a.http_status)
@@ -59,6 +65,8 @@ WITH args AS (
    AND (a.search IS NULL OR strpos(lower(concat_ws(' ', h.request_id, edge.uri_path, scored.status)), lower(a.search)) > 0)
    AND (a.endpoint IS NULL OR strpos(edge.uri_path, a.endpoint) > 0)
    AND (a.ip IS NULL OR edge.client_ip=a.ip)
+   AND (a.same_ip IS NULL OR edge.client_ip=a.same_ip)
+   AND (a.omit_source IS NULL OR ('AI', h.request_id) <> (a.omit_source, a.omit_ref))
    AND (a.rid IS NULL OR h.request_id=a.rid)
    AND (a.method IS NULL OR edge.http_method=a.method)
    AND (a.http_status IS NULL OR edge.http_status=a.http_status)
