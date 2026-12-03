@@ -375,7 +375,7 @@ async fn application_audit_display_redaction_and_strict_contract(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn application_audit_request_id_correlation_is_bounded(pool: PgPool) {
+async fn application_audit_request_id_search_does_not_establish_correlation(pool: PgPool) {
     let id = insert_application_event(
         &pool,
         application_event(
@@ -392,7 +392,7 @@ async fn application_audit_request_id_correlation_is_bounded(pool: PgPool) {
         )
         .await;
     }
-    let unrelated = insert_application_event(
+    insert_application_event(
         &pool,
         application_event(
             "SURICATA",
@@ -413,12 +413,9 @@ async fn application_audit_request_id_correlation_is_bounded(pool: PgPool) {
     .await;
     assert_eq!(status, StatusCode::OK);
     let related = detail["related"].as_array().unwrap();
-    assert_eq!(related.len(), 10);
-    assert!(
-        related
-            .iter()
-            .all(|r| r["request_id"] == "same-request" && r["id"] != unrelated && r["id"] != id)
-    );
+    // The ID is useful for search. A dozen competing edge observations and
+    // no authenticated signed transaction cannot be returned as evidence.
+    assert!(related.is_empty());
     let (_, page) = request(
         app,
         "GET",
