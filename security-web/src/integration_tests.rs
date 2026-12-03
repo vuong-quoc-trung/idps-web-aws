@@ -2388,6 +2388,9 @@ async fn post_tls_alert_projects_only_the_exact_sensor_transaction(pool: PgPool)
     assert!(!data.to_string().contains("abcdef0123456789abcdef0123456789"));
 
     assert_eq!(data["direct_request_evidence"]["reason"], "DIRECT_WITNESS_NOT_RETAINED");
+    let (_, historical) = request(app.clone(), "GET", "/api/alerts", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(historical[0]["direct_attribution"]["reason"], "DIRECT_WITNESS_NOT_RETAINED");
+    assert!(historical[0]["direct_attribution"]["client_ip"].is_null());
     let rid = http["http"]["request_id"].as_str().unwrap().to_owned();
     let digest = "b".repeat(64);
     let sensor = sqlx::query_scalar::<_, i64>(
@@ -2438,6 +2441,53 @@ async fn post_tls_alert_projects_only_the_exact_sensor_transaction(pool: PgPool)
     assert!(verified["request_analysis"].is_null());
     assert!(!verified.to_string().contains(&digest));
     assert!(!verified.to_string().contains("CANARY_PRIVATE"));
+    let from = (timestamp - chrono::TimeDelta::hours(1)).format("%Y-%m-%dT%H:%M:%SZ");
+    let to = (timestamp + chrono::TimeDelta::hours(1)).format("%Y-%m-%dT%H:%M:%SZ");
+    let time = format!("from={from}&to={to}");
+    let (_, list) = request(app.clone(), "GET", "/api/alerts", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(list[0]["direct_attribution"]["client_ip"], proof["client_ip"]);
+    assert_eq!(list[0]["direct_attribution"]["scope"], "INVESTIGATION_ONLY");
+    assert_eq!(list[0]["direct_attribution"]["prevention_eligible"], false);
+    assert_ne!(list[0]["client_ip_verified"], true);
+    assert!(!list.to_string().contains(&digest));
+    assert!(!list.to_string().contains(&rid));
+    assert!(!list.to_string().contains("CANARY_PRIVATE"));
+    let mut pinned = String::new();
+    for filters in ["client_ip=192.0.2.8", "search=192.0.2.8", "same_ip=192.0.2.8"] {
+        let alerts = format!("/api/alerts/search?{time}&source=SURICATA&facets=true&{filters}");
+        let logs = format!("/api/logs?{time}&source=SURICATA&{filters}");
+        let (code, hits) = request(app.clone(), "GET", &alerts, Some(&token), serde_json::Value::Null).await;
+        assert_eq!(code, StatusCode::OK, "{hits}");
+        assert_eq!(hits["items"][0]["id"], alert_id, "{hits}");
+        assert_eq!(hits["source_counts"]["SURICATA"], 1);
+        assert_eq!(hits["total"], 1);
+        if pinned.is_empty() {
+            pinned = hits["snapshot"].as_str().unwrap().replace('+', "%2B");
+        }
+        let (code, hits) = request(app.clone(), "GET", &logs, Some(&token), serde_json::Value::Null).await;
+        assert_eq!(code, StatusCode::OK, "{hits}");
+        assert_eq!(hits["total"], 2, "{hits}");
+        assert_eq!(hits["source_counts"]["SURICATA"], 2);
+        assert!(hits["items"].as_array().unwrap().iter().all(|row|
+            row["data"]["direct_attribution"]["client_ip"] == proof["client_ip"]
+            && row["data"]["direct_attribution"]["prevention_eligible"] == false
+        ));
+        for row in hits["items"].as_array().unwrap() {
+            let route = format!("/api/application-audit/{}", row["ref"].as_str().unwrap());
+            let (_, detail) = request(app.clone(), "GET", &route, Some(&token), serde_json::Value::Null).await;
+            assert_eq!(detail["direct_attribution"]["client_ip"], proof["client_ip"]);
+        }
+        assert!(!hits.to_string().contains(&digest));
+        assert!(!hits.to_string().contains(&rid));
+    }
+    let loopback = format!("/api/alerts/search?{time}&source=SURICATA&client_ip=127.77.0.1");
+    let (_, internal) = request(app.clone(), "GET", &loopback, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(internal["total"], 0);
+    let omit = format!("/api/alerts/search?{time}&source=SURICATA&same_ip=192.0.2.8&omit=SURICATA:{alert_id}");
+    let (_, excluded) = request(app.clone(), "GET", &omit, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(excluded["total"], 0);
+    let (status, _) = request(app.clone(), "GET", "/api/logs", None, serde_json::Value::Null).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
     let effects: i64 = sqlx::query_scalar("SELECT (SELECT count(*) FROM firewall_actions) + (SELECT count(*) FROM hybrid_proposals)")
         .fetch_one(&pool).await.unwrap();
     assert_eq!(effects, 0);
@@ -2461,6 +2511,14 @@ async fn post_tls_alert_projects_only_the_exact_sensor_transaction(pool: PgPool)
     ingest::scan(&st, "STUDENT_AUDIT", audit_file.file().to_str().unwrap()).await.unwrap();
     let (_, ambiguous) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
     assert_eq!(ambiguous["direct_request_evidence"]["reason"], "DIRECT_NON_UNIQUE_SOURCE");
+    let (_, list) = request(app.clone(), "GET", "/api/alerts", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(list[0]["direct_attribution"]["status"], "CONFLICT");
+    assert!(list[0]["direct_attribution"]["client_ip"].is_null());
+    for endpoint in ["/api/alerts/search", "/api/monitoring/logs"] {
+        let route = format!("{endpoint}?{time}&source=SURICATA&client_ip=192.0.2.8&snapshot={pinned}");
+        let (_, revoked) = request(app.clone(), "GET", &route, Some(&token), serde_json::Value::Null).await;
+        assert_eq!(revoked["total"], 0, "{revoked}");
+    }
 
     // Replay is idempotent, but conflicting observations for the exact identity fail closed.
     http["http"]["status"] = 200.into();

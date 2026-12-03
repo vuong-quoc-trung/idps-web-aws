@@ -16,7 +16,7 @@ const labels: Record<string, string> = {
 };
 const reasons: Record<string, string> = {
   NO_EXACT_CLIENT_PROOF: "Chưa có bằng chứng xác minh đúng giao dịch.",
-  DIRECT_WITNESS_NOT_RETAINED: "Bản ghi lịch sử chưa lưu bằng chứng xác minh chéo nguồn cho nhánh trực tiếp.",
+  DIRECT_WITNESS_NOT_RETAINED: "Bản ghi sensor chưa lưu dấu xác minh chéo nguồn của nhánh trực tiếp.",
   DIRECT_NON_UNIQUE_SOURCE: "Có nhiều bản ghi nguồn cho cùng định danh giao dịch.",
   DIRECT_EDGE_MISSING: "Thiếu bản ghi của NGINX tại edge.",
   DIRECT_AUDIT_MISSING: "Thiếu bản ghi Student Audit.",

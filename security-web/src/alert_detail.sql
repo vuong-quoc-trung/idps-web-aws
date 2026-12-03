@@ -22,18 +22,8 @@ SELECT jsonb_build_object(
  'rule_id', COALESCE(substring(a.rule_name FROM 'SID ([1-9][0-9]*):'),
    CASE WHEN a.source <> 'SURICATA' THEN a.rule_code END),
  'lua_shadow', (SELECT to_jsonb(s)-'alert_id' FROM suricata_lua_alert_status s WHERE s.alert_id=a.id),
- 'sensor_http_candidates', (SELECT jsonb_agg(n.canonical) FROM detector_alert_links l
-   CROSS JOIN LATERAL (
-     -- The window bounds the indexed lookup. The sensor identity establishes the link.
-     SELECT canonical FROM normalized_events
-     WHERE source='SURICATA' AND event_type='http_request'
-       AND occurred_at BETWEEN a.occurred_at - interval '5 minutes' AND a.occurred_at + interval '5 minutes'
-       AND source_instance=l.source_instance AND canonical->>'flow_id'=l.flow_id
-       AND canonical#>>'{suricata_origin,tx_id}'=l.tx_id::text
-     LIMIT 2
-   ) n
-   WHERE a.source='SURICATA' AND l.alert_id=a.id AND l.link_basis='SENSOR_TRANSACTION'
-     AND l.source_instance ~ '^suricata-[a-f0-9]{32}$'),
+ 'sensor_http_candidates', (SELECT (/*SENSOR_HTTP_CANDIDATES*/) FROM detector_alert_links l
+   WHERE a.source='SURICATA' AND l.alert_id=a.id),
  'sensor_siblings', (SELECT jsonb_agg(to_jsonb(s) ORDER BY s.id_text::bigint)
    FROM (
      SELECT other.id::text AS id_text, other.source, other.rule_code, other.severity, other.occurred_at

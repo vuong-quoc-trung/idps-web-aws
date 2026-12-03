@@ -17,9 +17,14 @@ fn observed_client(value: &Value) -> Option<IpAddr> {
 /// Both observations are already bound to a current signed transaction by the
 /// SQL query. Reapply the canonical display boundary before exposing a projection.
 pub static ALERT_DETAIL: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    include_str!("direct_binding.sql").replace(
-        "/*ALERT_DETAIL*/", &detail_query(include_str!("alert_detail.sql")))
+    direct_query(&detail_query(include_str!("alert_detail.sql")))
 });
+
+pub fn direct_query(query: &str) -> String {
+    include_str!("direct_binding.sql")
+        .replace("/*ALERT_DETAIL*/", query)
+        .replace("/*SENSOR_HTTP_CANDIDATES*/", include_str!("sensor_http_candidates.sql"))
+}
 pub static AI_LOOKUP: std::sync::LazyLock<String> =
     std::sync::LazyLock::new(|| detail_query(include_str!("ai_lookup.sql")));
 

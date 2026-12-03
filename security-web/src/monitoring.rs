@@ -75,6 +75,13 @@ pub async fn list(
     let (limit, offset) = q.validate(from)?;
     let omitted = activity_history::exclusion(q.same_ip, q.from, q.to, q.omit.as_deref(), false)?;
     let (model, digest) = https_research::candidate_identity();
+    use crate::direct_attribution::{self, Rows};
+    let mut tx = direct_attribution::snapshot(&state.pool).await.map_err(api_error)?;
+    let [direct_search, direct_exact, direct_related] = direct_attribution::matching(
+        &mut tx, Rows::Logs,
+        [direct_attribution::search_ip(q.search.as_deref()), q.client_ip, q.same_ip],
+        q.from, q.to,
+    ).await.map_err(api_error)?;
     let mut result = sqlx::query_scalar::<_, Value>(include_str!("monitoring.sql"))
         .bind(limit)
         .bind(offset)
@@ -97,9 +104,19 @@ pub async fn list(
         .bind(q.same_ip.map(|ip| ip.to_string()))
         .bind(omitted.map(|record| record.0))
         .bind(omitted.map(|record| record.1))
-        .fetch_one(&state.pool)
+        .bind(direct_search)
+        .bind(direct_exact)
+        .bind(direct_related)
+        .fetch_one(&mut *tx)
         .await
         .map_err(api_error)?;
+    let ids: Vec<_> = result["items"].as_array().into_iter().flatten()
+        .filter(|row| row["source"] == "SURICATA")
+        .filter_map(|row| row["event"]["id"].as_i64())
+        .collect();
+    let mut attribution = direct_attribution::project(&mut tx, Rows::Logs, &ids)
+        .await.map_err(api_error)?;
+    tx.commit().await.map_err(api_error)?;
     for row in result["items"].as_array_mut().into_iter().flatten() {
         let record = row
             .as_object_mut()
@@ -122,7 +139,11 @@ pub async fn list(
         } else {
             let event: application_audit::StoredEvent = serde_json::from_value(event)
                 .map_err(|_| api_error("Invalid canonical observation"))?;
-            record.insert("data".into(), event.summary()?);
+            let mut summary = event.summary()?;
+            if let Some(proof) = summary["id"].as_i64().and_then(|id| attribution.remove(&id)) {
+                summary["direct_attribution"] = proof;
+            }
+            record.insert("data".into(), summary);
         }
     }
     result["retention_days"] = json!(state.ingestion.retention_days);

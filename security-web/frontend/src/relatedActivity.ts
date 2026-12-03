@@ -51,7 +51,7 @@ export function directInvestigationSeed(evidence?: {
   status: string;
   basis?: string;
   scope?: string;
-  client_ip?: string;
+  client_ip?: string | null;
 } | null): HistorySeed | undefined {
   if (evidence?.status !== "VERIFIED" ||
       evidence.basis !== "DIRECT_EDGE_WITNESS_AND_AUDIT" ||

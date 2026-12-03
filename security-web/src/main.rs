@@ -18,6 +18,7 @@ mod hybrid;
 mod hybrid_review;
 mod ingest;
 mod investigation;
+mod direct_attribution;
 mod lua_shadow;
 mod metrics;
 mod monitoring;
@@ -464,6 +465,7 @@ fn router(state: AppState) -> Router {
         .route("/api/audit", get(firewall::audit))
         .route("/api/application-audit", get(application_audit::list))
         .route("/api/monitoring/logs", get(monitoring::list))
+        .route("/api/logs", get(monitoring::list))
         .route("/api/ai/funnel", get(https_research::funnel))
         .route("/api/ai", get(https_research::report))
         .route("/api/hybrid-incidents", get(hybrid::list))
@@ -533,6 +535,13 @@ async fn search_alerts(
         return Err(bad_request("Điều kiện lọc ngoài giới hạn"));
     }
     let omitted = activity_history::exclusion(q.same_ip, q.from, q.to, q.omit.as_deref(), true)?;
+    use direct_attribution::Rows;
+    let mut tx = direct_attribution::snapshot(&state.pool).await.map_err(api_error)?;
+    let [direct_search, direct_exact, direct_related] = direct_attribution::matching(
+        &mut tx, Rows::Alerts,
+        [direct_attribution::search_ip(q.search.as_deref()), q.client_ip, q.same_ip],
+        q.from, q.to,
+    ).await.map_err(api_error)?;
     let mut result = sqlx::query_scalar::<_, serde_json::Value>(include_str!("alert_search.sql"))
         .bind(q.limit.unwrap_or(50).clamp(1, 200))
         .bind(q.offset.unwrap_or(0).max(0))
@@ -552,11 +561,24 @@ async fn search_alerts(
         .bind(q.same_ip.map(|ip| ip.to_string()))
         .bind(omitted.map(|record| record.0))
         .bind(omitted.map(|record| record.1))
-        .fetch_one(&state.pool)
+        .bind(direct_search)
+        .bind(direct_exact)
+        .bind(direct_related)
+        .fetch_one(&mut *tx)
         .await
         .map_err(api_error)?;
+    let ids: Vec<_> = result["items"].as_array().into_iter().flatten()
+        .filter(|row| row["source"] == "SURICATA")
+        .filter_map(|row| row["id"].as_i64())
+        .collect();
+    let mut attribution = direct_attribution::project(&mut tx, Rows::Alerts, &ids)
+        .await.map_err(api_error)?;
+    tx.commit().await.map_err(api_error)?;
     for alert in result["items"].as_array_mut().into_iter().flatten() {
         sanitize_alert_evidence(alert);
+        if let Some(proof) = alert["id"].as_i64().and_then(|id| attribution.remove(&id)) {
+            alert["direct_attribution"] = proof;
+        }
     }
     Ok(Json(result))
 }

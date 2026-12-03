@@ -3,7 +3,7 @@ import {
   RelatedActivity,
   type RelatedNavigation,
 } from "./RelatedActivity";
-import { networkSeed } from "./relatedActivity";
+import { directInvestigationSeed, networkSeed } from "./relatedActivity";
 import { DirectObservation } from "./DirectObservation";
 import { presentField } from "./presentation";
 import { guardedIp } from "./presentation";
@@ -28,6 +28,7 @@ import {
 } from "./RequestEvidence";
 import type { RequestProof } from "./hybridLookup";
 import { SourceLabel } from "./SourceLabel";
+import type { DirectAttribution } from "./sourceIp";
 type Api = (path: string, options?: RequestInit) => Promise<any>;
 type Observation = {
   id: number;
@@ -49,6 +50,7 @@ type Detail = {
   transaction_id_text: string | null;
   network: NetworkEvidence;
   request_evidence?: RequestProof | null;
+  direct_attribution?: DirectAttribution | null;
   analysis_request_id: string | null;
   detections: {
     id: number;
@@ -94,6 +96,7 @@ export function AuditDetail({
   const data = load?.id === id ? load.data : undefined;
   const requestId = data?.analysis_request_id;
   const analysis = useRequestAnalysis(api, requestId);
+  const directSeed = directInvestigationSeed(data?.direct_attribution);
   return (
     <InvestigationDrawer
       title={`Sự kiện #${id}`}
@@ -181,6 +184,7 @@ export function AuditDetail({
                   hasEvidence={
                     !!(
                       data.request_evidence ||
+                      data.direct_attribution ||
                       requestId ||
                       analysis?.result ||
                       data.related.length
@@ -192,6 +196,16 @@ export function AuditDetail({
                   analysis?.result ||
                   data.related.length > 0) && (
                   <Attribution network={data.network} />
+                )}
+                {data.direct_attribution && (
+                  <EvidenceGrid compact values={{
+                    "Client IP điều tra": directSeed?.ip,
+                  }} states={{
+                    "Client IP điều tra": {
+                      status: data.direct_attribution.status,
+                      reason: data.direct_attribution.reason,
+                    },
+                  }} />
                 )}
                 <LinkedEvidence proof={data.request_evidence} />
                 {analysis?.result && (
@@ -229,7 +243,7 @@ export function AuditDetail({
               </>,
               <RelatedActivity
                 api={api}
-                seed={networkSeed(
+                seed={directSeed ?? networkSeed(
                   data.network,
                   (
                     data.canonical.suricata_origin as

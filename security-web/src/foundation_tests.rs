@@ -883,6 +883,16 @@ async fn post_proxy_origin_persists_replay_restart_search_and_stats(pool: PgPool
             .bind(None::<String>)
             .bind(None::<String>)
             .bind(false)
+            .bind(None::<String>) // rule_code
+            .bind(None::<String>) // client_ip
+            .bind(None::<DateTime<Utc>>) // snapshot
+            .bind(false) // facets
+            .bind(None::<String>) // same_ip
+            .bind(None::<String>) // omit source
+            .bind(None::<String>) // omit id
+            .bind(Vec::<i64>::new()) // direct quick search
+            .bind(Vec::<i64>::new()) // direct exact filter
+            .bind(Vec::<i64>::new()) // direct related activity
             .fetch_one(&s.pool)
             .await
             .unwrap();

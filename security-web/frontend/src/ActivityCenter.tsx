@@ -17,7 +17,7 @@ import { Icon } from "./Icon";
 import { Timestamp } from "./InvestigationDrawer";
 import { SourceLabel } from "./SourceLabel";
 import { EmptyState } from "./UiState";
-import { isLoopback, sourceIpLabel } from "./sourceIp";
+import { logClientIpLabel, sourceIpLabel, type DirectAttribution } from "./sourceIp";
 import { triageLabels } from "./operations";
 import { localTime } from "./presentation";
 
@@ -34,6 +34,7 @@ type Alert = {
   dest_ip: string | null;
   client_ip?: string | null;
   network_src_ip?: string | null;
+  direct_attribution?: DirectAttribution | null;
   client_ip_verified?: boolean | null;
   suricata_post_proxy?: boolean | null;
   action: string;
@@ -43,6 +44,7 @@ type LogData = {
   event_type?: string;
   client_ip?: string | null;
   attribution?: string;
+  direct_attribution?: DirectAttribution | null;
   http_method?: string | null;
   uri_path?: string | null;
   status_code?: number | null;
@@ -253,7 +255,13 @@ export function ActivityCenter({
                 row.source,
                 row.source === "AI" ? "AI_OBSERVATION" : row.data.event_type,
                 row.ref,
-                [row.data.client_ip, row.data.http_method, row.data.uri_path]
+                [
+                  row.source === "SURICATA"
+                    ? logClientIpLabel(row.source, row.data)
+                    : row.data.client_ip,
+                  row.data.http_method,
+                  row.data.uri_path,
+                ]
                   .filter(Boolean)
                   .join(" · "),
                 row.data.score,
@@ -697,9 +705,7 @@ export function ActivityCenter({
                                 .join(" ")}
                             </span>
                             <small>
-                              <code>{row.data.client_ip && !isLoopback(row.data.client_ip)
-                                ? row.data.client_ip
-                                : source === "SURICATA" ? "Client IP chưa xác minh" : "—"}</code>
+                              <code>{logClientIpLabel(source, row.data)}</code>
                             </small>
                           </>
                         ) : (

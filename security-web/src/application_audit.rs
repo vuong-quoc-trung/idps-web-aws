@@ -164,6 +164,13 @@ pub async fn detail(
         )
     })?;
     let event = row.safe_event()?;
+    let direct_attribution = if event.source == "SURICATA" {
+        let mut conn = state.pool.acquire().await.map_err(api_error)?;
+        crate::direct_attribution::project(&mut conn, crate::direct_attribution::Rows::Logs, &[id])
+            .await.map_err(api_error)?.remove(&id)
+    } else {
+        None
+    };
     let request_id = if event.source == "SURICATA" {
         sqlx::query_scalar::<_, String>(
             "SELECT s.request_id FROM suricata_lua_shadow s JOIN request_correlations c USING (request_id)
@@ -258,6 +265,6 @@ pub async fn detail(
     Ok(Json(
         json!({"id":id,"occurred_at":row.occurred_at,"observed_at":row.observed_at,
         "canonical":canonical,"canonical_json":canonical_json,"transaction_id_text":tx_id.map(|id|id.to_string()),"network":net,"request_evidence":binding,"analysis_request_id":verified.map(|b| &b["request_id"]),
-        "detections":detections,"related":related}),
+        "direct_attribution":direct_attribution,"detections":detections,"related":related}),
     ))
 }

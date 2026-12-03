@@ -16,11 +16,14 @@ WITH args AS (
  WHERE a.inference IS NULL
    AND e.occurred_at >= a.since AND (a.until IS NULL OR e.occurred_at < a.until)
    AND e.observed_at <= a.snapshot
-   AND (a.search IS NULL OR strpos(lower(concat_ws(' ', e.event_type, e.uri_path, e.request_id)), lower(a.search)) > 0)
+   AND (a.search IS NULL OR strpos(lower(concat_ws(' ', e.event_type, e.uri_path, e.request_id)), lower(a.search)) > 0 OR e.id=ANY($22::bigint[]))
    AND (a.endpoint IS NULL OR strpos(e.uri_path, a.endpoint) > 0)
-   AND (a.ip IS NULL OR e.client_ip = a.ip)
-   AND (a.same_ip IS NULL OR e.client_ip = a.same_ip
+   AND (a.ip IS NULL OR e.client_ip = a.ip OR e.id=ANY($23::bigint[]))
+   AND (a.same_ip IS NULL OR e.client_ip = a.same_ip OR e.id=ANY($24::bigint[])
         OR (CASE WHEN e.source='SURICATA'
+                     AND NOT (COALESCE(e.canonical#>>'{suricata_origin,post_proxy}','false')='true'
+                              AND (a.same_ip <<= inet '127.0.0.0/8' OR a.same_ip <<= inet '::ffff:127.0.0.0/104'
+                                   OR a.same_ip = inet '::1'))
                      AND pg_input_is_valid(e.canonical#>>'{suricata_origin,network_src_ip}', 'inet')
                  THEN (e.canonical#>>'{suricata_origin,network_src_ip}')::inet END) = a.same_ip)
    AND (a.omit_source IS NULL OR (e.source, e.id::text) <> (a.omit_source, a.omit_ref))
