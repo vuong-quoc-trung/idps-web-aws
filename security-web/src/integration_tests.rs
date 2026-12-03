@@ -2367,6 +2367,40 @@ async fn offline_engine_batch_to_viewer(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "requires WS_POST_TLS_HTTP from test_post_tls.py"]
+async fn post_tls_harness_metadata_survives_replay(pool: PgPool) {
+    let raw = std::fs::read(std::env::var("WS_POST_TLS_HTTP").unwrap()).unwrap();
+    let logs = TempLog::new();
+    std::fs::write(logs.file(), raw).unwrap();
+    let mut st = state(pool.clone());
+    let ingestion = Arc::make_mut(&mut st.ingestion);
+    ingestion.collect_all = true;
+    ingestion.suricata_origin.generation_host = true;
+    ingestion.suricata_origin.post_proxy = true;
+    for _ in 0..2 {
+        ingest::scan(&st, "SURICATA_HTTP", logs.file().to_str().unwrap()).await.unwrap();
+    }
+    let rows: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT canonical->>'observation_leg' AS leg, count(*) FROM normalized_events
+         WHERE source='SURICATA' AND event_type='http_request' AND status_code=200
+         AND client_ip IS NULL AND canonical->>'user_agent' IS NULL
+         GROUP BY leg ORDER BY leg"
+    ).fetch_all(&pool).await.unwrap();
+    assert_eq!(rows, vec![("direct".into(),4), ("signed".into(),2)]);
+    let alerts: i64 = sqlx::query_scalar("SELECT count(*) FROM security_alerts")
+        .fetch_one(&pool).await.unwrap();
+    assert_eq!(alerts, 0);
+    let app = router(st);
+    let endpoint = "/api/rules";
+    let (status, _) = request(app.clone(), "GET", endpoint, None, serde_json::Value::Null).await;
+    assert_eq!(status,StatusCode::UNAUTHORIZED);
+    let token = login(app.clone(), "viewer").await;
+    let (status, data) = request(app, "GET", endpoint, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(!data.to_string().contains("PRIVATE_"));
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn missing_receipt_projection_preserves_terminal_reason(pool: PgPool) {
     let rid="a".repeat(32);
     let generation="b".repeat(32);

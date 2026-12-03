@@ -15,7 +15,7 @@ fn parse(raw: &[u8]) -> Result<Record> {
     let line = std::str::from_utf8(raw)?.trim_end_matches(['\r', '\n']);
     let f: Vec<_> = line.split('\t').collect();
     anyhow::ensure!(
-        f.len() == 9
+        matches!(f.len(), 9 | 11)
             && f.iter()
                 .all(|s| s.len() <= 4096 && !s.chars().any(char::is_control)),
         "Invalid Lua shape"

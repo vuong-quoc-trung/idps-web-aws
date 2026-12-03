@@ -6,6 +6,7 @@ import { followAlerts, type StreamState } from "./alertStream";
 import { FirewallSync, type SyncReport } from "./FirewallSync";
 import { sourceIpLabel } from "./sourceIp";
 import {
+  coverageLabels,
   freshness,
   triageLabels,
   ruleDeployment,
@@ -143,7 +144,7 @@ type Audit = {
   created_at: string;
 };
 type Rule = {
-  registry?: { declared?: boolean; engine_validation?: string; pipeline_validation?: string; applicable?: string };
+  registry?: { declared?: boolean; engine_validation?: string; pipeline_validation?: string; applicable?: string; system_coverage?: string; scope_limit?: string };
   verification?: Verification;
   sid: number | null;
   code: string;
@@ -1652,6 +1653,12 @@ function App() {
                           {" Pipeline: "}{r.registry?.pipeline_validation === "OFFLINE_PIPELINE_VERIFIED" ? "đã kiểm chứng trong lab" : "chưa đủ bằng chứng"} ·
                           {" Phạm vi sensor: "}{r.registry?.applicable === "SENSOR_APPLICABLE" ? "áp dụng theo đầu vào" : r.registry?.applicable === "NOT_APPLICABLE" ? "ngoài điểm quan sát" : "chưa xác minh"}
                         </small>
+                      )}
+                      {r.registry?.system_coverage && (
+                        <p className="muted">
+                          {coverageLabels[r.registry.system_coverage] ?? r.registry.system_coverage}
+                          {r.registry.scope_limit && ` · ${r.registry.scope_limit}`}
+                        </p>
                       )}
                       {r.verification?.last_alert ? (
                         <p>

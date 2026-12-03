@@ -141,6 +141,23 @@ fn build_rules_hash() -> &'static str {
     })
 }
 
+const DISABLED_POST_TLS: &str = "DISABLED_BY_POST_TLS_ARCHITECTURE";
+
+fn post_tls_rules_hash() -> &'static str {
+    static HASH: OnceLock<String> = OnceLock::new();
+    HASH.get_or_init(|| {
+        let rules = include_str!("../suricata/pbl4.rules");
+        let retired = rules
+            .lines()
+            .find(|line| line.starts_with("alert tcp ") && line.ends_with("sid:1000001; rev:5;)"))
+            .expect("reviewed retired rule");
+        format!(
+            "{:x}",
+            Sha256::digest(rules.replacen(retired, &format!("# {DISABLED_POST_TLS} {retired}"), 1))
+        )
+    })
+}
+
 fn current_load(receipt: &Value, sensor: &Value, matches: Option<bool>, now: i64) -> bool {
     let Some(sample) = receipt["sample_epoch"].as_i64() else {
         return false;
@@ -155,7 +172,8 @@ fn current_load(receipt: &Value, sensor: &Value, matches: Option<bool>, now: i64
             .as_str()
             .is_some_and(|v| v.len() == 32)
         && receipt["invocation"] == sensor["invocation"]
-        && receipt["rules_sha256"] == build_rules_hash()
+        && (receipt["rules_sha256"] == build_rules_hash()
+            || receipt["rules_sha256"] == post_tls_rules_hash())
         && (0..=105).contains(&now.saturating_sub(sample))
 }
 
@@ -198,7 +216,8 @@ pub async fn monitor() {
         .await;
         let matches = match file {
             Ok(Ok(bytes)) if bytes.len() <= 2 * 1024 * 1024 => {
-                Some(bytes == include_bytes!("../suricata/pbl4.rules"))
+                let digest = format!("{:x}", Sha256::digest(bytes));
+                Some(digest == build_rules_hash() || digest == post_tls_rules_hash())
             }
             _ => None,
         };
@@ -259,8 +278,23 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
                 .find(|r| r["source"] == source && r["code"] == code)
         });
         let is_sensor = source == "SURICATA";
-        let loaded =
+        let receipt = &probe["suricata_load_evidence"];
+        let post_tls = receipt["rules_sha256"] == post_tls_rules_hash();
+        let current =
             is_sensor && entry.is_some() && probe["suricata_loaded_rules_verified"] == true;
+        let sid_value = rule["sid"].as_u64();
+        let disabled = current
+            && post_tls
+            && sid_value == Some(1000001)
+            && receipt["active_sids"].as_array().is_some_and(|sids| {
+                sids.len() == 26 && !sids.iter().any(|sid| sid.as_u64() == sid_value)
+            });
+        let loaded = current
+            && !disabled
+            && (!post_tls
+                || receipt["active_sids"]
+                    .as_array()
+                    .is_some_and(|sids| sids.iter().any(|sid| sid.as_u64() == sid_value)));
         let sid = rule["sid"].to_string();
         let validated = &validation()["records"][&sid];
         let has_test = is_sensor
@@ -270,7 +304,33 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
                 .and_then(|e| e["revision"].as_str())
                 .and_then(|s| s.parse::<u64>().ok())
                 .is_some_and(|r| Some(r) == validated["revision"].as_u64());
-        let sensor_scope = if loaded
+        static SCOPE: OnceLock<Value> = OnceLock::new();
+        let post_tls_scope = SCOPE.get_or_init(|| {
+            serde_json::from_str(include_str!("../../contracts/observation-scope-v1.json"))
+                .expect("validated observation scope")
+        });
+        let configured_scope = &post_tls_scope["post_tls"];
+        let new_scope = &configured_scope["rules"][&sid];
+        let scope_attested = loaded
+            && post_tls
+            && [
+                "profile_config_sha256",
+                "nginx_main_sha256",
+                "reviewed_gateway_sha256",
+            ]
+            .iter()
+            .filter_map(|key| configured_scope[*key].as_str().map(|value| (*key, value)))
+            .count()
+                == 3
+            && configured_scope["profile_config_sha256"] == receipt["config_sha256"]
+            && configured_scope["nginx_main_sha256"] == receipt["nginx_main_sha256"]
+            && configured_scope["reviewed_gateway_sha256"] == receipt["reviewed_gateway_sha256"];
+        let sensor_scope = if disabled {
+            "NOT_APPLICABLE"
+        } else if scope_attested {
+            new_scope["sensor"].as_str().unwrap_or("UNVERIFIED")
+        } else if loaded
+            && !post_tls
             && has_test
             && validation()["reviewed_gateway_sha256"]
                 == probe["suricata_load_evidence"]["reviewed_gateway_sha256"]
@@ -285,19 +345,21 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
             "schema_version":"registry-1", "definition":entry,
             "declared":entry.is_some(),
             "compiled":if source=="SURICATA" {"EXTERNAL"} else {"COMPILED"},
-            "loaded":if loaded {"LOADED"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
-            "enabled":if source=="SURICATA" {"UNVERIFIED"} else {"ENABLED_IN_BUILD"},
+            "loaded":if loaded {"LOADED"} else if disabled {"NOT_LOADED"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
+            "enabled":if disabled {DISABLED_POST_TLS} else if source=="SURICATA" {"UNVERIFIED"} else {"ENABLED_IN_BUILD"},
             "applicable":if is_sensor {sensor_scope} else {"CONDITIONAL_ON_SOURCE_FIELDS_AND_PROFILE"},
+            "system_coverage":if scope_attested {&new_scope["coverage"]} else {&Value::Null},
+            "scope_limit":if scope_attested {&new_scope["limit"]} else {&Value::Null},
             "engine_validation":if has_test {&validated["engine"]} else {&Value::Null},
             "pipeline_validation":if has_test {&validated["pipeline"]} else {&Value::Null},
             "observed":if last.is_some() {"OBSERVED"} else if evidence.is_ok() {"NO_RETAINED_ALERT"} else {"UNVERIFIED"},
-            "validated":"UNVERIFIED", "disabled":if source=="SURICATA" {Value::Null} else {json!(false)},
+            "validated":"UNVERIFIED", "disabled":if disabled {json!(true)} else if source=="SURICATA" {Value::Null} else {json!(false)},
             "evidence_scope":"current build and retained local alerts", "last_observation":observation
         });
         rule["verification"] = json!({
             "catalog":true,
             "implementation":if source=="SURICATA" {"EXTERNAL_SENSOR"} else {"RUNNING_BACKEND"},
-            "deployment":if loaded {"LOADED_CURRENT_INVOCATION"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
+            "deployment":if disabled {DISABLED_POST_TLS} else if loaded {"LOADED_CURRENT_INVOCATION"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
             "deployed_file_matches_build":if source=="SURICATA" {probe["suricata_rules_file"]["matches_build"].clone()} else {Value::Null},
             "evidence_available":evidence.is_ok(),
             "last_alert":observation,

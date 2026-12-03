@@ -53,7 +53,9 @@ def registry():
     }
     for entry in records:
         entry["requires"] = requirements[entry["scope"]]
-        if entry["code"]=="SCANNER_UA":
+        if entry["code"] == "SID 1000001":
+            entry["post_tls_status"] = "DISABLED_BY_POST_TLS_ARCHITECTURE"
+        elif entry["code"]=="SCANNER_UA":
             entry["requires"]="permitted user-agent observation or trusted edge classification"
         elif entry["code"]=="AUTH_BRUTE_FORCE":
             entry["requires"]="authentication outcome and request identity"

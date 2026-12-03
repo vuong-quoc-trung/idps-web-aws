@@ -24,9 +24,9 @@ mod monitoring;
 mod network;
 mod nginx_detection;
 mod operations;
+mod peer_acceptance;
 mod pipeline;
 mod prevention;
-mod peer_acceptance;
 #[cfg(test)]
 mod prevention_simulation;
 mod realtime;
@@ -349,13 +349,24 @@ async fn main() -> Result<()> {
             env::var("NGINX_ACCESS_PATH").unwrap_or("/var/log/nginx/access.log".into()),
         ),
     ];
+    if let Ok(path) = env::var("SURICATA_HTTP_PATH")
+        && !path.trim().is_empty()
+    {
+        anyhow::ensure!(
+            state.ingestion.suricata_origin.post_proxy
+                && state.ingestion.suricata_origin.generation_host,
+            "The HTTP metadata input requires a generation-bound post-proxy sensor"
+        );
+        sources.push(("SURICATA_HTTP", path));
+    }
     if let Ok(path) = env::var("SURICATA_LUA_PATH")
         && !path.trim().is_empty()
     {
         anyhow::ensure!(
-            peer_acceptance::configured() || env::var("AUTO_BLOCK").unwrap_or("false".into()) == "false"
-                && (env::var("ENFORCEMENT_MODE").unwrap_or("OFF".into()) == "OFF"
-                    || aws_firewall::configured()),
+            peer_acceptance::configured()
+                || env::var("AUTO_BLOCK").unwrap_or("false".into()) == "false"
+                    && (env::var("ENFORCEMENT_MODE").unwrap_or("OFF".into()) == "OFF"
+                        || aws_firewall::configured()),
             "Lua shadow requires enforcement OFF or the dedicated AWS manual scope"
         );
         sources.push(("SURICATA_LUA", path));
@@ -513,7 +524,10 @@ async fn search_alerts(
     {
         return Err(bad_request("Trạng thái xử lý không hợp lệ"));
     }
-    if [&q.search, &q.rule_code].into_iter().flatten().any(|s| s.len() > 512 || s.chars().any(char::is_control))
+    if [&q.search, &q.rule_code]
+        .into_iter()
+        .flatten()
+        .any(|s| s.len() > 512 || s.chars().any(char::is_control))
         || q.offset.is_some_and(|offset| offset > 1_000_000)
     {
         return Err(bad_request("Điều kiện lọc ngoài giới hạn"));
@@ -548,14 +562,14 @@ async fn search_alerts(
 }
 pub(crate) fn sanitize_alert_evidence(alert: &mut serde_json::Value) {
     let record = alert_display_evidence(alert);
-    if let Some(post) = record.as_ref().and_then(|r| r["suricata_origin"]["post_proxy"].as_bool()) {
+    if let Some(post) = record
+        .as_ref()
+        .and_then(|r| r["suricata_origin"]["post_proxy"].as_bool())
+    {
         alert["suricata_post_proxy"] = post.into();
     }
-    alert["evidence"] = serde_json::Value::String(
-        record
-            .map(|record| record.to_string())
-            .unwrap_or_default(),
-    );
+    alert["evidence"] =
+        serde_json::Value::String(record.map(|record| record.to_string()).unwrap_or_default());
 }
 fn alert_display_evidence(alert: &serde_json::Value) -> Option<serde_json::Value> {
     events::alert_evidence(alert["evidence"].as_str()?, alert["source"].as_str()?)

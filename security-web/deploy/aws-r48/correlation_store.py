@@ -48,10 +48,12 @@ def signature(stream, position):
 
 
 class Pipeline:
-    def __init__(self, sources, output, core=correlate):
+    def __init__(self, sources, output, core=correlate, http_metadata=None):
         self.core = core
         self.model = core.Correlator()
-        self.sources = dict(zip(KINDS, map(Path, sources), strict=True))
+        self.sources = dict(zip(KINDS, ((Path(source),) for source in sources), strict=True))
+        if http_metadata is not None:
+            self.sources["eve"] += (Path(http_metadata),)
         self.output = Path(output)
         state = self.output.with_name("." + self.output.name + ".sqlite3")
         # Private checkpoint, one writer. No raw bytes, IPs, headers or MAC keys.
@@ -112,8 +114,8 @@ class Pipeline:
             self.model.nonces[token] = (rid, stamp)
         handles = {}
         try:
-            for kind, base in self.sources.items():
-                for p in paths(base):
+            for kind, bases in self.sources.items():
+                for p in self.segments(bases):
                     try:
                         f = opened(p)
                     except FileNotFoundError:
@@ -186,16 +188,20 @@ class Pipeline:
             self.mark(ident, "CONFLICT")
         return result
 
-    def scan(self, kind, base, now):
+    @staticmethod
+    def segments(bases):
+        return (segment for base in bases for segment in paths(base))
+
+    def scan(self, kind, bases, now):
         counters = self.counts[kind]
-        present = base.is_file()
+        present = all(base.is_file() for base in bases)
         last = self.db.execute("SELECT present FROM availability WHERE kind=?", (kind,)).fetchone()
         if last is None or present != bool(last[0]):
             self.db.execute("INSERT OR REPLACE INTO availability VALUES(?,?)", (kind,present))
             if not present or last is not None:
                 counters["source_restored" if present else "source_absent"] += 1
         seen = set()
-        for path in paths(base):
+        for path in self.segments(bases):
             try:
                 f = opened(path)
             except FileNotFoundError:
@@ -203,6 +209,8 @@ class Pipeline:
             with f:
                 st = os.fstat(f.fileno())
                 key = (kind, st.st_dev, st.st_ino)
+                if key[1:] in seen:
+                    continue
                 seen.add(key[1:])
                 saved = self.db.execute("SELECT pos,anchor,discard,size,absent_since FROM cursor WHERE kind=? AND dev=? AND ino=?", key).fetchone()
                 pos, discard = (saved[0], saved[2]) if saved else (0, False)

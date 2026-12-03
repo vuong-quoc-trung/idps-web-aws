@@ -370,7 +370,21 @@ async fn ingest_line(
     let parsed = std::str::from_utf8(raw)
         .map_err(anyhow::Error::from)
         .and_then(|line| {
-            events::parse_with_origin(source, line.trim_end(), &state.ingestion.suricata_origin)
+            let line = line.trim_end();
+            if source == "SURICATA_HTTP" {
+                let projected = serde_json::from_str::<serde_json::Value>(line)?;
+                anyhow::ensure!(
+                    projected["producer"] == "ws-post-tls-http-v1"
+                        && projected["event_type"] == "http",
+                    "Invalid HTTP metadata source"
+                );
+                return events::parse_with_origin(
+                    "SURICATA",
+                    line,
+                    &state.ingestion.suricata_origin,
+                );
+            }
+            events::parse_with_origin(source, line, &state.ingestion.suricata_origin)
         });
     let mut parsed = match parsed {
         Ok(event) => event,

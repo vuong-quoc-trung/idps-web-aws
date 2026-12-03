@@ -158,7 +158,8 @@ impl CanonicalEvent {
         anyhow::ensure!(
             self.observation_leg
                 .as_deref()
-                .is_none_or(|x| self.source == "NGINX" && matches!(x, "signed" | "direct")),
+                .is_none_or(|x| matches!(self.source.as_str(), "NGINX" | "SURICATA")
+                    && matches!(x, "signed" | "direct")),
             "Invalid observation leg"
         );
         if let Some(id) = &self.request_id {
@@ -648,7 +649,7 @@ pub fn parse_with_origin(
 ) -> Result<ParsedEvent> {
     let mut event;
     let mut detect_request = source != "SURICATA";
-    let target;
+    let mut target;
     let mut native_alert = None;
     let mut signals = None;
     let mut sensor_tx_id = None;
@@ -830,6 +831,38 @@ pub fn parse_with_origin(
                     .as_str()
                     .filter(|s| valid_request_id(s))
                     .map(str::to_owned);
+                if value["producer"] == "ws-post-tls-http-v1" {
+                    event.observation_leg = match (
+                        value["observation_leg"].as_str(),
+                        value["dest_ip"].as_str(),
+                        value["dest_port"].as_u64(),
+                        value["src_ip"].as_str(),
+                        value["in_iface"].as_str(),
+                    ) {
+                        (
+                            Some("SIGNED"),
+                            Some("127.77.0.2"),
+                            Some(18080),
+                            Some("127.77.0.1"),
+                            Some("lo"),
+                        ) => {
+                            event.request_id = None;
+                            Some("signed".to_owned())
+                        }
+                        (
+                            Some("DIRECT"),
+                            Some("127.0.0.1"),
+                            Some(18081),
+                            Some("127.77.0.1"),
+                            Some("lo"),
+                        ) => {
+                            target = None;
+                            Some("direct".to_owned())
+                        }
+                        _ => bail!("Unexpected Post-TLS observation point"),
+                    };
+                    event.user_agent = None;
+                }
             } else {
                 target = None;
             }
@@ -837,6 +870,7 @@ pub fn parse_with_origin(
             // repeat a request URI while describing a response (notably fileinfo).
             // Only HTTP transaction records may feed the supplemental URI rules.
             detect_request = value["event_type"] == "http"
+                && value["producer"] != "ws-post-tls-http-v1"
                 && value["proto"] == "TCP"
                 && suricata_origin::http_context(&value)
                 && value["flow_id"].as_u64().is_some()
@@ -1035,6 +1069,44 @@ pub fn parse_with_origin(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn post_tls_http_metadata_keeps_scope_without_attribution_or_uri_detection() {
+        let policy = suricata_origin::Policy {
+            post_proxy: true,
+            generation_host: true,
+            ..Default::default()
+        };
+        let projected = serde_json::json!({
+            "timestamp":"2026-12-03T12:00:00.123456+00:00",
+            "host":"ws-generation-0123456789abcdef0123456789abcdef",
+            "producer":"ws-post-tls-http-v1","event_type":"http","app_proto":"http",
+            "observation_leg":"DIRECT","in_iface":"lo","proto":"TCP","tx_id":0,
+            "flow_id":18446744073709551614u64,"src_ip":"127.77.0.1","src_port":41234,
+            "dest_ip":"127.0.0.1","dest_port":18081,
+            "http":{"http_method":"POST","status":200,"request_id":"12345678901234567890123456789012",
+                "url":"/private?token=NOT_FOR_STORAGE","http_user_agent":"NOT_FOR_STORAGE","xff":"192.0.2.10"}
+        });
+        let result = parse_with_origin("SURICATA", &projected.to_string(), &policy).unwrap();
+        result.canonical.validate().unwrap();
+        assert_eq!(result.canonical.observation_leg.as_deref(), Some("direct"));
+        assert_eq!(
+            result.canonical.flow_id.as_deref(),
+            Some("18446744073709551614")
+        );
+        assert_eq!(result.sensor_tx_id, Some(0));
+        assert!(result.canonical.client_ip.is_none());
+        assert!(result.canonical.uri_path.is_none());
+        assert!(result.detections.is_empty());
+        assert!(
+            !serde_json::to_string(&result.canonical)
+                .unwrap()
+                .contains("NOT_FOR_STORAGE")
+        );
+        let mut wrong = projected;
+        wrong["dest_port"] = serde_json::json!(18080);
+        assert!(parse_with_origin("SURICATA", &wrong.to_string(), &policy).is_err());
+    }
 
     #[test]
     fn alert_evidence_projection_keeps_provenance_and_hides_sensitive_input() {

@@ -25,6 +25,7 @@ export type Verification = {
 };
 export function ruleDeployment(v?: Verification) {
   if (!v) return "Chưa có kết quả kiểm tra";
+  if (v.deployment === "DISABLED_BY_POST_TLS_ARCHITECTURE") return "Đã tắt theo kiến trúc giám sát HTTP sau TLS";
   if (v.deployment === "LOADED_CURRENT_INVOCATION") return "Đã nạp trên sensor · phiên đang chạy";
   if (v.deployment === "BUILT_IN") return "Logic có trong backend đang chạy";
   if (v.deployed_file_matches_build === true)
@@ -33,3 +34,10 @@ export function ruleDeployment(v?: Verification) {
     return "File sensor khác bản build; cần kiểm tra";
   return "Chưa xác minh file và rule đã nạp trên sensor";
 }
+
+export const coverageLabels: Record<string, string> = {
+  COVERED_BY_EXISTING_CONTROL: "Có tín hiệu từ kiểm soát hiện hữu",
+  COVERAGE_UNVERIFIED: "Độ phủ chờ xác minh",
+  CONFIRMED_COVERAGE_GAP: "Khoảng trống đã xác nhận",
+  OUTSIDE_DESIGN_SCOPE: "Ngoài phạm vi thiết kế",
+};

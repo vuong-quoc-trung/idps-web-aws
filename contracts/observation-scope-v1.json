@@ -86,10 +86,11 @@
       ],
       "capture": [
         "NGINX",
+        "SURICATA_HTTP_POST_TLS_DIRECT",
         "STUDENT_AUDIT_IF_EMITTED"
       ],
       "privacy": "redacted route group",
-      "eligibility": "edge declares direct; no signed join"
+      "eligibility": "edge declares direct and forwards to the registered loopback relay; no signed join or AI eligibility"
     },
     {
       "leg": "STATIC_OR_SECURITY",
@@ -99,8 +100,7 @@
         "Security Web"
       ],
       "capture": [
-        "CONFIGURED_ACCESS_LOG",
-        "NETWORK_IF_OBSERVED"
+        "CONFIGURED_ACCESS_LOG"
       ],
       "privacy": "no Student fields",
       "eligibility": "separate vhost/location; no signed projection"
@@ -127,5 +127,153 @@
       "privacy": "missing remains null",
       "eligibility": "retain unknown; older version with valid dispatch gets LEGACY_DISPATCH cohort separately"
     }
-  ]
+  ],
+  "post_tls": {
+    "profile": "STUDENT_API_TWO_LOOPBACK_LEGS",
+    "profile_config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
+    "nginx_main_sha256": "8d110b35662ece291dbae5b52e059c7a2d836b1ca4dc5a5dbd1f3e1170f932bf",
+    "reviewed_gateway_sha256": "788cc24c59a4de9472f8fae7d3e949e34867c847728983813f77a4e8cb06e88c",
+    "request_response": [
+      "SIGNED",
+      "DIRECT"
+    ],
+    "measurement": "Benign buffer checks and ruleset review. Independent validation pending G03.",
+    "rules": {
+      "1000001": {
+        "sensor": "NOT_APPLICABLE",
+        "coverage": "OUTSIDE_DESIGN_SCOPE",
+        "limit": "Đã tắt cho profile sau TLS. SG và SYN cookies bảo vệ ở tầng khác. Không còn tín hiệu SYN của sensor này."
+      },
+      "1000002": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa."
+      },
+      "1000003": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa."
+      },
+      "1000004": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI raw trên leg nội bộ. Qua rewrite tại edge hoặc không vào API thì phạm vi khác."
+      },
+      "1000005": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa."
+      },
+      "1000006": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI của API được chuyển tiếp. Đường dẫn tĩnh hay yêu cầu bị kết thúc tại edge không thuộc phạm vi."
+      },
+      "1000007": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERED_BY_EXISTING_CONTROL",
+        "limit": "User-Agent gốc thấy ở direct. Signed giữ giá trị cố định; đã quan sát SCANNER_UA tại NGINX."
+      },
+      "1000008": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI của API được chuyển tiếp. Rule xét URI parser chuẩn hóa."
+      },
+      "1000009": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Thấy request và status do server gửi. Đếm theo nguồn mạng proxy, không suy ra danh tính."
+      },
+      "1000010": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Thấy method. Scanner đếm theo nguồn mạng proxy, không coi cụm là một client."
+      },
+      "1000011": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Multipart của request hợp lệ có thể vào direct. Phụ thuộc giới hạn của edge và bộ đệm parser."
+      },
+      "1000012": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Buffer URI direct có mặt, bỏ giới hạn chỉ leg signed. Độ phủ tín hiệu trong vận hành chờ G03."
+      },
+      "1000013": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Content-Type và body được chuyển tiếp, trong giới hạn parser."
+      },
+      "1000014": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Content-Type và body được chuyển tiếp, trong giới hạn parser."
+      },
+      "1000015": {
+        "sensor": "NOT_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Framing HTTP/1 của client đã được edge phân tích. Leg upstream chỉ chứng minh framing của NGINX."
+      },
+      "1000016": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Body được chuyển tiếp nếu edge chấp nhận, trong giới hạn parser."
+      },
+      "1000017": {
+        "sensor": "UNVERIFIED",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Host thông thường được chuyển tiếp. Chưa có kết luận cho dạng authority mà chữ ký yêu cầu."
+      },
+      "1000018": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Direct chuyển method được edge chấp nhận. Method bị từ chối tại edge nằm ngoài sensor."
+      },
+      "1000019": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Chỉ header còn hiện diện sau xử lý và chuẩn hóa của NGINX."
+      },
+      "1000020": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Có URI raw trên direct. Parser tại edge và rewrite vẫn giới hạn giá trị truyền tới leg này."
+      },
+      "1000021": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "URI direct không bị giới hạn bởi allowlist signed. Chờ đối chứng độc lập."
+      },
+      "1000022": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Có JSON qua direct. Body được giới hạn bởi edge và parser."
+      },
+      "1000023": {
+        "sensor": "NOT_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Nhiều trường Content-Length của client thuộc framing edge. Không dùng framing của kết nối NGINX thay thế."
+      },
+      "1000024": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Chỉ header còn hiện diện sau xử lý và chuẩn hóa của NGINX."
+      },
+      "1000025": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "POST, Content-Type và body form/JSON trên direct, trong giới hạn parser."
+      },
+      "1000026": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Route ghi Student được chuyển tiếp trên direct. Method, URI và body phụ thuộc quyết định edge và giới hạn parser."
+      },
+      "1000027": {
+        "sensor": "SENSOR_APPLICABLE",
+        "coverage": "COVERAGE_UNVERIFIED",
+        "limit": "Route ghi Student được chuyển tiếp trên direct. Method, URI và body phụ thuộc quyết định edge và giới hạn parser."
+      }
+    }
+  }
 }

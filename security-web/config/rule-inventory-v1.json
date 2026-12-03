@@ -26,7 +26,8 @@
       "revision": "5",
       "implementation": "network",
       "scope": "NETWORK_PACKET_OR_FLOW",
-      "requires": "network observation on a configured interface"
+      "requires": "network observation on a configured interface",
+      "post_tls_status": "DISABLED_BY_POST_TLS_ARCHITECTURE"
     },
     {
       "source": "SURICATA",
@@ -239,7 +240,7 @@
     {
       "source": "NGINX",
       "code": "SQLI",
-      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
+      "revision": "a0e904be71b901d24e17da8676997c752a5177ddc81877b883f85a48ce36977f",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -247,7 +248,7 @@
     {
       "source": "NGINX",
       "code": "XSS",
-      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
+      "revision": "a0e904be71b901d24e17da8676997c752a5177ddc81877b883f85a48ce36977f",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -255,7 +256,7 @@
     {
       "source": "NGINX",
       "code": "PATH_TRAVERSAL",
-      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
+      "revision": "a0e904be71b901d24e17da8676997c752a5177ddc81877b883f85a48ce36977f",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -263,7 +264,7 @@
     {
       "source": "NGINX",
       "code": "COMMAND_INJECTION",
-      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
+      "revision": "a0e904be71b901d24e17da8676997c752a5177ddc81877b883f85a48ce36977f",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -271,7 +272,7 @@
     {
       "source": "NGINX",
       "code": "SCANNER_UA",
-      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
+      "revision": "a0e904be71b901d24e17da8676997c752a5177ddc81877b883f85a48ce36977f",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "permitted user-agent observation or trusted edge classification"
@@ -279,7 +280,7 @@
     {
       "source": "NGINX",
       "code": "AUTH_BRUTE_FORCE",
-      "revision": "47fec33942a171aaceb5d133104b691b6b1f6347f0e548d7bcd120ef05c6a269",
+      "revision": "a0e904be71b901d24e17da8676997c752a5177ddc81877b883f85a48ce36977f",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "authentication outcome and request identity"

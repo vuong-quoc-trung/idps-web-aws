@@ -66,7 +66,10 @@ def capture():
         gateway = hashlib.sha256(Path("/etc/nginx/conf.d/websentinel-staging.conf").read_bytes()).hexdigest()
     except OSError:
         gateway = None
-    return {"status": "LOADED", "reviewed_gateway_sha256": gateway, "invocation": invocation, "pid": pid, "loaded": len(sids),
+    main = Path("/etc/nginx/nginx.conf")
+    return {"status": "LOADED", "reviewed_gateway_sha256": gateway,
+            "nginx_main_sha256": hashlib.sha256(main.read_bytes()).hexdigest(),
+            "invocation": invocation, "pid": pid, "loaded": len(sids), "active_sids": sorted(sids),
             "rules_sha256": hashlib.sha256(raw).hexdigest(),
             "config_sha256": hashlib.sha256(cfg_raw).hexdigest(), "loaded_at_us": load_us}
 

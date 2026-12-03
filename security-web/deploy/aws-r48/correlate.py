@@ -68,9 +68,11 @@ class LateEvidence(ValueError):
 def decode(kind, line, now):
     if kind == "lua":
         f = line.decode("ascii").split("\t")
-        if len(f) != 9 or not hex_id(f[5]) or f[6] != "https" or not f[2] or not f[3]:
+        if (len(f) not in (9, 11) or not hex_id(f[5]) or f[6] != "https" or not f[2] or not f[3]
+            or (len(f) == 11 and not hex_id(f[9], 64))):
             raise ValueError("Incomplete Lua evidence")
-        return f[5], (key(f[8], int(f[0]), int(f[1])), f[2], f[3], f[4], f[7])
+        target = tuple(f[9:11]) if len(f) == 11 else None
+        return f[5], (key(f[8], int(f[0]), int(f[1])), f[2], f[3], f[4], f[7], target)
 
     row = json.loads(line)
     if not isinstance(row, dict):
@@ -89,7 +91,8 @@ def decode(kind, line, now):
         status = http["status"]
         if not isinstance(http.get("url"), str) or not isinstance(http.get("http_method"), str) or type(status) is not int:
             raise ValueError("No HTTP outcome")
-        return ident, (http["http_method"], http["url"], status, utc_ns(row["timestamp"]))
+        return ident, (http["http_method"], http["url"], status, utc_ns(row["timestamp"]),
+                       row.get("producer") == "ws-post-tls-http-v1")
 
     if kind == "edge" and row.get("observation_leg") not in ("signed", None):
         raise OutsideScope("No signed leg")
@@ -127,12 +130,20 @@ def verify_wire(wire, prefix, secret):
 
 def match(rid, edge, lua, eve, audit, material, now):
     method, path, status, client, host, dispatch = edge.value
-    ident, proof, receipt, forwarded, routed_host = lua.value
+    ident, proof, receipt, forwarded, routed_host, target = lua.value
     secret = bytes.fromhex(material["key"])
     p = verify_wire(proof, "ws-request-v1:", secret)
     q = verify_wire(receipt, "ws-receipt-v1:", secret)
-    actual_target = eve.value[1]
-    expected = [client, rid, method, "https", host, sha(actual_target.encode())]
+    sensor_uri = eve.value[1]
+    if eve.value[4]:
+        if target is None or target[1] != sensor_uri:
+            raise ValueError("Projected HTTP label does not bind the signed wire target")
+        target_hash, sensor_label = target
+    else:
+        if target is not None:
+            raise ValueError("Mixed sensor evidence formats")
+        target_hash, sensor_label = sha(sensor_uri.encode()), observed_label(method, sensor_uri)
+    expected = [client, rid, method, "https", host, target_hash]
     if (len(p) != 12 or p[:3] != [1, material["kid"], material["epoch"]]
         or not hex_id(p[3]) or p[4:10] != expected
         or type(p[10]) is not int or type(p[11]) is not int
@@ -143,7 +154,7 @@ def match(rid, edge, lua, eve, audit, material, now):
         raise ValueError("Proof and receipt do not bind the same request")
     if max(row.received for row in (edge, lua, eve, audit)) // 1_000_000 > p[11]:
         raise LateEvidence("Receipt validity elapsed")
-    if (eve.value[0] != method or eve.value[2] != status or observed_label(method, actual_target) != path
+    if (eve.value[0] != method or eve.value[2] != status or sensor_label != path
         or audit.value[:4] != (method, path, status, client)
         or not all(dispatch - GUARD_NS <= value <= now + GUARD_NS for value in (
             eve.value[3], audit.value[4], q[6] * 1_000_000
@@ -289,10 +300,10 @@ class Correlator:
             }
 
 
-def serve(paths, secret, output):
+def serve(paths, secret, output, http_metadata=None):
     from correlation_store import Pipeline
     import sys
-    pipeline = Pipeline(paths, output, core=sys.modules[__name__])
+    pipeline = Pipeline(paths, output, core=sys.modules[__name__], http_metadata=http_metadata)
     while True:
         # A failed transaction exits through systemd and reconstructs memory from
         # committed checkpoints. Never advance an input cursor on a failed write.
@@ -311,6 +322,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--key", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--http-metadata", type=Path)
     cli.add_argument("sources", type=Path, nargs=4, metavar="SOURCE")
     args = cli.parse_args()
-    serve(args.sources, args.key, args.output)
+    serve(args.sources, args.key, args.output, args.http_metadata)
