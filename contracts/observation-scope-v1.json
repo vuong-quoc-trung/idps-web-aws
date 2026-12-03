@@ -90,7 +90,7 @@
         "STUDENT_AUDIT_IF_EMITTED"
       ],
       "privacy": "redacted route group",
-      "eligibility": "edge declares direct and forwards to the registered loopback relay; no signed join or AI eligibility"
+      "eligibility": "edge declares direct and forwards to the registered loopback relay; investigation binding requires a matching edge and sensor witness digest and a unique agreeing Student Audit observation; no signed join, AI eligibility or prevention authority"
     },
     {
       "leg": "STATIC_OR_SECURITY",
@@ -132,7 +132,7 @@
     "profile": "STUDENT_API_TWO_LOOPBACK_LEGS",
     "profile_config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
     "nginx_main_sha256": "8d110b35662ece291dbae5b52e059c7a2d836b1ca4dc5a5dbd1f3e1170f932bf",
-    "reviewed_gateway_sha256": "788cc24c59a4de9472f8fae7d3e949e34867c847728983813f77a4e8cb06e88c",
+    "reviewed_gateway_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
     "request_response": [
       "SIGNED",
       "DIRECT"

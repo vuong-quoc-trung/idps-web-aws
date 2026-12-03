@@ -2360,6 +2360,7 @@ async fn post_tls_alert_projects_only_the_exact_sensor_transaction(pool: PgPool)
     let mut old = http.clone();
     old["host"] = "ws-generation-1123456789abcdef0123456789abcdef".into();
     old["http"]["status"] = 200.into();
+    old["http"]["request_id"] = "0123456789abcdef0123456789abcdef".into();
     std::fs::write(metadata.file(), format!("{http}\n{old}\n")).unwrap();
     for _ in 0..2 {
         ingest::scan(&st, "SURICATA", eve.file().to_str().unwrap()).await.unwrap();
@@ -2388,6 +2389,81 @@ async fn post_tls_alert_projects_only_the_exact_sensor_transaction(pool: PgPool)
     assert!(data["request_analysis"].is_null());
     assert!(!data.to_string().contains("CANARY_PRIVATE"));
     assert!(!data.to_string().contains("abcdef0123456789abcdef0123456789"));
+
+    assert_eq!(data["direct_request_evidence"]["reason"], "DIRECT_WITNESS_NOT_RETAINED");
+    let rid = http["http"]["request_id"].as_str().unwrap().to_owned();
+    let digest = "b".repeat(64);
+    let sensor = sqlx::query_scalar::<_, i64>(
+        "SELECT id FROM normalized_events WHERE source='SURICATA' AND request_id=$1",
+    ).bind(&rid).fetch_one(&pool).await.unwrap();
+    sqlx::query("UPDATE normalized_events SET canonical=canonical || jsonb_build_object('direct_witness_digest',$1::text) WHERE id=$2")
+        .bind(&digest).bind(sensor).execute(&pool).await.unwrap();
+    let (_, missing_edge) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(missing_edge["direct_request_evidence"]["reason"], "DIRECT_EDGE_MISSING");
+    let edge_file = TempLog::new();
+    let edge = serde_json::json!({
+        "timestamp":timestamp,"event_id":format!("r51-main-{rid}"),"request_id":rid,
+        "http_method":"GET","uri_path":"/api/students","status":401,
+        "client_ip":"192.0.2.8","peer_ip":"192.0.2.8","src_port":43830,
+        "dest_ip":"192.0.2.10","dest_port":443,"observation_leg":"direct",
+        "direct_witness_digest":digest
+    });
+    std::fs::write(edge_file.file(), format!("{edge}\n{edge}\n")).unwrap();
+    ingest::scan(&st, "NGINX", edge_file.file().to_str().unwrap()).await.unwrap();
+    let (_, missing_audit) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(missing_audit["direct_request_evidence"]["reason"], "DIRECT_AUDIT_MISSING");
+    let audit_file = TempLog::new();
+    let mut audit = events::CanonicalEvent::new("STUDENT_AUDIT", timestamp);
+    audit.source_instance = "aws-r47".into();
+    audit.event_id = "direct-audit".into();
+    audit.request_id = Some(rid.clone());
+    audit.client_ip = Some("192.0.2.8".parse().unwrap());
+    audit.peer_ip = Some("127.0.0.1".parse().unwrap());
+    audit.uri_path = Some("/api/students".into());
+    audit.http_method = Some("GET".into());
+    audit.status_code = Some(401);
+    audit.user_agent = Some("CANARY_PRIVATE".into());
+    std::fs::write(audit_file.file(), format!("{}\n", serde_json::json!(audit))).unwrap();
+    ingest::scan(&st, "STUDENT_AUDIT", audit_file.file().to_str().unwrap()).await.unwrap();
+    sqlx::query("INSERT INTO hybrid_incidents (request_id,evidence_fingerprint,policy_version,observed_at,decision) VALUES ($1,'test','test',now(),jsonb_build_object('policy_action','ALERT','policy_reason',jsonb_build_array('TEST'),'rule_risk_component',0.4,'private','CANARY_PRIVATE'))")
+        .bind(&rid).execute(&pool).await.unwrap();
+    let (_, verified) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+    let proof = &verified["direct_request_evidence"];
+    assert_eq!(proof["status"], "VERIFIED", "{proof}");
+    assert_eq!(proof["tx_id"], "0");
+    assert_eq!(proof["flow_id"], "18446744073709551614");
+    assert_eq!(proof["client_ip"], "192.0.2.8");
+    assert_eq!(proof["hybrid"]["policy_action"], "ALERT");
+    assert_eq!(proof["prevention_eligible"], false);
+    assert_eq!(proof["ai_status"], "OUTSIDE_SIGNED_SCOPE");
+    assert!(verified["investigation"]["network"]["verified_client_ip"].is_null());
+    assert!(verified["linked_request_evidence"].is_null());
+    assert!(verified["request_analysis"].is_null());
+    assert!(!verified.to_string().contains(&digest));
+    assert!(!verified.to_string().contains("CANARY_PRIVATE"));
+    let effects: i64 = sqlx::query_scalar("SELECT (SELECT count(*) FROM firewall_actions) + (SELECT count(*) FROM hybrid_proposals)")
+        .fetch_one(&pool).await.unwrap();
+    assert_eq!(effects, 0);
+
+    for (field, invalid, original, reason) in [
+        ("direct_witness_digest", "c".repeat(64), digest, "DIRECT_PROVENANCE_MISMATCH"),
+        ("client_ip", "192.0.2.9".into(), "192.0.2.8".into(), "DIRECT_HTTP_OR_CLIENT_MISMATCH"),
+    ] {
+        for (value, expected) in [(invalid, reason), (original, "VERIFIED")] {
+            sqlx::query("UPDATE normalized_events SET canonical=canonical || jsonb_build_object($1::text,$2::text) WHERE source='NGINX' AND request_id=$3")
+                .bind(field).bind(value).bind(&rid).execute(&pool).await.unwrap();
+            let (_, d) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+            let proof = &d["direct_request_evidence"];
+            assert!(proof["status"] == expected || proof["reason"] == expected, "{proof}");
+        }
+    }
+
+    let mut duplicate = audit.clone();
+    duplicate.event_id = "duplicate-student-request".into();
+    std::fs::write(audit_file.file(), format!("{}\n", serde_json::json!(duplicate))).unwrap();
+    ingest::scan(&st, "STUDENT_AUDIT", audit_file.file().to_str().unwrap()).await.unwrap();
+    let (_, ambiguous) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(ambiguous["direct_request_evidence"]["reason"], "DIRECT_NON_UNIQUE_SOURCE");
 
     // Replay is idempotent, but conflicting observations for the exact identity fail closed.
     http["http"]["status"] = 200.into();

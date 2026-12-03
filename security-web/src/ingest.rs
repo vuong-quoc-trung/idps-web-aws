@@ -242,7 +242,11 @@ async fn save_alert(
         severity,
         auto,
     } = alert;
-    let evidence = serde_json::to_string(event)?;
+    let mut evidence = serde_json::to_value(event)?;
+    if let Some(fields) = evidence.as_object_mut() {
+        fields.remove("direct_witness_digest");
+    }
+    let evidence = serde_json::to_string(&evidence)?;
     let name: String = name.chars().take(160).collect();
     let age = Utc::now() - event.timestamp;
     let auto = auto

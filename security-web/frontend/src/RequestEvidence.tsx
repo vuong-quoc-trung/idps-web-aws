@@ -367,7 +367,7 @@ export function DecisionHistory({
   scopeReason?: string;
   ruleEvidence?: string;
   runtimePrevention?: { mode?: string; autoBlock?: boolean };
-  storedDecision?: { policy_action?: string | null; policy_reasons?: string[] | null; rule_risk?: number | null };
+  storedDecision?: { policy_action?: string | null; policy_reasons?: string[] | null; rule_risk?: number | null; updated_at?: string | null };
 }) {
   type Incident = {
     request_id: string;
@@ -421,7 +421,7 @@ export function DecisionHistory({
       <EvidenceTime label="Thời điểm sự kiện" value={occurredAt} />
       <EvidenceTime
         label="Thời điểm worker cập nhật quyết định"
-        value={incident?.updated_at}
+        value={incident?.updated_at ?? storedDecision?.updated_at}
       />
       {(ruleEvidence || scopeReason || runtimePrevention) && (
         <EvidenceGrid compact values={{
@@ -437,7 +437,9 @@ export function DecisionHistory({
       )}
       {scopeReason && (
         <p className="muted">{presentField(null, {status:"OUTSIDE_OBSERVATION_SCOPE",reason:scopeReason}).reason}
-          {" "}Chưa có quyết định Hybrid hoặc đề xuất thực thi liên kết với cảnh báo này.
+          {" "}{storedDecision?.policy_action
+            ? "Quyết định đọc từ bản ghi Hybrid đã lưu. Liên kết điều tra không cấp quyền thực thi."
+            : "Chưa có quyết định Hybrid đã lưu liên kết với cảnh báo này."}
         </p>
       )}
       <EvidenceGrid

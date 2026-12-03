@@ -3,7 +3,7 @@ import {
   RelatedActivity,
   type RelatedNavigation,
 } from "./RelatedActivity";
-import { networkSeed } from "./relatedActivity";
+import { directInvestigationSeed, networkSeed } from "./relatedActivity";
 import { DirectObservation } from "./DirectObservation";
 import { SourceLabel } from "./SourceLabel";
 import { presentField } from "./presentation";
@@ -36,7 +36,28 @@ import {
 import type { RequestProof } from "./hybridLookup";
 import { evidenceObject, guardedIp, identifier } from "./presentation";
 
+type DirectRequestEvidence = {
+  status: string;
+  reason?: string;
+  scope: "INVESTIGATION_ONLY";
+  prevention_eligible: false;
+  basis?: string;
+  request_id?: string;
+  client_ip?: string;
+  flow_id?: string;
+  tx_id?: string;
+  edge?: Record<string, unknown>;
+  audit?: Record<string, unknown>;
+  hybrid?: {
+    policy_action?: string | null;
+    policy_reasons?: string[] | null;
+    rule_risk?: number | null;
+    updated_at?: string | null;
+  } | null;
+};
+
 type Detail = {
+  direct_request_evidence?: DirectRequestEvidence | null;
   sensor_http_observation?: SensorHttpObservation | null;
   request_analysis?: {
     request_id: string;
@@ -205,6 +226,8 @@ export function AlertDetail({
   const net = data?.investigation?.network;
   const sensorHttp = data?.sensor_http_observation;
   const directSensor = sensorHttp?.observation_leg === "direct";
+  const directProof = directSensor ? data?.direct_request_evidence : undefined;
+  const directSeed = directInvestigationSeed(directProof);
   const aggregate = net?.canonical_scope === "TRIGGER_REQUEST";
   const canonical = {
     ...(data?.investigation?.normalized ?? {}),
@@ -265,7 +288,7 @@ export function AlertDetail({
   );
   const origin = canonical.suricata_origin as
     { post_proxy?: boolean } | undefined;
-  const seed = networkSeed(
+  const seed = directSeed ?? networkSeed(
     net,
     origin?.post_proxy === false || a?.suricata_post_proxy === false,
   );
@@ -285,7 +308,8 @@ export function AlertDetail({
               S{a.severity}
             </span>
             <SourceLabel source={a.source} />
-            {net?.status && (
+            {directSeed && <span className="badge good">Client IP đã xác minh để điều tra</span>}
+            {!directSeed && net?.status && (
               <span
                 className={`badge ${net.status === "VERIFIED" ? "good" : "warn"}`}
               >
@@ -401,10 +425,10 @@ export function AlertDetail({
                       "Transaction ID": sensorHttp.transaction_id_text,
                       "Đối chiếu qua nguồn": undefined,
                     }} states={{"Đối chiếu qua nguồn":{
-                      status: sensorHttp.cross_source_status ?? sensorHttp.status,
-                      reason: sensorHttp.cross_source_reason ?? sensorHttp.reason,
+                      status: directProof?.status ?? sensorHttp.cross_source_status ?? sensorHttp.status,
+                      reason: directProof?.reason ?? (directSeed ? undefined : sensorHttp.cross_source_reason ?? sensorHttp.reason),
                     }}} />
-                    <Attribution network={net} />
+                    {!directSeed && <Attribution network={net} />}
                     {!!data.sensor_siblings?.length && (
                       <div>
                         <h4>Cảnh báo khác cùng giao dịch tại sensor</h4>
@@ -416,6 +440,32 @@ export function AlertDetail({
                         ))}
                       </div>
                     )}
+                  </section>
+                )}
+                {directSeed && directProof && (
+                  <section className="observation-section">
+                    <h3>Giao dịch đã xác minh qua các nguồn</h3>
+                    <EvidenceGrid compact values={{
+                      "Client IP đã xác minh": directSeed.ip,
+                      "Request ID": directProof.request_id,
+                      "Flow ID": directProof.flow_id,
+                      "Transaction ID": directProof.tx_id,
+                      "Căn cứ": directProof.basis,
+                      "Phạm vi": "Chỉ phục vụ điều tra",
+                    }} />
+                    {([["NGINX Edge", directProof.edge], ["Student Audit", directProof.audit]] as const)
+                      .map(([label, record]) => record && (
+                        <section key={label}>
+                          <h4>{label}</h4>
+                          <EvidenceGrid compact values={{
+                            "Instance nguồn": record.source_instance,
+                            "Mã sự kiện": record.event_id,
+                            "Phương thức": record.http_method,
+                            "Tuyến đã lọc": record.uri_path,
+                            "Mã HTTP": record.status_code,
+                          }} />
+                        </section>
+                    ))}
                   </section>
                 )}
                 {hasLinked && !sensorHttp && <Attribution network={net} />}
@@ -485,7 +535,10 @@ export function AlertDetail({
                 seed={seed}
                 record={{ kind: "alerts", source: a.source, ref: id }}
                 navigation={relatedNavigation}
-                unavailableReason={directSensor ? "Giao dịch direct chỉ có kết nối nội bộ tại sensor. Chưa có Client IP đủ căn cứ để tra cứu cùng IP." : undefined}
+                unavailableReason={directSensor ? presentField(null, {
+                  status: directProof?.status ?? "UNVERIFIED",
+                  reason: directProof?.reason ?? "NO_EXACT_CLIENT_PROOF",
+                }).reason : undefined}
               />,
               <>
                 <DecisionHistory
@@ -497,8 +550,9 @@ export function AlertDetail({
                   ruleEvidence={data.rule_id ? `${data.rule_id} · S${a.severity} · ${a.action}` : undefined}
                   scopeReason={directSensor ? sensorHttp?.cross_source_reason : undefined}
                   runtimePrevention={runtimePrevention}
-                  storedDecision={requestId && data.request_analysis?.request_id === requestId
-                    ? data.request_analysis : undefined}
+                  storedDecision={directSeed ? directProof?.hybrid ?? undefined
+                    : requestId && data.request_analysis?.request_id === requestId
+                      ? data.request_analysis : undefined}
                 />
                 <button type="button" onClick={() => onAudit(id)}>
                   Xem nhật ký cảnh báo #{id}
@@ -531,6 +585,10 @@ export function AlertDetail({
                     {
                       title: "Projection HTTP tại sensor",
                       text: sensorHttp ? JSON.stringify(sensorHttp, null, 2) : undefined,
+                    },
+                    {
+                      title: "Bằng chứng điều tra chéo nguồn",
+                      text: directProof ? JSON.stringify(directProof, null, 2) : undefined,
                     },
                     ...analysisJson(analysis?.result),
                     ...(data.suricata_http ?? []).flatMap((r) => [

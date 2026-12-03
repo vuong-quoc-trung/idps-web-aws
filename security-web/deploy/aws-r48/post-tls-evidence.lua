@@ -71,7 +71,14 @@ local function request_fields(tx, method, target, leg)
 
   local request_id = tx:request_header("X-Request-Id")
   if request_id and #request_id == 32 and request_id:match("^[a-f0-9]+$") then
-    if leg == "DIRECT" then fields[#fields + 1] = string.format('"request_id":"%s"', request_id) end
+    if leg == "DIRECT" then
+      fields[#fields + 1] = string.format('"request_id":"%s"', request_id)
+      local witness = tx:request_header("X-WS-Direct-Witness")
+      if witness and #witness == 64 and witness:match("^[a-f0-9]+$") then
+        fields[#fields + 1] = string.format('"direct_witness_digest":"%s"',
+          hashing.sha256_hexdigest(request_id .. ":" .. witness):lower())
+      end
+    end
   else
     request_id = nil
   end

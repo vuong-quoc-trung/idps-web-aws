@@ -16,6 +16,14 @@ const labels: Record<string, string> = {
 };
 const reasons: Record<string, string> = {
   NO_EXACT_CLIENT_PROOF: "Chưa có bằng chứng xác minh đúng giao dịch.",
+  DIRECT_WITNESS_NOT_RETAINED: "Bản ghi lịch sử chưa lưu bằng chứng xác minh chéo nguồn cho nhánh trực tiếp.",
+  DIRECT_NON_UNIQUE_SOURCE: "Có nhiều bản ghi nguồn cho cùng định danh giao dịch.",
+  DIRECT_EDGE_MISSING: "Thiếu bản ghi của NGINX tại edge.",
+  DIRECT_AUDIT_MISSING: "Thiếu bản ghi Student Audit.",
+  DIRECT_PROVENANCE_MISMATCH: "Định danh hoặc bằng chứng giữa edge và sensor không khớp.",
+  INVALID_DIRECT_SOURCE: "Bản ghi nguồn chưa thỏa hợp đồng xác minh.",
+  DIRECT_CLIENT_IP_MISSING: "Bản ghi edge thiếu địa chỉ client có thể xác minh.",
+  DIRECT_HTTP_OR_CLIENT_MISMATCH: "Thông tin HTTP hoặc địa chỉ client giữa các nguồn không khớp.",
   DIRECT_LEG_HAS_NO_SIGNED_PROOF: "Nhánh trực tiếp quan sát tại sensor không có proof và receipt của nhánh ký.",
   SIGNED_PROOF_REQUIRED: "Chưa có trọn bộ bằng chứng ký cho giao dịch này.",
   NO_SENSOR_HTTP_IN_LOOKUP_WINDOW: "Chưa thấy bản ghi HTTP cùng định danh trong cửa sổ tra cứu.",

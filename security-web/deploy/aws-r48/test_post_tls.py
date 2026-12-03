@@ -16,6 +16,7 @@ import time
 
 from correlation_store import Pipeline
 import gateway
+import direct_witness
 import post_tls
 
 root = Path(__file__).resolve().parents[2]
@@ -30,6 +31,7 @@ class Stub(BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     requests = {}
     audit = {}
+    witnesses = {}
     def do_GET(self):
         self.record()
     def do_POST(self):
@@ -38,6 +40,7 @@ class Stub(BaseHTTPRequestHandler):
         data = self.rfile.read(int(self.headers.get('Content-Length','0')))
         self.requests[self.headers['X-Request-Id']] = (self.command,self.path,self.headers.get('Cookie'),data)
         rid = self.headers["X-Request-Id"]
+        self.witnesses[rid] = self.headers.get("X-WS-Direct-Witness")
         self.audit[rid] = dict(
             request_id=rid, event_id="isolated-"+rid, source="STUDENT_AUDIT", source_instance="aws-r47",
             http_method=self.command, uri_path=self.path.split("?", 1)[0], status_code=200,
@@ -47,6 +50,8 @@ class Stub(BaseHTTPRequestHandler):
         self.send_header('Content-Type','application/json; scope=PRIVATE_RESPONSE')
         self.send_header('Set-Cookie','sid=PRIVATE_RESPONSE_COOKIE')
         self.send_header('Content-Length','2')
+        if self.witnesses[rid]:
+            self.send_header('X-WS-Direct-Witness', self.witnesses[rid])
         self.send_header('Connection','close')
         self.end_headers()
         self.wfile.write(b'{}')
@@ -111,7 +116,8 @@ def main():
     """)
         edge=p/'edge.jsonl'
         rendered=gateway.render(base,p,key,'""',edge,p/'never.sock')
-        rendered=post_tls.render_site(rendered)
+        shutil.copyfile(aws/'direct-witness.js',p/'direct-witness.js')
+        rendered=direct_witness.render(post_tls.render_site(rendered),p)
         js=modules/'ngx_http_js_module.so'
         stream=modules/'ngx_stream_module.so'
         conf=p/'nginx.conf'
@@ -150,9 +156,12 @@ def main():
                 for method,path,body,kind,scope in cohort:
                     c=http.client.HTTPSConnection('localhost',18443,context=ctx)
                     headers={'Authorization':'Bearer PRIVATE_AUTH','Cookie':'sid=PRIVATE_COOKIE','Referer':'https://localhost/PRIVATE_REFER','User-Agent':'LAB-UA-PROBE PRIVATE_AGENT'}
+                    if scope == "direct":
+                        headers["X-WS-Direct-Witness"] = "f" * 64
                     if kind: headers['Content-Type']=kind
                     c.request(method,path,body,headers)
                     response=c.getresponse();assert response.status==200,(method,path,response.status,(p/'nginx.log').read_text());response.read()
+                    assert not response.getheader('X-WS-Direct-Witness')
                     rid=response.getheader('X-Request-Id')
                     assert Stub.requests[rid] == (method,path,'sid=PRIVATE_COOKIE',body or b'')
                     by_rid[rid]=(method,path,scope)
@@ -174,6 +183,21 @@ def main():
                 assert {r['http'].get('request_id') for r in rows if r['observation_leg']=='DIRECT'}=={k for k,v in by_rid.items() if v[2]=='direct'}
                 assert {e['alert']['signature_id'] for e in eve if e['event_type']=='alert'}=={row[0] for row in markers}
                 assert len({(r['host'],r['flow_id'],r['tx_id']) for r in rows})==len(rows)
+                edge_rows = {r["request_id"]: r for r in map(json.loads, edge.read_text().splitlines())}
+                witnesses = set()
+                for row in rows:
+                    if row["observation_leg"] == "SIGNED":
+                        assert "direct_witness_digest" not in row["http"]
+                        continue
+                    rid = row["http"]["request_id"]
+                    witness = Stub.witnesses[rid]
+                    assert witness and len(witness) == 64 and witness != "f" * 64
+                    witnesses.add(witness)
+                    assert witness not in edge.read_text() + metadata + native
+                    digest = hashlib.sha256((rid + ":" + witness).encode()).hexdigest()
+                    assert row["http"]["direct_witness_digest"] == edge_rows[rid]["direct_witness_digest"] == digest
+                assert len(witnesses) == counts["DIRECT"]
+                assert all(not edge_rows[rid]["direct_witness_digest"] for rid in by_rid if by_rid[rid][2] == "signed")
                 audit=p/'audit.jsonl'
                 audit.write_text(''.join(json.dumps(row)+'\n' for row in Stub.audit.values()))
                 capture=p/'proof.jsonl'
@@ -193,7 +217,7 @@ def main():
                 if output := os.environ.get("WS_POST_TLS_HTTP"):
                     Path(output).write_text(metadata)
                 print(json.dumps({'native_rule_load':[26,0,0],'http_request_response':counts,'synthetic_buffer_oracles':len(markers),
-                    'synthetic_no_private_canaries_in_logs':True,'correlator':{'signed_matched':2,'direct_outside_signed_scope':4,'duplicate_transactions':0},
+                    'synthetic_no_private_canaries_in_logs':True,'direct_witness_pairs':len(witnesses),'correlator':{'signed_matched':2,'direct_outside_signed_scope':4,'duplicate_transactions':0},
                     'production_rules_sha256':hashlib.sha256(core_rules.encode()).hexdigest()}))
             finally:
                 for proc in (proxy,sensor):

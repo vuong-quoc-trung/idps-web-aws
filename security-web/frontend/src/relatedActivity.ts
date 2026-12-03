@@ -47,6 +47,19 @@ function address(value: unknown): string | undefined {
   }
 }
 
+export function directInvestigationSeed(evidence?: {
+  status: string;
+  basis?: string;
+  scope?: string;
+  client_ip?: string;
+} | null): HistorySeed | undefined {
+  if (evidence?.status !== "VERIFIED" ||
+      evidence.basis !== "DIRECT_EDGE_WITNESS_AND_AUDIT" ||
+      evidence.scope !== "INVESTIGATION_ONLY") return;
+  const ip = address(evidence.client_ip);
+  if (ip) return { ip, role: "Client IP xác minh để điều tra", status: "VERIFIED" };
+}
+
 export function networkSeed(
   network?: NetworkEvidence,
   nativeCapture?: boolean,

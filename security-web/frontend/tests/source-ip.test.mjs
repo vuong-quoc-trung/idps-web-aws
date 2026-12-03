@@ -7,7 +7,7 @@ test("post-proxy source never silently falls back to proxy", () => {
     src_ip: "192.168.20.1",
     suricata_post_proxy: true,
   };
-  assert.equal(sourceIpLabel(a), "Chưa xác minh");
+  assert.equal(sourceIpLabel(a), "Client IP chưa xác minh");
   assert.equal(
     sourceIpLabel({
       ...a,
@@ -18,9 +18,11 @@ test("post-proxy source never silently falls back to proxy", () => {
   );
   assert.equal(
     sourceIpLabel({ ...a, network_src_ip: "127.77.0.1" }),
-    "127.77.0.1 (sensor nội bộ)",
+    "Client IP chưa xác minh",
   );
-  assert.equal(sourceIpLabel({...a, client_ip: "127.0.0.1", client_ip_verified:true}), "Chưa xác minh");
+  assert.equal(sourceIpLabel({ ...a, network_src_ip: "0:0:0:0:0:ffff:7f4d:1" }),
+    "Client IP chưa xác minh");
+  assert.equal(sourceIpLabel({...a, client_ip: "127.0.0.1", client_ip_verified:true}), "Client IP chưa xác minh");
   assert.equal(
     sourceIpLabel({ ...a, network_src_ip: "192.0.2.12" }),
     "192.0.2.12 (IP mạng)",
@@ -31,7 +33,7 @@ test("post-proxy source never silently falls back to proxy", () => {
       client_ip: "192.168.10.10",
       client_ip_verified: false,
     }),
-    "Chưa xác minh",
+    "Client IP chưa xác minh",
   );
 });
 test("legacy network identity and other sources remain distinct", () => {

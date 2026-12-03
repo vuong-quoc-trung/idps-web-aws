@@ -17,7 +17,7 @@ import { Icon } from "./Icon";
 import { Timestamp } from "./InvestigationDrawer";
 import { SourceLabel } from "./SourceLabel";
 import { EmptyState } from "./UiState";
-import { sourceIpLabel } from "./sourceIp";
+import { isLoopback, sourceIpLabel } from "./sourceIp";
 import { triageLabels } from "./operations";
 import { localTime } from "./presentation";
 
@@ -697,19 +697,15 @@ export function ActivityCenter({
                                 .join(" ")}
                             </span>
                             <small>
-                              <code>{row.data.client_ip ?? ""}</code>
+                              <code>{row.data.client_ip && !isLoopback(row.data.client_ip)
+                                ? row.data.client_ip
+                                : source === "SURICATA" ? "Client IP chưa xác minh" : "—"}</code>
                             </small>
                           </>
                         ) : (
                           <>
                             <code>{sourceIpLabel(row)}</code>
-                            {row.source === "SURICATA" && row.suricata_post_proxy &&
-                              !row.client_ip_verified && <small>Client IP chưa xác minh</small>}
-                            {row.dest_ip && (
-                              <small>
-                                Đích <code>{row.dest_ip}</code>
-                              </small>
-                            )}
+
                           </>
                         )}
                       </td>

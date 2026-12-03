@@ -64,6 +64,8 @@ pub struct CanonicalEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sensor_rule_revision: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub direct_witness_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub security: Option<SecuritySignals>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ai_projection: bool,
@@ -119,6 +121,7 @@ impl CanonicalEvent {
             suricata_origin: None,
             sensor_http: None,
             sensor_rule_revision: None,
+            direct_witness_digest: None,
             security: None,
             ai_projection: false,
             observation_leg: None,
@@ -168,6 +171,17 @@ impl CanonicalEvent {
         anyhow::ensure!(
             self.suricata_origin.is_none() || self.source == "SURICATA",
             "Suricata origin is source-specific"
+        );
+        anyhow::ensure!(
+            self.direct_witness_digest.as_deref().is_none_or(|digest| {
+                valid_direct_digest(digest)
+                    && matches!(self.source.as_str(), "NGINX" | "SURICATA")
+                    && self.event_type == "http_request"
+                    && self.observation_leg.as_deref() == Some("direct")
+                    && self.request_id.is_some()
+                    && !self.ai_projection
+            }),
+            "Invalid direct witness scope"
         );
         anyhow::ensure!(
             (self.sensor_http.is_none()
@@ -302,6 +316,10 @@ impl CanonicalEvent {
     /// protects against legacy/manual rows without exposing arbitrary JSON.
     pub fn display_view(mut self) -> Result<Self> {
         self.validate()?;
+        self.direct_witness_digest = None;
+        if self.source == "SURICATA" && self.observation_leg.as_deref() == Some("direct") {
+            self.request_id = None;
+        }
         let target = self.uri_path.as_ref().map(|path| match &self.query_string {
             Some(query) => format!("{path}?{query}"),
             None => path.clone(),
@@ -388,6 +406,11 @@ pub fn valid_request_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b))
 }
 
+fn valid_direct_digest(value: &str) -> bool {
+    value.len() == 64
+        && value.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+}
+
 pub struct NativeAlert {
     pub signature: String,
     pub category: Option<String>,
@@ -407,10 +430,9 @@ pub fn canonical_evidence(mut stored: Value) -> Result<Value> {
     let event: CanonicalEvent = serde_json::from_value(stored.clone())?;
     let safe = serde_json::to_value(event.display_view()?)?;
     redact_canonical_values(&mut stored, &safe);
-    stored
-        .as_object_mut()
-        .context("Canonical object required")?
-        .remove("session_hmac");
+    let object = stored.as_object_mut().context("Canonical object required")?;
+    object.remove("session_hmac");
+    object.remove("direct_witness_digest");
     // Mixed-interface AWS acquisition used the capture profile flag on both legs.
     // Correct the investigation copy only when a pinned physical interface proves ingress.
     if operations::aws_staging()
@@ -730,6 +752,10 @@ pub fn parse_with_origin(
                         .as_str()
                         .filter(|v| matches!(*v, "direct" | "signed"))
                         .map(str::to_owned);
+                    if event.observation_leg.as_deref() == Some("direct") {
+                        event.direct_witness_digest = text(&value, "direct_witness_digest")
+                            .filter(|digest| valid_direct_digest(digest));
+                    }
                     event.ai_projection = value["observation_leg"] == "signed"
                         && value["dispatch"].as_str().is_some_and(|stamp| {
                             stamp.split_once('.').is_some_and(|(seconds, millis)| {
@@ -889,6 +915,8 @@ pub fn parse_with_origin(
                             Some("lo"),
                         ) => {
                             target = None;
+                            event.direct_witness_digest = text(http, "direct_witness_digest")
+                                .filter(|digest| valid_direct_digest(digest) && event.request_id.is_some());
                             Some("direct".to_owned())
                         }
                         _ => bail!("Unexpected Post-TLS observation point"),

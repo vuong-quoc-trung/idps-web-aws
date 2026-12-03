@@ -16,8 +16,10 @@ fn observed_client(value: &Value) -> Option<IpAddr> {
 }
 /// Both observations are already bound to a current signed transaction by the
 /// SQL query. Reapply the canonical display boundary before exposing a projection.
-pub static ALERT_DETAIL: std::sync::LazyLock<String> =
-    std::sync::LazyLock::new(|| detail_query(include_str!("alert_detail.sql")));
+pub static ALERT_DETAIL: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    include_str!("direct_binding.sql").replace(
+        "/*ALERT_DETAIL*/", &detail_query(include_str!("alert_detail.sql")))
+});
 pub static AI_LOOKUP: std::sync::LazyLock<String> =
     std::sync::LazyLock::new(|| detail_query(include_str!("ai_lookup.sql")));
 
@@ -41,10 +43,9 @@ pub async fn binding_for(pool: &sqlx::PgPool, rid: &str) -> sqlx::Result<Option<
         .and_then(request_evidence))
 }
 
-pub fn request_evidence(binding: Value) -> Option<Value> {
-    let project = |key: &str, source: &str| -> Option<Value> {
-        let row = crate::events::canonical_evidence(binding.get(key)?.clone()).ok()?;
-        if row["request_id"] != binding["request_id"] || row["source"] != source {
+fn project_request_source(raw: &Value, rid: &Value, source: &str) -> Option<Value> {
+        let row = crate::events::canonical_evidence(raw.clone()).ok()?;
+        if &row["request_id"] != rid || row["source"] != source {
             return None;
         }
         let mut projection = json!({});
@@ -71,9 +72,11 @@ pub fn request_evidence(binding: Value) -> Option<Value> {
             projection[field] = row[field].clone();
         }
         Some(projection)
-    };
-    let edge = project("edge", "NGINX")?;
-    let audit = project("audit", "STUDENT_AUDIT")?;
+}
+
+pub fn request_evidence(binding: Value) -> Option<Value> {
+    let edge = project_request_source(&binding["edge"], &binding["request_id"], "NGINX")?;
+    let audit = project_request_source(&binding["audit"], &binding["request_id"], "STUDENT_AUDIT")?;
     let sensor = binding.get("sensor").cloned().and_then(|v| crate::events::canonical_evidence(v).ok())
         .filter(|v| v["source"]=="SURICATA" && v["event_type"]=="http_request" && v["flow_id"]==binding["flow_id"])
         .map(|v| json!({
@@ -111,6 +114,77 @@ pub fn request_evidence(binding: Value) -> Option<Value> {
         "sensor_instance":binding["sensor_instance"],"flow_id":binding["flow_id"],
         "tx_id":binding["tx_id"],"sensor_status":if ambiguous_sensor {"CONFLICT"}else if sensor.is_some() {"OBSERVED"}else{"UNAVAILABLE"},
         "rules":links("rules"),"execution_history":links("history"),"sensor":sensor,"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
+}
+
+/// This read-only extension never writes an alert link, a correlator outcome,
+/// a prevention target or a model input. Keep it separate from signed evidence.
+pub fn direct_evidence(detail: &Value) -> Option<Value> {
+    let local = &detail["sensor_http_observation"];
+    if local["status"] != "OBSERVED" || local["observation_leg"] != "direct" {
+        return None;
+    }
+    let state = |status, reason| json!({
+        "status":status,"reason":reason,
+        "scope":"INVESTIGATION_ONLY","prevention_eligible":false,
+    });
+    let sensor = &detail["sensor_http_candidates"][0];
+    let Some(digest) = sensor["direct_witness_digest"].as_str() else {
+        return Some(state("UNVERIFIED", "DIRECT_WITNESS_NOT_RETAINED"));
+    };
+    let candidate = &detail["direct_candidates"];
+    if candidate["sensor_count"].as_u64().is_some_and(|count| count > 1)
+        || ["edge","audit"].iter().any(|key| candidate[*key].as_array().is_some_and(|rows| rows.len() > 1))
+    {
+        return Some(state("CONFLICT", "DIRECT_NON_UNIQUE_SOURCE"));
+    }
+    let [edge] = candidate["edge"].as_array().map(Vec::as_slice).unwrap_or_default() else {
+        return Some(state("MISSING", "DIRECT_EDGE_MISSING"));
+    };
+    let [audit] = candidate["audit"].as_array().map(Vec::as_slice).unwrap_or_default() else {
+        return Some(state("MISSING", "DIRECT_AUDIT_MISSING"));
+    };
+    let rid = &sensor["request_id"];
+    let id = rid.as_str()?;
+    if candidate["sensor_count"] != 1
+        || edge["event_id"] != format!("r51-main-{id}")
+        || edge["observation_leg"] != "direct"
+        || edge["ai_projection"] == true
+        || audit["source_instance"] != "aws-r47"
+        || audit["peer_ip"] != "127.0.0.1"
+        || edge["direct_witness_digest"] != digest
+        || sensor["suricata_origin"]["network_src_ip"] != "127.77.0.1"
+        || sensor["dest_ip"] != "127.0.0.1" || sensor["dest_port"] != 18081
+    {
+        return Some(state("CONFLICT", "DIRECT_PROVENANCE_MISMATCH"));
+    }
+    let (Some(edge), Some(audit)) = (
+        project_request_source(edge,rid,"NGINX"),
+        project_request_source(audit,rid,"STUDENT_AUDIT")
+    ) else {
+        return Some(state("UNVERIFIED", "INVALID_DIRECT_SOURCE"));
+    };
+    let Some(client) = observed_client(&edge["client_ip"]).filter(|addr| match addr {
+        IpAddr::V4(addr) => !addr.is_link_local() && !addr.is_broadcast(),
+        IpAddr::V6(addr) => addr.to_ipv4_mapped().map_or_else(
+            || !addr.is_unicast_link_local(), |v4| !v4.is_link_local() && !v4.is_broadcast()
+        ),
+    }) else {
+        return Some(state("MISSING", "DIRECT_CLIENT_IP_MISSING"));
+    };
+    if audit["client_ip"] != edge["client_ip"]
+        || ["http_method","status_code"].iter().any(|key| {
+            sensor[*key].is_null() || sensor[*key] != edge[*key] || sensor[*key] != audit[*key]
+        })
+    {
+        return Some(state("CONFLICT", "DIRECT_HTTP_OR_CLIENT_MISMATCH"));
+    }
+    Some(json!({
+        "status":"VERIFIED","basis":"DIRECT_EDGE_WITNESS_AND_AUDIT",
+        "scope":"INVESTIGATION_ONLY","prevention_eligible":false,"request_id":rid,
+        "client_ip":client,"edge":edge,"audit":audit,
+        "flow_id":local["flow_id"],"tx_id":local["transaction_id_text"],
+        "hybrid":candidate["hybrid"],"ai_status":"OUTSIDE_SIGNED_SCOPE",
+    }))
 }
 
 /// Expose an exact observation within one sensor. This is separate from signed request proof.

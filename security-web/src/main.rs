@@ -624,9 +624,11 @@ async fn alert_detail(
             detail["linked_request_json"] = serde_json::json!(binding.as_ref().and_then(|v| serde_json::to_string_pretty(v).ok()));
             detail["linked_request_evidence"] = serde_json::json!(binding);
             detail["sensor_http_observation"] = serde_json::json!(investigation::sensor_http(&detail, normalized));
+            detail["direct_request_evidence"] = serde_json::json!(investigation::direct_evidence(&detail));
             let detail_fields = detail.as_object_mut().expect("detail object");
             detail_fields.remove("sensor_http_candidates");
             detail_fields.remove("sensor_source_instance");
+            detail_fields.remove("direct_candidates");
             if detail["sensor_http_observation"]["status"] != "OBSERVED" {
                 detail["sensor_siblings"] = serde_json::Value::Null;
             }
