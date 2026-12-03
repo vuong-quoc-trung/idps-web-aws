@@ -150,3 +150,9 @@ WHERE source = 'SURICATA'
   AND occurred_at <  TIMESTAMPTZ '2026-12-03 09:47:00Z'
 GROUP BY 1 ORDER BY 1;
 ```
+
+## Bổ sung bằng chứng AWS trước P06
+
+Candidate `32193d3` giữ cùng ruleset Post-TLS và invocation sensor đã nghiệm thu. Cửa sổ 13:11:30–13:11:50Z ngày 03/12/2026 có tám native alert HTTP trên bảy giao dịch direct. SID quan sát gồm 1000002, 1000003, 1000004, 1000005, 1000008, 1000012, 1000020 và 1000021. Mỗi cảnh báo có một bản ghi normalized native. Hai cảnh báo chung transaction có SID khác nhau. Status 401 từ sidecar, API và audit thống nhất trong cohort. Quan sát này chứng minh detector phát tín hiệu trong phạm vi direct và bằng chứng đi qua pipeline. Chất lượng độc lập, nhãn nguyên nhân và G03 tiếp tục mở. SID 1000001 vẫn tắt trên profile AWS.
+
+[#250 và cohort #238–#250](../../release/v1/p05-final-system-serving.json) · [Ma trận trường](P05_FIELD_COVERAGE.md)

@@ -818,3 +818,37 @@ Quy mô sensor chuyển từ **11 áp dụng / 15 ngoài phạm vi / 1 chưa xá
 Rollback thủ công trên EC2 dùng `sudo /var/backups/websentinel-post-tls/ab6e391/rollback.sh manual`. Đã lưu bộ baseline và xác minh timer tự động dừng sau chấp nhận triển khai. Chưa diễn tập hồi phục trên production. G03, G06, G07 public, G10–G11, G13 và G15 giữ mở. Owner xem xét trước P06.
 
 [Manifest triển khai và số liệu](../../release/v1/p05-suricata-post-tls-serving.json) · [Ma trận 27 SID](SURICATA_RULE_INVENTORY.md) · [Triển khai và rollback](../../security-web/deploy/aws-r48/post_tls_deploy.py) · [Kiểm thử cô lập](../../security-web/deploy/aws-r48/test_post_tls.py)
+
+## P05 · Final System Closure Before AI
+
+**ACCEPTED_SCOPED · READY_FOR_P06** trên candidate `32193d3`. Giới hạn direct, đánh giá Detection độc lập, enforcement công khai và recovery vẫn có điều kiện đóng riêng.
+
+| Checkpoint | Kết quả |
+|---|---|
+| CP1 · Cohort #238–#250 | 8 Suricata và 5 NGINX. 8 native EVE có 8 định danh cảnh báo riêng, thuộc 7 giao dịch direct. Native EVE có transaction ID và SID, phần HTTP được xuất riêng để bảo vệ nội dung. #250 khớp duy nhất sidecar theo generation/Flow ID/TX ID `0`. Method GET và status 401 đã nằm trong DB. API cũ chỉ hiển thị giao dịch có proof của nhánh signed. |
+| CP2 · Projection | Dùng exact sensor identity và socket trong cửa sổ tra cứu có giới hạn. Chiếu sidecar và cảnh báo khác cùng transaction tại sensor. Nhiều ứng viên hoặc tuple mâu thuẫn chuyển sang conflict. Nhánh direct không cấp Client IP, Request ID, Hybrid hoặc quyền Prevention mới. Intake mới giữ nhóm MIME, cờ có query và revision native khi nguồn cung cấp. Không backfill DB. |
+| CP3 · UI | Danh sách tách IP sensor nội bộ khỏi Client IP. Drawer giữ 5 tab, hiển thị HTTP và lý do không mở liên kết cross-source hoặc tra cứu theo IP. JSON kỹ thuật giữ định danh dạng chuỗi, tách provenance. Tab Hybrid tách Detection, rủi ro lưu theo request, AI tư vấn, thực thi và mode hiệu lực. Kiểm chứng 4 tổ hợp desktop/mobile và theme sáng/tối, điều hướng phím, Escape, không tràn ngang và 0 lỗi console không dự kiến. |
+| CP4 · Tích hợp | Browser qua 7 mục Security Web, tìm/lọc, phân trang, CSV, loading, empty và lỗi giả lập trong browser. SSE nối lại với AWS sau EOF giả lập phía client. Student login/logout HTTP 204, catalog và đọc direct HTTP 200. Cohort mới 4/4 thông suốt, 3 MATCHED và 1 ngoài signed. R37 có input/receipt cho 3/3 signed; direct có 0/0. API funnel quan sát 18 request, 14 eligible, 4 ngoài phạm vi, 14 receipt khả dụng. |
+| CP5 · Readback | Chỉ cập nhật binary và frontend Security Web. 8 dịch vụ active, hai website HTTPS 200. Post-TLS sensor giữ nguyên PID, ruleset 26 nạp, 0 failed/skipped, 0 drop trong mẫu. Cả hai ledger giữ nguyên. `MANUAL`, `AUTO_BLOCK=false`, 0 lease, 0 kernel entry và 0 pending job. Không có action liên kết #238–#250 hoặc ingest error mới trong cửa sổ đọc. |
+
+**Trước và sau.** Cả 8/8 cảnh báo Suricata hiện có HTTP metadata cấp sensor. Hai SID của cùng giao dịch ở #244–#245 được liên kết với nhau trong tab bằng chứng. Direct route tiếp tục được lọc. Content-Type và cờ query của bản ghi chuẩn hóa cũ có trạng thái kèm lý do. Điều tra chỉ đọc khớp 7/7 ID sidecar với NGINX/Student Audit và ghi nhận 7 decision theo ID tại edge. Đối soát này chưa cung cấp một hợp đồng signed cho direct, nên Dashboard không hiển thị các decision đó như quyết định của cảnh báo Suricata. Viewer qua fixture đọc được chi tiết được phép, còn API AWS trả 401 khi ẩn danh. Lượt Student qua UI logout trở về trang đăng nhập. Phản hồi 401 dự kiến còn lại thuộc bootstrap phiên khi chưa đăng nhập.
+
+**Tài nguyên.** Hai lượt 20 HTTPS request qua edge cục bộ cho CPU host 9,55% → 9,62%, RAM Security 27,40 → 26,54 MiB và ghi đĩa toàn host 30,11 → 33,27 MiB. TTFB trung vị Security homepage 8,33 → 8,81 ms, signed CSRF 22,77 → 21,25 ms, direct HTTP 401 18,29 → 18,24 ms. Không phát hiện regression rõ trong mẫu ngắn. G10/G11 cần workload dài và số liệu phân vị.
+
+### Issue Register
+
+| Mục | Trạng thái | Owner và điều kiện đóng |
+|---|---|---|
+| P05C-01 · Sidecar không được chiếu lên alert direct | ACCEPTED | App/QA. 8/8 alert lịch sử đúng scope, TX 0, không IP client giả, conflict test fail closed |
+| P05C-02 · Revision và nhóm MIME/query của bản chuẩn hóa cũ | DEFERRED_WITH_REASON | Data Owner. Lịch sử hiển thị trạng thái thiếu; mọi backfill cần provenance, chính sách lưu trữ và phê duyệt riêng |
+| P05C-03 · Quy thuộc chéo nguồn trên direct | DEFERRED_WITH_REASON | Security Architect. Cần hợp đồng xác minh riêng, đối chứng âm, privacy/RBAC và owner approval trước khi mở rộng |
+| G03 · Chất lượng Detection độc lập và tín hiệu tầng mạng | DEFERRED_WITH_REASON | Detection Owner/SRE. Corpus độc lập, đo false positive, đánh giá quan sát ingress thay thế. SG, SYN cookies và HTTPS tiếp tục áp dụng; cấu hình hiện tại chưa có limit_req/limit_conn đã xác minh |
+| G06 · Chất lượng AI | DEFERRED_WITH_REASON | AI Owner. Đối chiếu data shift và nhãn độc lập trên R37 đã freeze trước khi đề xuất thay đổi |
+| G07 public · Enforcement trên đường công khai | BLOCKED_EXTERNAL | Security Owner. Cần kế hoạch và phê duyệt nghiệm thu riêng; private-peer evidence đã lưu tiếp tục áp dụng trong phạm vi cũ |
+| G10/G11 · Soak và performance | DEFERRED_WITH_REASON | SRE/QA. Đo workload đại diện, phân vị và chạy dài trên RC |
+| G13 · Recovery độc lập | BLOCKED_EXTERNAL | DBA/SRE và Owner. Dump cặp gần nhất thấy trên root EBS lúc 26/11 16:02Z và 0 snapshot tự sở hữu cho volume gốc. Cần nơi lưu độc lập được duyệt, kiểm checksum và restore drill cả hai DB |
+| G15 · Stable release | BLOCKED_EXTERNAL | Release Owner. Cần chốt gate và ký nghiệm thu trên cùng candidate |
+
+Rollback truy xuất được trên EC2 bằng `sudo /var/backups/websentinel-p05-closure/32193d3/rollback.sh manual`. Timer tự động đã dừng sau khi readback đạt. Chưa có restore drill trên production. R37 vẫn dùng ONNX cùng checksum, ABI URI100, ngưỡng `0.7664756774902344`, toán tử `>` và quyền advisory tối đa `ALERT`.
+
+[Ma trận trường](P05_FIELD_COVERAGE.md) · [Serving manifest](../../release/v1/p05-final-system-serving.json) · [Handoff P06](../../release/v1/p06-handoff.json)

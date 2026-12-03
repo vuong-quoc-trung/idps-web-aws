@@ -1,0 +1,44 @@
+{
+  "status": "READY_FOR_P06",
+  "serving_commit": "32193d3a7a21001de1eae164b6e33c6126090b20",
+  "serving_manifest": "release/v1/p05-final-system-serving.json",
+  "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-system-closure-before-ai",
+  "frozen_baseline": {
+    "version": "r37-hgb-uri100-v1",
+    "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "manifest_sha256": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "threshold": 0.7664756774902344,
+    "operator": ">",
+    "maximum_action": "ALERT"
+  },
+  "next_phase_scope": "AI root-cause analysis on pinned R37 and independently labelled cohorts; explicit owner start",
+  "accepted_foundation": {
+    "post_tls_sensor": "ACCEPTED_SCOPED",
+    "alert_detail": "ACCEPTED_SCOPED",
+    "fresh_accounting": {
+      "MATCHED": 3,
+      "OUTSIDE_SIGNED_SCOPE": 1
+    },
+    "cross_source_direct": "DEFERRED_WITH_REASON",
+    "prevention": "MANUAL; AUTO_BLOCK=false"
+  },
+  "documented_boundaries": [
+    "No direct Client IP attribution or signed linkage from sensor observation alone.",
+    "Current SID observations do not close G03. Use independent, approved evidence.",
+    "Do not use detector agreement, HTTP denial or policy output as ground truth for AI labels.",
+    "Full release remains gated by independent evaluation, public enforcement, soak, recovery and sign-off."
+  ],
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "started": false
+}

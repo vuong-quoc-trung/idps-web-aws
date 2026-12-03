@@ -602,3 +602,13 @@ Các ticket dưới đây là đề xuất có thể giao việc. **P0 không t�
 | **V1_ARCHITECTURE_PROPOSED** | **YES — PROPOSED** · kiến trúc một EC2 với evidence và authority được định nghĩa theo nguồn. |
 | **V1_IMPLEMENTATION_PLAN_READY** | **YES** · kế hoạch, backlog, ngân sách, rollback và gate đã lập đủ để xét duyệt. Trạng thái release v1 Stable hiện **BLOCKED**. |
 | **NEXT_PHASE** | **P1 — Detection, Data Foundation & Correlation · chờ phê duyệt, chưa bắt đầu.** |
+
+## Mốc điều hành 03/12/2026 · Baseline Non-AI trước P06
+
+Production đang phục vụ candidate `32193d3`. Foundation Non-AI được nghiệm thu theo phạm vi. Sensor Post-TLS quan sát Student API qua nhánh ký và nhánh direct. Exact transaction tại sensor được giữ riêng với quy thuộc client và proof liên nguồn. Unverified và ngoài phạm vi là kết quả hợp lệ. Kiểm chứng 59 định danh và rule loading giữ độc lập với G03.
+
+Điểm bắt đầu P06 dùng R37 freeze và mẫu số AI funnel đã đối soát. Phân tích nguyên nhân trên cohort signed, báo cáo data shift, missingness và nhãn độc lập. HTTP 401, cảnh báo detector và quyết định policy thuộc bằng chứng vận hành. Ground truth cần căn cứ riêng. Mọi mở rộng trust boundary của direct, thay đổi model hoặc năng lực enforcement cần review và phê duyệt theo phase tương ứng.
+
+G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở. G13 cần bản sao độc lập và restore drill cả hai database. P06 chưa bắt đầu.
+
+[Serving manifest](release/v1/p05-final-system-serving.json) · [Ma trận trường](docs/v1/P05_FIELD_COVERAGE.md) · [Handoff P06](release/v1/p06-handoff.json)
