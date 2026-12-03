@@ -346,7 +346,7 @@ pub async fn annotate_rules(state: &AppState, rules: &mut [Value]) {
             "declared":entry.is_some(),
             "compiled":if source=="SURICATA" {"EXTERNAL"} else {"COMPILED"},
             "loaded":if loaded {"LOADED"} else if disabled {"NOT_LOADED"} else if is_sensor {"UNVERIFIED"} else {"BUILT_IN"},
-            "enabled":if disabled {DISABLED_POST_TLS} else if source=="SURICATA" {"UNVERIFIED"} else {"ENABLED_IN_BUILD"},
+            "enabled":if disabled {DISABLED_POST_TLS} else if loaded {"ENABLED_IN_RUNTIME"} else if is_sensor {"UNVERIFIED"} else {"ENABLED_IN_BUILD"},
             "applicable":if is_sensor {sensor_scope} else {"CONDITIONAL_ON_SOURCE_FIELDS_AND_PROFILE"},
             "system_coverage":if scope_attested {&new_scope["coverage"]} else {&Value::Null},
             "scope_limit":if scope_attested {&new_scope["limit"]} else {&Value::Null},
