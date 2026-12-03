@@ -18,8 +18,9 @@ test("post-proxy source never silently falls back to proxy", () => {
   );
   assert.equal(
     sourceIpLabel({ ...a, network_src_ip: "127.77.0.1" }),
-    "Chưa xác minh",
+    "127.77.0.1 (sensor nội bộ)",
   );
+  assert.equal(sourceIpLabel({...a, client_ip: "127.0.0.1", client_ip_verified:true}), "Chưa xác minh");
   assert.equal(
     sourceIpLabel({ ...a, network_src_ip: "192.0.2.12" }),
     "192.0.2.12 (IP mạng)",

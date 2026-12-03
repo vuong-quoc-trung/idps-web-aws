@@ -113,6 +113,72 @@ pub fn request_evidence(binding: Value) -> Option<Value> {
         "rules":links("rules"),"execution_history":links("history"),"sensor":sensor,"proof_digest":binding["proof_digest"],"edge":edge,"audit":audit}))
 }
 
+/// Expose an exact observation within one sensor. This is separate from signed request proof.
+pub fn sensor_http(detail: &Value, native: Option<&Value>) -> Option<Value> {
+    let link = &detail["link"];
+    if detail["alert"]["source"] != "SURICATA" || link["basis"] != "SENSOR_TRANSACTION" {
+        return None;
+    }
+    let state = |status, reason| json!({"status":status,"reason":reason,"scope":"SENSOR_ONLY"});
+    let Some(rows) = detail["sensor_http_candidates"].as_array() else {
+        return Some(state("MISSING", "NO_SENSOR_HTTP_IN_LOOKUP_WINDOW"));
+    };
+    let [row] = rows.as_slice() else {
+        return Some(state("CONFLICT", "MULTIPLE_SENSOR_HTTP_RECORDS"));
+    };
+    let (Some(alert), Ok(http)) = (native, crate::events::canonical_evidence(row.clone())) else {
+        return Some(state("UNVERIFIED", "INVALID_SENSOR_EVIDENCE"));
+    };
+    let identity = |record: &Value| {
+        record["source_instance"] == detail["sensor_source_instance"]
+            && record["flow_id"] == link["flow_id"]
+            && record["suricata_origin"]["tx_id"] == link["tx_id"]
+            && record["suricata_origin"]["post_proxy"] == true
+            && record["suricata_origin"]["interface"] == "lo"
+            && record["transport"] == "TCP"
+    };
+    let socket = |record: &Value| [
+        record["suricata_origin"]["network_src_ip"].clone(),record["src_port"].clone(),
+        record["dest_ip"].clone(),record["dest_port"].clone(),
+    ];
+    let observed = socket(&http);
+    let [src, sp, dst, dp] = socket(alert);
+    if !identity(alert) || !identity(&http) || http["source"] != "SURICATA"
+        || http["event_type"] != "http_request"
+        || observed.iter().any(Value::is_null)
+        || (observed != [src.clone(),sp.clone(),dst.clone(),dp.clone()] && observed != [dst,dp,src,sp])
+    {
+        return Some(state("CONFLICT", "DISAGREEING_SENSOR_IDENTITY"));
+    }
+    let leg = match http["observation_leg"].as_str() {
+        Some(leg @ ("direct" | "signed")) => leg,
+        _ => return Some(state("UNVERIFIED", "SENSOR_OBSERVATION_LEG_UNRECORDED")),
+    };
+    let (scope, reason) = if leg == "direct" {
+        ("OUTSIDE_OBSERVATION_SCOPE", "DIRECT_LEG_HAS_NO_SIGNED_PROOF")
+    } else if detail["linked_request_evidence"]["status"] == "VERIFIED" {
+        ("VERIFIED", "SIGNED_REQUEST_TRANSACTION")
+    } else if detail["linked_request_evidence"]["status"] == "CONFLICT"
+        || detail["lua_shadow"]["status"] == "MISMATCHED"
+    {
+        ("CONFLICT", "DISAGREEING_CLIENT_EVIDENCE")
+    } else {
+        ("UNVERIFIED", "SIGNED_PROOF_REQUIRED")
+    };
+    Some(json!({
+        "status":"OBSERVED","basis":"SENSOR_TRANSACTION","scope":"SENSOR_ONLY",
+        "provenance":"POST_TLS_HTTP_SIDECAR","observation_leg":leg,"cross_source_status":scope,
+        "cross_source_reason":reason,
+        "source_instance":http["source_instance"],"event_id":http["event_id"],
+        "flow_id":link["flow_id"],"transaction_id_text":link["transaction_id_text"],
+        "http_method":http["http_method"],"status_code":http["status_code"],
+        "uri_path":if leg=="signed" {&http["uri_path"]}else{&Value::Null},
+        "uri_status":if leg=="direct" {"REDACTED_BY_POLICY"} else if http["uri_path"].is_null() {"MISSING"} else {"OBSERVED"},
+        "sensor_http":http["sensor_http"],
+        "metadata_status":if http["sensor_http"].is_null() {"NOT_RETAINED_IN_LEGACY_NORMALIZATION"} else {"OBSERVED"}
+    }))
+}
+
 pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let a = &detail["alert"];
     let n = normalized.unwrap_or(&Value::Null);
@@ -120,6 +186,7 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
     let actor_group = a["source"] == "STUDENT_AUDIT" && a["rule_code"] == "APP-1012";
     let origin = &n["suricata_origin"];
     let context = detail["link"]["basis"] == "FLOW_CONTEXT";
+    let direct_sensor = sensor && detail["sensor_http_observation"]["observation_leg"] == "direct";
     let mut exact = detail["suricata_http"]
         .as_array()
         .into_iter()
@@ -189,7 +256,7 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
         || observed.zip(request_ip).is_some_and(|(a, b)| a != b)
         || detail["request_analysis"]["correlation"]["status"] == "AMBIGUOUS"
         || detail["lua_shadow"]["status"] == "MISMATCHED";
-    let verified = if context || conflict || actor_group {
+    let verified = if context || conflict || actor_group || direct_sensor {
         None
     } else if sensor {
         native.or(bound)
@@ -213,6 +280,8 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
         )
     } else if observed.is_some() {
         ("OBSERVED", "SOURCE_REPORTED_ADDRESS")
+    } else if direct_sensor {
+        ("UNVERIFIED", "DIRECT_LEG_HAS_NO_SIGNED_PROOF")
     } else {
         ("UNAVAILABLE", "INSUFFICIENT_EVIDENCE")
     };
@@ -266,6 +335,8 @@ pub fn network(detail: &Value, normalized: Option<&Value>) -> Value {
                 "UNVERIFIED",
                 if aggregate {
                     "AGGREGATE_SUBJECT"
+                } else if direct_sensor {
+                    "DIRECT_LEG_HAS_NO_SIGNED_PROOF"
                 } else {
                     "NO_EXACT_CLIENT_PROOF"
                 },

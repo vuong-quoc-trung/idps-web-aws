@@ -2329,6 +2329,76 @@ async fn p04_signed_evidence_is_revoked_for_duplicate_source_and_late_receipts(p
     assert!(investigation::binding_for(&pool,&rid).await.unwrap().is_none());
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn post_tls_alert_projects_only_the_exact_sensor_transaction(pool: PgPool) {
+    let metadata = TempLog::new();
+    let eve = TempLog::new();
+    let mut st = state(pool.clone());
+    let intake = Arc::make_mut(&mut st.ingestion);
+    intake.collect_all = true;
+    intake.suricata_origin.generation_host = true;
+    intake.suricata_origin.post_proxy = true;
+    let timestamp = Utc::now();
+    let mut http = serde_json::json!({
+        "timestamp":timestamp,"host":"ws-generation-0123456789abcdef0123456789abcdef",
+        "producer":"ws-post-tls-http-v1","event_type":"http","app_proto":"http",
+        "observation_leg":"DIRECT","in_iface":"lo","proto":"TCP","tx_id":0,
+        "flow_id":18446744073709551614u64,"src_ip":"127.77.0.1","src_port":32104,
+        "dest_ip":"127.0.0.1","dest_port":18081,
+        "http":{"http_method":"GET","status":401,"query_present":true,
+            "request_media_type":"OTHER_OR_ABSENT","response_media_type":"JSON",
+            "request_id":"abcdef0123456789abcdef0123456789","url":"/private?token=CANARY_PRIVATE"}
+    });
+    let mut event = http.clone();
+    let obj = event.as_object_mut().unwrap();
+    for field in ["producer", "observation_leg", "http"] {
+        obj.remove(field);
+    }
+    event["event_type"] = "alert".into();
+    event["alert"] = serde_json::json!({"signature_id":1000021,"severity":2,"rev":1});
+    std::fs::write(eve.file(), format!("{event}\n")).unwrap();
+    let mut old = http.clone();
+    old["host"] = "ws-generation-1123456789abcdef0123456789abcdef".into();
+    old["http"]["status"] = 200.into();
+    std::fs::write(metadata.file(), format!("{http}\n{old}\n")).unwrap();
+    for _ in 0..2 {
+        ingest::scan(&st, "SURICATA", eve.file().to_str().unwrap()).await.unwrap();
+        ingest::scan(&st, "SURICATA_HTTP", metadata.file().to_str().unwrap()).await.unwrap();
+    }
+    let alert_id: i64 = sqlx::query_scalar("SELECT id FROM security_alerts").fetch_one(&pool).await.unwrap();
+    let app = router(st.clone());
+    let token = login(app.clone(), "viewer").await;
+    let endpoint = format!("/api/alerts/{alert_id}");
+    let (status, _) = request(app.clone(), "GET", &endpoint, None, serde_json::Value::Null).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, data) = request(app.clone(), "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    let local = &data["sensor_http_observation"];
+    assert_eq!(local["status"],"OBSERVED");
+    assert_eq!(local["cross_source_status"],"OUTSIDE_OBSERVATION_SCOPE");
+    assert_eq!(local["status_code"],401);
+    assert_eq!(local["flow_id"], "18446744073709551614");
+    assert_eq!(local["transaction_id_text"],"0");
+    assert_eq!(local["sensor_http"]["query_present"],true);
+    assert_eq!(local["sensor_http"]["response_media_type"],"JSON");
+    assert_eq!(data["investigation"]["normalized"]["sensor_rule_revision"],1);
+    assert_eq!(data["investigation"]["network"]["status"],"UNVERIFIED");
+    assert!(data["investigation"]["network"]["verified_client_ip"].is_null());
+    assert!(data["linked_request_evidence"].is_null());
+    assert!(data["request_analysis"].is_null());
+    assert!(!data.to_string().contains("CANARY_PRIVATE"));
+    assert!(!data.to_string().contains("abcdef0123456789abcdef0123456789"));
+
+    // Replay is idempotent, but conflicting observations for the exact identity fail closed.
+    http["http"]["status"] = 200.into();
+    use std::io::Write;
+    writeln!(std::fs::OpenOptions::new().append(true).open(metadata.file()).unwrap(), "{http}").unwrap();
+    ingest::scan(&st, "SURICATA_HTTP", metadata.file().to_str().unwrap()).await.unwrap();
+    let (_, conflict) = request(app, "GET", &endpoint, Some(&token), serde_json::Value::Null).await;
+    assert_eq!(conflict["sensor_http_observation"]["status"], "CONFLICT");
+    assert!(conflict["investigation"]["network"]["verified_client_ip"].is_null());
+}
+
 /// Input is a temporary file of real alert rows from the offline sensor regression.
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "requires WS_OFFLINE_ENGINE_EVE from the isolated engine batch"]

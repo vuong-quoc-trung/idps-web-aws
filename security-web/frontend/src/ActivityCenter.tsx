@@ -703,6 +703,8 @@ export function ActivityCenter({
                         ) : (
                           <>
                             <code>{sourceIpLabel(row)}</code>
+                            {row.source === "SURICATA" && row.suricata_post_proxy &&
+                              !row.client_ip_verified && <small>Client IP chưa xác minh</small>}
                             {row.dest_ip && (
                               <small>
                                 Đích <code>{row.dest_ip}</code>

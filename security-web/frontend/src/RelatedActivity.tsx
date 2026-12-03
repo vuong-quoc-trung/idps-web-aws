@@ -62,11 +62,13 @@ export function RelatedActivity({
   seed,
   record,
   navigation,
+  unavailableReason,
 }: {
   api: (path: string, options?: RequestInit) => Promise<unknown>;
   seed?: HistorySeed;
   record: ActivityRecord;
   navigation: RelatedNavigation;
+  unavailableReason?: string;
 }) {
   const [hours, setHours] = useState<HistoryHours>(24);
   const [mode, setMode] = useState(record.kind);
@@ -117,7 +119,7 @@ export function RelatedActivity({
     return (
       <EmptyState
         title="Chưa đủ dữ liệu để tra cứu cùng IP"
-        description="Bản ghi này chưa có địa chỉ nguồn phù hợp để mở lịch sử."
+        description={unavailableReason ?? "Bản ghi này chưa có địa chỉ nguồn phù hợp để mở lịch sử."}
       />
     );
 

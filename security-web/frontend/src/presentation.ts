@@ -9,10 +9,22 @@ const labels: Record<string, string> = {
   REDACTED: "Đã ẩn theo chính sách",
   CONFLICT: "Mâu thuẫn",
   UNAVAILABLE: "Không khả dụng",
+  MISSING: "Thiếu bản ghi",
+  REDACTED_BY_POLICY: "Đã ẩn theo chính sách",
+  OUTSIDE_OBSERVATION_SCOPE: "Ngoài phạm vi đối chiếu",
   EXPIRED: "Đã hết hạn",
 };
 const reasons: Record<string, string> = {
   NO_EXACT_CLIENT_PROOF: "Chưa có bằng chứng xác minh đúng giao dịch.",
+  DIRECT_LEG_HAS_NO_SIGNED_PROOF: "Nhánh trực tiếp quan sát tại sensor không có proof và receipt của nhánh ký.",
+  SIGNED_PROOF_REQUIRED: "Chưa có trọn bộ bằng chứng ký cho giao dịch này.",
+  NO_SENSOR_HTTP_IN_LOOKUP_WINDOW: "Chưa thấy bản ghi HTTP cùng định danh trong cửa sổ tra cứu.",
+  MULTIPLE_SENSOR_HTTP_RECORDS: "Nhiều bản ghi HTTP cùng định danh. Liên kết được giữ lại để đối soát.",
+  DISAGREEING_SENSOR_IDENTITY: "Định danh hoặc kết nối tại sensor có dữ liệu mâu thuẫn.",
+  INVALID_SENSOR_EVIDENCE: "Bản ghi chưa thỏa cấu trúc bằng chứng tại sensor.",
+  SENSOR_OBSERVATION_LEG_UNRECORDED: "Bản ghi chưa lưu nhánh quan sát.",
+  NOT_RETAINED_IN_LEGACY_NORMALIZATION: "Bộ chuẩn hóa trước đây chưa lưu nhóm metadata này.",
+  DISAGREEING_CLIENT_EVIDENCE: "Các quan sát về client có dữ liệu mâu thuẫn.",
   ABSENT_IN_SOURCE_CONTRACT_OR_RECORD:
     "Trường không có trong hợp đồng hoặc bản ghi nguồn.",
   OUTSIDE_OBSERVATION_ROLE: "Trường nằm ngoài phạm vi quan sát của nguồn.",
@@ -20,6 +32,7 @@ const reasons: Record<string, string> = {
     "Đối tượng của cảnh báo tổng hợp chưa được xác minh theo giao dịch.",
   NO_PROXY_ROLE_EVIDENCE: "Bản ghi chưa cung cấp bằng chứng về vai trò proxy.",
   NO_RETAINED_VALUE: "Bản ghi còn lưu không chứa giá trị.",
+  NO_RETAINED_NATIVE_RULE_REVISION: "Bản ghi phát hiện đã lưu chưa chứa revision của sensor.",
   STALE_OR_FUTURE_INCIDENT_NO_BLOCK_PROPOSAL:
     "Tại lần đánh giá đã lưu, thời điểm sự kiện nằm ngoài cửa sổ cho phép đề xuất chặn.",
   IP_BLOCK_PROHIBITED_PROTECTED_OR_AMBIGUOUS_ATTRIBUTION:

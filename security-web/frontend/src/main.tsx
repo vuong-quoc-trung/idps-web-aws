@@ -1962,6 +1962,7 @@ function App() {
           <AlertDetail
             key={selectedAlert}
             id={selectedAlert}
+            runtimePrevention={{ mode: health?.enforcement_mode, autoBlock: health?.auto_block_enabled }}
             relatedNavigation={relatedNavigation}
             admin={admin}
             onChanged={() => void refresh()}

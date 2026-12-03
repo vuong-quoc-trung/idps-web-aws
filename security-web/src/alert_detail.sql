@@ -2,6 +2,7 @@ SELECT jsonb_build_object(
  'alert', to_jsonb(a) || jsonb_build_object('src_ip',CASE WHEN a.rule_code IS DISTINCT FROM 'APP-1012' THEN host(a.src_ip) END,'dest_ip',host(a.dest_ip),'client_ip',host(a.client_ip),'network_src_ip',host(a.network_src_ip)),
  'link', (SELECT jsonb_build_object('basis',link_basis,'request_id',request_id,'flow_id',flow_id,'tx_id',tx_id,'transaction_id_text',tx_id::text)
           FROM detector_alert_links WHERE alert_id=a.id),
+ 'sensor_source_instance', (SELECT l.source_instance FROM detector_alert_links l WHERE l.alert_id=a.id AND a.source='SURICATA'),
  'linked_normalized', (SELECT CASE WHEN count(*)=1 THEN jsonb_agg(n.canonical)->0 END
     FROM detector_alert_links l JOIN normalized_events n
       ON n.request_id=l.request_id AND n.source=a.source AND n.source_instance=l.source_instance
@@ -21,6 +22,30 @@ SELECT jsonb_build_object(
  'rule_id', COALESCE(substring(a.rule_name FROM 'SID ([1-9][0-9]*):'),
    CASE WHEN a.source <> 'SURICATA' THEN a.rule_code END),
  'lua_shadow', (SELECT to_jsonb(s)-'alert_id' FROM suricata_lua_alert_status s WHERE s.alert_id=a.id),
+ 'sensor_http_candidates', (SELECT jsonb_agg(n.canonical) FROM detector_alert_links l
+   CROSS JOIN LATERAL (
+     -- The window bounds the indexed lookup. The sensor identity establishes the link.
+     SELECT canonical FROM normalized_events
+     WHERE source='SURICATA' AND event_type='http_request'
+       AND occurred_at BETWEEN a.occurred_at - interval '5 minutes' AND a.occurred_at + interval '5 minutes'
+       AND source_instance=l.source_instance AND canonical->>'flow_id'=l.flow_id
+       AND canonical#>>'{suricata_origin,tx_id}'=l.tx_id::text
+     LIMIT 2
+   ) n
+   WHERE a.source='SURICATA' AND l.alert_id=a.id AND l.link_basis='SENSOR_TRANSACTION'
+     AND l.source_instance ~ '^suricata-[a-f0-9]{32}$'),
+ 'sensor_siblings', (SELECT jsonb_agg(to_jsonb(s) ORDER BY s.id_text::bigint)
+   FROM (
+     SELECT other.id::text AS id_text, other.source, other.rule_code, other.severity, other.occurred_at
+     FROM detector_alert_links own
+     JOIN detector_alert_links peer
+       ON peer.source_instance=own.source_instance AND peer.flow_id=own.flow_id AND peer.tx_id=own.tx_id
+     JOIN security_alerts other ON other.id=peer.alert_id
+     WHERE own.alert_id=a.id AND a.source='SURICATA' AND other.source='SURICATA' AND other.id<>a.id
+       AND own.link_basis='SENSOR_TRANSACTION' AND peer.link_basis='SENSOR_TRANSACTION'
+       AND own.source_instance ~ '^suricata-[a-f0-9]{32}$'
+     ORDER BY other.id DESC LIMIT 20
+   ) s),
  'suricata_http', COALESCE((
    SELECT jsonb_agg(to_jsonb(h) ORDER BY h.tx_id)
    FROM (
@@ -55,6 +80,7 @@ SELECT jsonb_build_object(
      'model_version',m.version,'model_status',CASE WHEN m.conflicted THEN 'CONFLICT' ELSE m.observation->>'status' END,
      'score',CASE WHEN NOT m.conflicted THEN m.observation->'score' END,'threshold',m.observation->'threshold',
      'policy_version',h.policy_version,'policy_action',h.decision->'policy_action','policy_reasons',h.decision->'policy_reason',
+     'rule_risk',h.decision->'rule_risk_component',
      'disposition',j.stage,'reason',j.reason)
    FROM (SELECT min(rid) rid FROM (SELECT l.request_id rid FROM detector_alert_links l WHERE l.alert_id=a.id AND l.link_basis='REQUEST_ID' AND a.source<>'SURICATA'
      UNION SELECT c.request_id FROM detector_alert_links l JOIN request_correlations c

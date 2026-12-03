@@ -37,6 +37,14 @@ import type { RequestProof } from "./hybridLookup";
 import { evidenceObject, guardedIp, identifier } from "./presentation";
 
 type Detail = {
+  sensor_http_observation?: SensorHttpObservation | null;
+  request_analysis?: {
+    request_id: string;
+    policy_action?: string | null;
+    policy_reasons?: string[] | null;
+    rule_risk?: number | null;
+  } | null;
+  sensor_siblings?: { id_text: string; rule_code: string; severity: number; occurred_at: string }[] | null;
   linked_request_json?: string | null;
   linked_request_evidence?: RequestProof | null;
   investigation?: {
@@ -74,6 +82,7 @@ type Detail = {
     action: string;
     evidence: string;
     rule_name: string;
+    category?: string | null;
     signature?: string | null;
     suricata_post_proxy?: boolean | null;
   };
@@ -96,9 +105,62 @@ type Detail = {
   }[];
 };
 
+type SensorHttpObservation = {
+  status: string;
+  reason?: string;
+  provenance?: string;
+  observation_leg?: "signed" | "direct";
+  source_instance?: string;
+  event_id?: string;
+  flow_id?: string;
+  transaction_id_text?: string;
+  http_method?: string | null;
+  status_code?: number | null;
+  uri_path?: string | null;
+  uri_status?: string;
+  cross_source_status?: string;
+  cross_source_reason?: string;
+  metadata_status?: string;
+  sensor_http?: {
+    query_present?: boolean | null;
+    request_media_type?: string | null;
+    response_media_type?: string | null;
+  } | null;
+};
+
+const mediaLabels: Record<string, string> = {
+  JSON: "JSON", FORM: "Form URL-encoded", MULTIPART: "Multipart",
+  XML: "XML", OTHER_OR_ABSENT: "Loại khác hoặc không có",
+};
+
+function SensorHttpPanel({ row }: { row: SensorHttpObservation }) {
+  const media = row.sensor_http;
+  const legacy = row.metadata_status === "NOT_RETAINED_IN_LEGACY_NORMALIZATION";
+  return (
+    <section className="observation-section">
+      <h3>HTTP tại sensor</h3>
+      <p className="muted">Bản ghi sidecar cùng thế hệ sensor, kết nối và giao dịch.</p>
+      <EvidenceGrid compact values={{
+        "Giao thức ứng dụng": "HTTP",
+        "Nhánh quan sát": row.observation_leg === "direct" ? "Trực tiếp sau TLS" : "Có ký sau TLS",
+        "Phương thức": row.http_method,
+        "Mã HTTP": row.status_code,
+        "Tuyến đã lọc": row.uri_path,
+        "Có tham số truy vấn": media?.query_present == null ? undefined : media.query_present ? "Có" : "Không",
+        "Loại nội dung yêu cầu": mediaLabels[media?.request_media_type ?? ""],
+        "Loại nội dung phản hồi": mediaLabels[media?.response_media_type ?? ""],
+      }} states={{
+        "Tuyến đã lọc": row.uri_status ? {status: row.uri_status} : undefined,
+      }} />
+      {legacy && <p className="muted">Bộ chuẩn hóa trước đây chưa lưu loại nội dung và chỉ dấu tham số truy vấn.</p>}
+    </section>
+  );
+}
+
 export function AlertDetail({
   id,
   api,
+  runtimePrevention,
   relatedNavigation,
   onClose,
   onSelect,
@@ -111,6 +173,7 @@ export function AlertDetail({
   id: string;
   relatedNavigation: RelatedNavigation;
   api: (path: string, options?: RequestInit) => Promise<any>;
+  runtimePrevention?: { mode?: string; autoBlock?: boolean };
   admin: boolean;
   onChanged: () => void;
   onClose: () => void;
@@ -140,6 +203,8 @@ export function AlertDetail({
   const data = load?.id === id ? load.data : undefined;
   const a = data?.alert;
   const net = data?.investigation?.network;
+  const sensorHttp = data?.sensor_http_observation;
+  const directSensor = sensorHttp?.observation_leg === "direct";
   const aggregate = net?.canonical_scope === "TRIGGER_REQUEST";
   const canonical = {
     ...(data?.investigation?.normalized ?? {}),
@@ -151,7 +216,7 @@ export function AlertDetail({
       row.correlation_status === "MATCHED",
   );
   const requestId =
-    !aggregate && data?.link?.basis !== "FLOW_CONTEXT"
+    !aggregate && !directSensor && data?.link?.basis !== "FLOW_CONTEXT"
       ? a?.source === "SURICATA"
         ? exact.length === 1
           ? exact[0].request_id
@@ -168,7 +233,7 @@ export function AlertDetail({
   );
   const app = a ? applicationEvidence(a.evidence) : null;
   const showBlock =
-    admin && (onOpenManualBlock || (onBlock && source && a?.src_ip === source));
+    admin && !directSensor && (onOpenManualBlock || (onBlock && source && a?.src_ip === source));
   const flow =
     data?.suricata_http?.filter((row) => row.basis === "FLOW_CONTEXT") ?? [];
   const txId = identifier(data?.link?.transaction_id_text, data?.link?.tx_id);
@@ -294,6 +359,8 @@ export function AlertDetail({
                         compact
                         values={{
                           "Rule ID / SID": data.rule_id ?? app?.code,
+                          "Revision tại sensor": canonical.sensor_rule_revision,
+                          "Nhóm phát hiện": rawDetection.category ?? a.category,
                           "Hành động phát hiện": a.action,
                           "Lý do":
                             typeof rawDetection.reason === "string"
@@ -302,6 +369,9 @@ export function AlertDetail({
                                 ? undefined
                                 : a.signature,
                         }}
+                        states={a.source === "SURICATA" && canonical.sensor_rule_revision == null
+                          ? {"Revision tại sensor": {status:"MISSING",reason:"NO_RETAINED_NATIVE_RULE_REVISION"}}
+                          : undefined}
                       />
                     </section>
                     <DirectObservation
@@ -310,19 +380,45 @@ export function AlertDetail({
                       network={net}
                       txId={txId}
                     />
+                    {sensorHttp?.status === "OBSERVED" && <SensorHttpPanel row={sensorHttp} />}
                   </>
                 )}
               </>,
               <>
-                <LinkedEvidenceEmpty
+                {!sensorHttp && <LinkedEvidenceEmpty
                   basis={data.link?.basis ?? net?.basis}
                   attribution={net?.status}
                   correlation={analysis?.result?.correlation_status}
                   sensorStatus={data.linked_request_evidence?.sensor_status}
                   hasHttp={exact.length > 0 || flow.length > 0}
                   hasEvidence={hasLinked}
-                />
-                {hasLinked && <Attribution network={net} />}
+                />}
+                {sensorHttp && (
+                  <section className="observation-section">
+                    <h3>{sensorHttp.status === "OBSERVED" ? "Liên kết chính xác tại sensor" : "Bản ghi HTTP tại sensor"}</h3>
+                    <EvidenceGrid compact values={{
+                      "Flow ID": sensorHttp.flow_id,
+                      "Transaction ID": sensorHttp.transaction_id_text,
+                      "Đối chiếu qua nguồn": undefined,
+                    }} states={{"Đối chiếu qua nguồn":{
+                      status: sensorHttp.cross_source_status ?? sensorHttp.status,
+                      reason: sensorHttp.cross_source_reason ?? sensorHttp.reason,
+                    }}} />
+                    <Attribution network={net} />
+                    {!!data.sensor_siblings?.length && (
+                      <div>
+                        <h4>Cảnh báo khác cùng giao dịch tại sensor</h4>
+                        {data.sensor_siblings.map((item) => (
+                          <button className="related-alert" key={item.id_text}
+                            onClick={() => relatedNavigation.onOpen({kind:"alerts",ref:item.id_text})}>
+                            #{item.id_text} · {item.rule_code} · S{item.severity}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
+                {hasLinked && !sensorHttp && <Attribution network={net} />}
                 {aggregate && (
                   <section className="observation">
                     <h3>Request kích hoạt tổng hợp</h3>
@@ -389,6 +485,7 @@ export function AlertDetail({
                 seed={seed}
                 record={{ kind: "alerts", source: a.source, ref: id }}
                 navigation={relatedNavigation}
+                unavailableReason={directSensor ? "Giao dịch direct chỉ có kết nối nội bộ tại sensor. Chưa có Client IP đủ căn cứ để tra cứu cùng IP." : undefined}
               />,
               <>
                 <DecisionHistory
@@ -397,6 +494,11 @@ export function AlertDetail({
                   occurredAt={a.occurred_at}
                   result={analysis?.result}
                   actions={data.firewall}
+                  ruleEvidence={data.rule_id ? `${data.rule_id} · S${a.severity} · ${a.action}` : undefined}
+                  scopeReason={directSensor ? sensorHttp?.cross_source_reason : undefined}
+                  runtimePrevention={runtimePrevention}
+                  storedDecision={requestId && data.request_analysis?.request_id === requestId
+                    ? data.request_analysis : undefined}
                 />
                 <button type="button" onClick={() => onAudit(id)}>
                   Xem nhật ký cảnh báo #{id}
@@ -425,6 +527,10 @@ export function AlertDetail({
                     {
                       title: "Provenance của giao dịch liên kết",
                       text: data.linked_request_json,
+                    },
+                    {
+                      title: "Projection HTTP tại sensor",
+                      text: sensorHttp ? JSON.stringify(sensorHttp, null, 2) : undefined,
                     },
                     ...analysisJson(analysis?.result),
                     ...(data.suricata_http ?? []).flatMap((r) => [

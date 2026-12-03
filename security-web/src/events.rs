@@ -37,10 +37,32 @@ pub struct SecuritySignals {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum SensorMedia {
+    Json,
+    Form,
+    Multipart,
+    Xml,
+    OtherOrAbsent,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SensorHttp {
+    pub query_present: Option<bool>,
+    pub request_media_type: Option<SensorMedia>,
+    pub response_media_type: Option<SensorMedia>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CanonicalEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub suricata_origin: Option<crate::suricata_origin::Origin>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sensor_http: Option<SensorHttp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sensor_rule_revision: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub security: Option<SecuritySignals>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -95,6 +117,8 @@ impl CanonicalEvent {
     pub fn new(source: &str, timestamp: DateTime<Utc>) -> Self {
         Self {
             suricata_origin: None,
+            sensor_http: None,
+            sensor_rule_revision: None,
             security: None,
             ai_projection: false,
             observation_leg: None,
@@ -144,6 +168,14 @@ impl CanonicalEvent {
         anyhow::ensure!(
             self.suricata_origin.is_none() || self.source == "SURICATA",
             "Suricata origin is source-specific"
+        );
+        anyhow::ensure!(
+            (self.sensor_http.is_none()
+                || (self.source == "SURICATA" && self.event_type == "http_request"
+                    && self.observation_leg.is_some()))
+                && (self.sensor_rule_revision.is_none()
+                    || (self.source == "SURICATA" && self.event_type == "alert")),
+            "Invalid sensor metadata scope"
         );
         for id in [&self.event_id, &self.source_instance] {
             anyhow::ensure!(
@@ -862,6 +894,12 @@ pub fn parse_with_origin(
                         _ => bail!("Unexpected Post-TLS observation point"),
                     };
                     event.user_agent = None;
+                    let media = |field: &str| serde_json::from_value(http[field].clone()).ok();
+                    event.sensor_http = Some(SensorHttp {
+                        query_present: http["query_present"].as_bool(),
+                        request_media_type: media("request_media_type"),
+                        response_media_type: media("response_media_type"),
+                    });
                 }
             } else {
                 target = None;
@@ -902,6 +940,7 @@ pub fn parse_with_origin(
                     .as_u64()
                     .map(u32::try_from)
                     .transpose()?;
+                event.sensor_rule_revision = alert["rev"].as_u64().and_then(|rev| u32::try_from(rev).ok());
                 let (name, category) = match sid {
                     Some(1000001) => ("TCP SYN Burst Threshold", "Reconnaissance"),
                     Some(1000002) => (

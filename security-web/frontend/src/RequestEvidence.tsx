@@ -354,18 +354,27 @@ export function DecisionHistory({
   occurredAt,
   result,
   actions = [],
+  scopeReason,
+  ruleEvidence,
+  runtimePrevention,
+  storedDecision,
 }: {
   api: Api;
   requestId?: string | null;
   occurredAt?: string | null;
   result?: AiResult | null;
   actions?: Execution[];
+  scopeReason?: string;
+  ruleEvidence?: string;
+  runtimePrevention?: { mode?: string; autoBlock?: boolean };
+  storedDecision?: { policy_action?: string | null; policy_reasons?: string[] | null; rule_risk?: number | null };
 }) {
   type Incident = {
     request_id: string;
     policy_action?: string;
     policy_reason?: string[];
     updated_at?: string;
+    rule_risk_component?: number;
   };
   type Proposal = {
     id: number;
@@ -402,7 +411,7 @@ export function DecisionHistory({
   }, [api, requestId]);
   const stored = readback?.id === requestId ? readback : undefined;
   const incident = stored?.incident;
-  const reasons = incident?.policy_reason ?? result?.hybrid_reason;
+  const reasons = incident?.policy_reason ?? storedDecision?.policy_reasons ?? result?.hybrid_reason;
   const history: Execution[] = actions.length
     ? actions
     : (result?.request_evidence?.execution_history ?? []);
@@ -414,9 +423,26 @@ export function DecisionHistory({
         label="Thời điểm worker cập nhật quyết định"
         value={incident?.updated_at}
       />
+      {(ruleEvidence || scopeReason || runtimePrevention) && (
+        <EvidenceGrid compact values={{
+          "Bằng chứng phát hiện": ruleEvidence,
+          "Điểm rủi ro từ luật": incident?.rule_risk_component ?? storedDecision?.rule_risk,
+          "AI tư vấn": scopeReason
+            ? "Giao dịch ngoài phạm vi nhận xét của R37"
+            : result?.status ? `R37 · ${result.status}` : "Chưa có kết quả liên kết",
+          "Chế độ thực thi hiện tại": runtimePrevention?.mode,
+          "Tự động chặn hiện tại": runtimePrevention?.autoBlock == null
+            ? undefined : runtimePrevention.autoBlock ? "Bật" : "Tắt",
+        }} />
+      )}
+      {scopeReason && (
+        <p className="muted">{presentField(null, {status:"OUTSIDE_OBSERVATION_SCOPE",reason:scopeReason}).reason}
+          {" "}Chưa có quyết định Hybrid hoặc đề xuất thực thi liên kết với cảnh báo này.
+        </p>
+      )}
       <EvidenceGrid
         values={preventionLayers({
-          decision: incident?.policy_action ?? result?.hybrid,
+          decision: incident?.policy_action ?? storedDecision?.policy_action ?? result?.hybrid,
         })}
       />
       {!!reasons?.length && (
