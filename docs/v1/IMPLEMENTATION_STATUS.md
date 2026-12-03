@@ -931,3 +931,18 @@ Cohort từ 00:08:57 đến 00:09:01 ngày 04/12/2026 ICT. Từng #385–#392 c�
 - HTTPS công khai có 5 mẫu mỗi phép đo. Trung vị danh sách 53,2 → 51,3 ms. Trung vị bộ lọc IP 56,1 → 99,3 ms. Bản trước bỏ sót direct đã xác minh trong bộ lọc. Mẫu ngắn chưa đủ kết luận tải dài hạn. `EXPLAIN ANALYZE` shortlist đạt 0.509 ms cho 13 ứng viên. Bước đọc proof tám alert đạt 3.147 ms với chỉ mục hiện có. G10 tiếp tục mở.
 - 10 Rust và 43 frontend regression đạt. Test gồm duplicate, conflict, dữ liệu không còn dấu xác minh, pagination sau revocation, viewer RBAC, redaction và biên Prevention. Runtime xác nhận 8/8 dịch vụ, hai website 200, ledger 1–22 / V1–V2, `MANUAL`, `AUTO_BLOCK=false`, 0 lease, 0 kernel entry, 0 pending action. Hash NGINX Post-TLS, ruleset, Student JAR và R37 khớp baseline.
 - Rollback về `4bf8fdb` tại `/var/backups/websentinel-p05-direct-list/d978520/rollback.sh` với đối số `manual`. Timer đã tắt sau nghiệm thu. P05U-01 **CLOSED** và P06 **READY_FOR_P06**. Phiên nghiên cứu P06 chưa bắt đầu.
+
+
+## P05 · Final UI and Audit Drawer Polish
+
+AWS nghiệm thu `e2eca6f3ceb5acd6871f96fb8310377afa065bd7` lúc 01:03:07 ngày 04/12/2026 (UTC+7). [Serving manifest, SHA-256 và rollback](../../release/v1/p05-final-ui-audit-drawer-serving.json)
+
+**Nguyên nhân #393.** DTO bản `d978520` trả `OBSERVED / SOURCE_REPORTED_ADDRESS` cho IP của chủ thể cảnh báo và `TRIGGER_REQUEST` cho phạm vi sự kiện chuẩn hóa. Bộ chọn IP của Drawer loại toàn bộ `TRIGGER_REQUEST`. Cùng IP và cửa sổ trên API trả 13 Suricata, 5 NGINX và 3 Student Audit, gồm bản ghi đang mở khi truy vấn chưa yêu cầu loại nó. DB xác nhận `security_alerts.src_ip` là IP nhóm đã lưu của APP-1005. #393 có một Student Audit event khớp link, POST và HTTP 403.
+
+- Tách chủ thể nhóm khỏi request kích hoạt trong DTO `student_audit_group`. IP nhóm giữ `OBSERVED`, provenance `STORED_ALERT_GROUP_ADDRESS` và `prevention_eligible=false`. Actor group APP-1012 giữ IP nhóm rỗng. Viewer fixture kiểm tra APP-1012 vì truy vấn AWS trong phạm vi kiểm tra không tìm thấy alert đang lưu của luật này.
+- Năm tab Student Audit phân biệt tổng hợp, request gắn hợp lệ, history, kết quả quyết định của request và JSON đã lọc. #393 đọc lại Hybrid `REVIEW` từ request kích hoạt. Không có biên nhận R37 đã lưu của request đó. #383 APP-1018 và #384 APP-1002 hiển thị lý do không gắn một request. Audit đơn lẻ #5863 dùng Drawer chung.
+- Browser kiểm tra #392 → #393 → quay lại #392 với cùng IP, cửa sổ, filter và snapshot. API loại bản ghi đang mở. Bốn nguồn có mặt và ô AI hiển thị 0 cho chế độ cảnh báo trong lượt kiểm. Response của #393 đang chờ không ghi đè #392. Không suy luận quan hệ giao dịch từ IP chung.
+- Bảng và CSV của Cảnh báo/Nhật ký giám sát hiển thị IP gọn, bỏ hậu tố xác minh. Drawer giữ trạng thái, provenance và basis. #250 vẫn “Client IP chưa xác minh”. Các Drawer Suricata, NGINX, Student Audit và AI được kiểm trên desktop/mobile, Sáng/Tối. Browser ghi 0 lỗi console hoặc JavaScript trong lượt kiểm.
+- 12 Rust và 44 frontend regression đạt. AWS đọc lại 8/8 dịch vụ, hai website HTTPS 200, ledger 1–22/V1–V2, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel entry/action chờ. Hash R37 và ngưỡng giữ nguyên. Rollback về `d978520` có tại `/var/backups/websentinel-p05-audit-ui/e2eca6f/rollback.sh manual`. Timer đã tắt sau nghiệm thu.
+
+P05 đã khép trong phạm vi này. [Bàn giao P06](../../release/v1/p06-handoff.json) giữ các gate còn mở và `started=false`.

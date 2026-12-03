@@ -1,9 +1,9 @@
 {
   "status": "READY_FOR_P06",
-  "serving_commit": "d978520dfaf3b06ae2a479d3541bc67ae3d51d55",
-  "serving_manifest": "release/v1/p05-final-direct-list-serving.json",
+  "serving_commit": "e2eca6f3ceb5acd6871f96fb8310377afa065bd7",
+  "serving_manifest": "release/v1/p05-final-ui-audit-drawer-serving.json",
   "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
-  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-direct-list-projection",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-ui-and-audit-drawer-polish",
   "frozen_baseline": {
     "version": "r37-hgb-uri100-v1",
     "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
@@ -28,7 +28,8 @@
       "auto_block": false
     },
     "direct_list_projection": "ACCEPTED_INVESTIGATION_ONLY",
-    "p05u_01": "CLOSED"
+    "p05u_01": "CLOSED",
+    "student_audit_drawer": "AWS_VERIFIED_FIVE_TABS_AND_OBSERVED_GROUP_HISTORY"
   },
   "documented_boundaries": [
     "Direct binding serves investigation only. Signed joins, R37 eligibility, prevention targets and action authorization use their original contracts.",
