@@ -1,0 +1,152 @@
+{
+  "stage": "P09A_UI_HOTFIX",
+  "status": "ACCEPTED",
+  "deployment_scope": "SECURITY_FRONTEND_ASSETS_ONLY",
+  "backend_restarted": false,
+  "serving": {
+    "frontend_commit": "61682b52e08d84883c863f0c240731bd61910067",
+    "backend_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "binary_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "security_pid": 881845,
+    "services": {
+      "nginx": {
+        "ActiveState": "active",
+        "MainPID": "465752"
+      },
+      "postgresql@18-main": {
+        "ActiveState": "active",
+        "MainPID": "573499"
+      },
+      "websentinel-aws-prevention": {
+        "ActiveState": "active",
+        "MainPID": "688863"
+      },
+      "websentinel-r47-scorer": {
+        "ActiveState": "active",
+        "MainPID": "574449"
+      },
+      "websentinel-r47-security": {
+        "ActiveState": "active",
+        "MainPID": "881845"
+      },
+      "websentinel-r47-student": {
+        "ActiveState": "active",
+        "MainPID": "713097"
+      },
+      "websentinel-r48-correlator": {
+        "ActiveState": "active",
+        "MainPID": "811392"
+      },
+      "websentinel-r48-sensor": {
+        "ActiveState": "active",
+        "MainPID": "898851"
+      }
+    },
+    "https_assets": {
+      "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+      "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+      "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+      "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+    },
+    "https": {
+      "security": 200,
+      "student": 200,
+      "anonymous_rules": 401
+    },
+    "prevention": {
+      "ENFORCEMENT_MODE": "MANUAL",
+      "AUTO_BLOCK": "false"
+    },
+    "rollback": "/var/backups/websentinel-p09a-ui/61682b52e08d/rollback.py"
+  },
+  "rollback_chain": [
+    "/var/backups/websentinel-p09a-ui/61682b52e08d/rollback.py",
+    "/var/backups/websentinel-p09a-ui/d5291cb2d930/rollback.py"
+  ],
+  "browser_acceptance": {
+    "result": "PASS",
+    "authenticated": true,
+    "script_asset_verified": true,
+    "pagination": "first_middle_last_return_first_snapshot_and_range_preserved",
+    "filter_reset": true,
+    "csv_download": true,
+    "drawers": [
+      "NGINX",
+      "Student Audit",
+      "Suricata",
+      "AI"
+    ],
+    "related_activity_back": true,
+    "student_aggregate": true,
+    "ai_missing_receipt": true,
+    "hybrid_localization": true,
+    "console_errors": 0,
+    "dark_desktop": true,
+    "light_desktop": true,
+    "dark_mobile": true,
+    "light_mobile": true
+  },
+  "browser_historical_alert_samples": [
+    378,
+    381,
+    383,
+    392,
+    393
+  ],
+  "frontend_verification": {
+    "node_tests_passed": 21,
+    "vitest_tests_passed": 27,
+    "typescript_and_production_build": "PASS"
+  },
+  "aws_readback": {
+    "read_at": "2026-12-04T06:00:37.790780+00:00",
+    "security_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "suricata_rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "effective_config": {
+      "WS_NATIVE_SCHEMA_CHECK_ONLY": "1",
+      "ENFORCEMENT_MODE": "MANUAL",
+      "AUTO_BLOCK": "false",
+      "COLLECT_ALL_EVENTS": "true"
+    },
+    "kernel_entries": 0,
+    "lease_pending": "0|0"
+  },
+  "r37": {
+    "version": "r37-hgb-uri100-v1",
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "threshold": 0.7664756774902344,
+    "operator": ">",
+    "enforcement_allowed": false
+  },
+  "student_https_external": 200,
+  "security_https_external": 200,
+  "checkpoint_status": "NO_SEPARATE_P09A_CHECKPOINT_FOUND_P09_HANDOFF_UNCHANGED",
+  "p09_handoff_sha256": "c88e1fbfc364ca9cf2861845df2d6e44c4fce2c4a0a79281f1528897e131ef53",
+  "next": "P09A_EXISTING_SCOPE_WHEN_CHECKPOINT_AVAILABLE"
+}

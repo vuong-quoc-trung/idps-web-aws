@@ -1007,3 +1007,12 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 
 - CP2/CP3 chờ raw để kiểm URI100 back-projection, collision và ABI v2. Exposure ledger đã cập nhật. Fresh benign panel và khóa giao thức thực thi R2 chưa đạt. [Data manifest](../../release/v1/p08b-r2-data-manifest.json) · [Handoff R2](../../release/v1/p08b-r2-handoff.json)
 - AWS `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. Giữ 0 lượt đánh giá holdout và 0 lượt huấn luyện. P08A được bảo lưu, P09 vẫn chặn HGB đã bị loại. Các release gate tiếp tục mở.
+
+## P09A · UI Hotfix
+
+**ACCEPTED.** Bảng Cảnh báo bỏ nhãn mặc định “Mới”, giữ trạng thái triage có ý nghĩa. Phân trang dùng chung cho Cảnh báo, Nhật ký giám sát và Hoạt động liên quan, hỗ trợ Đầu/Cuối, trang liền kề, khoảng bản ghi và giữ snapshot khi chuyển trang. Bộ lọc mới về trang 1.
+
+- Drawer dùng trạng thái AI bằng tiếng Việt theo DTO, đặt mã và định danh trong phần kỹ thuật. `NO_AI_RECEIPT` hiển thị trung tính ở #378 và #381. Hybrid tách kết quả đã lưu, cấu hình hiện tại, cơ sở và lịch sử thực thi. #383 hiển thị số liệu tổng hợp khi có và chỉ hiện request kích hoạt đã đối chiếu.
+- 21 Node test, 27 Vitest và build TypeScript/Vite đạt. Chromium trên AWS xác nhận phân trang, giữ snapshot và khoảng lọc, reset bộ lọc, CSV, lịch sử #392 ↔ #393, bốn nguồn, theme Sáng/Tối trên desktop và mobile, 0 lỗi console.
+- Chỉ triển khai static assets `61682b5`. Backend `f6bd599`, PID `881845`, 8 service active, hai website HTTPS 200, API ẩn danh 401, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. [Serving manifest và rollback](../../release/v1/p09a-ui-hotfix-serving.json)
+- Không tìm thấy checkpoint P09A riêng trong workspace. Handoff P09 giữ nguyên `BLOCKED_NO_QUALIFIED_CANDIDATE`. Hotfix đã kết thúc và không bắt đầu thí nghiệm AI.
