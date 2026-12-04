@@ -946,3 +946,15 @@ AWS nghiệm thu `e2eca6f3ceb5acd6871f96fb8310377afa065bd7` lúc 01:03:07 ngày 
 - 12 Rust và 44 frontend regression đạt. AWS đọc lại 8/8 dịch vụ, hai website HTTPS 200, ledger 1–22/V1–V2, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel entry/action chờ. Hash R37 và ngưỡng giữ nguyên. Rollback về `d978520` có tại `/var/backups/websentinel-p05-audit-ui/e2eca6f/rollback.sh manual`. Timer đã tắt sau nghiệm thu.
 
 P05 đã khép trong phạm vi này. [Bàn giao P06](../../release/v1/p06-handoff.json) giữ các gate còn mở và `started=false`.
+
+## P05 · Final Rule Quality Optimization
+
+**ACCEPTED_SCOPED.** AWS giữ `e2eca6f`. Candidate cục bộ `f6bd599` hoàn thành một vòng sửa và 18 targeted Rust regression. Cổng chất lượng độc lập vẫn thiếu dữ liệu. Registry đối soát 59 định danh, 58 enabled. Suricata nạp 26, 0 failed/skipped. Manifest lưu trạng thái từng luật theo revision và điểm quan sát. [Báo cáo chất lượng luật](RULE_QUALITY_OPTIMIZATION_REPORT.md) · [Evidence manifest](../../release/v1/p05-rule-quality-evidence.json)
+
+| Issue | Mức độ và trạng thái | Bằng chứng, ảnh hưởng và điều kiện đóng |
+|---|---|---|
+| P05RQ-01 · Request ID của episode Student Audit | HIGH · FIX_VERIFIED_LOCAL / AWS_OPEN | 25/30 alert AWS còn lưu lệch JSON kỹ thuật với link đã lưu. Hai detector cập nhật JSON theo event mới trong cùng episode. Candidate giữ Request ID của link gốc hoặc `null`. Fixture đi từ 3/3 xuống 0/3 sai lệch, giữ 28 event duy nhất và 0 action. Detection Owner cần cho candidate qua gate và kiểm chứng readback của episode mới. Dữ liệu cũ giữ nguyên nếu chưa có duyệt sửa lịch sử. |
+| P05RQ-02 · Holdout Detection độc lập | HIGH · BLOCKED_DATA | Suricata 0/10, NGINX 0/3, Student Audit 0/8 alert trên control lành tính. Probe metadata NGINX sinh đúng 1 alert. Chưa có cặp panel dương/âm độc lập và chưa niêm phong holdout. Detection Owner cung cấp artifact theo group, nhãn, quyền sử dụng, scope và checksum. Đóng sau đánh giá độc lập một lần trên candidate đã khóa và qua gate regression/tài nguyên. |
+| P05U-02 · NGINX non-API và giới hạn Post-TLS | BLOCKED_EXTERNAL | Giữ giới hạn route ở edge, framing HTTP gốc và tín hiệu TCP ingress. Final Integration cần chứng minh phạm vi và tín hiệu thay thế. Không có luật mới được duyệt ở đợt này. |
+
+AWS đọc lại 8/8 dịch vụ, hai HTTPS 200, ledger 1–22 và V1–V2. R37 checksum/threshold/operator trùng baseline. Prevention `MANUAL`, `AUTO_BLOCK=false` và 0 lease, kernel entry, action chờ. G03, G06, G07 public, G10–G11, G13 và G15 mở. [P06 handoff](../../release/v1/p06-handoff.json) sẵn sàng cho Owner khởi động trong phạm vi phân tích R37 trên baseline frozen. `started=false`.

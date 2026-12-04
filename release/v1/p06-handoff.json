@@ -1,9 +1,9 @@
 {
-  "status": "READY_FOR_P06",
+  "status": "READY_FOR_OWNER_START_SCOPED",
   "serving_commit": "e2eca6f3ceb5acd6871f96fb8310377afa065bd7",
   "serving_manifest": "release/v1/p05-final-ui-audit-drawer-serving.json",
   "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
-  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-ui-and-audit-drawer-polish",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-rule-quality-optimization",
   "frozen_baseline": {
     "version": "r37-hgb-uri100-v1",
     "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
@@ -199,5 +199,69 @@
     "AWS domain shift and inference coverage",
     "calibration and threshold evaluation",
     "independent Recall, Balanced Accuracy and FPR estimates with uncertainty"
-  ]
+  ],
+  "rule_quality": {
+    "evidence_manifest": "release/v1/p05-rule-quality-evidence.json",
+    "report": "docs/v1/RULE_QUALITY_OPTIMIZATION_REPORT.md",
+    "serving_registry_sha256": "b7b85d405efaa00017c2fbd06f0108c21e9f2b7dfc9aff405d8ff0fb22a5906b",
+    "rules": {
+      "before": {
+        "declared": 59,
+        "enabled": 58,
+        "SURICATA": 27,
+        "NGINX": 13,
+        "STUDENT_AUDIT": 19
+      },
+      "after": {
+        "declared": 59,
+        "enabled": 58,
+        "SURICATA": 27,
+        "NGINX": 13,
+        "STUDENT_AUDIT": 19
+      },
+      "sensor_loaded": 26,
+      "sensor_failed": 0,
+      "sensor_skipped": 0,
+      "suricata_sid_1000001": "DISABLED_BY_POST_TLS_ARCHITECTURE",
+      "new_rules_proposed": 0,
+      "new_rules_validated": 0,
+      "new_rules_deployed": 0
+    },
+    "suricata_active_revisions": {
+      "SID 1000002": "4",
+      "SID 1000003": "3",
+      "SID 1000004": "4",
+      "SID 1000005": "3",
+      "SID 1000006": "3",
+      "SID 1000007": "3",
+      "SID 1000008": "3",
+      "SID 1000009": "1",
+      "SID 1000010": "1",
+      "SID 1000011": "1",
+      "SID 1000012": "1",
+      "SID 1000013": "1",
+      "SID 1000014": "1",
+      "SID 1000015": "1",
+      "SID 1000016": "1",
+      "SID 1000017": "1",
+      "SID 1000018": "1",
+      "SID 1000019": "1",
+      "SID 1000020": "1",
+      "SID 1000021": "1",
+      "SID 1000022": "1",
+      "SID 1000023": "1",
+      "SID 1000024": "1",
+      "SID 1000025": "1",
+      "SID 1000026": "1",
+      "SID 1000027": "1"
+    },
+    "ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "sensor_config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
+    "observation_scope": "contracts/observation-scope-v1.json",
+    "g03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "local_candidate_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "p05rq_01": "AWS_OPEN_LOCAL_FIX_VERIFIED_DEPLOYMENT_GATED",
+    "lineage_restriction": "Exclude unadjudicated Student Audit episodes and historical AWS alerts from quality labels. Prefer retained authoritative links for investigation.",
+    "serving_runtime_readback_utc": "2026-12-04T02:06:03.818823+00:00"
+  }
 }

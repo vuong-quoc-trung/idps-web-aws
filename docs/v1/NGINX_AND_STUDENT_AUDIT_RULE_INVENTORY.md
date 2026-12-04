@@ -49,3 +49,7 @@ NGINX dựa trên metadata tại edge, trạng thái HTTP và số liệu proxy.
 `APP-1001`–`APP-1010` dựa trên sự kiện audit và kết quả nghiệp vụ. `APP-1011`–`APP-1019` dùng lý do bảo mật do ứng dụng phát, kết hợp định danh khi hợp đồng cho phép. Cả 19 luật ở chế độ `ALERT_ONLY`. [Danh mục Student Audit](../../security-web/src/application_detection.rs) · [Tín hiệu bảo mật ứng dụng](../../security-web/src/security_detection.rs)
 
 Đăng ký trong danh mục, điều kiện áp dụng, cảnh báo quan sát được và nghiệm thu độc lập là các trạng thái riêng. G03 vẫn mở. [Ma trận kiểm chứng](../../release/v1/p03-final-rule-matrix.json) · [Tóm tắt luật Suricata](SURICATA_RULE_INVENTORY.md)
+
+## P05 · Đối soát chất lượng trên e2eca6f
+
+Baseline compile giữ 13 NGINX và 19 Student Audit. NGINX journal regression giữ 4/4 event đã lọc với 0 alert trên ba control lành tính và 1 alert đúng oracle trên probe metadata. Student Audit replay giữ 8/8 event lành tính và 0 alert. Candidate `f6bd599` giữ 32 định danh và chỉ sửa việc cập nhật Request ID của episode trong hai detector Student Audit. Revision triển khai của nhóm Audit đổi theo checksum mã nguồn. Candidate đã qua test cục bộ và vẫn chờ cổng triển khai. Các trạng thái per-rule và bằng chứng trước đây giữ ranh giới riêng. [Báo cáo chất lượng](RULE_QUALITY_OPTIMIZATION_REPORT.md) · [Ma trận revision và evidence](../../release/v1/p05-rule-quality-evidence.json)
