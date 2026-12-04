@@ -55,9 +55,16 @@ def initialize_journal(db):
         db.execute(
             "CREATE TABLE IF NOT EXISTS https_outbox(seq INTEGER PRIMARY KEY AUTOINCREMENT,rid TEXT NOT NULL,data TEXT NOT NULL,conflict INTEGER NOT NULL)"
         )
+        # Rebuild legacy triggers atomically. A conflict can replay an older
+        # receipt that still has features even when new receipts omit them.
+        db.execute("BEGIN IMMEDIATE")
         for name, op in [("insert", "INSERT"), ("conflict", "UPDATE OF conflicted")]:
-            db.execute(f"""CREATE TRIGGER IF NOT EXISTS r36_{name} AFTER {op} ON receipts BEGIN
-                INSERT INTO https_outbox(rid,data,conflict) VALUES(NEW.request_id,NEW.data,NEW.conflicted); END""")
+            db.execute(f"DROP TRIGGER IF EXISTS r36_{name}")
+            db.execute(f"""CREATE TRIGGER r36_{name} AFTER {op} ON receipts BEGIN
+                INSERT INTO https_outbox(rid,data,conflict)
+                VALUES(NEW.request_id,json_remove(NEW.data,'$.features'),NEW.conflicted); END""")
+        # Retain any legacy queued event and its order across a restart.
+        db.execute("UPDATE https_outbox SET data=json_remove(data,'$.features') WHERE json_type(data,'$.features') IS NOT NULL")
 
 
 def resume_journal(stream):

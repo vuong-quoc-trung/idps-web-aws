@@ -82,3 +82,20 @@ def test_input_marker_drains_without_result_or_target(tmp_path):
         drain(db,f,{model["sha256"]:model})
     assert json.loads(journal.read_text())==dict(kind="input-receipt-1",request_id=rid,
         version=model["version"],model_sha256=model["sha256"],receipt_ns=123)
+
+
+def test_legacy_vector_is_excluded_from_pending_and_conflict_replay():
+    db = sqlite3.connect(":memory:")
+    initialize_journal(db)
+    legacy = json.dumps({"features": [0.25], "status": "SCORED"})
+    with db:
+        db.execute("INSERT INTO receipts VALUES('test','abc',?,0)", (legacy,))
+        db.execute("INSERT INTO https_outbox(rid,data,conflict) VALUES('abc',?,0)", (legacy,))
+    initialize_journal(db)
+    with db:
+        db.execute("UPDATE receipts SET conflicted=1 WHERE request_id='abc'")
+    assert db.execute("SELECT data FROM receipts").fetchone() == (legacy,)
+    rows = db.execute("SELECT conflict,data FROM https_outbox ORDER BY seq").fetchall()
+    assert [(conflict, json.loads(data)) for conflict, data in rows] == [(0, {"status": "SCORED"}),
+        (0, {"status": "SCORED"}), (1, {"status": "SCORED"})]
+    db.close()
