@@ -28,6 +28,7 @@ PRIVATE_KEY_PARTS = (
     "credential", "key", "signature",
 )
 PRIVATE_KEY_BYTES = tuple(name.encode("ascii") for name in PRIVATE_KEY_PARTS)
+PRIVATE_KEY_ALIASES = frozenset(b"auth pwd jwt hmac".split())
 
 
 @cache
@@ -78,11 +79,30 @@ def omit(wire, key=False):
     """The extension omits obvious sensitive values and known free-text keys."""
     value = unquote_to_bytes(wire).lower()
     return (
-        (key and (value in FREE_TEXT_KEYS or any(part in value for part in PRIVATE_KEY_BYTES)))
+        (key and (
+            value in FREE_TEXT_KEYS or key_bytes(wire) in PRIVATE_KEY_ALIASES
+            or any(part in value for part in PRIVATE_KEY_BYTES)
+        ))
         or b"@" in value
         or (len(value) >= 8 and value.isdigit())
         or (len(value) >= 24 and value.isalnum())
     )
+
+
+def key_bytes(wire):
+    value = wire.encode("ascii")
+    for _ in range(3):
+        value = unquote_to_bytes(value)
+    return value.lower()
+
+
+def protected_wire(target):
+    path, sep, query = target.partition("?")
+    # Use an already protected URI100 key for the missing HMAC alias. Keep the
+    # distinction between a masked query and an absent query without the value.
+    fields = ["auth=" if key_bytes(field.partition("=")[0]) == b"hmac" else field
+              for field in query.split("&")]
+    return path + sep + "&".join(fields)
 
 
 def lane(fields):
@@ -126,6 +146,7 @@ def project(method, target, schema=ABI, mode=MODE):
 
     import numpy as np
 
+    wire = protected_wire(wire)
     prefix = legacy()(method, wire)
     vector = np.asarray([*prefix, *extension(wire)], dtype=np.float32)
     if vector.shape != (DIM,) or not np.isfinite(vector).all():

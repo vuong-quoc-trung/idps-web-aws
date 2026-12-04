@@ -23,6 +23,8 @@ struct Observation {
     cutoff_ns: i64,
     guard_ns: i64,
     status: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reason: Option<String>,
     score: Option<f64>,
     threshold: f64,
     enforcement: bool,
@@ -61,6 +63,27 @@ fn parse(raw: &[u8]) -> Result<Observation> {
             anyhow::ensure!(r.score.is_none(), "Unusable score")
         }
         _ => anyhow::bail!("Unknown research state"),
+    }
+    if let Some(reason) = r.reason.as_deref() {
+        anyhow::ensure!(
+            matches!(
+                (r.status.as_str(), reason),
+                ("INFERENCE_ERROR", "SCORER_INFERENCE_ERROR")
+                    | (
+                        "ABSTAIN",
+                        "FRAME_BOUND"
+                            | "INVALID_ENVELOPE"
+                            | "UNSUPPORTED_REQUEST_ENVELOPE"
+                            | "UNVALIDATED_DECODED_UNICODE"
+                            | "FEATURE_CONTRACT_INCOMPLETE"
+                            | "INVALID_PROJECTED_VECTOR"
+                            | "SCORER_ABSTAIN_UNSPECIFIED"
+                            | "CLOCK_INVALID"
+                            | "LATE"
+                    )
+            ),
+            "Invalid research reason"
+        );
     }
     Ok(r)
 }
@@ -238,8 +261,11 @@ pub async fn report(
             .await
             .map_err(api_error)?;
         let result = result.map(|mut row| {
-            let binding=row.as_object_mut().and_then(|r|r.remove("request_binding")).and_then(investigation::request_evidence);
-            row["request_evidence"]=json!(binding);
+            let binding = row
+                .as_object_mut()
+                .and_then(|r| r.remove("request_binding"))
+                .and_then(investigation::request_evidence);
+            row["request_evidence"] = json!(binding);
             row
         });
         return Ok(Json(json!({"result": result})));

@@ -1,0 +1,70 @@
+{
+  "phase": "P09A_PIPELINE_AND_P08B_R2_CLOSURE_AND_TRAINING",
+  "abi": {
+    "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
+    "sha256": "aef6085aa2a12cc0d1455a227de5b6ef163a89d19443ca37d4b154d80de158aa"
+  },
+  "RESEARCH_PRIVACY_GATE": "PASS_SCOPED_MIT_WAF_RESEARCH",
+  "RUNTIME_PRIVACY_GATE": "PENDING_P09B_RUNTIME_PRIVACY_REVIEW",
+  "tier_1": {
+    "status": "PASS_SYNTHETIC_PROTECTED_KEY_INVARIANCE",
+    "before": "auth/pwd/JWT extension and HMAC core/extension differed",
+    "after": {
+      "protected_cases": 21,
+      "protected_invariant": 21,
+      "cross_runtime_exact_cases": 22,
+      "cross_runtime_total_cases": 22,
+      "sensitive_alias_mismatches": [],
+      "residual_free_text_prefix_coordinates": 17,
+      "report_files_scanned": 3,
+      "synthetic_markers_in_reports": 0,
+      "full_candidate_vectors_in_reports": 0,
+      "raw_input_saved_by_this_tool": false
+    },
+    "hmac_scope": "Masked before both feature blocks"
+  },
+  "tier_2": {
+    "status": "RESIDUAL_FREE_TEXT_SIGNAL_VERIFIED",
+    "changed_prefix_coordinates": 23,
+    "same_shape_changed_prefix_coordinates": 1,
+    "extension_invariant": true
+  },
+  "zero_persistence": {
+    "status": "VERIFIED_FOR_THIS_OFFLINE_CHECK",
+    "synthetic_uri_strings_in_logs_or_metadata": 0,
+    "vector_rows_in_reports": 0,
+    "vector_channel": "Private subprocess pipe in RAM",
+    "dedicated_scope": "Test and census outputs only; no model fit or candidate artifact",
+    "final_release_report_files_scanned": 9
+  },
+  "residual_risks": [
+    {
+      "risk": "Attribute inference from text-dependent URI100 statistics",
+      "scope": "Research and runtime",
+      "control": "Private process and artifacts, no per-row vector release, access limited to approved offline study.",
+      "remaining": "A derived coordinate can distinguish same-shape text. Disclosed for explicit scoped acceptance."
+    },
+    {
+      "risk": "Membership inference if a trained model or vector escapes",
+      "scope": "Future offline candidate",
+      "control": "No per-row output, hash-pinned private artifacts, no redistribution or deployment without separate review.",
+      "remaining": "No fitted R2 or privacy attack evaluation exists. Checks do not bound membership exposure."
+    },
+    {
+      "risk": "Natural free text on Student Web",
+      "scope": "Runtime P09B",
+      "control": "Decide masking before both feature blocks; verify retention, ACL, SQLite cleanup, DIRECT scope and serving evidence.",
+      "remaining": "Runtime privacy gate pending. No deployment authorization."
+    }
+  ],
+  "research_scope": {
+    "dataset": "Isolated WAF MIT Development",
+    "data_sha256": "3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd",
+    "actual_student_data": "NOT_A_SOURCE_OF_THIS_STUDY",
+    "authorization_basis": "Owner requires acceptance of the measured residual risk in this scope",
+    "residual_risk_accepted": true,
+    "authorization_state": "OWNER_ACCEPTED_RESEARCH_ONLY",
+    "owner_response": "Chấp nhận cho nghiên cứu ngoại tuyến",
+    "authorization_scope": "Isolated MIT WAF Development only. No runtime integration, independent holdout access or distribution."
+  }
+}

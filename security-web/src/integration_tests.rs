@@ -1820,7 +1820,7 @@ async fn p03_funnel_model_isolation_and_rbac(pool: PgPool) {
         let rid = format!("{i:032x}");
         let mut row = json!({"request_id":rid,"version":slot["version"],"model_sha256":slot["sha256"],"schema":slots["abi"],
             "dispatch_ns":now,"receipt_ns":now+1,"available_ns":now+2,"cutoff_ns":now+1_000_000_000i64,"guard_ns":1000000,"status":"SCORED","score":slot["threshold"],"threshold":slot["threshold"],"enforcement":false});
-        sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,request_id,event_type,canonical) VALUES($1,'1.0','NGINX','fixture',$1,now(),$1,'http',$2)")
+        sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,observed_at,request_id,event_type,canonical) VALUES($1,'1.0','NGINX','fixture',$1,now(),now()-interval '5 seconds',$1,'http',$2)")
         .bind(&rid).bind(json!({"schema_version":"1.0","observation_leg":if i<7 {"signed"}else if i==7 {"direct"}else{"unknown"},"ai_projection":i<7})).execute(&mut *tx).await.unwrap();
         if i >= 7 {
             continue;
@@ -2766,4 +2766,125 @@ async fn missing_receipt_projection_preserves_terminal_reason(pool: PgPool) {
     assert_eq!(value["dispositions"]["MISSING"],1);
     sqlx::query("UPDATE suricata_lua_shadow SET mismatched=true").execute(&pool).await.unwrap();
     assert_eq!(read().await["missing_lua_evidence"]["AMBIGUOUS_EVIDENCE"],1);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "Requires the isolated native R37 fixture from scripts/v1/p09a_pipeline_fixture.py"]
+async fn p09a_native_restarted_pipeline_and_funnel(pool: PgPool) {
+    use serde_json::{Value, json};
+
+    let root = PathBuf::from(std::env::var_os("P09A_PRIVATE_FIXTURE").expect("Native fixture required"));
+    let mut state = state(pool.clone());
+    Arc::make_mut(&mut state.ingestion).collect_all = true;
+    for (source, path) in [
+        ("NGINX", root.join("edge.jsonl")),
+        ("HTTPS_RESEARCH", root.join("ai.jsonl")),
+        ("THREE_SOURCE", root.join("proof/correlation.jsonl")),
+    ] {
+        let path = path.to_str().unwrap();
+        for _ in 0..2 {
+            ingest::scan(&state, source, path).await.unwrap();
+        }
+    }
+    let app = router(state);
+    assert_eq!(
+        request(app.clone(), "GET", "/api/ai/funnel", None, Value::Null)
+            .await
+            .0,
+        StatusCode::UNAUTHORIZED
+    );
+    let viewer = login(app.clone(), "viewer").await;
+    let (status, result) = request(
+        app.clone(),
+        "GET",
+        "/api/ai/funnel",
+        Some(&viewer),
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    for (key, count) in [
+        ("total_requests", 304),
+        ("edge_events", 304),
+        ("eligible", 301),
+        ("input_received", 301),
+        ("outside_scope_direct", 1),
+        ("outside_scope_non_api", 1),
+        ("unknown_scope", 1),
+        ("persisted", 301),
+        ("scored", 300),
+        ("abstain", 1),
+        ("error", 0),
+        ("late", 0),
+        ("missing", 0),
+        ("conflict", 0),
+        ("pending", 0),
+    ] {
+        assert_eq!(result[key], count, "{key}");
+    }
+    assert_eq!(
+        result["reasons"],
+        json!([{
+            "outcome":"ABSTAIN", "reason":"UNVALIDATED_DECODED_UNICODE", "requests":1
+        }])
+    );
+    let signed_matches: Vec<(String,i64)> = sqlx::query_as(
+        "SELECT request_id,(result->>'tx_id')::bigint FROM request_correlations WHERE result->>'status'='MATCHED' ORDER BY request_id"
+    ).fetch_all(&pool).await.unwrap();
+    assert_eq!(
+        signed_matches,
+        (0..8)
+            .map(|i| (format!("{:032x}", i + 1), i))
+            .collect::<Vec<_>>()
+    );
+    for table in ["model_receipts", "model_inputs"] {
+        let n: i64 = sqlx::query_scalar(&format!("SELECT count(*) FROM {table}"))
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(n, 301, "{table}");
+    }
+    let unexpected: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM model_receipts WHERE observation ?| ARRAY['target','features','query_string']
+         OR observation::text LIKE '%p09a-private-%' OR conflicted"
+    ).fetch_one(&pool).await.unwrap();
+    assert_eq!(unexpected, 0);
+    let secret: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM normalized_events WHERE canonical::text LIKE '%p09a-private-%'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(secret, 0);
+    let actions: i64 = sqlx::query_scalar("SELECT count(*) FROM firewall_actions")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(actions, 0);
+
+    // One current unresolved request, one mature unresolved request, and a
+    // conflicting leg for an already observed request must stay distinct.
+    for (id, leg, old) in [
+        (400, "signed", false),
+        (401, "signed", true),
+        (1, "direct", true),
+    ] {
+        sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,observed_at,request_id,event_type,canonical)
+                      VALUES($1,'1.0','NGINX','fixture',$1,now(),now()-CASE WHEN $2 THEN interval '5 seconds' ELSE interval '0 seconds' END,$3,'http',$4)")
+            .bind(format!("p09a-case-{id}")).bind(old).bind(format!("{id:032x}"))
+            .bind(json!({"ai_projection":leg=="signed","observation_leg":leg}))
+            .execute(&pool).await.unwrap();
+    }
+    let (status, amended) = request(app, "GET", "/api/ai/funnel", Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    for (key, count) in [
+        ("total_requests", 306),
+        ("edge_events", 307),
+        ("scope_conflict", 1),
+        ("pending", 1),
+        ("missing", 1),
+        ("scored", 299),
+    ] {
+        assert_eq!(amended[key], count, "{key}");
+    }
 }

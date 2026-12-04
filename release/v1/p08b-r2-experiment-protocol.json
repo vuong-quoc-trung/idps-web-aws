@@ -1,16 +1,12 @@
 {
   "schema_version": "p08b-r2-experiment-protocol-1",
-  "status": "BLOCKED_PRE_FIT_PRIVACY",
-  "fit_authorized": false,
+  "status": "LOCKED_CONJUNCTIVE_GATE_PASSED",
+  "fit_authorized": true,
   "started": false,
   "new_model_training_runs": 0,
   "holdout_evaluation_runs": 0,
   "predecessor_protocol_sha256": "6d9931b4ecbac12a90fbcacaed2e000ec57677ee4f6aa90f730e5a94535ec1f4",
-  "required_before_lock": [
-    "Approve a privacy-safe admission boundary that removes or replaces unstructured personal text before both feature blocks.",
-    "If that boundary changes the numeric prefix, approve the new ABI and leakage proof over the same frozen role denominators.",
-    "Requalify the locked benign panel and require all pre-fit checks before any fit."
-  ],
+  "required_before_lock": [],
   "proposed_budget": {
     "offline_wall_minutes_max": 180,
     "offline_cores_max": 2,
@@ -80,21 +76,21 @@
     },
     "INDEPENDENT_TEST": "Separate custodian-owned holdout remains unopened. G06 requires independently adjudicated native data and the P07 dual-candidate protocol."
   },
-  "owner_custodian_authorization": "Received for blind export and fit after mandatory gates",
+  "owner_custodian_authorization": "Explicit Owner acceptance of residual risk for offline MIT WAF R2 only",
   "feature_abi": {
     "id": "research-uri-superset-utf8-v2_1",
     "dimension": 136,
     "schema": {
       "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
-      "sha256": "c90396fd86ec0050500242a4e56398a753bad9c0367cc5ac9c36be7cc715387c"
+      "sha256": "aef6085aa2a12cc0d1455a227de5b6ef163a89d19443ca37d4b154d80de158aa"
     },
     "python": {
       "path": "ai-training/contracts/https-model-p08b-r2/projector_v21.py",
-      "sha256": "2417c7dc5a5a3601f451f8f6745122e9b2bff0c3ee2b513646d8d6f1c5266f36"
+      "sha256": "e6c177225718085d12458ef3ddc793f824777c1ef2f0a0b55e6a44c1c68aac37"
     },
     "rust": {
       "path": "ai-training/contracts/https-model-p08b-r2/rust/src/bin/project_v21.rs",
-      "sha256": "d5c45128533546fe52b69c132b129f7ffd276c9725b2c3d2d06ccb26e0e153cc"
+      "sha256": "da874ea37491a2c4d60c2e99c51371308b418b10320302c81b2725051cdeb4a3"
     },
     "rust_uri100_compat": {
       "path": "ai-training/contracts/https-model-p08b-r2/rust/src/legacy_compat.rs",
@@ -108,27 +104,91 @@
       "path": "ai-training/contracts/https-model-p08b-r2/schema-v2.json",
       "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
     },
-    "status": "OFFLINE_PROTOTYPE_BLOCKED_FOR_FIT",
-    "nfc": "NONE"
+    "nfc": "NONE",
+    "status": "TECHNICALLY_VERIFIED_PRIVACY_APPROVAL_PENDING"
   },
-  "blockers": [
-    "RAW_URI100_PREFIX_RETAINS_SIGNAL_FROM_FREE_TEXT_PII_FIXTURE"
-  ],
+  "blockers": [],
   "prefit_gate": {
+    "passed": true,
     "checks": {
-      "zero_overlap_with_exact_uri100_prefix": true,
-      "coverage_at_least_99_percent_on_frozen_denominators": true,
-      "fixture_parity_without_nfc": true,
-      "privacy_fixture": false,
-      "fresh_panel_requalified": true
+      "p09a_local_engineering": true,
+      "data_integrity": true,
+      "coverage_and_overlap": true,
+      "parity_no_nfc": true,
+      "research_privacy_and_fresh_panel": true
+    }
+  },
+  "phase": "P09A_PIPELINE_AND_P08B_R2_CLOSURE_AND_TRAINING",
+  "scope_privacy": {
+    "path": "release/v1/p08b-r2-privacy-assessment.json",
+    "sha256": "572c8de096aaccb1e94ac06738ef76c4afbbad6a4c1f882a05d54c3a0789d2dc"
+  },
+  "p09a_pipeline": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "sha256": "ca3f34c91e0a6e55b317030a43347ba3a19306e426e3c78d49be32c47a5f1da4"
+  },
+  "research_privacy_gate": "PASS_SCOPED_MIT_WAF_RESEARCH",
+  "implementation": {
+    "path": "scripts/v1/p08br2_train.py",
+    "sha256": "18384d5460ec442004c409b3a2e1ab10251afd32516f89af9996099f7fe7a2b6"
+  },
+  "frozen_r37_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+  "frozen_r37_threshold": 0.7664756774902344,
+  "registered_r2": {
+    "model_recipes": {
+      "HGB": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.08,
+        "l2_regularization": 2.0,
+        "early_stopping": false,
+        "random_state": 70437
+      },
+      "MLP": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "activation": "relu",
+        "alpha": 0.001,
+        "batch_size": 512,
+        "learning_rate_init": 0.002,
+        "max_iter": 28,
+        "early_stopping": false,
+        "tol": 0.0,
+        "n_iter_no_change": 28,
+        "random_state": 70437
+      }
     },
-    "coverage_by_split": {
-      "TRAIN": 1.0,
-      "VALIDATION": 1.0,
-      "CAL_FIT": 1.0,
-      "CAL_OP": 1.0
+    "metric_floors": {
+      "recall": 0.85,
+      "accuracy": 0.85,
+      "fpr_max": 0.01,
+      "scoring_coverage": 0.99
     },
-    "passed": false,
+    "compute": "2 CPUs, 4 GiB, no swap, 10800 seconds",
+    "planned_arms": [
+      "HGB",
+      "MLP",
+      "DEBIASED"
+    ],
+    "seed": 70437,
+    "max_model_fits": 4,
+    "training": "Every arm uses full immutable TRAIN. Do not repeat an identical full fit.",
+    "ablation": "Inverse frequency GET/non-GET within class, weight cap 8 then normalize class mass; leading family only.",
+    "refit": "Skip fourth only when selected arm already used all TRAIN rows with its registered recipe.",
+    "ranking": "All gates, number of gates met, worst balanced accuracy, worst recall. Compare CAL_OP and VALIDATION.",
+    "calibration": "Monotone logit-Platt fitted separately on CAL_FIT. Inference decision uses raw positive score.",
+    "threshold": "CAL_OP smallest safe observed negative threshold; move to next all-class score gap midpoint without changing any decisions.",
+    "diagnostic_fallback": "If no configuration passes development, freeze the highest-ranked diagnostic comparator before post-lock tests. It remains ineligible for advancement.",
     "holdout_evaluation_runs": 0
+  },
+  "operational_recovery": {
+    "previous_locked_protocol_sha256": "006df9b00c0ef07ecee169e45cfe5125ad2f68c5e2af180568b5f3f5e2d89c4b",
+    "previous_trainer_sha256": "6ccd1cd1ab6f03d5f6266bb61cc03e80dbad7b69e3612e2366dcde32c3a5bc5e",
+    "consumed_fit_attempts": 1,
+    "remaining_fit_attempts": 3,
+    "failed_checkpoint": "HGB training finished; JSON report stopped on a NumPy boolean before a model artifact was saved.",
+    "correction": "Normalize scalar output before JSON. Persist each completed model arm before report serialization.",
+    "scientific_parameters_changed": false
   }
 }

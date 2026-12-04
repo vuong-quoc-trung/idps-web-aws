@@ -30,9 +30,13 @@ const PRIVATE: &[&str] = &[
     "key",
     "signature",
 ];
+const PRIVATE_ALIASES: &[&[u8]] = &[b"auth", b"pwd", b"jwt", b"hmac"];
 
 fn unescape(wire: &str) -> Vec<u8> {
-    let mut bytes = wire.as_bytes();
+    unescape_bytes(wire.as_bytes())
+}
+
+fn unescape_bytes(mut bytes: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(bytes.len());
     while let Some((&b, rest)) = bytes.split_first() {
         if b == b'%' && rest.len() >= 2 {
@@ -50,9 +54,19 @@ fn unescape(wire: &str) -> Vec<u8> {
     out
 }
 
+fn key_bytes(wire: &str) -> Vec<u8> {
+    let mut key = wire.as_bytes().to_vec();
+    for _ in 0..3 {
+        key = unescape_bytes(&key);
+    }
+    key.make_ascii_lowercase();
+    key
+}
+
 fn omit(wire: &str, key: bool) -> bool {
     let value = unescape(wire).to_ascii_lowercase();
     (key && (FREE_TEXT.iter().any(|name| value == name.as_bytes())
+        || PRIVATE_ALIASES.contains(&key_bytes(wire).as_slice())
         || PRIVATE.iter().any(|name| {
             value
                 .windows(name.len())
@@ -61,6 +75,24 @@ fn omit(wire: &str, key: bool) -> bool {
         || value.contains(&b'@')
         || (value.len() >= 8 && value.iter().all(u8::is_ascii_digit))
         || (value.len() >= 24 && value.iter().all(u8::is_ascii_alphanumeric))
+}
+
+fn protected_wire(target: &str) -> String {
+    let Some((path, query)) = target.split_once('?') else {
+        return target.to_owned();
+    };
+    let fields: Vec<_> = query
+        .split('&')
+        .map(|field| {
+            let name = field.split_once('=').map_or(field, |(key, _)| key);
+            if key_bytes(name) == b"hmac" {
+                "auth="
+            } else {
+                field
+            }
+        })
+        .collect();
+    format!("{path}?{}", fields.join("&"))
 }
 
 fn bucket(n: u32) -> usize {
@@ -158,6 +190,7 @@ fn project(frame: &Value) -> Result<Vec<f32>, &'static str> {
     if target.len() > 8192 {
         return Err("TARGET_BOUND");
     }
+    let target = protected_wire(&target);
     let mut vector = legacy_compat::project(method, &target).map_err(|_| "INVALID_ENVELOPE")?;
     let (path, query) = target.split_once('?').unwrap_or((&target, ""));
     let p: Vec<_> = path

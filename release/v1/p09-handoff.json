@@ -3,8 +3,11 @@
   "aws_change_authorized": false,
   "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
   "blockers": [
-    "RAW_URI100_PREFIX_RETAINS_SIGNAL_FROM_FREE_TEXT_PII_FIXTURE",
-    "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED"
+    "R2_VALIDATION_RECALL_ACCURACY_BALANCED_ACCURACY_AND_FPR_TARGETS_MISSED",
+    "R2_CAL_OP_RECALL_ACCURACY_AND_BALANCED_ACCURACY_TARGETS_MISSED",
+    "DIRECT_AND_UNICODE_BENIGN_FP_REGRESSION",
+    "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED",
+    "P09B_RUNTIME_PRIVACY_REVIEW_REQUIRED"
   ],
   "comparator": {
     "enforcement_allowed": false,
@@ -32,28 +35,35 @@
   "p08b_candidate_manifest": "release/v1/p08b-candidate-manifest.json",
   "report": "docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md",
   "required_before_p09_integration": [
-    "Privacy-approved frozen ABI candidate with successful post-lock checks and direct benign non-regression.",
-    "Read-only pipeline accounting by observation leg and private DIRECT shadow acceptance.",
-    "Preserve R37 fallback and advisory authority. Independent gates and Owner approval still apply."
+    "Review runtime privacy and the free-text dispatch boundary; verify SQLite/journal retention and approved migration for legacy state.",
+    "Independently verify the candidate pipeline on AWS after separately authorized deployment.",
+    "Require a qualified frozen candidate with post-lock comparison and separate DIRECT shadow acceptance; preserve R37 authority."
   ],
   "required_before_research_restart": [
-    "Approve a privacy-safe admission boundary that removes or replaces unstructured personal text before both feature blocks.",
-    "If that boundary changes the numeric prefix, approve the new ABI and leakage proof over the same frozen role denominators.",
-    "Requalify the locked benign panel and require all pre-fit checks before any fit."
+    "Register a new experiment with representative labelled native development data by leg, method and Unicode, independent of current benign controls.",
+    "Preserve the rejected artifact, fixed operating point and exposure record. Fresh and P07B controls are now exposed and must not enter future training or model selection."
   ],
   "stage": "P09",
   "started": false,
   "status": "BLOCKED_NO_QUALIFIED_CANDIDATE",
   "latest_r2_data_handoff": "release/v1/p08b-r2-handoff.json",
-  "latest_r2_status": "BLOCKED_TECHNICAL_OR_RESOURCE",
+  "latest_r2_status": "NO_QUALIFIED_CANDIDATE",
   "latest_r2_candidate_manifest": {
     "path": "release/v1/p08b-r2-candidate-manifest.json",
-    "sha256": "7a9da48b503f96170086bda91bd1e9e4a7f82089054670e0dbeec7288e25d121"
+    "sha256": "04498cee64ee595c74513fb108cdbe92d6d03388b38173d124f8a9a00068367e"
   },
   "latest_r2_report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md",
-  "p09a_pipeline_acceptance": "NOT_STARTED_DEFERRED_UNTIL_PRIVACY_APPROVED_CANDIDATE",
+  "p09a_pipeline_acceptance": "LOCAL_ENGINEERING_ACCEPTED",
   "p09a_ui_serving_manifest": {
     "path": "release/v1/p09a-ui-hotfix-serving.json",
     "sha256": "e1093f3787d5d1816df4c3c47eae8d772c2fbaa9351586cece5633f6083c644e"
-  }
+  },
+  "p09a_pipeline_evidence": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "sha256": "ca3f34c91e0a6e55b317030a43347ba3a19306e426e3c78d49be32c47a5f1da4"
+  },
+  "p09b_readiness": "BLOCKED_NO_QUALIFIED_CANDIDATE_AND_RUNTIME_PRIVACY_PENDING",
+  "runtime_privacy_gate": "PENDING_P09B_RUNTIME_PRIVACY_REVIEW",
+  "aws_pipeline_accepted": "NOT_DEPLOYED_IN_THIS_PHASE",
+  "research_privacy_gate": "PASS_SCOPED_MIT_WAF_RESEARCH"
 }

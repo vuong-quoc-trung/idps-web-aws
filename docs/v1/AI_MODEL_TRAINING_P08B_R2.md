@@ -1,4 +1,45 @@
-# P08B-R2 · Kết quả kiểm chứng trước huấn luyện
+# P08B-R2 · Kiểm chứng, huấn luyện và đánh giá
+
+## P09A và cổng privacy theo phạm vi nghiên cứu
+
+P09A đã đạt `LOCAL_ENGINEERING_ACCEPTED`. AWS `f6bd599` và `61682b5` được đọc lại với cùng binary, model và 4/4 asset. `AWS_PIPELINE_ACCEPTED` giữ `NOT_DEPLOYED_IN_THIS_PHASE`. [Nghiệm thu P09A](P09A_AI_INPUT_PIPELINE_ACCEPTANCE.md)
+
+Test mở rộng đã phát hiện các alias `auth`, `pwd`, `JWT` ở phần mở rộng và `HMAC` ở cả hai khối có thể giữ thống kê phụ thuộc giá trị. Đã lọc các alias tại ranh giới feature, giữ thứ tự và chiều dữ liệu 136. Scope WAF đã khóa vẫn có prefix URI100 khớp toàn bộ 405.061 dòng, coverage 100% bốn split, 0 giao vector sáu cặp, 1.103/1.103 parity vector và 7/7 frame sai bị từ chối. Panel 706 mẫu giữ nguyên. Sau chỉnh alias có **21/21 cặp khóa nhạy cảm bất biến**. Test đầu ra riêng tư ghi 0 marker và 0 vector trong artifact tổng hợp đã quét. [Hồ sơ privacy](../../release/v1/p08b-r2-privacy-assessment.json)
+
+Lõi URI100 vẫn cho thống kê khác nhau với văn bản tự do, gồm ca cùng hình dạng từng đổi một tọa độ. Khi vector hoặc model bị lộ, thống kê đó có thể góp phần suy luận thuộc tính hoặc tư cách thành viên. Owner đã chấp nhận rủi ro còn lại **chỉ cho nghiên cứu ngoại tuyến WAF MIT**. Cổng tổng hợp đạt 5/5 và protocol được khóa. Privacy runtime vẫn chờ P09B. [Quyết định privacy](../../release/v1/p08b-r2-privacy-assessment.json) · [Protocol](../../release/v1/p08b-r2-experiment-protocol.json)
+
+## Kết quả R2 sau khóa
+
+**NO_QUALIFIED_CANDIDATE.** Đã dùng 4 lượt fit, gồm HGB, một lần khôi phục HGB, Small MLP và ablation cân bằng GET/non-GET theo lớp trên MLP. Lượt HGB đầu đã fit xong nhưng lỗi kiểu boolean NumPy làm dừng ghi JSON trước khi lưu checkpoint. Lần khôi phục giữ nguyên cohort, seed, cấu hình và tiêu chí. Ba cấu hình có kết quả đều dùng toàn bộ TRAIN. Hai lượt MLP chạm giới hạn 28 epoch đã đăng ký. Protocol giữ nguyên snapshot trước fit và evidence ghi các lượt đã thực hiện. [Kết quả từng arm](../../release/v1/p08b-r2-training-evidence.json)
+
+Bản đóng băng để đối chiếu là **MLP giảm thiên lệch**, với Platt calibration trên `CAL_FIT` và ngưỡng raw positive score **`> 0.9999261796474457`** chọn trên `CAL_OP`. FPR CAL_OP đạt 0,29% theo request và 0,74% theo component đã cap. File ONNX và checkpoint nằm trong thư mục nghiên cứu riêng ngoài Git, mode `0600`.
+
+| Cohort | Model | TP / TN / FP / FN | Recall | Accuracy | FPR | Balanced accuracy | Brier / ECE đã calibration |
+|---|---|---|---:|---:|---:|---:|---:|
+| VALIDATION · 1.325 | R37 | 948 / 269 / 2 / 106 | 89,94% | 91,85% | 0,74% | 94,60% | 0,02391 / 0,02250 |
+| VALIDATION · 1.325 | R2 | 656 / 263 / 8 / 398 | 62,24% | 69,36% | 2,95% | 79,64% | 0,07447 / 0,07778 |
+| CAL_OP · 1.090 | R37 | 695 / 348 / 1 / 46 | 93,79% | 95,69% | 0,29% | 96,75% | 0,01365 / 0,01322 |
+| CAL_OP · 1.090 | R2 | 475 / 348 / 1 / 266 | 64,10% | 75,50% | 0,29% | 81,91% | 0,02127 / 0,02117 |
+
+Coverage trên hai cohort WAF là 100% cho cả hai model theo phép chiếu ngoại tuyến. Precision, F1, CI exact và bootstrap theo component nằm trong evidence. Kết quả theo tỷ lệ lớp của các cohort WAF đã khóa.
+
+| Panel và phạm vi | FP trên mẫu số chung chấm được, R37 → R2 | Toàn cohort, R37 → R2 |
+|---|---|---|
+| Fresh SIGNED · 208 | 0/208 → 0/208 | Cả hai chấm 208/208 |
+| Fresh DIRECT · 475 | 0/187 → 5/187 | 187/475 chấm, 288 abstain → 475/475 chấm, 261 FP |
+| Fresh Unicode · 288 | Mẫu số chung bằng 0 | 288 abstain → 288/288 chấm, 256 FP |
+| Fresh EDGE_NON_API · 23 | 0/23 → 4/23 | Cả hai chấm 23/23 |
+| P07B SIGNED · 168 | 0/168 → 0/168 | Cả hai chấm 168/168 |
+| P07B DIRECT · 754 | 99/438 → 100/438 | 438/754 chấm, 316 abstain → 754/754 chấm, 343 FP |
+| P07B Unicode · 316 | Mẫu số chung bằng 0 | 316 abstain → 316/316 chấm, 243 FP |
+
+P07B là tham chiếu đã tiếp xúc. So với HGB P08B cũ, R2 giảm FP trên 438 mẫu DIRECT chung từ 243 xuống 100, còn R37 là 99. Fresh đã được mở một lần sau khóa và từ đây là panel đã tiếp xúc. Notes/SR-BH tiếp tục `URI100_ONLY`. `HOLDOUT_EVALUATION_RUNS = 0`. Các tỷ lệ FP này thuộc fixture ngoại tuyến.
+
+Python và Rust/ONNX khớp hoàn toàn trên **7.145 vector**, gồm 6.042 Development và 1.103 fixture. Sai khác tối đa checkpoint so với ONNX là `1,67e-6`, 0 lệch quyết định. Biên strict threshold trả false, false, true. 7/7 frame lỗi abstain. Benchmark cục bộ 2.000 lượt warm mỗi model dưới CPU 250 ms/s, MemoryHigh 608 MiB và MemoryMax 768 MiB. ONNX R2 **19.592 byte** so với R37 **121.554 byte**. P95 inference **16,97 µs** so với **19,35 µs**, còn p99 **127,06 µs** so với **76,22 µs**. Phép đo chỉ bao gồm inference ONNX cục bộ. [Manifest ứng viên](../../release/v1/p08b-r2-candidate-manifest.json)
+
+P09B tiếp tục chờ mô hình đạt chất lượng, nghiệm thu privacy runtime và bản dựng pipeline được phê duyệt triển khai riêng. Hướng nghiên cứu tiếp theo cần dữ liệu gán nhãn đại diện cho method, Unicode và từng nhánh quan sát. Giữ nguyên đối chứng R37 và đăng ký tập kiểm tra chưa tiếp xúc trước vòng tiếp theo. [Handoff](../../release/v1/p09-handoff.json)
+
+## Bằng chứng ABI v2.1 Remediation đã ghi tại `f77b717`
 
 ## Cập nhật P08B-R2 Remediation
 

@@ -22,6 +22,10 @@ PROFILE = "HTTPS_PROOF_EDGE_MAIN_REQUEST_V1"
 MODE = "HTTPS_EDGE_SHADOW"
 GUARD = 1_000_000
 CUTOFF = 1_000_000_000
+SCORER_ABSTAIN_REASONS = frozenset({
+    "FRAME_BOUND", "INVALID_ENVELOPE", "UNSUPPORTED_REQUEST_ENVELOPE",
+    "UNVALIDATED_DECODED_UNICODE", "FEATURE_CONTRACT_INCOMPLETE", "INVALID_PROJECTED_VECTOR",
+})
 
 
 def vector_sha(vector):
@@ -102,6 +106,7 @@ class Scorer:
 
     def score(self, method, target):
         self.last_inference_error = False
+        self.last_abstain_reason = None
         try:
             if not self.worker or self.worker.poll() is not None:
                 self.close()
@@ -117,6 +122,8 @@ class Scorer:
             if not isinstance(row, dict):
                 raise ValueError("Expected a scorer result object")
             if row.get("status") == "ABSTAIN":
+                reason = row.get("reason")
+                self.last_abstain_reason = reason if isinstance(reason, str) and reason in SCORER_ABSTAIN_REASONS else "SCORER_ABSTAIN_UNSPECIFIED"
                 return None
             vector = row["features"]
             if (
@@ -205,9 +212,17 @@ class Handler(BaseHTTPRequestHandler):
             vector, score, timing = result
             row["scorer_timing"] = timing
             row["vector_sha256"] = vector_sha(vector)
-            row["features"] = vector
+            if getattr(self.server, "persist_features", True):
+                row["features"] = vector
             if state == "AVAILABLE":
                 row.update(status="SCORED", score=score)
+            else:
+                row["reason"] = state
+        else:
+            row["reason"] = (
+                "SCORER_INFERENCE_ERROR" if scorer.last_inference_error
+                else getattr(scorer, "last_abstain_reason", None) or "SCORER_ABSTAIN_UNSPECIFIED"
+            )
         record(self.server.db, row)
         self.send_response(204)
         self.end_headers()

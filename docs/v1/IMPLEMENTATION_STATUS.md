@@ -1029,3 +1029,9 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 **BLOCKED_TECHNICAL_OR_RESOURCE.** ABI v2.1 giữ nguyên prefix URI100 trên 405.061 dòng, đạt 100% coverage trên bốn split, 0 giao vector ở sáu cặp và parity Python/Rust 1.103/1.103 vector. Privacy fixture phát hiện lõi URI100 vẫn cho vector khác nhau với tên giả trong free text, kể cả cặp cùng độ dài và cấu trúc. Gate đạt 4/5, 0 fit và 0 lượt đánh giá holdout. [Báo cáo](AI_MODEL_TRAINING_P08B_R2.md) · [Bằng chứng](../../release/v1/p08b-r2-training-evidence.json)
 
 - AWS readback khớp backend `f6bd599` và cả bốn asset frontend `61682b5`. Security PID hiện tại `905527`, SHA-256 binary khớp baseline. R37, MANUAL, `AUTO_BLOCK=false` giữ nguyên trong phiên. UI Hotfix P09A đã nghiệm thu, pipeline acceptance chưa bắt đầu. [Handoff P09](../../release/v1/p09-handoff.json)
+
+## P09A · Pipeline cục bộ và pre-fit R2
+
+**`LOCAL_ENGINEERING_ACCEPTED`**. Đã sửa lưu vector trong SQLite, phân loại `PENDING`/`MISSING`, tách non-API có bằng chứng và chuyển mã lý do abstain. R37 chấm 300/301 SIGNED eligible, đối soát 304/304 request, 8/8 liên kết và restart/replay không làm nhân đôi outcome. **`AWS_READ_ONLY_VERIFIED`**. AWS vẫn ở `f6bd599`/`61682b5`, **`AWS_PIPELINE_ACCEPTED = NOT_DEPLOYED_IN_THIS_PHASE`**. [Báo cáo P09A](P09A_AI_INPUT_PIPELINE_ACCEPTANCE.md)
+
+- ABI v2.1 bảo vệ 21/21 ca khóa nhạy cảm sau sửa alias. Owner chấp thuận rủi ro còn lại chỉ cho WAF MIT ngoại tuyến. Đã khóa protocol và dùng 4 lượt fit gồm một lần khôi phục báo cáo HGB. MLP giảm thiên lệch có parity đầy đủ nhưng Recall VALIDATION 62,24%, FPR 2,95% và Fresh DIRECT 5/187 FP trên mẫu số chung so với R37 0/187. Phán quyết `NO_QUALIFIED_CANDIDATE`, 0 đánh giá holdout. P09B giữ cổng privacy runtime. P08A và các release gate đang mở được bảo lưu. [Báo cáo R2](AI_MODEL_TRAINING_P08B_R2.md) · [Hồ sơ privacy](../../release/v1/p08b-r2-privacy-assessment.json) · [Handoff](../../release/v1/p09-handoff.json)

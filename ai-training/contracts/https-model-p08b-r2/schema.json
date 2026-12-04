@@ -168,7 +168,19 @@
     "raw_target_limit_wire_bytes": 8192,
     "sensitive_key_values": "screened before extension",
     "free_text": "known free-text keys omitted by extension",
-    "exact_prefix_free_text": "FAILED_PRIVACY_FIXTURE: exact URI100 prefix distinguishes synthetic personal text. Do not authorize fit."
+    "exact_prefix_free_text": "FAILED_PRIVACY_FIXTURE: exact URI100 prefix distinguishes synthetic personal text. Do not authorize fit.",
+    "protected_alias_boundary": "Sensitive query aliases screened before statistics. HMAC is canonicalized to a masked URI100 key, with the value discarded. Auth, pwd and JWT are screened in the extension.",
+    "research_governance": {
+      "sources": "Isolated MIT WAF Development plus synthetic controls",
+      "persistence": "Outside Git 0600 input/model in private directory; no literal request or per-row vector in artifacts or logs",
+      "residual_risk": "Exact URI100 statistics remain sensitive to some changes in free text. Possible inference of attributes or membership if vectors or a fitted model escape the authorized boundary.",
+      "authorization": "Scoped Owner acceptance of residual risk required before fit"
+    },
+    "runtime_governance": {
+      "status": "PENDING_P09B_RUNTIME_PRIVACY_REVIEW",
+      "policy": "Redaction at dispatch, RBAC and no raw target or vector telemetry; verify seven-day retention across persistent stores",
+      "student_text": "Keep free-text policy open before any DIRECT or new candidate integration"
+    }
   },
   "invalid_envelope": "ABSTAIN"
 }

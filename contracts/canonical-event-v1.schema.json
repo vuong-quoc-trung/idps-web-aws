@@ -5,6 +5,12 @@
   "description": "Redacted observation, not an attack label. IP strings are literal addresses checked by the consumer. Missing source features remain null. No request body, credential or arbitrary extension object is permitted.",
   "type": "object",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"required":["observation_leg"],"properties":{"observation_leg":{"const":"edge_non_api"}}},
+      "then": {"properties":{"source":{"const":"NGINX"},"event_type":{"const":"http_request"},"ai_projection":{"const":false}}}
+    }
+  ],
   "required": [
     "schema_version",
     "event_id",
@@ -31,7 +37,7 @@
   ],
   "properties": {
     "ai_projection": {"type":"boolean"},
-    "observation_leg": {"enum":["direct","signed"]},
+    "observation_leg": {"enum":["direct","signed","edge_non_api"]},
     "schema_version": {
       "const": "1.0"
     },

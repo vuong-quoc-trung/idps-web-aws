@@ -1,0 +1,217 @@
+{
+  "stage": "P09A_MODEL_INDEPENDENT_PIPELINE",
+  "LOCAL_ENGINEERING_ACCEPTED": true,
+  "AWS_READ_ONLY_VERIFIED": true,
+  "AWS_PIPELINE_ACCEPTED": "NOT_DEPLOYED_IN_THIS_PHASE",
+  "contract": {
+    "path": "release/v1/p09a-pipeline-contract.json",
+    "sha256": "15ecea136a4dbdd21d962969d93686a7729c0ea8fb28b63776711fbafb794d22"
+  },
+  "source_files": [
+    {
+      "path": "security-web/src/ai_funnel.sql",
+      "sha256": "f0626ade64aa065e0f57ba60e44261ae8612dcaa899780dec7a1f3d73a03c5ba"
+    },
+    {
+      "path": "security-web/src/https_research.rs",
+      "sha256": "ee602b3241f643e96202b46bfb627c41c7ffbdd5b3ba184dc349e2e829558db1"
+    },
+    {
+      "path": "security-web/src/events.rs",
+      "sha256": "a962c7ffaf1fbe2e3fabcf0adfe944b744af04d3da2cd56e203d78c8a4043e7a"
+    },
+    {
+      "path": "ai-training/contracts/https-model-r36/serve.py",
+      "sha256": "fff160316af01f16fbe6f32e7a6bdc6548b2cb0c2b52ddd97a4a65c96e05d4e0"
+    },
+    {
+      "path": "ai-training/contracts/https-shadow-r35/receiver.py",
+      "sha256": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9"
+    },
+    {
+      "path": "contracts/canonical-event-v1.schema.json",
+      "sha256": "546fd96bbee8daf266632170f20bc8c6bd8f08f561c975144de3bdafd199dc84"
+    },
+    {
+      "path": "scripts/v1/p09a_pipeline_fixture.py",
+      "sha256": "efe9d00e619b0d2821865b834c35c3d5713926a6f820becc22ac34e6fc0e905b"
+    },
+    {
+      "path": "security-web/src/integration_tests.rs",
+      "sha256": "9b04c059c9b888a36018ead3560f9d9c7557d57929db544ed805897513f5269f"
+    }
+  ],
+  "changes": [
+    {
+      "issue": "P09A-01",
+      "finding": "The legacy scorer handler persisted native features in the SQLite receipt, and the outbox trigger copied the row.",
+      "local_fix": "R36/R37 state writer suppresses the vector before persistence and keeps only the replay digest inside SQLite."
+    },
+    {
+      "issue": "P09A-02",
+      "finding": "The serving funnel grouped unresolved requests as MISSING and lacked an explicit non-API disposition.",
+      "local_fix": "Add a first-observation grace window, trusted leg split, scope conflict and allowlisted aggregate reasons."
+    },
+    {
+      "issue": "P09A-03",
+      "finding": "Native abstention reason was discarded before telemetry persistence.",
+      "local_fix": "Allowlist and carry a bounded status reason, supporting old receipts through a null default."
+    }
+  ],
+  "runtime_fixtures": {
+    "signed_scored": 300,
+    "signed_abstain": 1,
+    "outside_scope": 2,
+    "unknown": 1,
+    "over_scorer_restart": 300,
+    "scorer_outbox_replayed": 1,
+    "proof_matches": 8,
+    "transport_rejects": 1,
+    "scorer_sensitive_persistence": 0
+  },
+  "accounting": {
+    "observed_requests": 304,
+    "terminal_requests": 304,
+    "signed_eligible": 301,
+    "scored": 300,
+    "scored_coverage": 0.9966777408637874,
+    "abstain": 1,
+    "outside_scope_direct": 1,
+    "outside_scope_non_api": 1,
+    "unknown": 1,
+    "unexplained_lost": 0,
+    "unexpected_duplicate": 0,
+    "wrong_binding": 0,
+    "local_actions": 0,
+    "synthetic_pending_missing_conflict_variants_verified": true
+  },
+  "telemetry_privacy": {
+    "postgresql_api": "VERIFIED_SYNTHETIC",
+    "sqlite_receipts_and_outbox": "VERIFIED_SYNTHETIC",
+    "scorer_log": "VERIFIED_SYNTHETIC",
+    "runtime_release_review": "PENDING_P09B_RUNTIME_PRIVACY_REVIEW"
+  },
+  "previous_post_tls_bundle": {
+    "path": "release/v1/p09a-ui-hotfix-serving.json",
+    "sha256": "e1093f3787d5d1816df4c3c47eae8d772c2fbaa9351586cece5633f6083c644e"
+  },
+  "tests": {
+    "rust_integration": 7,
+    "correlator": 12,
+    "scorer_journal": 4,
+    "p07_p08b": 18
+  },
+  "resources": [
+    "Service runtime: 17.529s",
+    "CPU time consumed: 14.143s",
+    "Memory peak: 1G (swap: 0B)"
+  ],
+  "aws": {
+    "read_at": "2026-12-04T08:28:30.156506+00:00",
+    "first_read_at": "2026-12-04T08:20:18.704689+00:00",
+    "backend": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "frontend": "61682b52e08d84883c863f0c240731bd61910067",
+    "security_pid": 905527,
+    "security_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "https_assets": {
+      "index.html": {
+        "sha256": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+        "http_status": 200
+      },
+      "assets/index-8pDCmmQG.js": {
+        "sha256": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+        "http_status": 200
+      },
+      "assets/index-CSXehCFc.css": {
+        "sha256": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+        "http_status": 200
+      },
+      "assets/logo-security-BhrcspKL.png": {
+        "sha256": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+        "http_status": 200
+      }
+    },
+    "origin_assets_verified": true,
+    "frozen_r37": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "security_migrations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "prevention": {
+      "mode": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_jobs": 0
+    },
+    "scorer_limits": {
+      "MemoryCurrent": "27193344",
+      "TasksCurrent": "2",
+      "CPUQuotaPerSecUSec": "250ms",
+      "MemoryHigh": "637534208",
+      "MemoryMax": "805306368"
+    },
+    "deployment_changed_by_session": false,
+    "sensor_ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "accepted_registry_counts": [
+      59,
+      58
+    ],
+    "deployed_rolling_24h_funnel": {
+      "from": "2026-12-03T08:28:30.12125+00:00",
+      "late": 0,
+      "as_of": "2026-12-04T08:28:30.148767+00:00",
+      "error": 0,
+      "scope": "retained NGINX request IDs by collector receipt time",
+      "until": "2026-12-04T08:28:30.12125+00:00",
+      "scored": 169,
+      "abstain": 0,
+      "missing": 0,
+      "conflict": 0,
+      "eligible": 169,
+      "persisted": 169,
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "out_of_scope": 596,
+      "model_version": "r37-hgb-uri100-v1",
+      "unknown_scope": 0,
+      "below_or_equal": 169,
+      "explicit_input": 169,
+      "input_received": 169,
+      "missing_reason": "No persisted receipt for this model at query time",
+      "total_requests": 765,
+      "above_threshold": 0,
+      "no_input_evidence": 0,
+      "input_without_result": 0,
+      "available_through_api": 169,
+      "unobserved_input_reason": "No independent pre-inference receipt on Beta"
+    }
+  }
+}

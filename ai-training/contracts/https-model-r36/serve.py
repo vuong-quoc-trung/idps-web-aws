@@ -17,7 +17,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "https-shadow-r35"))
-from receiver import Scorer, serve, SCHEMA, initialize
+from receiver import SCORER_ABSTAIN_REASONS, Scorer, serve, SCHEMA, initialize
 
 
 SLOT_ROOT = HERE.parent / "quality-freeze-r37"
@@ -109,6 +109,11 @@ def drain(db, stream, registry):
             threshold=identity["threshold"],
             enforcement=False,
         )
+        reason = obs.get("reason")
+        if isinstance(reason, str) and reason in SCORER_ABSTAIN_REASONS | {
+            "SCORER_ABSTAIN_UNSPECIFIED", "SCORER_INFERENCE_ERROR", "CLOCK_INVALID", "LATE",
+        } and status in {"ABSTAIN", "INFERENCE_ERROR"}:
+            entry["reason"] = reason
         stream.write((json.dumps(entry, separators=(",", ":"), allow_nan=False) + "\n").encode())
     stream.flush()
     os.fsync(stream.fileno())
@@ -172,6 +177,9 @@ def main():
         drain(db, stream, registry)
         lineage = args.lineage if args.slot in (None, "candidate") else f"{args.lineage}:{selected['sha256']}"
         with serve(args.socket, db, scorer, lineage, args.peer_uid) as server:
+            # Keep replay digests internal. Neither the SQLite receipt nor its outbox
+            # should store the vector returned over the private scorer pipe.
+            server.persist_features = False
             def record_input(rid, dispatch, received):
                 marker = dict(status="INPUT_RECEIVED", model_sha256=scorer.sha, receipt_ns=received)
                 with db:

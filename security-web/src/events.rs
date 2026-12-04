@@ -204,8 +204,12 @@ impl CanonicalEvent {
         anyhow::ensure!(
             self.observation_leg
                 .as_deref()
-                .is_none_or(|x| matches!(self.source.as_str(), "NGINX" | "SURICATA")
-                    && matches!(x, "signed" | "direct")),
+                .is_none_or(|x| match x {
+                    "signed" | "direct" => matches!(self.source.as_str(), "NGINX" | "SURICATA"),
+                    "edge_non_api" => self.source == "NGINX"
+                        && self.event_type == "http_request" && !self.ai_projection,
+                    _ => false,
+                }),
             "Invalid observation leg"
         );
         if let Some(id) = &self.request_id {
@@ -750,7 +754,7 @@ pub fn parse_with_origin(
                     event.event_id = stable;
                     event.observation_leg = value["observation_leg"]
                         .as_str()
-                        .filter(|v| matches!(*v, "direct" | "signed"))
+                        .filter(|v| matches!(*v, "direct" | "signed" | "edge_non_api"))
                         .map(str::to_owned);
                     if event.observation_leg.as_deref() == Some("direct") {
                         event.direct_witness_digest = text(&value, "direct_witness_digest")

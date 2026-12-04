@@ -23,6 +23,11 @@ Custodian đã cho phép tách mù trong RAM. 405.061 dòng Development đã n�
 
 ABI v2.1 đạt 100% projection, 0 giao vector và parity trên fixture. Giao thức dừng trước fit vì lõi URI100 vẫn phụ thuộc văn bản cá nhân giả lập. Cần quyết định hợp đồng lọc tại dispatch rồi kiểm chứng lại trên toàn bộ cohort. P08A bảo lưu. P09A UI Hotfix đã nghiệm thu, còn pipeline accounting và DIRECT shadow thuộc P09 khi có ứng viên. [Báo cáo remediation](docs/v1/AI_MODEL_TRAINING_P08B_R2.md)
 
+### Pipeline P09A và cổng nghiên cứu R2
+
+P09A đạt nghiệm thu pipeline cục bộ, AWS giữ nguyên bản serving theo readback. Owner chấp thuận rủi ro WAF MIT ngoại tuyến. Bốn lượt fit R2 kết thúc `NO_QUALIFIED_CANDIDATE`. ABI đã giải quyết độ phủ Unicode nhưng R2 hụt Recall và tăng FP DIRECT trên panel lành tính. P08A giữ điều kiện dữ liệu riêng. P09B vẫn cần privacy runtime, triển khai pipeline được duyệt và ứng viên đủ điều kiện trước DIRECT shadow. [Nghiệm thu P09A](docs/v1/P09A_AI_INPUT_PIPELINE_ACCEPTANCE.md) · [Handoff](release/v1/p09-handoff.json)
+
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.
