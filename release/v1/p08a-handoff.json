@@ -27,7 +27,8 @@
   "gate": "G03",
   "available": [
     "P07 matched benign controls",
-    "P05 Rule validation metadata and archived regression"
+    "P05 Rule validation metadata and archived regression",
+    "P07B scoped benign non-regression baseline"
   ],
   "required_before_progress": [
     "Admit a separately assigned Rule development panel with both independently adjudicated classes and unit/observation scope",
@@ -46,5 +47,9 @@
       "BEHAVIORAL_EPISODE",
       "INCIDENT"
     ]
-  }
+  },
+  "p07b_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
+  "p07b_evidence": "release/v1/p07b-feature-data-evidence.json",
+  "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
+  "roadmap_priority": "PRESERVED_AFTER_P08B_AND_PENDING_RULE_DATA"
 }

@@ -985,3 +985,11 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 
 - P08A thiếu panel Rule hai lớp phù hợp. P08B sẵn sàng trong phạm vi WAF publisher Development. Cả hai thiếu cohort native độc lập, mỗi gate còn thiếu 1.000 âm và 500 dương hiệu dụng. Có CLI để Custodian nhận và niêm phong batch khi đủ quyền sử dụng, lineage, review và support. Holdout chưa niêm phong, 0 lượt đánh giá. [P08A](../../release/v1/p08a-handoff.json) · [P08B](../../release/v1/p08b-handoff.json)
 - AWS đọc lại `f6bd599`, R37 frozen, `MANUAL` và `AUTO_BLOCK=false`. G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở. P08A và P08B chưa khởi động.
+
+## P07B · Feature and Data Readiness
+
+**ACCEPTED_SCOPED.** Đối chiếu Parquet và checksum xác nhận WAF publisher TRAIN còn URL, method, headers và body. ABI P08B đăng ký URI/Unicode/method/query shape tại dispatch. Nhánh raw cần tái lập mapping role và loại exposed rows trước khi project. Giữ URI100 làm dự phòng. Notes/SR-BH giữ vai trò transfer diagnostic. [Báo cáo P07B](P07B_FEATURE_AND_DATA_READINESS.md) · [Protocol P08B](../../release/v1/p08b-experiment-protocol.json)
+
+- Corpus cô lập có 1.086 request, gồm 1.081 ca theo hợp đồng nghiệp vụ/giao diện trong 58 nhóm thiết kế. Effective support 45,99 theo nhóm. 316 URI Unicode ở direct. Gateway hiện không có URI Unicode trên signed. 2.172 dòng v2, 13 test Python đạt và hai regression Rust đạt.
+- Suricata quan sát 1.074/1.074 API transaction, 0 alert. R37 295/295 signed, 0 FP. Projector direct ngoài scope đo 316 Unicode abstain và 99/463 điểm vượt ngưỡng. Số liệu không dùng để kết luận FPR production.
+- AWS đọc lại `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/pending. Holdout evaluation 0. [P08B](../../release/v1/p08b-handoff.json) chờ Owner khởi động nghiên cứu. [P08A](../../release/v1/p08a-handoff.json) bảo lưu và chờ dữ liệu Rule phù hợp. Các gate độc lập và vận hành tiếp tục mở.

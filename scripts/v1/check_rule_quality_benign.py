@@ -66,7 +66,7 @@ def make_capture(path, cases, signed_indices=(1, 4, 5, 6)):
                 stream.write(frame)
 
 
-def replay(binary, support, cases=None, signed_indices=(1, 4, 5, 6)):
+def replay(binary, support, cases=None, signed_indices=(1, 4, 5, 6), require_alert_free=True):
     cases = panel() if cases is None else cases
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -90,14 +90,22 @@ def replay(binary, support, cases=None, signed_indices=(1, 4, 5, 6)):
         http = [row for row in rows if row["event_type"] == "http"]
         actual = {row["src_port"]: (row["http"]["http_method"], row["http"]["status"]) for row in http}
         assert len(http) == len(cases) and actual == expected, actual
-        alerts = [row["alert"]["signature_id"] for row in rows if row["event_type"] == "alert"]
-        assert not alerts, alerts
-        return {
+        alerts = [row for row in rows if row["event_type"] == "alert"]
+        if require_alert_free:
+            assert not alerts, [row["alert"]["signature_id"] for row in alerts]
+        result = {
             "rules_sha256": hashlib.sha256(rules.read_bytes()).hexdigest(),
             "pcap_sha256": hashlib.sha256(pcap.read_bytes()).hexdigest(),
             "http_transactions": len(http), "alerts": len(alerts),
             "cases": [case[0] for case in cases],
         }
+        if not require_alert_free:
+            indices = {
+                next(port for port in (row.get("src_port"), row.get("dest_port")) if port in expected) - 40000
+                for row in alerts
+            }
+            result["alerted_cases"] = sorted(cases[i][0] for i in indices)
+        return result
 
 
 if __name__ == "__main__":

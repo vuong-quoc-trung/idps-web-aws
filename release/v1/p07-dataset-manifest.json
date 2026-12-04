@@ -725,10 +725,13 @@
     }
   },
   "registered_exposure_artifact_sha256": [
+    "14223a46cecefc65590cc3bd9306c73cc26dc70f6c37409d798b541aae205d4f",
     "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5",
+    "2ea80f8020c3509e7b26a15c27153ea4b2d06a95482c89f74c0d39a273ec658a",
     "332847bfd0fe703e27a8326ebe0dce7a7e1b20bdcc408f4ea3cb555069d80079",
     "3e1f8bc6e3acfccf87218fc9e5272ff2218e808d7686c6ce461335c00a7a3fd6",
     "492dda435cb1a5fcba2de286c4a35322634981a7e7ba05b6aa848b5bef6244b0",
+    "5f9a3a299ea78d1a3522e2c7d97e446e18ec1d4e434503b794bf4dfde8e26411",
     "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417",
     "83c4f2ab744419edd90f5076ee109d000b26bd1a5f499102d13b9d2c016d29b8",
     "8ce88e79f12d657d961bd712998053813cb762d01d7c9a232d2456c865d8cfda",
@@ -822,5 +825,25 @@
       "G13",
       "G15"
     ]
+  },
+  "p07b_benign_extension": {
+    "artifacts": [
+      {
+        "path": "release/v1/fixtures/p07b/benign-catalog.jsonl.gz",
+        "sha256": "2ea80f8020c3509e7b26a15c27153ea4b2d06a95482c89f74c0d39a273ec658a"
+      },
+      {
+        "path": "release/v1/fixtures/p07b/benign-lineage.jsonl.gz",
+        "sha256": "5f9a3a299ea78d1a3522e2c7d97e446e18ec1d4e434503b794bf4dfde8e26411"
+      }
+    ],
+    "evidence": "release/v1/p07b-feature-data-evidence.json",
+    "baseline_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
+    "protocol": "release/v1/p08b-experiment-protocol.json",
+    "workflow_groups": 58,
+    "role": "BENIGN_HARD_NEGATIVE",
+    "provenance": "SYNTHETIC_LAB_BENIGN_CONFIRMED",
+    "scope_guard": "Unicode targets are DIRECT in the immutable gateway.",
+    "independent_support": 0
   }
 }

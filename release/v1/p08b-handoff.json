@@ -23,11 +23,13 @@
   },
   "protected_independent_evaluation": "Custodian verifies both P08A and P08B immutable candidate/evaluator locks before a single paired independent run.",
   "phase": "P08B",
-  "readiness": "DEVELOPMENT_READY_PUBLISHER_ONLY_NATIVE_AND_HOLDOUT_BLOCKED",
+  "readiness": "DEVELOPMENT_READY_SCOPED_RAW_ARCHIVE_AND_URI100",
   "gate": "G06",
   "available": [
     "Approved WAF publisher development TRAIN/VALIDATION/CAL_FIT/CAL_OP",
-    "Student benign controls and scoped Unicode finding"
+    "Student benign controls and scoped Unicode finding",
+    "Pinned original WAF publisher TRAIN schema, guarded URI/method re-projection",
+    "P07B benign FP controls and direct Unicode diagnostic"
   ],
   "required_for_native": [
     "Admit task-matched two-class native development with method and route support",
@@ -46,5 +48,14 @@
       "IN_SCOPE",
       "END_TO_END"
     ]
-  }
+  },
+  "p07b_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
+  "p07b_evidence": "release/v1/p07b-feature-data-evidence.json",
+  "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
+  "stage_constraints": [
+    "Await Owner launch. No production updates or holdout access.",
+    "Signed URI Unicode is outside the active contract. New scope requires separate approval.",
+    "Prove row-role reconstruction and ABI anti-leak before a raw candidate fit."
+  ],
+  "roadmap_priority": "NEXT_OWNER_START"
 }

@@ -3,6 +3,10 @@
 **Phase 0 · 28/11/2026 · AWS staging đang phục vụ · Quyết định phát hành: giữ Beta.**\
 Chủ thể kiểm toán là hệ thống WebSentinel của dự án PBL4. “AWS” dưới đây chỉ môi trường Singapore đã nhận diện trong hồ sơ bàn giao. Tất cả giờ ở báo cáo dùng UTC+7, trừ nơi ghi rõ UTC. Các mốc nghiệm thu, thời lượng, ngân sách công sức và thiết kế tương lai mang trạng thái **PROPOSED**.
 
+## Cập nhật lộ trình sau P07B
+
+Owner đã chốt Hướng B+. Trình tự hiện hành là P07B chuẩn bị dữ liệu và feature → P08B nghiên cứu AI → P08A tối ưu Rule khi có corpus đúng phạm vi → P09 tích hợp AI và Hybrid → đánh giá độc lập Rule, AI và Hybrid → Final Acceptance. P08A vẫn là hạng mục bắt buộc của lộ trình. Các chuẩn chứng cứ G03/G06 và điều kiện Stable tiếp tục áp dụng. [Báo cáo P07B](docs/v1/P07B_FEATURE_AND_DATA_READINESS.md) · [Giao thức P08B](release/v1/p08b-experiment-protocol.json)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.
