@@ -1,5 +1,7 @@
 # P05 · Chất lượng luật phát hiện
 
+**Cập nhật 04/12/2026.** AWS hiện phục vụ `f6bd599`. P05RQ-01 đã đóng đối với luồng cập nhật episode. Các mục A–E ghi baseline và quyết định tại đợt tối ưu trước cutover. [Serving manifest](../../release/v1/p05-rq01-serving.json)
+
 ## A. Baseline Quality
 
 AWS được đọc lại lúc **09:06 ICT ngày 04/12/2026**. Runtime Security Web khớp commit `e2eca6f`, hai website trả HTTPS 200 và tám dịch vụ active. Danh mục có **59 định danh, 58 enabled** gồm 26 Suricata, 13 NGINX và 19 Student Audit. Receipt Suricata 8.0.3 thuộc đúng PID và invocation đang chạy, ghi 26 luật nạp, 0 lỗi và 0 bỏ qua. SID 1000001 vẫn tắt theo kiến trúc Post-TLS. NGINX và Student Audit nằm trong binary đã đối chiếu checksum. Số định danh có alert mới trong PostgreSQL từ mốc nghiệm thu baseline `2026-12-03T18:03:07Z` đến readback là 0. Cohort lưu trước mốc này có alert; dữ liệu đó chưa có nhãn chất lượng độc lập. [Bằng chứng runtime và đối chiếu 59 định danh](../../release/v1/p05-rule-quality-evidence.json)
@@ -44,3 +46,11 @@ Replay riêng hai probe metadata vô hại trên profile lab xác nhận SID 100
 ## E. Final Status
 
 **ACCEPTED_SCOPED · AWS giữ `e2eca6f`.** Bare binary, ruleset, Student JAR, R37 và DB được đọc lại từ EC2. R37 giữ threshold `0.7664756774902344`, toán tử `>` và giới hạn Advisory `ALERT`. Prevention ở `MANUAL`, `AUTO_BLOCK=false`, 0 lease, 0 phần tử kernel và 0 job chờ. Rollback baseline có mặt; G13 vẫn mở cho restore độc lập. Candidate cục bộ `f6bd599` bị giữ tại cổng quality. G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở. P06 chỉ sẵn sàng trong phạm vi phân tích trên baseline frozen và chờ Owner khởi động. [Manifest hiện phục vụ](../../release/v1/p05-final-ui-audit-drawer-serving.json) · [Evidence manifest](../../release/v1/p05-rule-quality-evidence.json)
+
+## F. Nghiệm thu triển khai P05RQ-01
+
+Đợt riêng này triển khai bản sửa tính nhất quán của bằng chứng. Review diff xác nhận hai truy vấn cập nhật thêm `LEFT JOIN` theo khóa chính của link, chỉ khóa hàng alert và ghi lại Request ID đã lưu. Ngưỡng, cửa sổ, bộ đếm, severity, schema và quyền thực thi giữ theo baseline. Registry được nhúng trong release binary và `/api/rules` khớp từng định danh và revision. 18 targeted regression đạt. Fixture độc lập bổ sung APP-1002, nhiều lần cập nhật và replay. Chính binary AWS được kiểm trên PostgreSQL cô lập, gồm 4 episode, 45 event duy nhất từ 90 dòng và 0 link lệch hay firewall action.
+
+AWS `f6bd599`, PID `881845`, giữ nguyên checksum của cả 30 alert lịch sử và link liên quan, gồm 25 bản ghi đã biết có JSON lệch. P05RQ-01 **CLOSED**. Dùng link đã lưu để điều tra các bản ghi đó. Kiểm tra Chromium và cohort đọc lành tính xác nhận bản triển khai, với signed `MATCHED` và R37 `SCORED`, direct đủ ba nguồn và 0 alert phát sinh gắn với cohort. Timer rollback đã tắt sau nghiệm thu; đường rollback thủ công tới `e2eca6f` có checksum hợp lệ. [Readback, regression và số liệu tài nguyên](../../release/v1/p05-rq01-serving.json)
+
+G03 vẫn `OPEN_BLOCKED_INDEPENDENT_DATA`. P07 chuẩn bị tập đánh giá độc lập cho cả Rule-based Detection G03 và AI G06. Các gate khác giữ trạng thái đã ghi. [P06 handoff đồng bộ baseline AWS](../../release/v1/p06-handoff.json)

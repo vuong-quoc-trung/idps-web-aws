@@ -1,0 +1,328 @@
+{
+  "stage": "P05-RQ01-AUDIT-EVIDENCE-DEPLOY",
+  "status": "ACCEPTED",
+  "issue": {
+    "id": "P05RQ-01",
+    "status": "CLOSED_FOR_NEW_EPISODES",
+    "historical_policy": "PRESERVE_EXISTING_RECORDS_USE_STORED_LINKS"
+  },
+  "baseline_commit": "e2eca6f3ceb5acd6871f96fb8310377afa065bd7",
+  "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "previous_documentation_commit": "a15f7af78b23b463b14bd6cfad6a031a1789b079",
+  "preflight_utc": "2026-12-04T02:28:43.589428+00:00",
+  "runtime_observed_utc": "2026-12-04T02:38:22.088830+00:00",
+  "accepted_utc": "2026-12-04T02:39:13.095002+00:00",
+  "build": {
+    "clean_git_archive_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "rustc": "1.98.1",
+    "command": "cargo build --offline --locked --release --manifest-path security-web/Cargo.toml --bin pbl4-security-demo",
+    "security_binary_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "registry_embedded_sha256": "ce0402e28bc1977133df043b80ee4cfb3186e7f8a5660817b415fca98092fac0",
+    "production_changes": [
+      "Student Audit behavior aggregation",
+      "Student Audit security-reason aggregation",
+      "embedded registry provenance"
+    ]
+  },
+  "deployment": {
+    "only_restarted_unit": "websentinel-r47-security.service",
+    "binary_switch": "Execution path in one ExecStart drop-in",
+    "no_new_migrations": true,
+    "candidate_path": "/opt/websentinel-v1/f6bd599/pbl4-security-demo",
+    "previous_security_pid": 839989,
+    "pid": 881845,
+    "preflight_migration_mode": "WS_NATIVE_SCHEMA_CHECK_ONLY=1"
+  },
+  "runtime": {
+    "services_active": 8,
+    "main_pids": {
+      "nginx": 465752,
+      "postgresql@18-main": 573499,
+      "websentinel-aws-prevention": 688863,
+      "websentinel-r47-scorer": 574449,
+      "websentinel-r47-security": 881845,
+      "websentinel-r47-student": 713097,
+      "websentinel-r48-correlator": 811392,
+      "websentinel-r48-sensor": 868540
+    },
+    "unchanged_service_pids": [
+      "nginx",
+      "postgresql@18-main",
+      "websentinel-aws-prevention",
+      "websentinel-r47-scorer",
+      "websentinel-r47-student",
+      "websentinel-r48-correlator",
+      "websentinel-r48-sensor"
+    ],
+    "https_sites_200": 2,
+    "assets_sha256": {
+      "index.html": "1fc9b8ca5fb675580c3dd5b3c30874c7c74d8f2d2a1cb53d18c7fe4efefdccd0",
+      "index-D4ux-txY.js": "02f6ca36212d41ad29a035f47137045f00f7773fb4ce6c3134f633d3495abf83"
+    },
+    "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "nginx_sha256": {
+      "main": "8d110b35662ece291dbae5b52e059c7a2d836b1ca4dc5a5dbd1f3e1170f932bf",
+      "site": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c"
+    },
+    "ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "suricata_config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "security_ledger_digest_readback": "fe2eb3e3d0ca220fe20765aa14cc85c9",
+    "student_ledger": [
+      "1",
+      "2"
+    ],
+    "suricata_load": {
+      "loaded": 26,
+      "failed": 0,
+      "skipped": 0,
+      "disabled_sid": 1000001,
+      "matches_live_invocation": true
+    },
+    "frozen_ai": {
+      "version": "r37-hgb-uri100-v1",
+      "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "manifest_sha256": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "maximum_action": "ALERT"
+    },
+    "prevention": {
+      "profile": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_actions": 0
+    },
+    "ingest_errors_observed_in_security_unit_sample": 0
+  },
+  "registry": {
+    "baseline": {
+      "declared": 59,
+      "enabled": 58,
+      "sensor_loaded": 26,
+      "nginx": 13,
+      "audit": 19,
+      "audit_revision": "87f987062d79a82e5e963ca98379d9f28bf3a8bc1a7132f3abc76857e64b50c8"
+    },
+    "serving": {
+      "declared": 59,
+      "enabled": 58,
+      "sensor_loaded": 26,
+      "nginx": 13,
+      "audit": 19,
+      "audit_revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515"
+    },
+    "all_ids_and_revisions_match_embedded_registry": true
+  },
+  "historical_alerts": {
+    "scope": "Retained Student Audit APP-* alerts and detector links compared in full, ordered by alert ID.",
+    "rows_checked": 30,
+    "mismatched_legacy_rows": 25,
+    "snapshot_before": "d17de2438d976767db6b4ffcf9fe66cf",
+    "snapshot_after": "d17de2438d976767db6b4ffcf9fe66cf",
+    "mismatch_snapshot_before": "6db92a4928641ab91ea5a33acf11cc4d",
+    "mismatch_snapshot_after": "6db92a4928641ab91ea5a33acf11cc4d",
+    "historical_backfill": false
+  },
+  "independent_verification": {
+    "original_targeted_rust_pass": 18,
+    "targeted_tests": [
+      "application_detection::tests::new_rule_route_method_and_status_boundaries",
+      "security_detection::tests::requires_explicit_decision_and_matching_status",
+      "security_detection::tests::new_rules_require_confirmed_reason_and_status",
+      "security_detection::tests::repeated_one_identity_and_generic_errors_do_not_trigger",
+      "security_detection::tests::thresholds_distinct_subjects_replay_and_out_of_order",
+      "security_detection::tests::f2_server_signals_from_audit_file_to_api",
+      "nginx_detection::tests::methods_and_routes_are_precise",
+      "nginx_detection::tests::enumeration_counts_distinct_sanitized_paths",
+      "nginx_detection::tests::thresholds_replay_and_proxy_scope",
+      "integration_tests::student_episode_updates_preserve_initial_request_link",
+      "integration_tests::student_benign_rule_panel_keeps_all_events_without_alerts",
+      "integration_tests::f2_nginx_classification_from_producer_journal",
+      "integration_tests::ingestion_rotation_restart_partial_and_dedup",
+      "integration_tests::triage_permissions_conflicts_history_and_rule_evidence",
+      "integration_tests::final_fix_signed_request_socket_and_revocation",
+      "integration_tests::post_tls_alert_projects_only_the_exact_sensor_transaction",
+      "integration_tests::p04_offline_http_metadata_eve_to_detail",
+      "integration_tests::p03_funnel_model_isolation_and_rbac"
+    ],
+    "baseline_episode_mismatches": 3,
+    "candidate_episode_mismatches": 0,
+    "additional_source_fixture": {
+      "passed": true,
+      "rules": [
+        "APP-1002",
+        "APP-1005",
+        "APP-1018"
+      ],
+      "tests_multiple_updates_null_link_and_replay": true
+    },
+    "exact_released_binary_fixture": {
+      "binary": "target/release/pbl4-security-demo",
+      "received": 90,
+      "unique": 45,
+      "episodes": 4,
+      "mismatches": 0,
+      "actor_scope": "verified by targeted APP-1012 test",
+      "viewer_rules": 59,
+      "firewall_actions": 0
+    }
+  },
+  "browser": {
+    "anonymous": 401,
+    "list_search_ip_csv": true,
+    "related_activity": "392_TO_393_AND_BACK",
+    "five_tabs": [
+      "SURICATA",
+      "STUDENT_AUDIT",
+      "NGINX",
+      "AI"
+    ],
+    "student_session": {
+      "login": 204,
+      "logout": 204
+    },
+    "security_logout": 204,
+    "engine": "Chromium",
+    "unexpected_console_errors": 0
+  },
+  "benign_cohort": {
+    "scope": "Two normal Student reads using authorized test session. Exact request receipt, aggregated outputs.",
+    "records": [
+      {
+        "source_counts": {
+          "STUDENT_AUDIT": 1,
+          "NGINX": 1
+        },
+        "method_status_agree": true,
+        "edge_leg": "signed",
+        "sensor_leg": null,
+        "direct_witness_agrees": false,
+        "edge_audit_client_agrees": true,
+        "correlation_status": "MATCHED",
+        "model_inputs": 1,
+        "r37_receipts": 1,
+        "r37_status": "SCORED",
+        "r37_above_threshold": false,
+        "unexpected_alerts": 0,
+        "leg": "signed",
+        "request_digest": "2763447e04270e86823c2bb03dfc7d5c2bd7fe209cf093de369e31e3de44a6e7"
+      },
+      {
+        "source_counts": {
+          "NGINX": 1,
+          "SURICATA": 1,
+          "STUDENT_AUDIT": 1
+        },
+        "method_status_agree": true,
+        "edge_leg": "direct",
+        "sensor_leg": "direct",
+        "direct_witness_agrees": true,
+        "edge_audit_client_agrees": true,
+        "correlation_status": null,
+        "model_inputs": 0,
+        "r37_receipts": 0,
+        "r37_status": null,
+        "r37_above_threshold": null,
+        "unexpected_alerts": 0,
+        "leg": "direct",
+        "request_digest": "6f4a6daa96c59dad6e3dbacc3e70adcb3e46d33031a6f0ce8df339fe539697a8"
+      }
+    ],
+    "signed_exact_sensor": {
+      "sensor_sidecar_count": 1,
+      "sensor_status_200": true,
+      "verified_lua_receipt": true
+    }
+  },
+  "resource_smoke": {
+    "baseline_window_seconds": 298.47,
+    "baseline_cpu_pct_one_core": 4.77,
+    "candidate_since_start_seconds": 280.57,
+    "candidate_cpu_pct_one_core": 4.56,
+    "baseline_memory_current_mib": 46.76,
+    "candidate_memory_current_mib": 45.68,
+    "https_request": "/api/alerts/search?source=SURICATA&limit=20",
+    "https_n_each": 5,
+    "https_ms": {
+      "baseline": [
+        69.8,
+        61.7,
+        61.9,
+        63.7,
+        62.4
+      ],
+      "candidate_first": [
+        202.9,
+        102.5,
+        110.1,
+        103.6,
+        300.5
+      ],
+      "candidate_warm": [
+        64.1,
+        55.6,
+        60.3,
+        166.5,
+        99.8
+      ],
+      "median_baseline": 62.4,
+      "median_candidate_first": 110.1,
+      "median_candidate_warm": 64.1
+    },
+    "status": "SMOKE_ONLY_G10_G11_OPEN"
+  },
+  "rollback": {
+    "target_commit": "e2eca6f3ceb5acd6871f96fb8310377afa065bd7",
+    "path": "/var/backups/websentinel-p05-rq01/f6bd599/rollback.sh",
+    "manual_argument": "manual",
+    "backup_sha256": "1773377ad3fd9b9fa0eb69d82db37f03d90fe600b4c79fd0a8600f72450fb432",
+    "script_syntax_and_backup_verified": true,
+    "timer": "websentinel-p05-rq01-rollback.timer",
+    "timer_state_after_acceptance": "inactive"
+  },
+  "g03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "next": {
+    "prompt": "P06_AI_ROOT_CAUSE_ANALYSIS",
+    "started": false,
+    "p07_independent_evaluation_panels": [
+      "G03_RULE_BASED_DETECTION",
+      "G06_AI"
+    ]
+  }
+}

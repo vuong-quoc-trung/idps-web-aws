@@ -1,9 +1,9 @@
 {
-  "status": "READY_FOR_OWNER_START_SCOPED",
-  "serving_commit": "e2eca6f3ceb5acd6871f96fb8310377afa065bd7",
-  "serving_manifest": "release/v1/p05-final-ui-audit-drawer-serving.json",
+  "status": "READY_FOR_OWNER_START",
+  "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "serving_manifest": "release/v1/p05-rq01-serving.json",
   "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
-  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--final-rule-quality-optimization",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--rq01-audit-evidence-deploy",
   "frozen_baseline": {
     "version": "r37-hgb-uri100-v1",
     "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
@@ -29,7 +29,8 @@
     },
     "direct_list_projection": "ACCEPTED_INVESTIGATION_ONLY",
     "p05u_01": "CLOSED",
-    "student_audit_drawer": "AWS_VERIFIED_FIVE_TABS_AND_OBSERVED_GROUP_HISTORY"
+    "student_audit_drawer": "AWS_VERIFIED_FIVE_TABS_AND_OBSERVED_GROUP_HISTORY",
+    "student_audit_episode_evidence": "AWS_VERIFIED_P05RQ_01_FOR_NEW_EPISODES"
   },
   "documented_boundaries": [
     "Direct binding serves investigation only. Signed joins, R37 eligibility, prevention targets and action authorization use their original contracts.",
@@ -203,7 +204,7 @@
   "rule_quality": {
     "evidence_manifest": "release/v1/p05-rule-quality-evidence.json",
     "report": "docs/v1/RULE_QUALITY_OPTIMIZATION_REPORT.md",
-    "serving_registry_sha256": "b7b85d405efaa00017c2fbd06f0108c21e9f2b7dfc9aff405d8ff0fb22a5906b",
+    "serving_registry_sha256": "ce0402e28bc1977133df043b80ee4cfb3186e7f8a5660817b415fca98092fac0",
     "rules": {
       "before": {
         "declared": 59,
@@ -260,8 +261,19 @@
     "observation_scope": "contracts/observation-scope-v1.json",
     "g03": "OPEN_BLOCKED_INDEPENDENT_DATA",
     "local_candidate_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
-    "p05rq_01": "AWS_OPEN_LOCAL_FIX_VERIFIED_DEPLOYMENT_GATED",
-    "lineage_restriction": "Exclude unadjudicated Student Audit episodes and historical AWS alerts from quality labels. Prefer retained authoritative links for investigation.",
-    "serving_runtime_readback_utc": "2026-12-04T02:06:03.818823+00:00"
+    "p05rq_01": "CLOSED_AWS_FOR_NEW_EPISODES",
+    "lineage_restriction": "Preserve the 25 historical discordant APP-* rows. Use only detector_alert_links for their recorded request association, and exclude unadjudicated production alerts from labelled evaluation cohorts.",
+    "serving_runtime_readback_utc": "2026-12-04T02:39:13.095002+00:00",
+    "latest_serving_evidence": "release/v1/p05-rq01-serving.json"
+  },
+  "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "g03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+  "p07_independent_evaluation": {
+    "phase": "P07",
+    "scope": [
+      "G03_RULE_BASED_DETECTION",
+      "G06_AI"
+    ],
+    "status": "PLANNED_NOT_STARTED"
   }
 }
