@@ -1,3 +1,4 @@
+import { decisionLabel } from "./decisionPresentation";
 import {
   LinkedEvidenceEmpty,
   RelatedActivity,
@@ -21,8 +22,7 @@ import {
   Timestamp,
 } from "./InvestigationDrawer";
 import {
-  AiFields,
-  AiLink,
+  AiEvidence,
   analysisJson,
   Attribution,
   DecisionHistory,
@@ -356,7 +356,7 @@ export function AlertDetail({
               </span>
             )}
             {analysis?.result?.hybrid && (
-              <span className="badge">Hybrid · {analysis.result.hybrid}</span>
+              <span className="badge">Hybrid · {decisionLabel(analysis.result.hybrid)}</span>
             )}
           </>
         )
@@ -517,14 +517,23 @@ export function AlertDetail({
                   </section>
                 )}
                 {hasLinked && !sensorHttp && <Attribution network={net} />}
-                {auditGroup && (trigger
-                  ? <TriggerAuditRequest trigger={trigger} title="Thuộc request kích hoạt của cảnh báo tổng hợp" />
-                  : <section className="observation-section">
-                      <h3>Bằng chứng request kích hoạt</h3>
-                      <p>{auditGroup.trigger_reason === "NO_UNIQUE_AUDIT_TRIGGER_EVENT"
-                        ? "Có liên kết request đã lưu, nhưng thiếu một bản ghi Student Audit khớp duy nhất."
-                        : "Bản ghi tổng hợp không gắn với một request đơn lẻ."}</p>
-                    </section>
+                {auditGroup && (
+                  <section className="observation-section">
+                    <h3>Bằng chứng cảnh báo tổng hợp</h3>
+                    <p>Cảnh báo được tổng hợp từ nhiều sự kiện liên quan, không đại diện cho một request duy nhất.</p>
+                    <EvidenceGrid compact values={{
+                      "Số sự kiện trong cửa sổ": rawDetection.window_event_count ?? aggregateCount,
+                      "Cửa sổ (giây)": aggregateWindow,
+                      "Phạm vi gom nhóm": auditGroup.subject_scope === "ACTOR_GROUP" ? "Theo tài khoản" : "Theo IP",
+                    }} />
+                    {app?.first && <EvidenceTime label="Quan sát lần đầu" value={app.first} />}
+                    {app?.last && <EvidenceTime label="Quan sát gần nhất" value={app.last} />}
+                    {trigger
+                      ? <TriggerAuditRequest trigger={trigger} title="Request kích hoạt đã đối chiếu" />
+                      : <p className="muted">{auditGroup.trigger_reason === "NO_UNIQUE_AUDIT_TRIGGER_EVENT"
+                        ? "Có liên kết request đã lưu. Chưa có bản ghi Student Audit khớp duy nhất."
+                        : "Chưa có dữ liệu chi tiết từng sự kiện được lưu cho cảnh báo này."}</p>}
+                  </section>
                 )}
                 {(!auditGroup || trigger) && <LinkedEvidence proof={data.linked_request_evidence} />}
                 {!!flow.length && (
@@ -551,15 +560,9 @@ export function AlertDetail({
                     ))}
                   </section>
                 )}
-                {analysis?.result && (
-                  <section className="observation">
-                    <h3>AI liên kết theo Request ID</h3>
-                    <AiFields result={analysis.result} />
-                    <AiLink result={analysis.result} />
-                  </section>
-                )}
-                {analysis?.error && <p role="status">{analysis.error}</p>}
-                {!!data.related.length && (
+                {requestId && <AiEvidence result={analysis?.result} error={analysis?.error}
+                  pending={analysis === undefined && /^[a-f0-9]{32}$/.test(requestId)} />}
+                {(!auditGroup || trigger) && !!data.related.length && (
                   <section>
                     <h3>Cảnh báo cùng giao dịch</h3>
                     {data.related.map((r) => (
@@ -599,22 +602,12 @@ export function AlertDetail({
                   scopeReason={directSensor ? sensorHttp?.cross_source_reason : undefined}
                   runtimePrevention={runtimePrevention}
                   decisionScope={auditGroup ? "Quyết định dưới đây thuộc request kích hoạt đã lưu." : undefined}
-                  aiAdvisory={auditGroup ? (triggerAnalysis?.model_status
-                    ? `Request kích hoạt · R37 · ${triggerAnalysis.model_status}`
-                    : "Cảnh báo tổng hợp nằm ngoài phạm vi chấm điểm. Chưa có biên nhận R37 của request kích hoạt.") : undefined}
+                  aiScopeStatus={triggerAnalysis?.model_status ?? undefined}
                   storedDecision={auditGroup ? triggerAnalysis
                     : directSeed ? directProof?.hybrid ?? undefined
                     : requestId && data.request_analysis?.request_id === requestId
                       ? data.request_analysis : undefined}
                 />
-                {triggerAnalysis?.model_status && (
-                  <EvidenceGrid compact values={{
-                    "Trạng thái biên nhận request": triggerAnalysis.model_status,
-                    "Phiên bản": triggerAnalysis.model_version,
-                    "Điểm": triggerAnalysis.score,
-                    "Ngưỡng": triggerAnalysis.threshold,
-                  }} />
-                )}
                 <button type="button" onClick={() => onAudit(id)}>
                   Xem nhật ký cảnh báo #{id}
                 </button>

@@ -6,7 +6,6 @@ import {
   filterLabels,
   normalizeFilters,
   pageQuery,
-  pageSize,
   ranges,
   sourceKey,
   sources,
@@ -20,6 +19,7 @@ import { EmptyState } from "./UiState";
 import { logClientIpLabel, sourceIpLabel, type DirectAttribution } from "./sourceIp";
 import { triageLabels } from "./operations";
 import { localTime } from "./presentation";
+import { Pagination, pageCount } from "./Pagination";
 
 type Api = (path: string, options?: RequestInit) => Promise<any>;
 type Watcher = { state: string; last_data_at?: string | null };
@@ -131,9 +131,11 @@ export function ActivityCenter({
     values: new URLSearchParams(),
   });
   const [advanced, setAdvanced] = useState(false);
-  const [pagination, setPagination] = useState({ key: "", index: 0 });
+  const [pagination, setPagination] = useState({ key: "", index: 0, pinned: false });
+  const [filterRevision, renewFilters] = useState(0);
   const [outcome, setOutcome] = useState<{
     key: string;
+    filterKey: string;
     page?: Page;
     error?: string;
   }>();
@@ -144,10 +146,12 @@ export function ActivityCenter({
   >(undefined);
   const draft = draftState.key === filterKey ? draftState.values : applied;
   const page = pagination.key === filterKey ? pagination.index : 0;
-  const requestKey = filterKey + "/" + page;
+  const pinnedPage = pagination.key === filterKey && pagination.pinned;
+  const requestKey = filterKey + "/" + page + "/" + filterRevision;
   const current = outcome?.key === requestKey ? outcome : undefined;
   const scope = current?.page;
   const rows = scope?.items ?? [];
+  const paginationTotal = outcome?.filterKey === filterKey ? outcome.page?.total : undefined;
   const conditions = Array.from(applied).filter(
     ([key]) =>
       key !== "source" &&
@@ -168,7 +172,9 @@ export function ActivityCenter({
     const next = normalizeFilters(kind, values);
     try {
       pageQuery(next, new Date().toISOString(), 0);
-      setPagination({ key: next.toString(), index: 0 });
+      snapshot.current = undefined;
+      setPagination({ key: next.toString(), index: 0, pinned: false });
+      renewFilters((revision) => revision + 1);
       setDraft({ key: next.toString(), values: next });
       setInputError("");
       navigate(next);
@@ -195,7 +201,7 @@ export function ActivityCenter({
     async function read() {
       try {
         const pinned =
-          page && snapshot.current?.key === filterKey
+          pinnedPage && snapshot.current?.key === filterKey
             ? snapshot.current
             : undefined;
         const anchor = pinned?.anchor ?? new Date().toISOString();
@@ -212,13 +218,15 @@ export function ActivityCenter({
         );
         if (!active) return;
         snapshot.current = { key: filterKey, clock: result.snapshot, anchor };
-        setOutcome({ key: requestKey, page: result });
+        const last = pageCount(result.total) - 1;
+        if (page > last) setPagination({ key: filterKey, index: last, pinned: true });
+        setOutcome({ key: requestKey, filterKey, page: result });
       } catch (e) {
         if (active)
-          setOutcome({ key: requestKey, error: (e as Error).message });
+          setOutcome({ key: requestKey, filterKey, error: (e as Error).message });
       } finally {
         // A pinned page is stable until the operator navigates back.
-        if (active && !isAlerts && !page)
+        if (active && !isAlerts && !pinnedPage)
           timer = setTimeout(() => {
             if (!document.hidden) void read();
             else timer = setTimeout(() => void read(), 20000);
@@ -231,7 +239,7 @@ export function ActivityCenter({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [api, filterKey, isAlerts, page, requestKey, page === 0 ? refresh : 0]);
+  }, [api, filterKey, isAlerts, page, pinnedPage, requestKey, pinnedPage ? 0 : refresh]);
 
   function exportPage() {
     if (!scope) return;
@@ -739,12 +747,9 @@ export function ActivityCenter({
                         ) : (
                           <>
                             {row.action}
-                            <small>
-                              {row.triage_status
-                                ? (triageLabels[row.triage_status] ??
-                                  row.triage_status)
-                                : ""}
-                            </small>
+                            {row.triage_status && row.triage_status !== "NEW" && (
+                              <small>{triageLabels[row.triage_status] ?? row.triage_status}</small>
+                            )}
                           </>
                         )}
                       </td>
@@ -771,30 +776,13 @@ export function ActivityCenter({
             }
           />
         )}
-        {scope && (
-          <div className="pagination">
-            <button
-              type="button"
-              disabled={page === 0}
-              onClick={() => setPagination({ key: filterKey, index: page - 1 })}
-            >
-              Trước
-            </button>
-            <span>
-              Trang {page + 1} /{" "}
-              {Math.max(1, Math.ceil(scope.total / pageSize))}
-            </span>
-            <button
-              type="button"
-              disabled={
-                (page + 1) * pageSize >= scope.total ||
-                (page + 1) * pageSize > 1_000_000
-              }
-              onClick={() => setPagination({ key: filterKey, index: page + 1 })}
-            >
-              Tiếp
-            </button>
-          </div>
+        {paginationTotal !== undefined && (
+          <Pagination
+            page={page}
+            total={paginationTotal}
+            shown={scope?.items.length}
+            onPageChange={(index) => setPagination({ key: filterKey, index, pinned: true })}
+          />
         )}
       </div>
     </section>

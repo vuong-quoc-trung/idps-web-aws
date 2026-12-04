@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { lookupHybrid, type AiResult, type RequestProof } from "./hybridLookup";
-import { EvidenceGrid, Timestamp } from "./InvestigationDrawer";
+import { EvidenceGrid, TechnicalJson, Timestamp } from "./InvestigationDrawer";
+import { aiState, decisionLabel, executionLabel, protectionMode, reasonSummaries } from "./decisionPresentation";
 import {
   guardedIp,
   identifier,
   presentField,
-  preventionLayers,
   type FieldState,
 } from "./presentation";
 
@@ -294,45 +294,50 @@ export function Comparison({ result }: { result: AiResult }) {
   );
 }
 
-export function AiFields({ result }: { result: AiResult }) {
+export function AiEvidence({
+  result,
+  pending = false,
+  error,
+  heading = true,
+}: {
+  result?: AiResult | null;
+  pending?: boolean;
+  error?: string;
+  heading?: boolean;
+}) {
   return (
-    <>
-      <p className="advisory-label">AI tư vấn · tối đa ALERT</p>
-      <EvidenceGrid
-        compact
-        values={{
-          "Request ID": result.request_id,
-          "Phiên bản model": result.model_version,
-          "Trạng thái suy luận": result.status,
-        }}
-      />
-      <Comparison result={result} />
-    </>
-  );
-}
-
-export function AiLink({ result }: { result: AiResult }) {
-  return (
-    <>
-      <EvidenceTime
-        label="Thời điểm NGINX quan sát"
-        value={result.observed_at}
-      />
-      <EvidenceGrid
-        values={{
-          "Client IP từ NGINX": result.client_ip,
-          "Quy thuộc": result.request_evidence?.status,
-          "Phương thức": result.http_method,
-          "Đường dẫn": result.uri_path,
-          "Mã phản hồi": result.status_code,
-          "Thời gian xử lý (ms)": result.latency_ms,
-          "Flow ID": identifier(result.flow_id, result.flow_id),
-          "Transaction ID": identifier(result.tx_id, result.tx_id),
-          "Tương quan": result.correlation_status,
-          "Nguồn tương quan": result.sources?.join(", "),
-        }}
-      />
-    </>
+    <section className="observation-section ai-evidence">
+      {heading && <h3>Kết quả phân tích AI</h3>}
+      <p className="evidence-status">
+        {error ?? (pending ? "Đang tải kết quả phân tích AI…" : result
+          ? aiState(result.status)
+          : "Chưa có kết quả phân tích AI được liên kết với request này.")}
+      </p>
+      {result && (
+        <>
+          <Comparison result={result} />
+          <details className="evidence-technical">
+            <summary>Chi tiết kỹ thuật</summary>
+            {result.observed_at && <EvidenceTime label="Thời điểm NGINX quan sát" value={result.observed_at} />}
+            <EvidenceGrid compact values={{
+              "Request ID": result.request_id,
+              "Phiên bản model": result.model_version,
+              "Mã trạng thái": result.status,
+              "Client IP quan sát tại NGINX": result.client_ip,
+              "Quy thuộc": result.request_evidence?.status,
+              "Phương thức": result.http_method,
+              "Đường dẫn": result.uri_path,
+              "Mã phản hồi": result.status_code,
+              "Thời gian xử lý (ms)": result.latency_ms,
+              "Flow ID": identifier(result.flow_id, result.flow_id),
+              "Transaction ID": identifier(result.tx_id, result.tx_id),
+              "Tương quan": result.correlation_status,
+              "Nguồn tương quan": result.sources?.join(", ") || undefined,
+            }} />
+          </details>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -356,7 +361,7 @@ export function DecisionHistory({
   actions = [],
   scopeReason,
   decisionScope,
-  aiAdvisory,
+  aiScopeStatus,
   ruleEvidence,
   runtimePrevention,
   storedDecision,
@@ -368,7 +373,7 @@ export function DecisionHistory({
   actions?: Execution[];
   scopeReason?: string;
   decisionScope?: string;
-  aiAdvisory?: string;
+  aiScopeStatus?: string;
   ruleEvidence?: string;
   runtimePrevention?: { mode?: string; autoBlock?: boolean };
   storedDecision?: { policy_action?: string | null; policy_reasons?: string[] | null; rule_risk?: number | null; updated_at?: string | null };
@@ -415,95 +420,78 @@ export function DecisionHistory({
   }, [api, requestId]);
   const stored = readback?.id === requestId ? readback : undefined;
   const incident = stored?.incident;
-  const reasons = incident?.policy_reason ?? storedDecision?.policy_reasons ?? result?.hybrid_reason;
+  const reasons = [...new Set(incident?.policy_reason ?? storedDecision?.policy_reasons ?? result?.hybrid_reason ?? [])];
   const history: Execution[] = actions.length
     ? actions
     : (result?.request_evidence?.execution_history ?? []);
+  const decision = incident?.policy_action ?? storedDecision?.policy_action ?? result?.hybrid;
+  const evaluatedAt = incident?.updated_at ?? storedDecision?.updated_at;
+  const ruleRisk = incident?.rule_risk_component ?? storedDecision?.rule_risk;
+  const sources = result?.request_evidence?.rules?.map((rule) => rule.source) ?? [];
+  const proposals = stored?.proposals ?? [];
+  const currentMode = protectionMode(runtimePrevention?.mode);
+  const autoBlock = runtimePrevention?.autoBlock;
+  const scopeText = scopeReason
+    ? presentField(null, { status: "OUTSIDE_OBSERVATION_SCOPE", reason: scopeReason }).reason
+    : undefined;
+  const technical = {
+    decision,
+    policy_reasons: reasons,
+    mode_at_readback: runtimePrevention?.mode,
+    proposals: proposals.length ? proposals : undefined,
+    actions: history.length
+      ? history.map(({ id, action, status }) => ({ id, action, status }))
+      : undefined,
+  };
+
   return (
-    <>
-      <h3>Quyết định đã lưu</h3>
-      <EvidenceTime label="Thời điểm sự kiện" value={occurredAt} />
-      <EvidenceTime
-        label="Thời điểm worker cập nhật quyết định"
-        value={incident?.updated_at ?? storedDecision?.updated_at}
-      />
-      {decisionScope && storedDecision?.policy_action && <p className="muted">{decisionScope}</p>}
-      {(ruleEvidence || scopeReason || aiAdvisory || runtimePrevention) && (
+    <div className="decision-sections">
+      <section className="observation-section">
+        <h3>Kết quả đánh giá</h3>
+        {decision
+          ? <span className="badge">{decisionLabel(decision)}</span>
+          : <p className="muted">Chưa có kết quả đánh giá được liên kết.</p>}
+        {decisionScope && decision && <p className="muted">{decisionScope}</p>}
         <EvidenceGrid compact values={{
-          "Bằng chứng phát hiện": ruleEvidence,
-          "Điểm rủi ro từ luật": incident?.rule_risk_component ?? storedDecision?.rule_risk,
-          "AI tư vấn": aiAdvisory ?? (scopeReason
-            ? "Giao dịch ngoài phạm vi nhận xét của R37"
-            : result?.status ? `R37 · ${result.status}` : "Chưa có kết quả liên kết"),
-          "Chế độ thực thi hiện tại": runtimePrevention?.mode,
-          "Tự động chặn hiện tại": runtimePrevention?.autoBlock == null
-            ? undefined : runtimePrevention.autoBlock ? "Bật" : "Tắt",
+          "Điểm rủi ro từ luật": ruleRisk,
+          "Bằng chứng phát hiện": ruleEvidence ?? ([...new Set(sources)].join(", ") || undefined),
         }} />
-      )}
-      {scopeReason && (
-        <p className="muted">{presentField(null, {status:"OUTSIDE_OBSERVATION_SCOPE",reason:scopeReason}).reason}
-          {" "}{storedDecision?.policy_action
-            ? "Quyết định đọc từ bản ghi Hybrid đã lưu. Liên kết điều tra không cấp quyền thực thi."
-            : "Chưa có quyết định Hybrid đã lưu liên kết với cảnh báo này."}
-        </p>
-      )}
-      <EvidenceGrid
-        values={preventionLayers({
-          decision: incident?.policy_action ?? storedDecision?.policy_action ?? result?.hybrid,
-        })}
-      />
-      {!!reasons?.length && (
-        <ul>
-          {reasons.map((reason) => (
-            <li key={reason}>
-              {presentField(null, { status: "", reason }).reason}{" "}
-              <code>{reason}</code>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!!stored?.proposals.length && (
-        <section>
-          <h4>Đề xuất theo giao dịch</h4>
-          <ul>
-            {stored.proposals.map((p) => (
-              <li key={p.id}>
-                #{p.id} · {p.status}
-                {p.action_id != null && ` · Thao tác #${p.action_id}`}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <h3>Lịch sử thực thi</h3>
-      {history.map((row) => (
-        <section className="observation" key={row.id}>
-          <h4>Thao tác #{row.id}</h4>
-          <EvidenceGrid
-            values={preventionLayers({
-              action: row.action,
-              execution: row.status,
-            })}
-          />
-          {row.created_at != null && (
-            <EvidenceTime
-              label="Thời điểm tạo thao tác"
-              value={row.created_at}
-            />
-          )}
-          {row.completed_at != null && (
-            <EvidenceTime label="Thời điểm hoàn tất" value={row.completed_at} />
-          )}
-          {row.reason && <p>{row.reason}</p>}
-        </section>
-      ))}
-      {!history.length && (
-        <p className="muted">Chưa có bản ghi thực thi liên kết.</p>
-      )}
-      <p className="muted">
-        Chi tiết lịch sử không có readback kernel theo từng tác vụ. Xem đồng bộ
-        hiện tại trong IP bị chặn.
-      </p>
-    </>
+        {occurredAt && <EvidenceTime label="Thời điểm sự kiện" value={occurredAt} />}
+        {evaluatedAt && <EvidenceTime label="Thời điểm cập nhật đánh giá" value={evaluatedAt} />}
+      </section>
+      <section className="observation-section">
+        <h3>Chế độ bảo vệ</h3>
+        {currentMode || autoBlock != null ? <EvidenceGrid compact values={{
+          "Chế độ hiện tại": currentMode,
+          "Tự động chặn hiện tại": autoBlock == null ? undefined : autoBlock ? "Bật" : "Tắt",
+        }} /> : <p className="muted">Chưa có cấu hình hiện tại trong phần chi tiết này.</p>}
+        <p className="muted">AI chỉ tư vấn, tối đa Cảnh báo.</p>
+      </section>
+      <section className="observation-section">
+        <h3>Cơ sở của quyết định</h3>
+        {(aiScopeStatus || result?.status) && <p>{aiState(aiScopeStatus ?? result?.status)}</p>}
+        {scopeText && <p className="muted">{scopeText}</p>}
+        {reasons.length > 0
+          ? <ul className="decision-reasons">{reasonSummaries(reasons).map((reason) => <li key={reason}>{reason}</li>)}</ul>
+          : <p className="muted">Chưa có lý do được lưu trong bản ghi.</p>}
+        {(decision || reasons.length > 0 || proposals.length > 0 || history.length > 0) && (
+          <TechnicalJson records={[{ title: "Chi tiết kỹ thuật của quyết định", text: JSON.stringify(technical, null, 2) }]} />
+        )}
+      </section>
+      <section className="observation-section">
+        <h3>Lịch sử thực thi</h3>
+        {history.length ? history.map((row) => (
+          <div className="execution-entry" key={row.id}>
+            <h4>Thao tác #{row.id}</h4>
+            <EvidenceGrid compact values={{
+              "Thao tác được cấp quyền": row.action === "BLOCK" ? "Chặn IP" : row.action === "UNBLOCK" ? "Bỏ chặn IP" : undefined,
+              "Kết quả thực thi": executionLabel(row.status),
+            }} />
+            {row.created_at && <EvidenceTime label="Thời điểm tạo thao tác" value={row.created_at} />}
+            {row.completed_at && <EvidenceTime label="Thời điểm hoàn tất" value={row.completed_at} />}
+          </div>
+        )) : <p className="muted">Chưa có thao tác thực thi được ghi nhận.</p>}
+      </section>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { decisionLabel } from "./decisionPresentation";
 import {
   LinkedEvidenceEmpty,
   RelatedActivity,
@@ -10,7 +11,7 @@ import {
   TechnicalJson,
 } from "./InvestigationDrawer";
 import {
-  AiFields,
+  AiEvidence,
   aiPrefill,
   analysisJson,
   DecisionHistory,
@@ -25,12 +26,14 @@ export function AiDetail({
   id,
   relatedNavigation,
   onClose,
+  runtimePrevention,
   onManualBlock,
 }: {
   api: Parameters<typeof useRequestAnalysis>[0];
   id: string;
   relatedNavigation: RelatedNavigation;
   onClose: () => void;
+  runtimePrevention?: { mode?: string; autoBlock?: boolean };
   onManualBlock?: (ip: string | null, requestId: string) => void;
 }) {
   const sample = useRequestAnalysis(api, id);
@@ -67,7 +70,6 @@ export function AiDetail({
         result
           ? [
               <>
-                <AiFields result={result} />
                 <section>
                   <h3>Thông tin request</h3>
                   <EvidenceGrid
@@ -87,7 +89,7 @@ export function AiDetail({
                     compact
                     values={{
                       "Tương quan": result.correlation_status,
-                      "Quyết định Hybrid": result.hybrid,
+                      "Kết quả Hybrid": decisionLabel(result.hybrid),
                       "Luật liên kết": result.request_evidence?.rules?.length,
                     }}
                   />
@@ -99,6 +101,7 @@ export function AiDetail({
                   correlation={result.correlation_status}
                   hasEvidence={!!result.request_evidence}
                 />
+                <AiEvidence result={result} heading={false} />
                 <LinkedEvidence proof={result.request_evidence} />
               </>,
               <RelatedActivity
@@ -112,6 +115,7 @@ export function AiDetail({
                 requestId={id}
                 occurredAt={result.observed_at}
                 result={result}
+                runtimePrevention={runtimePrevention}
               />,
               <TechnicalJson records={analysisJson(result)} />,
             ]

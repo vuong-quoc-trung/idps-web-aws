@@ -14,7 +14,7 @@ import { ConnectionTuple, DirectObservation } from "../src/DirectObservation";
 import { runtimeBadges } from "../src/RuntimeStatus";
 import { localTime } from "../src/presentation";
 import { SourceLabel } from "../src/SourceLabel";
-import { AiFields } from "../src/RequestEvidence";
+import { AiEvidence } from "../src/RequestEvidence";
 
 describe("P05 final UX", () => {
   it("keeps seven routes and remaps prior AI, Audit and record links", () => {
@@ -89,7 +89,7 @@ describe("P05 final UX", () => {
     expect(aiOutcome({ status: "ABSTAIN" })).toBe("Từ chối đánh giá");
     expect(aiOutcome({ status: "INFERENCE_ERROR" })).toBe("Lỗi suy luận");
     const html = renderToStaticMarkup(
-      <AiFields
+      <AiEvidence
         result={{
           request_id: "id",
           status: "ABSTAIN",

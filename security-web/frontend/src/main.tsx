@@ -2024,6 +2024,7 @@ function App() {
             <AiDetail
               key={detail.ref}
               id={detail.ref}
+              runtimePrevention={{ mode: health?.enforcement_mode, autoBlock: health?.auto_block_enabled }}
               api={api}
               relatedNavigation={relatedNavigation}
               onClose={closeInvestigation}

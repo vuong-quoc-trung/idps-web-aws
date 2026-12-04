@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   aiOutcome,
   pageQuery,
-  pageSize,
   sourceKey,
   sources,
   type Center,
 } from "./activity";
 import { Icon } from "./Icon";
+import { Pagination, pageCount } from "./Pagination";
 import { Timestamp } from "./InvestigationDrawer";
 import { SourceLabel } from "./SourceLabel";
 import { EmptyState } from "./UiState";
@@ -90,6 +90,7 @@ export function RelatedActivity({
   const [attempt, retry] = useState(0);
   const [response, setResponse] = useState<{
     key: string;
+    criteriaKey: string;
     data?: Page;
     error?: string;
   }>();
@@ -121,11 +122,13 @@ export function RelatedActivity({
         if (abort.signal.aborted) return;
         const data = result as Page;
         snapshot.current = { key: windowKey, value: data.snapshot };
-        setResponse({ key: requestKey, data });
+        const last = pageCount(data.total) - 1;
+        if (page > last) setPage(last);
+        setResponse({ key: requestKey, criteriaKey: key, data });
       })
       .catch((e: Error) => {
         if (!abort.signal.aborted)
-          setResponse({ key: requestKey, error: e.message });
+          setResponse({ key: requestKey, criteriaKey: key, error: e.message });
       });
     return () => abort.abort();
   }, [api, end, filters, windowKey, mode, page, requestKey, restoredSnapshot]);
@@ -140,6 +143,7 @@ export function RelatedActivity({
 
   const current = response?.key === requestKey ? response : undefined;
   const data = current?.data;
+  const paginationTotal = response?.criteriaKey === key ? response.data?.total : undefined;
   function resetWindow() {
     setEnd(new Date().toISOString());
     setPage(0);
@@ -331,30 +335,14 @@ export function RelatedActivity({
           </table>
         </div>
       )}
-      {data && (
-        <div className="pagination">
-          <button
-            type="button"
-            disabled={!page}
-            onClick={() => setPage(page - 1)}
-          >
-            Trước
-          </button>
-          <span>
-            {data.total} bản ghi · Trang {page + 1} /{" "}
-            {Math.max(1, Math.ceil(data.total / pageSize))}
-          </span>
-          <button
-            type="button"
-            disabled={
-              (page + 1) * pageSize >= data.total ||
-              (page + 1) * pageSize > 1_000_000
-            }
-            onClick={() => setPage(page + 1)}
-          >
-            Tiếp
-          </button>
-        </div>
+      {paginationTotal !== undefined && (
+        <Pagination
+          page={page}
+          total={paginationTotal}
+          shown={data?.items.length}
+          onPageChange={setPage}
+          label="Phân trang hoạt động liên quan"
+        />
       )}
     </section>
   );

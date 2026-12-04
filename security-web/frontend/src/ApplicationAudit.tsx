@@ -15,8 +15,7 @@ import {
   Timestamp,
 } from "./InvestigationDrawer";
 import {
-  AiFields,
-  AiLink,
+  AiEvidence,
   analysisJson,
   Attribution,
   DecisionHistory,
@@ -210,14 +209,8 @@ export function AuditDetail({
                   }} />
                 )}
                 <LinkedEvidence proof={data.request_evidence} />
-                {analysis?.result && (
-                  <section className="observation">
-                    <h3>AI liên kết theo Request ID</h3>
-                    <AiFields result={analysis.result} />
-                    <AiLink result={analysis.result} />
-                  </section>
-                )}
-                {analysis?.error && <p role="status">{analysis.error}</p>}
+                {requestId && <AiEvidence result={analysis?.result} error={analysis?.error}
+                  pending={analysis === undefined && /^[a-f0-9]{32}$/.test(requestId)} />}
                 {requestId && (
                   <button type="button" onClick={() => onCorrelate(requestId)}>
                     Lọc các nguồn theo Request ID này
