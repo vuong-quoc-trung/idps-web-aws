@@ -1,0 +1,238 @@
+{
+  "stage": "P08B_DATA_FIX_AND_R2_READINESS",
+  "status": "BLOCKED_EXTERNAL_DATA",
+  "checkpoints": {
+    "CP1": "FAIL_CLOSED_MIXED_PARQUET_CHUNKS",
+    "CP2": "BLOCKED_NO_RAW_ARTIFACT_METADATA_ROLE_VERIFIED",
+    "CP3": "BLOCKED_NO_ADMITTED_ABI_INPUT",
+    "CP4": "EXPOSURE_LEDGER_UPDATED_PROTOCOL_DRAFT_ONLY",
+    "CP5": "VERIFIED_READ_ONLY_AWS_AND_HANDOFF"
+  },
+  "report": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md",
+  "metadata_audit": {
+    "role_integrity_metadata": {
+      "TRAIN": {
+        "label_counts_benign_positive": [
+          367228,
+          31791
+        ],
+        "groups": 3060
+      },
+      "VALIDATION": {
+        "label_counts_benign_positive": [
+          271,
+          1054
+        ],
+        "groups": 354
+      },
+      "CAL_FIT": {
+        "label_counts_benign_positive": [
+          1765,
+          1862
+        ],
+        "groups": 166
+      },
+      "CAL_OP": {
+        "label_counts_benign_positive": [
+          349,
+          741
+        ],
+        "groups": 193
+      },
+      "EXPOSED_HOLDOUT": {
+        "label_counts_benign_positive": [
+          243,
+          738
+        ],
+        "groups": 319
+      }
+    },
+    "publisher_revision": "b035dc17f875f1f732c10654709abed66a4e9742",
+    "publisher_sha256": "3e1f8bc6e3acfccf87218fc9e5272ff2218e808d7686c6ce461335c00a7a3fd6",
+    "source_rights": "Existing pinned MIT publisher TRAIN development grant and R19 role manifest",
+    "excluded_request_values_decoded": 0,
+    "holdout_evaluation_runs": 0,
+    "new_model_training_runs": 0,
+    "source_layout": {
+      "row_groups": [
+        {
+          "row_group": 0,
+          "rows": 1048576,
+          "admitted_rows": 114920,
+          "exposed_holdout_rows": 980,
+          "other_excluded_rows": 932676,
+          "columns": {
+            "method": {
+              "encodings": [
+                "PLAIN",
+                "RLE",
+                "RLE_DICTIONARY"
+              ],
+              "compression": "SNAPPY",
+              "dictionary_page": true,
+              "offset_index": false,
+              "column_index": false
+            },
+            "url": {
+              "encodings": [
+                "PLAIN",
+                "RLE",
+                "RLE_DICTIONARY"
+              ],
+              "compression": "SNAPPY",
+              "dictionary_page": true,
+              "offset_index": false,
+              "column_index": false
+            },
+            "protocol": {
+              "encodings": [
+                "PLAIN",
+                "RLE",
+                "RLE_DICTIONARY"
+              ],
+              "compression": "SNAPPY",
+              "dictionary_page": true,
+              "offset_index": false,
+              "column_index": false
+            }
+          }
+        },
+        {
+          "row_group": 1,
+          "rows": 875885,
+          "admitted_rows": 290141,
+          "exposed_holdout_rows": 1,
+          "other_excluded_rows": 585743,
+          "columns": {
+            "method": {
+              "encodings": [
+                "PLAIN",
+                "RLE",
+                "RLE_DICTIONARY"
+              ],
+              "compression": "SNAPPY",
+              "dictionary_page": true,
+              "offset_index": false,
+              "column_index": false
+            },
+            "url": {
+              "encodings": [
+                "PLAIN",
+                "RLE",
+                "RLE_DICTIONARY"
+              ],
+              "compression": "SNAPPY",
+              "dictionary_page": true,
+              "offset_index": false,
+              "column_index": false
+            },
+            "protocol": {
+              "encodings": [
+                "PLAIN",
+                "RLE",
+                "RLE_DICTIONARY"
+              ],
+              "compression": "SNAPPY",
+              "dictionary_page": true,
+              "offset_index": false,
+              "column_index": false
+            }
+          }
+        }
+      ],
+      "required_rows": 405061,
+      "safe_rows": 0,
+      "unsafe_required_rows": 405061,
+      "all_required_rows_safe": false
+    },
+    "state": "BLOCKED_EXTERNAL_DATA",
+    "raw_request_values_decoded": 0,
+    "output": null,
+    "reason": "DEVELOPMENT_ROWS_SHARE_CHUNKS_WITH_EXCLUDED_COORDINATES"
+  },
+  "isolated_artifact_exit_code": 3,
+  "verification": {
+    "synthetic_intake_tests_passed": 4,
+    "p07_p07b_regressions_passed": 13,
+    "raw_data_in_repository": false,
+    "isolated_production_study_artifact_created": false
+  },
+  "aws_readback": {
+    "read_at": "2026-12-04T05:24:09.790601+00:00",
+    "security_pid": 881845,
+    "security_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "suricata_rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "effective_config": {
+      "WS_NATIVE_SCHEMA_CHECK_ONLY": "1",
+      "ENFORCEMENT_MODE": "MANUAL",
+      "AUTO_BLOCK": "false",
+      "COLLECT_ALL_EVENTS": "true"
+    },
+    "lease_pending": "0|0",
+    "kernel_entries": 0,
+    "r37": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "native_model_args_verified": true
+  },
+  "aws_changed": false,
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 0,
+  "r2_manifest": {
+    "path": "release/v1/p08b-r2-data-manifest.json",
+    "sha256": "9eab63fe5e2995c6bc0fa69cfb9d3dc716cdc1b6737824ad3f8e1cb4d7d0bc3d"
+  },
+  "r2_protocol": {
+    "path": "release/v1/p08b-r2-experiment-protocol.json",
+    "sha256": "2c1d4164505f04db426ed0c5930edd2317cc1f523ebf804d70421c837cafc9dc"
+  },
+  "r2_protocol_state": "DRAFT_BLOCKED_EXTERNAL_DATA",
+  "isolation_tool": {
+    "path": "scripts/v1/p08b_isolate_raw_development.py",
+    "sha256": "825d3176b7686821791d672ea15b6d7470c5083a312d0f8f7b365ccf4959a224"
+  },
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  }
+}

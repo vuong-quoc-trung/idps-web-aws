@@ -1,0 +1,62 @@
+{
+  "schema_version": "p08b-r2-experiment-protocol-1",
+  "status": "DRAFT_BLOCKED_EXTERNAL_DATA",
+  "fit_authorized": false,
+  "started": false,
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0,
+  "predecessor_protocol_sha256": "6d9931b4ecbac12a90fbcacaed2e000ec57677ee4f6aa90f730e5a94535ec1f4",
+  "required_before_lock": [
+    "Private Development-only raw export passes the exact coordinate allowlist, historical role cross-check, privacy and URI100 back-projection",
+    "Feature ABI v2 schema, feature order, bounds and Python/Rust parity pinned on admitted inputs, including valid Vietnamese UTF-8",
+    "Report mixed-label vectors, minority conflict floor and cross-role collisions before a fit",
+    "Fresh benign artifact and exposure ledger pinned, with verified comparable anti-leakage and R37-only baseline before candidate scoring",
+    "Explicit Owner approval after readiness. This draft authorizes zero fits."
+  ],
+  "proposed_budget": {
+    "offline_wall_minutes_max": 180,
+    "offline_cores_max": 2,
+    "offline_ram_mib_max": 4096,
+    "seed": 70437,
+    "fit_count_max": 3,
+    "serving_reference": {
+      "cpu_ms_per_second": 250,
+      "memory_high_mib": 608,
+      "memory_max_mib": 768
+    }
+  },
+  "proposed_arms": {
+    "pure_waf": {
+      "data_role": "TRAIN",
+      "feature_abi": "RESEARCH_URI_METHOD_SHAPE_UTF8_V2_PENDING_VALIDATION",
+      "models": ["HGB", "SMALL_MLP_MAX_64_HIDDEN_UNITS"],
+      "max_fits": 2
+    },
+    "method_mix_ablation": {
+      "max_fits": 1,
+      "design": "Same admitted WAF TRAIN and ABI as the selected pure arm. Apply predeclared capped inverse-frequency weights within class and method buckets.",
+      "benign_adaptation_rows": 0,
+      "trigger": "Run only after a pure arm satisfies the development eligibility constraints. Keep separate compared baselines and evaluation scopes."
+    }
+  },
+  "proposed_selection": {
+    "TRAIN": "Fit only on admitted frozen TRAIN",
+    "CAL_FIT": "Calibrated probabilities fit only here. Freeze error and abstention handling before evaluation.",
+    "CAL_OP": "For each arm, set strict raw score > threshold with both request and capped-component FPR at most 1%. Report intervals and support; stop when simultaneous constraints fail.",
+    "VALIDATION": "Reject arms with recall < 85%, accuracy < 85%, FPR > 1%, balanced accuracy below R37, or in-scope scoring coverage below 99%. Record Brier/ECE beside paired R37 and stop on predeclared calibration degradation.",
+    "tie_break_for_eligible_arms": ["Balanced accuracy", "Recall", "Brier", "CPU inference cost"],
+    "calibration_degradation_limits": {"brier_absolute_delta_max": 0.01, "ece_absolute_delta_max": 0.02},
+    "TRANSFER_DIAGNOSTIC": "After model and threshold freeze. Notes and SR-BH remain diagnostic only. Mark incompatible if no approved equivalent ABI v2 inputs.",
+    "BENIGN_FP_CONTROL": {
+      "fresh_required_requests": 500,
+      "fresh_required_unicode_cases": 150,
+      "fresh_required_workflows": 30,
+      "scopes": ["SIGNED", "DIRECT", "EDGE_NON_API"],
+      "compared_lineage": ["P07B exposed controls", "admitted WAF TRAIN"],
+      "candidate_scoring_only_after_freeze": true,
+      "selection_input": false,
+      "status": "BLOCKED_BY_TRAIN_DISJOINTNESS_CHECK"
+    },
+    "INDEPENDENT_TEST": "Separate custodian-owned holdout remains unopened. G06 requires independently adjudicated native data and the P07 dual-candidate protocol."
+  }
+}

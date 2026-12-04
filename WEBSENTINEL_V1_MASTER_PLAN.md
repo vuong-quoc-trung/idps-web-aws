@@ -11,6 +11,10 @@ Owner đã chốt Hướng B+. Trình tự hiện hành là P07B chuẩn bị d�
 
 P08B kết thúc `NO_QUALIFIED_CANDIDATE`. Giữ R37 frozen. P08A vẫn chờ cohort Rule hai lớp đúng scope. P09 chưa sẵn sàng tích hợp model mới. Nhánh URI/Unicode cần archive development tách exposed holdout, mapping kiểm chứng, quyền sử dụng và giao thức mới được duyệt trước một vòng nghiên cứu tiếp theo. Tiêu chí độc lập G03/G06 giữ nguyên. [Báo cáo P08B](docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md)
 
+### Điều kiện mở P08B-R2
+
+CLI intake đối chiếu đúng roster nhưng từ chối archive WAF mixed-chunk trước giải mã. Custodian cần cung cấp bản Development-only được tách từ kho phù hợp. Sau đó mới chạy back-projection, kiểm ABI v2 và khóa fresh benign panel cùng protocol. P08A bảo lưu với blocker dữ liệu riêng. P09 vẫn chặn ứng viên HGB đã bị loại. [Handoff R2](release/v1/p08b-r2-handoff.json)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.

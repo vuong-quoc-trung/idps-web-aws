@@ -51,5 +51,7 @@
   "p07b_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
   "p07b_evidence": "release/v1/p07b-feature-data-evidence.json",
   "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
-  "roadmap_priority": "PRESERVED_AFTER_P08B_AND_PENDING_RULE_DATA"
+  "roadmap_priority": "PRESERVED_AFTER_P08B_AND_PENDING_RULE_DATA",
+  "p08b_r2_dependency": "SEPARATE_AI_DATA_BLOCKER_P08A_PRESERVED",
+  "p08b_r2_data_handoff": "release/v1/p08b-r2-handoff.json"
 }

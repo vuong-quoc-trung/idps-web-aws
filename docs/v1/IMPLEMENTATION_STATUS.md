@@ -1000,3 +1000,10 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 
 - 50 nhóm đối chứng sau embargo. Signed cả hai 0/168 FP. Direct offline cả hai 316 Unicode abstain, 438 scored. HGB 243 FP, R37 99 FP. ONNX và parity URI100 đạt trong phạm vi đã chấm. Local warm p95 0,963× R37 ở lượt xác nhận.
 - AWS `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. Không mở holdout, không deploy. P08A bảo lưu chờ dữ liệu. P09 chưa khởi động và đang bị chặn đối với ứng viên mới. [Manifest](../../release/v1/p08b-candidate-manifest.json) · [Handoff P09](../../release/v1/p09-handoff.json)
+
+## P08B Data Fix và R2 Readiness
+
+**BLOCKED_EXTERNAL_DATA.** Quyền MIT R25 và mapping 405.061 tọa độ WAF Development khớp. Cả hai row group hiện tại chứa 981 tọa độ holdout đã tiếp xúc và nhiều dòng ngoài phạm vi. Cột request dùng dictionary theo column chunk và không có page index. CLI từ chối trước giải mã, không tạo artifact. Chờ Custodian cung cấp WAF Development-only theo allowlist đã khóa. [Báo cáo và yêu cầu custody](P08B_DATA_FIX_AND_R2_READINESS.md) · [Evidence](../../release/v1/p08b-data-fix-evidence.json)
+
+- CP2/CP3 chờ raw để kiểm URI100 back-projection, collision và ABI v2. Exposure ledger đã cập nhật. Fresh benign panel và khóa giao thức thực thi R2 chưa đạt. [Data manifest](../../release/v1/p08b-r2-data-manifest.json) · [Handoff R2](../../release/v1/p08b-r2-handoff.json)
+- AWS `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. Giữ 0 lượt đánh giá holdout và 0 lượt huấn luyện. P08A được bảo lưu, P09 vẫn chặn HGB đã bị loại. Các release gate tiếp tục mở.

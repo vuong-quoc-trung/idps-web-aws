@@ -44,5 +44,7 @@
   ],
   "stage": "P09",
   "started": false,
-  "status": "BLOCKED_NO_QUALIFIED_CANDIDATE"
+  "status": "BLOCKED_NO_QUALIFIED_CANDIDATE",
+  "latest_r2_data_handoff": "release/v1/p08b-r2-handoff.json",
+  "latest_r2_status": "BLOCKED_EXTERNAL_DATA"
 }

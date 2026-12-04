@@ -1,0 +1,142 @@
+{
+  "phase": "P08B_DATA_FIX_AND_R2_READINESS",
+  "status": "BLOCKED_EXTERNAL_DATA",
+  "report": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md",
+  "aws_baseline": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "previous_research_commit": "48308505a2ba865e535e2f4f75032d38ece683a9",
+  "custodian_authorization": "WAF_PUBLISHER_TRAIN_MIT_R25_ONLY",
+  "rights_evidence": {
+    "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+    "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+  },
+  "archive_sha256": "3e1f8bc6e3acfccf87218fc9e5272ff2218e808d7686c6ce461335c00a7a3fd6",
+  "publisher_revision": "b035dc17f875f1f732c10654709abed66a4e9742",
+  "p07_numeric_reference_sha256": "2e5654b773792602d5295f8dc810ada98dca6d6fb7eca5ce13d571ad5c2afff3",
+  "raw_development_artifact": null,
+  "raw_development_artifact_sha256": null,
+  "frozen_roster": {
+    "required_rows": 405061,
+    "independent_samples": 0,
+    "role_integrity_metadata": {
+      "TRAIN": {
+        "label_counts_benign_positive": [
+          367228,
+          31791
+        ],
+        "groups": 3060
+      },
+      "VALIDATION": {
+        "label_counts_benign_positive": [
+          271,
+          1054
+        ],
+        "groups": 354
+      },
+      "CAL_FIT": {
+        "label_counts_benign_positive": [
+          1765,
+          1862
+        ],
+        "groups": 166
+      },
+      "CAL_OP": {
+        "label_counts_benign_positive": [
+          349,
+          741
+        ],
+        "groups": 193
+      },
+      "EXPOSED_HOLDOUT": {
+        "label_counts_benign_positive": [
+          243,
+          738
+        ],
+        "groups": 319
+      }
+    },
+    "disjoint_coordinate_and_component_check": "VERIFIED_METADATA"
+  },
+  "privacy": {
+    "raw_artifacts_in_git": 0,
+    "current_archive_request_values_decoded": 0,
+    "excluded_request_values_decoded": 0,
+    "allowed_private_export_columns": [
+      "row_coord_id",
+      "role",
+      "component_id",
+      "label",
+      "method",
+      "url",
+      "protocol"
+    ]
+  },
+  "raw_anti_leakage": {
+    "exact_request": "NOT_TESTED",
+    "near_duplicate": "NOT_TESTED",
+    "template": "NOT_TESTED",
+    "exposure_role_history": "VERIFIED_METADATA_ONLY",
+    "back_projection_uri100": "NOT_RUN_NO_ISOLATED_ARTIFACT"
+  },
+  "exposure_ledger": [
+    {
+      "role": "WAF_VALIDATION",
+      "status": "EXPOSED_FOR_SELECTION",
+      "scope": "P08B screening and comparison",
+      "independent": false
+    },
+    {
+      "role": "NOTES_TRANSFER_DIAGNOSTIC",
+      "status": "EXPOSED_AFTER_LOCK",
+      "scope": "R37 and P08B transfer",
+      "independent": false
+    },
+    {
+      "role": "SRBH_TRANSFER_DIAGNOSTIC",
+      "status": "EXPOSED_AFTER_LOCK",
+      "scope": "R37 and P08B transfer",
+      "independent": false
+    },
+    {
+      "role": "P07B_BENIGN",
+      "status": "EXPOSED_AFTER_LOCK",
+      "groups": 50,
+      "requests": 934,
+      "independent": false
+    },
+    {
+      "role": "WAF_EXPOSED_HOLDOUT",
+      "status": "HISTORICALLY_EXPOSED_CURRENT_RUN_UNOPENED",
+      "metadata_count_only": 981,
+      "independent": false
+    },
+    {
+      "role": "INDEPENDENT_TEST",
+      "status": "NO_ADMITTED_ARTIFACT_UNOPENED",
+      "admitted_rows": 0
+    }
+  ],
+  "fresh_benign_panel": {
+    "status": "BLOCKED_RAW_TRAIN_CROSS_CHECK",
+    "rows_created": 0
+  },
+  "custody_checklist": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md#y\u00eau-c\u1ea7u-b\u00e0n-giao-duy-nh\u1ea5t-cho-custodian",
+  "protocol": {
+    "path": "release/v1/p08b-r2-experiment-protocol.json",
+    "sha256": "2c1d4164505f04db426ed0c5930edd2317cc1f523ebf804d70421c837cafc9dc"
+  },
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 0,
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "stage": "P08B_R2",
+  "status": "BLOCKED_EXTERNAL_DATA",
+  "started": false,
+  "fit_authorized": false,
+  "next_prompt": "CUSTODIAN_ARTIFACT_REQUIRED",
+  "report": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md",
+  "one_custody_intake_checklist": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md#y\u00eau-c\u1ea7u-b\u00e0n-giao-duy-nh\u1ea5t-cho-custodian",
+  "required_checkpoint": "CP1_COMPLETE_THEN_CP2",
+  "blocking_reason": "No applicable payload read unit or pre-isolated 405061-row Development-only export",
+  "data_manifest": {
+    "path": "release/v1/p08b-r2-data-manifest.json",
+    "sha256": "9eab63fe5e2995c6bc0fa69cfb9d3dc716cdc1b6737824ad3f8e1cb4d7d0bc3d"
+  },
+  "evidence": {
+    "path": "release/v1/p08b-data-fix-evidence.json",
+    "sha256": "374a61b30dcab00b2e871dc3a701702606f155c3d8191c8adb652a79009025e3"
+  },
+  "protocol_draft": {
+    "path": "release/v1/p08b-r2-experiment-protocol.json",
+    "sha256": "2c1d4164505f04db426ed0c5930edd2317cc1f523ebf804d70421c837cafc9dc"
+  },
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 0,
+  "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "P08A": "PRESERVED_PENDING_RULE_DATA",
+  "P09": "BLOCKED_NO_QUALIFIED_CANDIDATE",
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  }
+}
