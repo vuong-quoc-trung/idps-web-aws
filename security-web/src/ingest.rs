@@ -431,6 +431,9 @@ async fn ingest_line(
         }
         sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,request_id,client_ip,dest_ip,event_type,http_method,uri_path,status_code,canonical) VALUES($1,$2,$3,$4,$5,$6,$7,$8::inet,$9::inet,$10,$11,$12,$13,$14) ON CONFLICT DO NOTHING")
             .bind(&key).bind(&event.schema_version).bind(&event.source).bind(&event.source_instance).bind(&event.event_id).bind(event.timestamp).bind(&event.request_id).bind(event.client_ip.map(|v|v.to_string())).bind(event.dest_ip.map(|v|v.to_string())).bind(&event.event_type).bind(&event.http_method).bind(&event.uri_path).bind(event.status_code.map(i32::from)).bind(serde_json::to_value(&event)?).execute(&mut **tx).await?;
+        if event.source == "NGINX" && let Some(request_id) = &event.request_id {
+            crate::https_research::publish_advisory(tx, request_id).await?;
+        }
     }
     crate::nginx_detection::observe(tx, event, &key).await?;
     application_detection::observe(tx, state, event, &key).await?;
@@ -529,6 +532,13 @@ pub async fn process_file(state: &AppState, source: &str, path: &FsPath) -> Resu
         .take(SCAN_BYTES as u64)
         .read_to_end(&mut bytes)
         .await?;
+    if matches!(source, "NGINX" | "HTTPS_RESEARCH") && bytes.contains(&b'\n') {
+        // These two cursor batches may complete the same advisory in either order.
+        // Serialize them so the second batch sees the first batch's committed evidence.
+        sqlx::query("SELECT pg_advisory_xact_lock(7141004)")
+            .execute(&mut *tx)
+            .await?;
+    }
     let mut start = 0;
     while start < bytes.len() {
         let tail = &bytes[start..];

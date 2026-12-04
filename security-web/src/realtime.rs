@@ -20,7 +20,9 @@ pub async fn listen(pool: PgPool) {
             if pg.listen("ws_alert_created").await.is_ok() {
                 let _ = BUS.send(None);
                 while let Ok(Some(msg)) = pg.try_recv().await {
-                    if let Ok(id) = msg.payload().parse::<i64>() {
+                    if msg.payload() == "resync" {
+                        let _ = BUS.send(None);
+                    } else if let Ok(id) = msg.payload().parse::<i64>() {
                         let _ = BUS.send(Some(id));
                     }
                 }

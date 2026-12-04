@@ -2900,6 +2900,127 @@ async fn p09a_native_restarted_pipeline_and_funnel(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn current_signed_ai_advisory_alerts_are_visible_idempotent_and_never_rules(pool: PgPool) {
+    use serde_json::{Value, json};
+
+    let slots: Value = serde_json::from_str(include_str!(
+        "../../ai-training/contracts/quality-freeze-r37/slots.json"
+    )).unwrap();
+    let candidate = &slots["slots"]["candidate"];
+    let threshold = candidate["threshold"].as_f64().unwrap();
+    let immediately_above = f64::from_bits(threshold.to_bits() + 1);
+    let timestamp = Utc::now() - chrono::Duration::seconds(2);
+    let dispatch = timestamp.timestamp_nanos_opt().unwrap();
+    let id = |n: u64| format!("{n:032x}");
+    let edge = |n, leg: &str| json!({
+        "timestamp":timestamp,"request_id":id(n),"event_id":format!("r51-main-{}", id(n)),
+        "http_method":"GET","uri_path":"/api/students","status":200,"observation_leg":leg,"client_ip":"192.0.2.22",
+        "dispatch":if n == 6 { "invalid" } else { "1000000000.000" },
+    });
+    let marker = |n, slot: &Value| json!({
+        "kind":"input-receipt-1","request_id":id(n),"version":slot["version"],
+        "model_sha256":slot["sha256"],"receipt_ns":dispatch+1,
+    });
+    let receipt = |n, slot: &Value, status: &str, score: Value| json!({
+        "request_id":id(n),"version":slot["version"],"model_sha256":slot["sha256"],
+        "schema":slots["abi"],"dispatch_ns":dispatch,"receipt_ns":dispatch+1,
+        "available_ns":dispatch+2,"cutoff_ns":dispatch+1_000_000_000i64,"guard_ns":1_000_000,
+        "status":status,"score":score,"threshold":slot["threshold"],"enforcement":false,
+    });
+    let write = |rows: Vec<Value>| {
+        let log = TempLog::new();
+        let text = rows.into_iter().map(|row| format!("{row}\n")).collect::<String>();
+        std::fs::write(log.file(), text).unwrap();
+        log
+    };
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    let first_edges = write(vec![
+        edge(1, "signed"), edge(2, "signed"), edge(4, "direct"), edge(5, "signed"),
+        edge(6, "signed"), edge(7, "signed"), edge(8, "signed"), edge(9, "edge_non_api"),
+        edge(10, "signed"), edge(11, "signed"),
+    ]);
+    ingest::process_file(&st, "NGINX", &first_edges.file()).await.unwrap();
+    let mut journal = Vec::new();
+    for n in 1..=11 {
+        let slot = if n == 7 { &slots["slots"]["rollback"] } else { candidate };
+        if n != 5 {
+            journal.push(marker(n, slot));
+        }
+        let (status, score) = match n {
+            1 => ("SCORED", json!(immediately_above)),
+            2 => ("SCORED", candidate["threshold"].clone()),
+            10 => ("ABSTAIN", Value::Null),
+            11 => ("SCORED", json!(0.20)),
+            _ => ("SCORED", json!(0.90)),
+        };
+        journal.push(receipt(n, slot, status, score));
+    }
+    for _ in 0..2 {
+        // Distinct files simulate a durable journal replay after rotation.
+        let log = write(journal.clone());
+        ingest::process_file(&st, "HTTPS_RESEARCH", &log.file()).await.unwrap();
+    }
+    let late_edge = write(vec![edge(3, "signed")]);
+    ingest::process_file(&st, "NGINX", &late_edge.file()).await.unwrap();
+    let alerts = sqlx::query_as::<_, (i64, String)>(
+        "SELECT a.id,l.request_id FROM security_alerts a JOIN detector_alert_links l ON a.id=l.alert_id
+         WHERE a.source='AI' AND a.action='ALERT' ORDER BY l.request_id",
+    ).fetch_all(&pool).await.unwrap();
+    assert_eq!(alerts.iter().map(|(_, rid)| rid.clone()).collect::<Vec<_>>(), [id(1), id(3), id(8)]);
+    let app = router(st.clone());
+    let path = "/api/alerts/search?source=AI&facets=true";
+    assert_eq!(request(app.clone(), "GET", path, None, Value::Null).await.0, StatusCode::UNAUTHORIZED);
+    let viewer = login(app.clone(), "viewer").await;
+    let (status, listed) = request(app.clone(), "GET", path, Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed["total"], 3);
+    assert_eq!(listed["source_counts"]["AI"], 3);
+    let detail_path = format!("/api/alerts/{}", alerts[0].0);
+    let (status, detail) = request(app.clone(), "GET", &detail_path, Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(detail["link"]["request_id"], id(1));
+    assert_eq!(detail["request_analysis"]["model_status"], "SCORED");
+    assert_eq!(detail["investigation"]["detection"]["authority"], "ADVISORY");
+    assert_eq!(detail["investigation"]["detection"]["operator"], ">");
+    assert_eq!(detail["investigation"]["detection"]["score"].as_f64(), Some(immediately_above));
+    assert_eq!(detail["investigation"]["detection"]["enforcement"], false);
+    assert!(detail["investigation"]["network"]["verified_client_ip"].is_null());
+    assert!(detail["alert"]["src_ip"].is_null());
+    assert!(!listed.to_string().contains("192.0.2.22"));
+    assert!(!detail.to_string().contains("192.0.2.22"));
+    let detector: Value = sqlx::query_scalar(include_str!("detector_view.sql"))
+        .bind(id(1)).bind(1).bind(false).fetch_one(&pool).await.unwrap();
+    assert_eq!(detector["rules"], json!([]));
+    let hybrid = hybrid::evaluate(&detector, &hybrid::Config::default(), false, None, 0, 0, true);
+    assert_eq!(hybrid["policy_action"], "ALERT");
+    assert_eq!(hybrid["rule_risk_component"], 0);
+    assert_eq!(hybrid["automatic_block"], false);
+
+    let mut notifications = sqlx::postgres::PgListener::connect_with(&pool).await.unwrap();
+    notifications.listen("ws_alert_created").await.unwrap();
+    let conflict = write(vec![receipt(3, candidate, "CONFLICT", Value::Null)]);
+    ingest::process_file(&st, "HTTPS_RESEARCH", &conflict.file()).await.unwrap();
+    let update = tokio::time::timeout(std::time::Duration::from_secs(3), notifications.recv())
+        .await.unwrap().unwrap();
+    assert_eq!(update.payload(), "resync");
+    let conflicting_edge = write(vec![edge(8, "direct")]);
+    st.sensor_id = "second-fixture-edge".into();
+    ingest::process_file(&st, "NGINX", &conflicting_edge.file()).await.unwrap();
+    let (_, listed) = request(app.clone(), "GET", path, Some(&viewer), Value::Null).await;
+    assert_eq!(listed["total"], 1);
+    let (_, withdrawn) = request(app, "GET", &format!("/api/alerts/{}", alerts[1].0), Some(&viewer), Value::Null).await;
+    assert_eq!(withdrawn["alert"]["action"], "WITHDRAWN");
+    assert_eq!(withdrawn["request_analysis"]["model_status"], "CONFLICT");
+    let (all, withdrawn, actions, proposals): (i64, i64, i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM security_alerts WHERE source='AI'),
+                (SELECT count(*) FROM security_alerts WHERE source='AI' AND action='WITHDRAWN'),
+                (SELECT count(*) FROM firewall_actions), (SELECT count(*) FROM hybrid_proposals)",
+    ).fetch_one(&pool).await.unwrap();
+    assert_eq!((all, withdrawn, actions, proposals), (3, 2, 0, 0));
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn p10_funnel_counts_conflicting_declared_leg_without_ai_marker(pool: PgPool) {
     use serde_json::{Value, json};
 

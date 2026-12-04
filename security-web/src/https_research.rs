@@ -116,7 +116,11 @@ pub async fn ingest(
             .any(|s| s["version"] == i.version && s["sha256"] == i.model_sha256)
     {
         sqlx::query("INSERT INTO model_inputs(request_id,version,model_sha256,receipt_ns) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING")
-            .bind(i.request_id).bind(i.version).bind(i.model_sha256).bind(i.receipt_ns).execute(&mut **tx).await?;
+            .bind(&i.request_id).bind(&i.version).bind(&i.model_sha256).bind(i.receipt_ns).execute(&mut **tx).await?;
+        let (version, digest) = candidate_identity();
+        if i.version == version && i.model_sha256 == digest {
+            publish_advisory(tx, &i.request_id).await?;
+        }
         return Ok(());
     }
     let Ok(r) = parse(raw) else {
@@ -130,7 +134,56 @@ pub async fn ingest(
     }
     sqlx::query("INSERT INTO https_research_observations(request_id,observation,conflicted) VALUES($1,$2,$3) ON CONFLICT(request_id) DO UPDATE SET observation=CASE WHEN https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' THEN excluded.observation ELSE https_research_observations.observation END, conflicted=CASE WHEN https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' THEN excluded.conflicted ELSE true END WHERE https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' OR (NOT https_research_observations.conflicted AND (https_research_observations.observation<>EXCLUDED.observation OR EXCLUDED.conflicted))")
         .bind(&r.request_id).bind(serde_json::to_value(&r)?).bind(r.status=="CONFLICT").execute(&mut **tx).await?;
+    publish_advisory(tx, &r.request_id).await
+}
+
+pub(crate) async fn publish_advisory(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    request_id: &str,
+) -> Result<()> {
+    let (version, digest) = candidate_identity();
+    sqlx::query(include_str!("https_research_alert.sql"))
+        .bind(request_id)
+        .bind(version)
+        .bind(digest)
+        .bind(format!("https-advisory:{digest}:{request_id}"))
+        .bind(SLOTS["slots"]["candidate"]["threshold"].as_f64().unwrap())
+        .execute(&mut **tx)
+        .await?;
     Ok(())
+}
+
+pub(crate) fn alert_evidence(raw: &str) -> Option<Value> {
+    #[derive(Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Evidence {
+        request_id: String,
+        model_version: String,
+        model_sha256: String,
+        score: f64,
+        threshold: f64,
+        operator: String,
+        authority: String,
+        enforcement: bool,
+    }
+    let evidence: Evidence = serde_json::from_str(raw).ok()?;
+    let opaque = |value: &str, size| {
+        value.len() == size && value.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    };
+    let valid_slot = SLOTS["slots"].as_object()?.values().any(|slot| {
+        slot["version"] == evidence.model_version
+            && slot["sha256"] == evidence.model_sha256
+            && slot["threshold"].as_f64() == Some(evidence.threshold)
+    });
+    (opaque(&evidence.request_id, 32)
+        && valid_slot
+        && evidence.score > evidence.threshold
+        && evidence.score <= 1.0
+        && evidence.operator == ">"
+        && evidence.authority == "ADVISORY"
+        && !evidence.enforcement)
+        .then(|| serde_json::to_value(evidence).ok())
+        .flatten()
 }
 
 #[derive(Deserialize)]

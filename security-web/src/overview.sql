@@ -2,7 +2,8 @@ WITH bounds AS (
     SELECT now() AS until, now() - make_interval(secs => $1::double precision) AS since,
            make_interval(secs => ($1 / $2)::double precision) AS step
 ), visible AS NOT MATERIALIZED (
-    SELECT * FROM security_alerts WHERE NOT $4::boolean OR source <> 'AI_SHADOW'
+    SELECT * FROM security_alerts
+    WHERE (NOT $4::boolean OR source <> 'AI_SHADOW') AND (source <> 'AI' OR action = 'ALERT')
 ), events AS MATERIALIZED (
     SELECT a.*, CASE WHEN a.rule_code IS DISTINCT FROM 'APP-1012' THEN a.src_ip END AS subject_ip
     FROM visible a, bounds b

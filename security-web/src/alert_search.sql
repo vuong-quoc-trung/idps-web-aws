@@ -11,6 +11,7 @@ scoped AS NOT MATERIALIZED (
         proto, rule_code, rule_name, signature, category, severity, action, evidence, triage_status, triage_version, triage_actor, triage_updated_at
  FROM scoped
  WHERE (NOT $11::boolean OR source <> 'AI_SHADOW')
+ AND (source <> 'AI' OR action = 'ALERT')
  AND ($3::text IS NULL OR lower(rule_code) = lower($3) OR rule_name ILIKE '%' || $3 || '%' OR host(subject_ip) ILIKE '%' || $3 || '%' OR host(searchable_network_ip) ILIKE '%' || $3 || '%' OR id=ANY($19::bigint[]))
  AND ($4::smallint IS NULL OR severity = $4)
  AND ($5::timestamptz IS NULL OR occurred_at >= $5)

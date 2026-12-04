@@ -471,6 +471,9 @@ fn redact_canonical_values(stored: &mut Value, safe: &Value) {
 }
 
 pub fn alert_evidence(raw: &str, source: &str) -> Option<Value> {
+    if source == "AI" {
+        return crate::https_research::alert_evidence(raw);
+    }
     if source == "AI_SHADOW" {
         return crate::ai_shadow::alert_evidence(raw);
     }
