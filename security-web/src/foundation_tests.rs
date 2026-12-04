@@ -940,8 +940,18 @@ async fn post_proxy_origin_persists_replay_restart_search_and_stats(pool: PgPool
 #[tokio::test]
 #[ignore = "requires the named PostgreSQL 1–22 rehearsal copy on EC2"]
 async fn p03_final_actor_group_on_restored_copy() -> Result<()> {
-    let pool =
-        PgPool::connect("postgresql:///ws_p03final_drill_archive?host=/var/run/postgresql").await?;
+    let config = std::env::var("WS_P11_LOCAL_RESTORED_DB").ok();
+    let pool = if let Some(url) = config {
+        let options: sqlx::postgres::PgConnectOptions = url.parse()?;
+        anyhow::ensure!(
+            options.get_host() == "127.0.0.1"
+                && options.get_database() == Some("ws_p03final_drill_archive"),
+            "The rehearsal override must target the named database on IPv4 loopback"
+        );
+        PgPool::connect_with(options).await?
+    } else {
+        PgPool::connect("postgresql:///ws_p03final_drill_archive?host=/var/run/postgresql").await?
+    };
     let mut tx = pool.begin().await?;
     let db: String = sqlx::query_scalar("SELECT current_database()")
         .fetch_one(&mut *tx)
