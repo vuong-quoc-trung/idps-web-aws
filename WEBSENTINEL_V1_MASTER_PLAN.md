@@ -246,6 +246,10 @@ Các SID lab 153001/161001/161002 có marker riêng, không thuộc 27 SID phụ
 
 ## 11. AI Current Quality and Retraining Strategy
 
+### P10 · Đối soát nguồn vào và chất lượng phát hiện
+
+P10 đạt đối soát 52/52 trong phạm vi roster client, 34/34 SIGNED được R37 chấm và 12 DIRECT ngoài scoring. Bản sửa phân loại scope và metadata registry mới chỉ được chuẩn bị cục bộ. P08A vẫn cần corpus hai lớp đúng nhiệm vụ. R3 chờ dữ liệu native có nhãn đại diện theo leg, method và Unicode dù control tổng hợp mới và runner đã sẵn sàng. Giữ các gate độc lập và P09B ở trạng thái mở hoặc chờ điều kiện. [Báo cáo P10](docs/v1/P10_DATA_COVERAGE_AND_DETECTION_QUALITY.md) · [Evidence](release/v1/p10-data-coverage-evidence.json)
+
 ### Mẫu số vận hành
 
 | Trạng thái | W24 | Cách đo / giới hạn |

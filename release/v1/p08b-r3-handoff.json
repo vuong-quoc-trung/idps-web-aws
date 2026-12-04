@@ -1,0 +1,24 @@
+{
+  "phase": "P08B_R3",
+  "status": "BLOCKED_NATIVE_DATA",
+  "started_fit": false,
+  "r2_comparator_status": "NO_QUALIFIED_CANDIDATE",
+  "p10_evidence": {
+    "path": "release/v1/p08b-r3-research-evidence.json",
+    "sha256": "eb792c1457213b22f4e85a6d33a39be491ae97c40d7f77b024ffae52060b0dc9"
+  },
+  "frozen_aws_p09a_manifest": {
+    "path": "release/v1/p09a-acceptance-manifest.json",
+    "sha256": "f1e9052cbb3a2f82aaa8c7136a13f24235b048e1f3d7b321183fe253be6fd90c"
+  },
+  "fresh_panel_sha256": "03b34612d56e23245272ad58134c58ac0412f5ef56805da6912e78a50de0e019",
+  "fresh_panel_role": "SYNTHETIC_BENIGN_POST_LOCK_ONLY",
+  "required_before_fit": [
+    "Owner/Data Custodian approve representative native labelled Development data by SIGNED/DIRECT, method and Unicode",
+    "Keep controls separated and preserve P07B/R2 exposure",
+    "Lock checkpoint tools, privacy, overlap, parity, scoring and gates before any fit"
+  ],
+  "independent_quality": "BLOCKED_INDEPENDENT_DATA",
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0
+}

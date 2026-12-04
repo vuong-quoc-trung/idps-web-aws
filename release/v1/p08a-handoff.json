@@ -1,6 +1,6 @@
 {
   "started": false,
-  "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "aws_serving_commit": "7022ee36677ca13bf14981c38078aae1c5c7342f",
   "p07_report": "docs/v1/INDEPENDENT_DATASET_EVALUATION_P07.md",
   "dataset_manifest": "release/v1/p07-dataset-manifest.json",
   "dataset_evidence": "release/v1/p07-dataset-evidence.json",
@@ -53,5 +53,13 @@
   "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
   "roadmap_priority": "PRESERVED_AFTER_P08B_AND_PENDING_RULE_DATA",
   "p08b_r2_dependency": "SEPARATE_AI_DATA_BLOCKER_P08A_PRESERVED",
-  "p08b_r2_data_handoff": "release/v1/p08b-r2-handoff.json"
+  "p08b_r2_data_handoff": "release/v1/p08b-r2-handoff.json",
+  "p10_rule_evidence": {
+    "path": "release/v1/p08a-rule-quality-evidence.json",
+    "sha256": "e02a91400f2388eae05c6591f99ef5b85c04cceb6a7efde01cb458756ddb8d36"
+  },
+  "p10_status": "PRESERVED_PENDING_RULE_DATA",
+  "latest_scope": "OFFLINE_TECHNICAL_AND_BENIGN_VERIFIED_TWO_CLASS_BLOCKED",
+  "required_native_benign_effective": 1000,
+  "required_native_positive_effective": 500
 }

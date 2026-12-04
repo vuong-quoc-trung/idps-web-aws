@@ -70,5 +70,16 @@
     "path": "release/v1/p09a-acceptance-manifest.json",
     "sha256": "f1e9052cbb3a2f82aaa8c7136a13f24235b048e1f3d7b321183fe253be6fd90c"
   },
-  "new_model_training_runs": 0
+  "new_model_training_runs": 0,
+  "p10_data_coverage_evidence": {
+    "path": "release/v1/p10-data-coverage-evidence.json",
+    "sha256": "76d139d0dca8720a246d5c91941c97a3a39cd9e9d2e762b0ae12eedbfcbc1ea9"
+  },
+  "p10_pipeline_fix_readiness": "LOCAL_NOT_DEPLOYED",
+  "p10_rule_status": "BLOCKED_RULE_DATA",
+  "p10_ai_status": "BLOCKED_NATIVE_DATA",
+  "latest_r3_handoff": {
+    "path": "release/v1/p08b-r3-handoff.json",
+    "sha256": "fb1aa82a40712474afde0f1e48026e84aaaf9b8b01d85ac388d2ed1dd1e17cbd"
+  }
 }
