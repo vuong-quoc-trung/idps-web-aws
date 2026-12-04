@@ -1,0 +1,48 @@
+{
+  "P08A": "PRESERVED_PENDING_RULE_DATA",
+  "aws_change_authorized": false,
+  "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "blockers": [
+    "NO_EXPOSURE_ISOLATED_APPROVED_RAW_DEVELOPMENT_EXPORT",
+    "URI100_UNICODE_STILL_ABSTAINS",
+    "RECALL_AND_BALANCED_ACCURACY_RESEARCH_TARGETS_MISSED",
+    "DIRECT_OFFLINE_BENIGN_FP_REGRESSION",
+    "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED"
+  ],
+  "comparator": {
+    "enforcement_allowed": false,
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "operator": ">",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "threshold": 0.7664756774902344,
+    "version": "r37-hgb-uri100-v1"
+  },
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  },
+  "holdout_evaluation_runs": 0,
+  "p08b_candidate_manifest": "release/v1/p08b-candidate-manifest.json",
+  "report": "docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md",
+  "required_before_p09_integration": [
+    "Qualified frozen candidate with compatibility and non-regression review",
+    "Independent gate protocol and Owner approval still apply"
+  ],
+  "required_before_research_restart": [
+    "Custodian-isolated rights-approved raw Development-only export and lineage",
+    "Owner-approved preregistration and new matched regression controls"
+  ],
+  "stage": "P09",
+  "started": false,
+  "status": "BLOCKED_NO_QUALIFIED_CANDIDATE"
+}

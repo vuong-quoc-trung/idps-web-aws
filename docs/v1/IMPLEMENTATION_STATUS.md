@@ -993,3 +993,10 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 - Corpus cô lập có 1.086 request, gồm 1.081 ca theo hợp đồng nghiệp vụ/giao diện trong 58 nhóm thiết kế. Effective support 45,99 theo nhóm. 316 URI Unicode ở direct. Gateway hiện không có URI Unicode trên signed. 2.172 dòng v2, 13 test Python đạt và hai regression Rust đạt.
 - Suricata quan sát 1.074/1.074 API transaction, 0 alert. R37 295/295 signed, 0 FP. Projector direct ngoài scope đo 316 Unicode abstain và 99/463 điểm vượt ngưỡng. Số liệu không dùng để kết luận FPR production.
 - AWS đọc lại `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/pending. Holdout evaluation 0. [P08B](../../release/v1/p08b-handoff.json) chờ Owner khởi động nghiên cứu. [P08A](../../release/v1/p08a-handoff.json) bảo lưu và chờ dữ liệu Rule phù hợp. Các gate độc lập và vận hành tiếp tục mở.
+
+## P08B · AI Model Training and Optimization
+
+**NO_QUALIFIED_CANDIDATE.** Raw coordinate lineage khớp R19–R26–R37. Cả hai row group raw cùng chứa exposed holdout nên dùng P07 URI100 Development. 3 fit cố định. HGB thắng theo AP rồi full fit. Ứng viên đã khóa ở raw `> 0.914520800113678`. WAF VALIDATION đạt Recall 84,72%, Accuracy 87,85%, FPR 0%, Balanced Accuracy 92,36%. Recall và Balanced Accuracy không đạt điều kiện chấp nhận. [Báo cáo P08B](AI_MODEL_TRAINING_OPTIMIZATION_P08B.md) · [Evidence](../../release/v1/p08b-training-evidence.json)
+
+- 50 nhóm đối chứng sau embargo. Signed cả hai 0/168 FP. Direct offline cả hai 316 Unicode abstain, 438 scored. HGB 243 FP, R37 99 FP. ONNX và parity URI100 đạt trong phạm vi đã chấm. Local warm p95 0,963× R37 ở lượt xác nhận.
+- AWS `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. Không mở holdout, không deploy. P08A bảo lưu chờ dữ liệu. P09 chưa khởi động và đang bị chặn đối với ứng viên mới. [Manifest](../../release/v1/p08b-candidate-manifest.json) · [Handoff P09](../../release/v1/p09-handoff.json)

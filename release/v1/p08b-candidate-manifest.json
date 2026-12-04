@@ -1,0 +1,86 @@
+{
+  "artifact_role": "REJECTED_RESEARCH_CANDIDATE",
+  "authority": "RESEARCH_ONLY",
+  "aws_baseline": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "candidate_lock": {
+    "admitted_roles": [
+      "TRAIN",
+      "VALIDATION",
+      "CAL_FIT",
+      "CAL_OP"
+    ],
+    "bias": -2.275658158002659,
+    "cal_op_group_capped_fpr": 0.007407407407407408,
+    "checkpoint_sha256": "b116fa377ea14b0b2e74388473a2a6a5d20786946630bca71a17e450e322f250",
+    "class_order": [
+      0,
+      1
+    ],
+    "decision_output": "score",
+    "family": "HGB",
+    "holdout_evaluation_runs": 0,
+    "onnx_sha256": "70dac6fa2209c6cad77de06626b92adfc4069791b350015a24bde9d1763616f2",
+    "operator": ">",
+    "probability_output": "publisher_probability",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "slope": 17.124479188272666,
+    "threshold": 0.914520800113678,
+    "training_lock_sha256": "34b5142e3d7097ac75250da3ddf20fcb99a2a71528b656fd103b8b155b78c003"
+  },
+  "checkpoint": {
+    "mode": "0600",
+    "relative_to_private_study": "checkpoint.joblib",
+    "sha256": "b116fa377ea14b0b2e74388473a2a6a5d20786946630bca71a17e450e322f250"
+  },
+  "comparison_model": {
+    "enforcement_allowed": false,
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "operator": ">",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "threshold": 0.7664756774902344,
+    "version": "r37-hgb-uri100-v1"
+  },
+  "decision_time": "AT_DISPATCH",
+  "family": "HGB",
+  "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  },
+  "holdout_evaluation_runs": 0,
+  "locked_candidate_sha256": "c553622298b41565b68ca2cfc82bb7318e76950a4b7783e24fe017d859970e9d",
+  "model": {
+    "bytes": 121554,
+    "format": "ONNX",
+    "mode": "0600",
+    "relative_to_private_study": "candidate.onnx",
+    "sha256": "70dac6fa2209c6cad77de06626b92adfc4069791b350015a24bde9d1763616f2"
+  },
+  "private_study_relative_to_user_home": ".local/share/websentinel/research/p08b/run-uri100-seed70437",
+  "protocol": {
+    "path": "release/v1/p08b-experiment-protocol.json",
+    "sha256": "6d9931b4ecbac12a90fbcacaed2e000ec57677ee4f6aa90f730e5a94535ec1f4"
+  },
+  "quality_failures": [
+    "NO_EXPOSURE_ISOLATED_APPROVED_RAW_DEVELOPMENT_EXPORT",
+    "URI100_UNICODE_STILL_ABSTAINS",
+    "RECALL_AND_BALANCED_ACCURACY_RESEARCH_TARGETS_MISSED",
+    "DIRECT_OFFLINE_BENIGN_FP_REGRESSION",
+    "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED"
+  ],
+  "report": "docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md",
+  "schema_version": "p08b-research-candidate-1",
+  "serving_or_promotable": false,
+  "source_baseline_commit": "fa91d12a4fab88514703055baecbfb19eaeb5885",
+  "status": "NO_QUALIFIED_CANDIDATE"
+}

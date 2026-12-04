@@ -1,13 +1,16 @@
 {
-  "started": false,
+  "available": [
+    "Approved WAF publisher development TRAIN/VALIDATION/CAL_FIT/CAL_OP",
+    "Student benign controls and scoped Unicode finding",
+    "Pinned original WAF publisher TRAIN schema, guarded URI/method re-projection",
+    "P07B benign FP controls and direct Unicode diagnostic"
+  ],
   "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
-  "p07_report": "docs/v1/INDEPENDENT_DATASET_EVALUATION_P07.md",
-  "dataset_manifest": "release/v1/p07-dataset-manifest.json",
+  "completed": true,
   "dataset_evidence": "release/v1/p07-dataset-evidence.json",
-  "holdout_status": "NOT_SEALED",
-  "holdout_evaluation_runs": 0,
-  "independent_support_benign": 0,
-  "independent_support_positive": 0,
+  "dataset_manifest": "release/v1/p07-dataset-manifest.json",
+  "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
+  "gate": "G06",
   "gates": {
     "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
     "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
@@ -21,41 +24,42 @@
       "G15"
     ]
   },
-  "protected_independent_evaluation": "Custodian verifies both P08A and P08B immutable candidate/evaluator locks before a single paired independent run.",
+  "holdout_evaluation_runs": 0,
+  "holdout_status": "NOT_SEALED",
+  "independent_support_benign": 0,
+  "independent_support_positive": 0,
+  "p07_report": "docs/v1/INDEPENDENT_DATASET_EVALUATION_P07.md",
+  "p07b_evidence": "release/v1/p07b-feature-data-evidence.json",
+  "p07b_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
+  "p08b_evidence": "release/v1/p08b-training-evidence.json",
+  "p08b_report": "docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md",
+  "p09_handoff": "release/v1/p09-handoff.json",
   "phase": "P08B",
-  "readiness": "DEVELOPMENT_READY_SCOPED_RAW_ARCHIVE_AND_URI100",
-  "gate": "G06",
-  "available": [
-    "Approved WAF publisher development TRAIN/VALIDATION/CAL_FIT/CAL_OP",
-    "Student benign controls and scoped Unicode finding",
-    "Pinned original WAF publisher TRAIN schema, guarded URI/method re-projection",
-    "P07B benign FP controls and direct Unicode diagnostic"
-  ],
-  "required_for_native": [
-    "Admit task-matched two-class native development with method and route support",
-    "Use decision-time only feature ABI and keep R37 as frozen control"
-  ],
   "preregistered": {
-    "targets": {
-      "recall_min": 0.85,
-      "accuracy_min": 0.85,
-      "fpr_max": 0.01,
-      "in_scope_scoring_coverage_min": 0.99,
-      "balanced_accuracy": "at least R37 on locked paired cohort"
-    },
     "primary_unit": "REQUEST",
     "separately_report": [
       "IN_SCOPE",
       "END_TO_END"
-    ]
+    ],
+    "targets": {
+      "accuracy_min": 0.85,
+      "balanced_accuracy": "at least R37 on locked paired cohort",
+      "fpr_max": 0.01,
+      "in_scope_scoring_coverage_min": 0.99,
+      "recall_min": 0.85
+    }
   },
-  "p07b_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
-  "p07b_evidence": "release/v1/p07b-feature-data-evidence.json",
-  "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
+  "protected_independent_evaluation": "Custodian verifies both P08A and P08B immutable candidate/evaluator locks before a single paired independent run.",
+  "readiness": "NO_QUALIFIED_CANDIDATE",
+  "required_for_native": [
+    "Admit task-matched two-class native development with method and route support",
+    "Use decision-time only feature ABI and keep R37 as frozen control"
+  ],
+  "roadmap_priority": "NEXT_OWNER_START",
   "stage_constraints": [
     "Await Owner launch. No production updates or holdout access.",
     "Signed URI Unicode is outside the active contract. New scope requires separate approval.",
     "Prove row-role reconstruction and ABI anti-leak before a raw candidate fit."
   ],
-  "roadmap_priority": "NEXT_OWNER_START"
+  "started": true
 }
