@@ -1,0 +1,88 @@
+{
+  "schema_version": "p12-data-admission-handoff-v1",
+  "state": "HANDOFF_READY_DATA_BLOCKED",
+  "started_p12": false,
+  "requirements": {
+    "right": "Owner and Custodian issue separate collection, processing and evaluation permissions per task; confirm licence, retention and permitted redistribution.",
+    "lineage": "Bind source/version, capture window, evaluation unit, group provenance and SHA-256. Preserve original and adjudicated labels separately. Use two reviewers and adjudication for disagreements.",
+    "privacy": "Protect private evidence off Git, scope collection by allowlist, remove credentials, cookies, tokens, raw secrets and unnecessary PII at source, retain encrypted restricted references only.",
+    "leakage": "Check exact, near, normalized template, ABI vector (for AI), source, session, capture group and time; no re-use of exposed panels, split TRAIN/VALIDATION/CAL_FIT/CAL_OP and seal independent evaluation.",
+    "labels": "Detector output, HTTP status and operational traffic are not independent labels. Positive data from approved defensive corpus only; retain INDETERMINATE outside metrics."
+  },
+  "packages": [
+    {
+      "id": "P08A_RULE_DEVELOPMENT",
+      "status": "BLOCKED_RULE_DATA",
+      "admitted_native_benign_effective": 0,
+      "admitted_native_positive_effective": 0,
+      "effective_deficit": "Development quotas to preregister after group stratification; both native classes missing.",
+      "scope": "Approved full HTTP evidence where available, URI/header/body, multi-method, distinct source applicability, request and authorized episode/incident units.",
+      "cli_interface": "P12 development admission must validate against evaluation-lineage-v2 with --batch --approval --evidence before any split or evaluator. P07 evaluator takes evaluation projections after admission."
+    },
+    {
+      "id": "P08B_R3_AI_DEVELOPMENT",
+      "status": "BLOCKED_NATIVE_DATA",
+      "admitted_native_benign_effective": 0,
+      "admitted_native_positive_effective": 0,
+      "effective_deficit": "Native both classes missing; preregister support by SIGNED/DIRECT, method and Unicode.",
+      "scope": "Represent native Student workflows by leg, method, Vietnamese UTF-8 and hard negatives. Only dispatch-available features. Disjoint from P07B, R2 and R3 Fresh.",
+      "cli_interface": "P12 development admission must validate v2 with --batch --approval --evidence. P08B-R2 custodian CLI is limited to historical WAF and does not admit native R3."
+    },
+    {
+      "id": "G03_INDEPENDENT_RULE",
+      "status": "BLOCKED_INDEPENDENT_DATA",
+      "gate": "G03",
+      "admitted_effective": {
+        "benign": 0,
+        "positive": 0
+      },
+      "minimum_effective_deficit": {
+        "benign": 1000,
+        "positive": 500
+      },
+      "cli_interface": {
+        "audit": "python3 scripts/v1/p07_seal_holdout.py audit --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage>",
+        "seal": "python3 scripts/v1/p07_seal_holdout.py seal --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage> --approval <private-approval> --out <commitment>"
+      },
+      "blind_release": "Seal and guard exposure. Evaluate only after both candidates commit model/rules/evaluator hashes and approved protocol."
+    },
+    {
+      "id": "G06_INDEPENDENT_AI",
+      "status": "BLOCKED_INDEPENDENT_DATA",
+      "gate": "G06",
+      "admitted_effective": {
+        "benign": 0,
+        "positive": 0
+      },
+      "minimum_effective_deficit": {
+        "benign": 1000,
+        "positive": 500
+      },
+      "cli_interface": {
+        "audit": "python3 scripts/v1/p07_seal_holdout.py audit --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage>",
+        "seal": "python3 scripts/v1/p07_seal_holdout.py seal --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage> --approval <private-approval> --out <commitment>"
+      },
+      "blind_release": "Seal and guard exposure. Evaluate only after both candidates commit model/rules/evaluator hashes and approved protocol."
+    }
+  ],
+  "ws_items": [
+    "WS-05",
+    "WS-06",
+    "WS-07",
+    "WS-08"
+  ],
+  "p10_data": {
+    "path": "release/v1/p10-data-coverage-evidence.json",
+    "sha256": "76d139d0dca8720a246d5c91941c97a3a39cd9e9d2e762b0ae12eedbfcbc1ea9"
+  },
+  "lineage_contract": {
+    "path": "contracts/evaluation-lineage-v2.schema.json",
+    "sha256": "49b01f075ed50bc9a6c8e6f8711474ed71d7e49d13bb2abeccc6ddb4f14b5f95"
+  },
+  "sealed_cli": {
+    "path": "scripts/v1/p07_seal_holdout.py",
+    "sha256": "721f29a300a28a1250eeefaea45e03958d95a351ec10a967d24d25c8ab664138"
+  },
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 0
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "p11-regression-evidence-v1",
+  "status": "PASS_SCOPED",
+  "rust_unique_total": 161,
+  "rust_integration_binary_pass": 160,
+  "restored_actor_unique_additional": 1,
+  "dedup_note": "The Hybrid integration crate includes the binary modules. The 160 included four formerly ignored tests and three Hybrid-only tests; the restored actor test is a single separately executed case.",
+  "remaining_skipped_rust_assertions": 0,
+  "five_formerly_unrun": [
+    {
+      "name": "offline_engine_batch_to_viewer",
+      "ran": true,
+      "scope": "Synthetic catalog EVE projection, repeat ingest and viewer. Native 27-id evidence reused from P05; no new native positive replay here.",
+      "historical_native": {
+        "path": "release/v1/p05-suricata-batch.json",
+        "sha256": "8ce88e79f12d657d961bd712998053813cb762d01d7c9a232d2456c865d8cfda"
+      }
+    },
+    {
+      "name": "post_tls_harness_metadata_survives_replay",
+      "ran": true,
+      "scope": "Six lawful source-format cases, 2 SIGNED / 4 DIRECT, provenance, no attributable IP, no alerts and API 401. Live P11 sidecar independently verified."
+    },
+    {
+      "name": "external_njs_suricata_batch",
+      "ran": true,
+      "scope": "Existing verifier and local synthetic signed catalog receipts. No live key, no external replay against service."
+    },
+    {
+      "name": "r35_observed_https_policy",
+      "ran": true,
+      "scope": "Synthetic frozen legacy receipt, compatible availability and no authority. Current R37 tested independently via native fixture and API."
+    },
+    {
+      "name": "p03_final_actor_group_on_restored_copy",
+      "ran": true,
+      "scope": "Named isolated PostgreSQL 18 database restored from fixture archive. Actor grouping and no network attribution.",
+      "fixture_sha256": "77e5081d9851d2d60e4eec2f2a9b5c67abc47b961d628bd2c8020b4b77977434"
+    }
+  ],
+  "extra_suites": {
+    "frontend_node": 21,
+    "frontend_vitest": 27,
+    "research_unit_tests": 23,
+    "correlator": 12
+  },
+  "aggregate_budget": {
+    "same_parent_linux_cgroup": true,
+    "cpu_quota_us": "200000 100000",
+    "memory_limit_bytes": 4294967296,
+    "memory_swap_limit_bytes": 0,
+    "memory_peak_bytes": 1535709184,
+    "cpu_peak_1s_core_equivalent": 1.6629743177628913,
+    "cpu_samples": 40,
+    "oom": 0,
+    "oom_kill": 0,
+    "verified_together": [
+      "PostgreSQL container",
+      "Rust process",
+      "frontend process",
+      "research and correlator processes"
+    ],
+    "sampling_limit": "Measured peak using monotonic one-second deltas; CPU quota independently read from parent."
+  },
+  "source_release": "bde167d223292bc2b127898efcbdb96ac4f9b819"
+}

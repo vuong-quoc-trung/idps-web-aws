@@ -28,6 +28,12 @@ ABI v2.1 đạt 100% projection, 0 giao vector và parity trên fixture. Giao th
 P09A-FINAL đạt `AWS_ACCEPTED_SCOPED` cho ba bản sửa pipeline trong bản dựng `p09a-7022ee3`. R37 giữ nguyên phạm vi SIGNED và quyền tư vấn. Thử nghiệm R2 WAF MIT ngoại tuyến trước đó kết thúc `NO_QUALIFIED_CANDIDATE`. ABI cải thiện độ phủ Unicode nhưng R2 hụt Recall và tăng FP DIRECT trên panel lành tính. P08A giữ điều kiện dữ liệu riêng. P09B chờ ứng viên đủ điều kiện, thẩm định quyền riêng tư runtime và nghiệm thu DIRECT shadow. R3 cần dữ liệu native có nhãn đại diện theo leg, method và Unicode, độc lập với panel đã mở. [Nghiệm thu P09A](docs/v1/P09A_AI_INPUT_PIPELINE_ACCEPTANCE.md) · [Handoff](release/v1/p09-handoff.json)
 
 
+### Lộ trình và ràng buộc cấu hình sau P11
+
+Lộ trình chính thức **P11 Engineering Closure → P12 Data Acquisition & Privacy-by-Design → P08A + P08B-R3 Rule & AI Quality → P09B Runtime Privacy & Safe Shadow → P13 Performance, Stability & Full DR → P14 Independent Evaluation & Stable**.
+
+Mỗi bằng chứng nghiệm thu phải gắn source commit, binary/model hash, cấu hình và phạm vi quan sát. Khi thay đổi model, ABI, ruleset, config, schema hoặc trust boundary, kiểm chứng lại các gate bị ảnh hưởng trên cấu hình cuối. P09B chỉ tích hợp privacy và shadow có kiểm soát. Bất kỳ quyền thực thi mới nào cần đánh giá độc lập ở P14 và phê duyệt riêng. Gọi V1.0 Stable khi toàn bộ gate bắt buộc đạt trên cùng baseline. [Master Closure Checklist](docs/v1/WEBSENTINEL_V1_MASTER_CLOSURE_CHECKLIST.md)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.
