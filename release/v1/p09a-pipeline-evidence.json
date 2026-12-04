@@ -2,7 +2,7 @@
   "stage": "P09A_MODEL_INDEPENDENT_PIPELINE",
   "LOCAL_ENGINEERING_ACCEPTED": true,
   "AWS_READ_ONLY_VERIFIED": true,
-  "AWS_PIPELINE_ACCEPTED": "NOT_DEPLOYED_IN_THIS_PHASE",
+  "AWS_PIPELINE_ACCEPTED": "AWS_ACCEPTED_SCOPED",
   "contract": {
     "path": "release/v1/p09a-pipeline-contract.json",
     "sha256": "15ecea136a4dbdd21d962969d93686a7729c0ea8fb28b63776711fbafb794d22"
@@ -10,35 +10,43 @@
   "source_files": [
     {
       "path": "security-web/src/ai_funnel.sql",
-      "sha256": "f0626ade64aa065e0f57ba60e44261ae8612dcaa899780dec7a1f3d73a03c5ba"
+      "sha256": "f0626ade64aa065e0f57ba60e44261ae8612dcaa899780dec7a1f3d73a03c5ba",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "security-web/src/https_research.rs",
-      "sha256": "ee602b3241f643e96202b46bfb627c41c7ffbdd5b3ba184dc349e2e829558db1"
+      "sha256": "ee602b3241f643e96202b46bfb627c41c7ffbdd5b3ba184dc349e2e829558db1",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "security-web/src/events.rs",
-      "sha256": "a962c7ffaf1fbe2e3fabcf0adfe944b744af04d3da2cd56e203d78c8a4043e7a"
+      "sha256": "a962c7ffaf1fbe2e3fabcf0adfe944b744af04d3da2cd56e203d78c8a4043e7a",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "ai-training/contracts/https-model-r36/serve.py",
-      "sha256": "fff160316af01f16fbe6f32e7a6bdc6548b2cb0c2b52ddd97a4a65c96e05d4e0"
+      "sha256": "fff160316af01f16fbe6f32e7a6bdc6548b2cb0c2b52ddd97a4a65c96e05d4e0",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "ai-training/contracts/https-shadow-r35/receiver.py",
-      "sha256": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9"
+      "sha256": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "contracts/canonical-event-v1.schema.json",
-      "sha256": "546fd96bbee8daf266632170f20bc8c6bd8f08f561c975144de3bdafd199dc84"
+      "sha256": "546fd96bbee8daf266632170f20bc8c6bd8f08f561c975144de3bdafd199dc84",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "scripts/v1/p09a_pipeline_fixture.py",
-      "sha256": "efe9d00e619b0d2821865b834c35c3d5713926a6f820becc22ac34e6fc0e905b"
+      "sha256": "efe9d00e619b0d2821865b834c35c3d5713926a6f820becc22ac34e6fc0e905b",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     },
     {
       "path": "security-web/src/integration_tests.rs",
-      "sha256": "9b04c059c9b888a36018ead3560f9d9c7557d57929db544ed805897513f5269f"
+      "sha256": "9b04c059c9b888a36018ead3560f9d9c7557d57929db544ed805897513f5269f",
+      "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a"
     }
   ],
   "changes": [
@@ -213,5 +221,366 @@
       "available_through_api": 169,
       "unobserved_input_reason": "No independent pre-inference receipt on Beta"
     }
+  },
+  "local_predeployment_evidence": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+    "sha256": "ca3f34c91e0a6e55b317030a43347ba3a19306e426e3c78d49be32c47a5f1da4"
+  },
+  "local_predeployment_binding_resolution": "For a pinned R2 dependency, verify the immutable evidence with git show <git_ref>:<path>. The R2 lock and its dependency hashes retain their original bytes.",
+  "serving_acceptance": {
+    "candidate": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+    "base": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "effective_since_utc": "2026-12-04T09:08:09Z",
+    "release_diff_allowlist": {
+      "SQLITE_VECTOR_PERSISTENCE": [
+        "ai-training/contracts/https-model-r36/serve.py",
+        "ai-training/contracts/https-shadow-r35/receiver.py"
+      ],
+      "FUNNEL_DISPOSITIONS": [
+        "security-web/src/ai_funnel.sql",
+        "security-web/src/events.rs",
+        "contracts/canonical-event-v1.schema.json"
+      ],
+      "ABSTAIN_REASONS": [
+        "ai-training/contracts/https-model-r36/serve.py",
+        "security-web/src/https_research.rs"
+      ]
+    },
+    "source_overlays": [
+      {
+        "path": "ai-training/contracts/https-model-r36/serve.py",
+        "git_ref": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+        "sha256": "54c464ce9369a30929aacf2b8432881fb7a5710ad7e16aaef617088dd792b33f",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "ai-training/contracts/https-model-r36/test_runtime.py",
+        "git_ref": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+        "sha256": "36daad0ce7adfa62af4f71b6b61417eca38a25b70af49e08ebf32a0804c29126",
+        "purpose": "REGRESSION_ONLY"
+      },
+      {
+        "path": "ai-training/contracts/https-shadow-r35/receiver.py",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "contracts/canonical-event-v1.schema.json",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "546fd96bbee8daf266632170f20bc8c6bd8f08f561c975144de3bdafd199dc84",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "scripts/v1/p09a_pipeline_fixture.py",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "efe9d00e619b0d2821865b834c35c3d5713926a6f820becc22ac34e6fc0e905b",
+        "purpose": "REGRESSION_ONLY"
+      },
+      {
+        "path": "security-web/src/ai_funnel.sql",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "f0626ade64aa065e0f57ba60e44261ae8612dcaa899780dec7a1f3d73a03c5ba",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "security-web/src/events.rs",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "a962c7ffaf1fbe2e3fabcf0adfe944b744af04d3da2cd56e203d78c8a4043e7a",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "security-web/src/https_research.rs",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "ee602b3241f643e96202b46bfb627c41c7ffbdd5b3ba184dc349e2e829558db1",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "security-web/src/integration_tests.rs",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "9b04c059c9b888a36018ead3560f9d9c7557d57929db544ed805897513f5269f",
+        "purpose": "REGRESSION_ONLY"
+      }
+    ],
+    "r2_active_artifacts": 0,
+    "regression": {
+      "rust_integration": 12,
+      "correlator": 12,
+      "scorer": 5,
+      "failed": 0,
+      "native_fixture": {
+        "signed_scored": 300,
+        "signed_abstain": 1,
+        "outside_scope": 2,
+        "unknown": 1,
+        "over_scorer_restart": 300,
+        "scorer_outbox_replayed": 1,
+        "proof_matches": 8,
+        "transport_rejects": 1,
+        "scorer_sensitive_persistence": 0
+      },
+      "accounted": 304,
+      "input_binding": 8,
+      "native_fixture_scoring_coverage": 0.9966777408637874
+    },
+    "cohort": {
+      "from_utc": "2026-12-04T09:10:15.990Z",
+      "to_utc": "2026-12-04T09:10:20.476Z",
+      "recorded_student_api": {
+        "groups": [
+          {
+            "leg": "direct",
+            "requests": 1,
+            "unique_edge": 1,
+            "input_markers": 0,
+            "receipts": 0,
+            "eligible": 0,
+            "scored": 0,
+            "ai_alerts": 0,
+            "matched": 0,
+            "outside_signed_scope": 1,
+            "student_audit_present": 1,
+            "edge_discrepancies": 0,
+            "scope_discrepancies": 0
+          },
+          {
+            "leg": "signed",
+            "requests": 7,
+            "unique_edge": 7,
+            "input_markers": 7,
+            "receipts": 7,
+            "eligible": 7,
+            "scored": 7,
+            "ai_alerts": 0,
+            "matched": 7,
+            "outside_signed_scope": 0,
+            "student_audit_present": 7,
+            "edge_discrepancies": 0,
+            "scope_discrepancies": 0
+          }
+        ],
+        "ingest_errors": 0,
+        "quarantine": 0
+      },
+      "requests_accounted": 8,
+      "unexplained_missing": 0,
+      "duplicated_outcomes": 0,
+      "incorrect_linkage_observed": 0,
+      "signed_score_coverage": 1.0,
+      "false_ai_alerts_on_cohort": 0,
+      "edge_non_api_https_smoke": 200,
+      "edge_non_api_funnel_scope": "The root page smoke is outside observed-ID population because the frozen gateway logs the Student API cohort only. Explicit edge_non_api tested in the local fixture."
+    },
+    "browser": {
+      "two_sites_http_200": true,
+      "anonymous_funnel_status": 401,
+      "student_session": "PASS",
+      "student_audit": "PASS",
+      "drawers": 5,
+      "related_activity": "392_TO_393_AND_BACK",
+      "unified_evidence": "PASS",
+      "new_ai_drawer": "PASS",
+      "frontend_script_reference": "PASS",
+      "console_errors": 0,
+      "registry": {
+        "declared": 59,
+        "enabled": 58
+      },
+      "api_funnel": {
+        "observed": 8,
+        "eligible": 7,
+        "outside_scope_direct": 1,
+        "pending": 0,
+        "missing": 0,
+        "scored": 7,
+        "abstain": 0
+      }
+    },
+    "https_assets_before_after": {
+      "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+      "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+      "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+      "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+    },
+    "privacy": {
+      "new_receipts": {
+        "n": 7,
+        "vectors": 0,
+        "forbidden_keys": 0
+      },
+      "live_outbox": {
+        "n": 0,
+        "vectors": 0,
+        "forbidden_keys": 0
+      },
+      "cohort_signed_receipts": {
+        "n": 7,
+        "vectors": 0,
+        "forbidden_keys": 0
+      },
+      "historical_receipts_with_vectors": 977,
+      "outbox_trigger_redacts": 2,
+      "sqlite_mode": "0o600",
+      "journal_new": {
+        "input_rows": 7,
+        "outcome_rows": 7,
+        "forbidden_keys": 0,
+        "duplicates_by_kind": 0
+      },
+      "trigger_replay_before_drain": {
+        "scope": "live SQLite trigger DDL, synthetic in-memory insert/conflict before drain",
+        "snapshot_count": 3,
+        "vectors_in_queue": 0,
+        "conflict_rows": 1,
+        "reason_preserved_rows": 2,
+        "schema_sha256": "ee74e4189be6d70799076855dcfbe00f50f82c3b329592940de29a2de84fe58b"
+      },
+      "scope": "new live rows scanned; queue drained at sampling; same live DDL replayed in-memory; no history backfill"
+    },
+    "isolated_branch_verification": {
+      "r37": {
+        "http_status": 204,
+        "outcome": "ABSTAIN",
+        "reason": "UNVALIDATED_DECODED_UNICODE",
+        "sqlite_reason_matches": true,
+        "forbidden_fields": 0
+      },
+      "funnel_query": {
+        "observed": 3,
+        "eligible": 3,
+        "pending": 1,
+        "missing": 1,
+        "abstain": 1,
+        "reasons": [
+          {
+            "reason": "UNVALIDATED_DECODED_UNICODE",
+            "outcome": "ABSTAIN",
+            "requests": 1
+          },
+          {
+            "reason": "NO_INPUT_OR_RESULT_RECEIPT",
+            "outcome": "MISSING",
+            "requests": 1
+          },
+          {
+            "reason": "WITHIN_INGESTION_GRACE",
+            "outcome": "PENDING",
+            "requests": 1
+          }
+        ]
+      },
+      "scope": "deployed scorer on the same EC2, private Unix socket / SQLite, PostgreSQL read-only fixture CTEs"
+    },
+    "resources": {
+      "before_scorer_cgroup": {
+        "MemoryCurrent": "27717632",
+        "TasksCurrent": "2",
+        "CPUQuotaPerSecUSec": "250ms",
+        "MemoryHigh": "637534208",
+        "MemoryMax": "805306368"
+      },
+      "after_scorer_cgroup": {
+        "MemoryCurrent": "40128512",
+        "TasksCurrent": "4",
+        "CPUQuotaPerSecUSec": "250ms",
+        "MemoryHigh": "637534208",
+        "MemoryMax": "805306368"
+      },
+      "after_cgroup_kernel_counters": {
+        "cpu.max": [
+          "25000 100000"
+        ],
+        "cpu.stat": [
+          "usage_usec 826585",
+          "user_usec 630204",
+          "system_usec 196381",
+          "nice_usec 0",
+          "core_sched.force_idle_usec 0",
+          "nr_periods 942",
+          "nr_throttled 7",
+          "throttled_usec 496035",
+          "nr_bursts 0",
+          "burst_usec 0"
+        ],
+        "memory.high": [
+          "637534208"
+        ],
+        "memory.max": [
+          "805306368"
+        ],
+        "memory.events": [
+          "low 0",
+          "high 0",
+          "max 0",
+          "oom 0",
+          "oom_kill 0",
+          "oom_group_kill 0",
+          "sock_throttled 0"
+        ],
+        "memory.peak": [
+          "40390656"
+        ]
+      },
+      "scope": "point samples and cgroup counters since scorer restart; G10 and G11 stay open"
+    },
+    "rollback": {
+      "target_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+      "target_binary_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+      "target_sql_source_sha256": "34636d7a15b5f2491bc21d429869a022d23e353a79a41610f10e568a4275c21f",
+      "snapshot_utc": "2026-12-04T09:08:06.886002+00:00",
+      "path": "/var/backups/websentinel-p09a-final/7022ee3/rollback.py",
+      "sha256sums_sha256": "2e90c15099f2bef7266a17713c262d74cd974c1223d8d1b3508ab34604c12f4b",
+      "script_sha256": "76e5f8799807bf6e3468f575b8168c73d6999305c6f544b0f229a141c9304a98",
+      "verified_before_cutover_and_after": true,
+      "timer_unit": "websentinel-p09a-final-rollback.timer",
+      "timer_disarmed_utc": "2026-12-04T09:14:22.413683+00:00",
+      "timer_final_state": "inactive",
+      "manual_restore_executed": false,
+      "snapshot_components": [
+        "SHA256SUMS",
+        "baseline-security-dropin.conf",
+        "files.json",
+        "installed-override.conf",
+        "receiver.py",
+        "rollback.py",
+        "scorer-pin.env",
+        "security.bin",
+        "serve.py",
+        "snapshot.json"
+      ],
+      "scope": "application rollback to the existing on-host baseline. SQL is embedded in the verified binary; source reconstructs from Git. Database history and safer SQLite triggers remain compatible and are not reverted."
+    },
+    "last_service_journal_readback": {
+      "security": {
+        "n": 7,
+        "error_or_traceback_count": 0
+      },
+      "scorer": {
+        "n": 2,
+        "error_or_traceback_count": 0
+      }
+    },
+    "production_rule_registry": {
+      "declared": 59,
+      "enabled": 58
+    },
+    "sensor": {
+      "status": "LOADED",
+      "invocation": "be4e9d897674415094d85077101248b7",
+      "loaded": 26,
+      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2"
+    },
+    "new_model_training_runs": 0,
+    "holdout_evaluation_runs": 0,
+    "open_release_gates": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
   }
 }

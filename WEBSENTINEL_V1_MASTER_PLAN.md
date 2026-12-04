@@ -25,7 +25,7 @@ ABI v2.1 đạt 100% projection, 0 giao vector và parity trên fixture. Giao th
 
 ### Pipeline P09A và cổng nghiên cứu R2
 
-P09A đạt nghiệm thu pipeline cục bộ, AWS giữ nguyên bản serving theo readback. Owner chấp thuận rủi ro WAF MIT ngoại tuyến. Bốn lượt fit R2 kết thúc `NO_QUALIFIED_CANDIDATE`. ABI đã giải quyết độ phủ Unicode nhưng R2 hụt Recall và tăng FP DIRECT trên panel lành tính. P08A giữ điều kiện dữ liệu riêng. P09B vẫn cần privacy runtime, triển khai pipeline được duyệt và ứng viên đủ điều kiện trước DIRECT shadow. [Nghiệm thu P09A](docs/v1/P09A_AI_INPUT_PIPELINE_ACCEPTANCE.md) · [Handoff](release/v1/p09-handoff.json)
+P09A-FINAL đạt `AWS_ACCEPTED_SCOPED` cho ba bản sửa pipeline trong bản dựng `p09a-7022ee3`. R37 giữ nguyên phạm vi SIGNED và quyền tư vấn. Thử nghiệm R2 WAF MIT ngoại tuyến trước đó kết thúc `NO_QUALIFIED_CANDIDATE`. ABI cải thiện độ phủ Unicode nhưng R2 hụt Recall và tăng FP DIRECT trên panel lành tính. P08A giữ điều kiện dữ liệu riêng. P09B chờ ứng viên đủ điều kiện, thẩm định quyền riêng tư runtime và nghiệm thu DIRECT shadow. R3 cần dữ liệu native có nhãn đại diện theo leg, method và Unicode, độc lập với panel đã mở. [Nghiệm thu P09A](docs/v1/P09A_AI_INPUT_PIPELINE_ACCEPTANCE.md) · [Handoff](release/v1/p09-handoff.json)
 
 
 ## 1. Executive Summary
