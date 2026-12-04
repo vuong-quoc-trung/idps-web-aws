@@ -1,9 +1,9 @@
 {
-  "status": "READY_FOR_OWNER_START",
+  "status": "P06_COMPLETED_READY_FOR_P07",
   "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
   "serving_manifest": "release/v1/p05-rq01-serving.json",
   "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
-  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p05--rq01-audit-evidence-deploy",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p06--ai-root-cause-analysis",
   "frozen_baseline": {
     "version": "r37-hgb-uri100-v1",
     "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
@@ -46,7 +46,7 @@
     "G13",
     "G15"
   ],
-  "started": false,
+  "started": true,
   "provenance": {
     "classes": {
       "OWNER_TEST_CONFIRMED": "Explicit controlled test plus record-level provenance and oracle. Approval, time and IP alone are insufficient.",
@@ -275,5 +275,26 @@
       "G06_AI"
     ],
     "status": "PLANNED_NOT_STARTED"
+  },
+  "p06_result": {
+    "status": "ACCEPTED_SCOPED",
+    "report": "docs/v1/AI_ROOT_CAUSE_ANALYSIS_P06.md",
+    "evidence_manifest": "release/v1/p06-rca-evidence.json",
+    "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "aws_funnel_7d": {
+      "edge_ids": 1186,
+      "eligible": 447,
+      "scored": 447,
+      "above_threshold": 0,
+      "unknown_scope": 125
+    },
+    "historical_holdout": "REPRODUCED_BYTE_IDENTICAL",
+    "production_quality": "UNVERIFIED_NO_INDEPENDENT_NATIVE_TEST",
+    "confirmed_compatibility_gap": "PERCENT_DECODED_UNICODE_ADMISSION"
+  },
+  "next_phase": {
+    "prompt": "P07_INDEPENDENT_DATASET_AND_EVALUATION",
+    "handoff": "release/v1/p07-handoff.json",
+    "started": false
   }
 }

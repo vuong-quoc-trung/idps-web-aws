@@ -968,4 +968,13 @@ AWS đọc lại 8/8 dịch vụ, hai HTTPS 200, ledger 1–22 và V1–V2. R37 
 - AWS có 8/8 dịch vụ active, hai website HTTPS 200, API ẩn danh 401. PID các dịch vụ ngoài Security Web, hash assets, Student JAR, NGINX, ruleset và R37 khớp baseline. Ledger `1–22` và `V1–V2`. `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel entry/job. Rollback về `e2eca6f` ở `/var/backups/websentinel-p05-rq01/f6bd599/rollback.sh manual`. Đã kiểm tra checksum bản sao và tắt timer sau nghiệm thu.
 - Trung vị HTTPS n=5 là 62,4 ms trước cutover, 110,1 ms ở lượt đầu và 64,1 ms khi đo lại. RAM cgroup 46,76 → 45,68 MiB. CPU bình quân cửa sổ ngắn 4,77% → 4,56% của một core. Giữ G10/G11 mở. [Readback và số mẫu](../../release/v1/p05-rq01-serving.json)
 
-[P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng commit AWS `f6bd599` và giữ `started=false`. G03 tiếp tục `OPEN_BLOCKED_INDEPENDENT_DATA`. P07 phụ trách thiết kế và chuẩn bị bộ đánh giá độc lập cho Detection G03 và AI G06. G06, G07 public, G10–G11, G13 và G15 tiếp tục mở.
+Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng commit AWS `f6bd599` và ghi P06 chưa bắt đầu. G03 tiếp tục `OPEN_BLOCKED_INDEPENDENT_DATA`. P07 phụ trách thiết kế và chuẩn bị bộ đánh giá độc lập cho Detection G03 và AI G06. G06, G07 public, G10–G11, G13 và G15 tiếp tục mở.
+
+## P06 · AI Root Cause Analysis
+
+**ACCEPTED_SCOPED.** AWS đọc lại `f6bd599` với binary, model R37, ngưỡng `0.7664756774902344` (`>`), `MANUAL` và `AUTO_BLOCK=false` khớp baseline. Cả 30 alert Student Audit lịch sử cùng link giữ checksum đã ghi, gồm 25 bản ghi có JSON lệch Request ID. [Báo cáo P06](AI_ROOT_CAUSE_ANALYSIS_P06.md) · [Evidence P06](../../release/v1/p06-rca-evidence.json)
+
+- API funnel và SQL khớp trên bốn cửa sổ R37. Bảy ngày có 1.186 ID NGINX còn lưu, 447 eligible được chấm, 614 direct ngoài scope và 125 scope chưa rõ. R37 có 0 điểm vượt ngưỡng và 0 Advisory ALERT gắn với receipt trong cửa sổ này. Điểm cao nhất 0,244482.
+- Native scorer và ORT ngoại tuyến khớp SHA AWS. 32/32 vector benign khớp Python và Rust, score checkpoint/ONNX chỉ lệch số nhỏ. Runtime từ chối decoded Unicode ở hai fixture được projector huấn luyện nhận. Không có lỗi class ordering hoặc đổi verdict ở phạm vi chung.
+- WAF development holdout tái lập đúng SHA báo cáo, Recall 86,04%, Accuracy 89,40%, FPR 0,41% và Balanced Accuracy 92,82%. Kiểm role có 0 exact-vector overlap và 0 component overlap. Holdout đã được tiếp xúc lịch sử. Điểm phù hợp nguồn trên AWS và chất lượng production vẫn chưa xác minh độc lập.
+- P07 chuẩn bị cohort độc lập cho G03/G06, sau đó P08A cho Rule, P08B cho AI và P09 cho tích hợp direct shadow/Hybrid. G03, G06, G07 public, G10–G11, G13 và G15 mở. [Handoff P07](../../release/v1/p07-handoff.json) chờ Owner khởi động.
