@@ -1,6 +1,7 @@
 WITH edges AS (
  SELECT request_id, min(observed_at) AS first_observed_at, count(*) AS edge_events,
         bool_or(canonical @> '{"ai_projection":true}') AS signed,
+        bool_or(canonical @> '{"observation_leg":"signed"}') AS signed_leg,
         bool_or(canonical @> '{"observation_leg":"direct"}') AS direct,
         bool_or(canonical @> '{"observation_leg":"edge_non_api"}') AS non_api
  FROM normalized_events WHERE source='NGINX' AND observed_at >= $1 AND observed_at < $2
@@ -8,7 +9,7 @@ WITH edges AS (
 ), cohorts AS (
  SELECT *,
         signed AND NOT direct AND NOT non_api AS eligible,
-        (signed AND (direct OR non_api)) OR (direct AND non_api) AS scope_conflict
+        ((signed OR signed_leg) AND (direct OR non_api)) OR (direct AND non_api) AS scope_conflict
  FROM edges
 ), data AS (
  SELECT e.*, i.request_id IS NOT NULL AS input_marker, r.request_id IS NOT NULL AS persisted,

@@ -21,9 +21,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from p07_evaluate import calibration, stats
-from p08b_research import CONTROL, cgroup_readback, cohort, onnx_estimator, predict, report, threshold, write
+from p08b_research import CONTROL, cgroup_readback, cohort, onnx_estimator, predict, report, threshold
 from p08br21_audit import DATA_SHA, EXPECTED, ROLES, private_file
 from p08br2_project import ROOT, origin_view, path_sha
+from p10_research_checkpoint import arm_checkpoint, exclusive_run, publish_file, publish_json
 from projector_v21 import ABI, DIM, project
 
 SEED = 70437
@@ -150,6 +151,11 @@ def try_arm(family, x, y, weights):
 def fit(directory, raw, registration_digest):
     if directory.stat().st_mode & 0o777 != 0o700 or directory.resolve().is_relative_to(ROOT):
         raise ValueError("Restricted model output directory required")
+    with exclusive_run(directory):
+        fit_locked(directory, raw, registration_digest)
+
+
+def fit_locked(directory, raw, registration_digest):
     reg = ROOT/"release/v1/p08b-r2-experiment-protocol.json"
     if path_sha(reg)!=registration_digest:
         raise ValueError("Protocol is not the requested locked digest")
@@ -175,9 +181,9 @@ def fit(directory, raw, registration_digest):
     quota,period=map(int,limit["cpu.max"].split())
     if quota>2*period or int(limit["memory.max"])>4*2**30 or limit["memory.swap.max"]!="0":
         raise ValueError("Research cgroup limits do not match the registration")
-    write(directory/"fit-lock.json",dict(protocol_sha256=registration_digest, abi=ABI, seed=SEED,
+    publish_json(directory/"fit-lock.json",dict(protocol_sha256=registration_digest, abi=ABI, seed=SEED,
         limits=limit, dependencies={p:version(p) for p in ("numpy","scikit-learn","scipy","onnx","onnxruntime","joblib")},
-        authorized_rows=EXPECTED, consumed_fit_attempts_before_run=fits_used_before, holdout_evaluation_runs=0))
+        authorized_rows=EXPECTED, consumed_fit_attempts_before_run=fits_used_before, holdout_evaluation_runs=0), verify_existing=True)
     data,is_get=panels(raw)
     reference=ort_session(onnx.load(CONTROL))
     controls={}
@@ -202,13 +208,13 @@ def fit(directory, raw, registration_digest):
                     if mask.any():
                         mix[mask]=min(METHOD_WEIGHT_CAP,present.sum()/(2*mask.sum()))
                 mix[present] *= present.sum()/mix[present].sum()
-        write(directory/f"{arm}.started.json",dict(arm=arm,family=family,train_rows=len(y),seed=SEED))
-        model, elapsed=try_arm(family,x,y,mix)
-        # Save the completed arm before reporting. A metrics failure does not
-        # require another classifier fit to reproduce its frozen result.
-        arm_checkpoint = directory/f"{arm}.joblib"
-        joblib.dump(model,arm_checkpoint,compress=3)
-        write(directory/f"{arm}.fit.json",dict(**elapsed, checkpoint_sha256=path_sha(arm_checkpoint)))
+        binding = dict(arm=arm, family=family, train_rows=len(y), seed=SEED,
+                       protocol_sha256=registration_digest)
+        model, elapsed = arm_checkpoint(
+            directory, arm, binding, lambda: try_arm(family, x, y, mix),
+            lambda fitted, path: joblib.dump(fitted, path, compress=3),
+            joblib.load,
+        )
         estimator=export(model)
         session=ort_session(estimator)
         slope,bias=cohort.r36.calibrate(predict(session,bx)[0],by)
@@ -234,21 +240,33 @@ def fit(directory, raw, registration_digest):
         capped = weighted_fpr(oscore,oy,og,cut)
         checks["CAL_OP"]["component_weighted_fpr"] = capped<=.01
         gates=[test for role in checks.values() for test in role.values()]
-        rank=[int(all(gates)), sum(gates), min(m["balanced_accuracy"] for m in metrics.values()),
+        rank=[int(all(gates)), sum(map(bool,gates)), min(m["balanced_accuracy"] for m in metrics.values()),
               min(m["recall"] for m in metrics.values()),-metrics["VALIDATION"]["calibration"]["brier"],
               -elapsed["cpu_seconds"]]
-        result={**elapsed,"arm":arm,"point_metrics":metrics,"paired_r37":controls,"checks":checks,
+        result={**elapsed,"arm":arm,"point_metrics":metrics,"paired_r37":controls,"checks":{role:{k:bool(v) for k,v in result.items()} for role,result in checks.items()},
                 "eligible":bool(all(gates)),"rank":rank,"cal_op_component_capped_fpr":capped,
                 "threshold":cut,"operator":">","slope":slope,"bias":bias}
-        write(directory/f"{arm}.result.json",result)
+        publish_json(directory/f"{arm}.result.json", result, verify_existing=True)
         v[arm]=result
         if best is None or rank>best[0]:
             best=(rank,result,model,calibrated)
     _, selected, model, graph=best
     path=directory/"checkpoint.joblib"
-    joblib.dump(model,path,compress=3)
     onnx_path=directory/"candidate.onnx"
-    onnx.save(graph,onnx_path)
+    candidate_bytes = graph.SerializeToString(deterministic=True)
+    if path.exists():
+        # The selected arm is the source of the attested checkpoint, so a
+        # resume checks bytes before trusting a pre-existing export.
+        selected_path = directory/f"{selected['arm']}.joblib"
+        if path_sha(path) != path_sha(selected_path):
+            raise ValueError("Existing candidate checkpoint differs from the selected arm")
+    else:
+        publish_file(path, lambda tmp: tmp.write_bytes((directory/f"{selected['arm']}.joblib").read_bytes()))
+    if onnx_path.exists():
+        if onnx_path.read_bytes() != candidate_bytes:
+            raise ValueError("Existing ONNX export differs from the selected arm")
+    else:
+        publish_file(onnx_path, lambda tmp: tmp.write_bytes(candidate_bytes))
     lock=dict(arm=selected["arm"],family=selected["family"],model_fits=3+fits_used_before,
               completed_reportable_arms=3,
               fourth_fit="SKIPPED_DUPLICATE_ALL_ARMS_ALREADY_USED_FULL_TRAIN" if not fits_used_before
@@ -258,7 +276,7 @@ def fit(directory, raw, registration_digest):
               checkpoint_sha256=path_sha(path),onnx_sha256=path_sha(onnx_path),
               protocol_sha256=registration_digest,schema_sha256=locked["feature_abi"]["schema"]["sha256"],
               holdout_evaluation_runs=0)
-    write(directory/"candidate-lock.json",lock)
+    publish_json(directory/"candidate-lock.json", lock, verify_existing=True)
     # Start paired evaluation only after the immutable candidate lock exists.
     tested=ort_session(graph)
     development={}
@@ -272,7 +290,7 @@ def fit(directory, raw, registration_digest):
                                R37=report(adapter,rs,rp,locked["frozen_r37_threshold"]),
                                max_checkpoint_onnx_score_difference=float(np.max(np.abs(native-pred))),
                                checkpoint_onnx_decision_mismatches=int(np.count_nonzero((native>lock["threshold"])!=(pred>lock["threshold"]))))
-    write(directory/"development-evaluation.json",development)
+    publish_json(directory/"development-evaluation.json", development, verify_existing=True)
 
 
 def main():

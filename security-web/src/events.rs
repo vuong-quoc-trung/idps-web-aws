@@ -1476,6 +1476,21 @@ mod contract_tests {
                 .keys()
                 .cloned(),
         );
+        let nginx_id = "a".repeat(32);
+        let nginx = parse("NGINX", &serde_json::json!({
+            "timestamp": "2026-11-15T00:00:00Z",
+            "request_id": nginx_id,
+            "event_id": format!("r51-main-{nginx_id}"),
+            "observation_leg": "signed",
+            "dispatch": "1794700800.000",
+            "uri_path": "/api/classes",
+            "http_method": "GET",
+            "status": 200
+        }).to_string()).unwrap().canonical;
+        let nginx = serde_json::to_value(nginx).unwrap();
+        assert_eq!(nginx["ai_projection"], true);
+        assert_eq!(nginx["observation_leg"], "signed");
+        actual.extend(nginx.as_object().unwrap().keys().cloned());
         let expected: std::collections::BTreeSet<_> = schema["properties"]
             .as_object()
             .unwrap()

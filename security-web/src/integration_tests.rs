@@ -2035,9 +2035,19 @@ pub(crate) async fn check_audit_details(pool: &PgPool, codes: &[&str]) {
             );
         } else {
             assert_eq!(group["subject_scope"], "IP_GROUP");
-            assert_eq!(group["subject_status"], "OBSERVED");
-            assert_eq!(group["subject_ip"], detail["alert"]["src_ip"]);
-            assert_eq!(group["subject_provenance"], "STORED_ALERT_GROUP_ADDRESS");
+            let stored_address = detail["alert"]["src_ip"].as_str()
+                .and_then(|value| value.parse::<std::net::IpAddr>().ok());
+            if stored_address.is_some_and(|address| address.is_loopback()) {
+                // The alert keeps the observed network address, while a
+                // loopback group cannot be presented as an attributable client.
+                assert_eq!(group["subject_status"], "UNAVAILABLE");
+                assert!(group["subject_ip"].is_null());
+                assert!(group["subject_provenance"].is_null());
+            } else {
+                assert_eq!(group["subject_status"], "OBSERVED");
+                assert_eq!(group["subject_ip"], detail["alert"]["src_ip"]);
+                assert_eq!(group["subject_provenance"], "STORED_ALERT_GROUP_ADDRESS");
+            }
         }
     }
 }
@@ -2887,4 +2897,36 @@ async fn p09a_native_restarted_pipeline_and_funnel(pool: PgPool) {
     ] {
         assert_eq!(amended[key], count, "{key}");
     }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn p10_funnel_counts_conflicting_declared_leg_without_ai_marker(pool: PgPool) {
+    use serde_json::{Value, json};
+
+    for (index, rid, leg, marker) in [
+        (1, "fixture-conflict", "signed", false),
+        (2, "fixture-conflict", "direct", false),
+        (3, "fixture-valid-direct", "direct", false),
+        (4, "fixture-no-marker", "signed", false),
+    ] {
+        sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,
+                     source_event_id,occurred_at,observed_at,request_id,event_type,canonical)
+                     VALUES($1,'1.0','NGINX','fixture',$1,now(),now(),$2,'http_request',$3)")
+            .bind(format!("p10-case-{index}"))
+            .bind(rid)
+            .bind(json!({"schema_version":"1.0","ai_projection":marker,"observation_leg":leg}))
+            .execute(&pool).await.unwrap();
+    }
+    let app = router(state(pool));
+    let viewer = login(app.clone(), "viewer").await;
+    let (status, report) = request(app, "GET", "/api/ai/funnel", Some(&viewer), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(report["observed"], 3);
+    assert_eq!(report["eligible"], 0);
+    assert_eq!(report["scope_conflict"], 1);
+    assert_eq!(report["outside_scope_direct"], 1);
+    assert_eq!(report["unknown_scope"], 1);
+    assert_eq!(report["reasons"], json!([
+        {"outcome":"CONFLICT","reason":"CONFLICTING_EDGE_SCOPE","requests":1}
+    ]));
 }

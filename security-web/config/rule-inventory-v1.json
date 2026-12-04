@@ -240,7 +240,7 @@
     {
       "source": "NGINX",
       "code": "SQLI",
-      "revision": "7dbf801ff820afecd33795bc1ebf1fc5a9e37182cc5551f90536605d0e1d8d1b",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -248,7 +248,7 @@
     {
       "source": "NGINX",
       "code": "XSS",
-      "revision": "7dbf801ff820afecd33795bc1ebf1fc5a9e37182cc5551f90536605d0e1d8d1b",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -256,7 +256,7 @@
     {
       "source": "NGINX",
       "code": "PATH_TRAVERSAL",
-      "revision": "7dbf801ff820afecd33795bc1ebf1fc5a9e37182cc5551f90536605d0e1d8d1b",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -264,7 +264,7 @@
     {
       "source": "NGINX",
       "code": "COMMAND_INJECTION",
-      "revision": "7dbf801ff820afecd33795bc1ebf1fc5a9e37182cc5551f90536605d0e1d8d1b",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -272,7 +272,7 @@
     {
       "source": "NGINX",
       "code": "SCANNER_UA",
-      "revision": "7dbf801ff820afecd33795bc1ebf1fc5a9e37182cc5551f90536605d0e1d8d1b",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "permitted user-agent observation or trusted edge classification"
@@ -280,7 +280,7 @@
     {
       "source": "NGINX",
       "code": "AUTH_BRUTE_FORCE",
-      "revision": "7dbf801ff820afecd33795bc1ebf1fc5a9e37182cc5551f90536605d0e1d8d1b",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "authentication outcome and request identity"
