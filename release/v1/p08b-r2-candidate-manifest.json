@@ -1,0 +1,135 @@
+{
+  "stage": "P08B_R2",
+  "status": "BLOCKED_TECHNICAL_OR_RESOURCE",
+  "report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md",
+  "feature_abi": {
+    "id": "research-uri-method-shape-utf8-v2",
+    "dimension": 254,
+    "schema": {
+      "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
+      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
+    },
+    "python": {
+      "path": "ai-training/contracts/https-model-p08b-r2/projector.py",
+      "sha256": "f855c6cda7f989d835824450bbe5f76dc08492f6f09005fa712224b07843c7ae"
+    },
+    "rust": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/main.rs",
+      "sha256": "7da01f8545e22c2393a1360f1f8d959797fc7605dbc6a0309a9d17b781b8863c"
+    },
+    "rust_lock": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/Cargo.lock",
+      "sha256": "9af12f8cdd74ac2a63d4be222f760dc4563966865ec8c5d8ef0cc92aee9d2d22"
+    },
+    "status": "OFFLINE_PROTOTYPE_BLOCKED_FOR_FIT",
+    "python_unicode_db": "15.0.0",
+    "rust_unicode_db": "17.0.0"
+  },
+  "data_manifest": {
+    "path": "release/v1/p08b-r2-data-manifest.json",
+    "sha256": "6a0cd65b38f6a46ef1143df637974c0408c3d03729de08fe773d4c4774b286ac"
+  },
+  "protocol": {
+    "path": "release/v1/p08b-r2-experiment-protocol.json",
+    "sha256": "9d9c71418909b58b4597d59a071f8f4cc0aeca927f83add14b0e02e477691d8e"
+  },
+  "evidence": {
+    "path": "release/v1/p08b-r2-training-evidence.json",
+    "sha256": "8fc5854def36b63b2e9f6c1ee2715926b04aeff1d12e5cca33187ceb1fcd2584"
+  },
+  "candidate_artifact": null,
+  "onnx_sha256": null,
+  "model_family": null,
+  "model_threshold": null,
+  "model_operator": null,
+  "calibration": null,
+  "candidate_frozen": false,
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0,
+  "post_lock_evaluation_runs": 0,
+  "blockers": [
+    "ABI_V2_EXACT_VECTOR_OVERLAP_ACROSS_FROZEN_DEVELOPMENT_ROLES",
+    "FROZEN_VALIDATION_AND_CAL_OP_PROJECTION_COVERAGE_BELOW_99_PERCENT",
+    "UNICODE_DATA_VERSION_PARITY_UNVERIFIED_OUTSIDE_FIXTURES",
+    "FREE_TEXT_PII_AND_SERVING_INPUT_TRUST_BOUNDARY_UNVERIFIED"
+  ],
+  "AWS": {
+    "read_at": "2026-12-04T06:30:31.459747+00:00",
+    "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "commit_basis": "Live /proc executable SHA-256 matched to deployed build in P05RQ-01",
+    "security_pid": 881845,
+    "security_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "security_migrations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "model": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "model_disk_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "model_maximum_action": "ALERT",
+    "enforcement_mode": "MANUAL",
+    "auto_block": false,
+    "active_leases": 0,
+    "kernel_entries": 0,
+    "pending_jobs": 0,
+    "scorer_cgroup": {
+      "MemoryCurrent": "41295872",
+      "TasksCurrent": "4",
+      "CPUQuotaPerSecUSec": "250ms",
+      "MemoryHigh": "637534208",
+      "MemoryMax": "805306368"
+    },
+    "registry_accepted_baseline": {
+      "declared": 59,
+      "enabled": 58,
+      "sensor_loaded": 26,
+      "nginx": 13,
+      "audit": 19,
+      "audit_revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515"
+    },
+    "registry_count_source": "Preserved P05RQ-01 acceptance",
+    "writes": 0
+  },
+  "P08A": "PRESERVED_PENDING_RULE_DATA",
+  "P09": "BLOCKED_NO_QUALIFIED_CANDIDATE",
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  }
+}

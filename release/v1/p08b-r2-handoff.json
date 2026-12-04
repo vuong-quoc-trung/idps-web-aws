@@ -1,24 +1,29 @@
 {
   "stage": "P08B_R2",
-  "status": "BLOCKED_EXTERNAL_DATA",
+  "status": "BLOCKED_TECHNICAL_OR_RESOURCE",
   "started": false,
   "fit_authorized": false,
-  "next_prompt": "CUSTODIAN_ARTIFACT_REQUIRED",
-  "report": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md",
-  "one_custody_intake_checklist": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md#y\u00eau-c\u1ea7u-b\u00e0n-giao-duy-nh\u1ea5t-cho-custodian",
-  "required_checkpoint": "CP1_COMPLETE_THEN_CP2",
-  "blocking_reason": "No applicable payload read unit or pre-isolated 405061-row Development-only export",
+  "next_prompt": "P08B_R2_ABI_LEAKAGE_AND_COVERAGE_REMEDIATION",
+  "report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md",
+  "one_custody_intake_checklist": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md#yêu-cầu-bàn-giao-duy-nhất-cho-custodian",
+  "required_checkpoint": "CP2_ABI_REMEDIATION_AND_COVERAGE_RECHECK",
+  "blocking_reason": [
+    "ABI_V2_EXACT_VECTOR_OVERLAP_ACROSS_FROZEN_DEVELOPMENT_ROLES",
+    "FROZEN_VALIDATION_AND_CAL_OP_PROJECTION_COVERAGE_BELOW_99_PERCENT",
+    "UNICODE_DATA_VERSION_PARITY_UNVERIFIED_OUTSIDE_FIXTURES",
+    "FREE_TEXT_PII_AND_SERVING_INPUT_TRUST_BOUNDARY_UNVERIFIED"
+  ],
   "data_manifest": {
     "path": "release/v1/p08b-r2-data-manifest.json",
-    "sha256": "9eab63fe5e2995c6bc0fa69cfb9d3dc716cdc1b6737824ad3f8e1cb4d7d0bc3d"
+    "sha256": "6a0cd65b38f6a46ef1143df637974c0408c3d03729de08fe773d4c4774b286ac"
   },
   "evidence": {
-    "path": "release/v1/p08b-data-fix-evidence.json",
-    "sha256": "374a61b30dcab00b2e871dc3a701702606f155c3d8191c8adb652a79009025e3"
+    "path": "release/v1/p08b-r2-training-evidence.json",
+    "sha256": "8fc5854def36b63b2e9f6c1ee2715926b04aeff1d12e5cca33187ceb1fcd2584"
   },
   "protocol_draft": {
     "path": "release/v1/p08b-r2-experiment-protocol.json",
-    "sha256": "2c1d4164505f04db426ed0c5930edd2317cc1f523ebf804d70421c837cafc9dc"
+    "sha256": "9d9c71418909b58b4597d59a071f8f4cc0aeca927f83add14b0e02e477691d8e"
   },
   "holdout_evaluation_runs": 0,
   "new_model_training_runs": 0,
@@ -37,5 +42,9 @@
       "G13",
       "G15"
     ]
+  },
+  "candidate_manifest": {
+    "path": "release/v1/p08b-r2-candidate-manifest.json",
+    "sha256": "77e01c08b0d27877040e52fe35716072d5c6b992a77c027f6b480c7db07b9673"
   }
 }

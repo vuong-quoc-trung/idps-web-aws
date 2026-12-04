@@ -1016,3 +1016,10 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 - 21 Node test, 27 Vitest và build TypeScript/Vite đạt. Chromium trên AWS xác nhận phân trang, giữ snapshot và khoảng lọc, reset bộ lọc, CSV, lịch sử #392 ↔ #393, bốn nguồn, theme Sáng/Tối trên desktop và mobile, 0 lỗi console.
 - Chỉ triển khai static assets `61682b5`. Backend `f6bd599`, PID `881845`, 8 service active, hai website HTTPS 200, API ẩn danh 401, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. [Serving manifest và rollback](../../release/v1/p09a-ui-hotfix-serving.json)
 - Không tìm thấy checkpoint P09A riêng trong workspace. Handoff P09 giữ nguyên `BLOCKED_NO_QUALIFIED_CANDIDATE`. Hotfix đã kết thúc và không bắt đầu thí nghiệm AI.
+
+## P08B-R2 · Blind Custody và kiểm chứng trước fit
+
+**BLOCKED_TECHNICAL_OR_RESOURCE.** Quyền Custodian mới giải quyết blocker tách mù. 405.061 dòng qua CLI admission, khớp chính xác URI100 P07 theo role, component và lớp. ABI v2 có 254 đặc trưng, khớp Python/Rust trên 1.089/1.089 fixture và chiếu được 316/316 ca Unicode. Giao vector xuất hiện ở cả sáu cặp split. Coverage theo mẫu số Validation đã khóa là 1.282/1.325. Protocol dừng trước fit. [Báo cáo và điều kiện tiếp tục](AI_MODEL_TRAINING_P08B_R2.md) · [Evidence](../../release/v1/p08b-r2-training-evidence.json)
+
+- Fresh benign panel có 706 mẫu, 50 nhóm và 288 Unicode sau đối chiếu WAF TRAIN/P07B. Ngoại tuyến R37 có 0/208 FP SIGNED và 0/187 FP trên DIRECT chấm được, với 288/475 DIRECT abstain. Không có candidate ONNX, lượt fit hoặc lượt mở holdout.
+- AWS đọc lại `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/pending. P08A giữ nguyên. P09 vẫn `BLOCKED_NO_QUALIFIED_CANDIDATE`. G03, G06, G07 public, G10–G11, G13 và G15 mở. [Handoff R2](../../release/v1/p08b-r2-handoff.json) · [Handoff P09](../../release/v1/p09-handoff.json)

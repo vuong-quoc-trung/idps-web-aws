@@ -15,6 +15,10 @@ P08B kết thúc `NO_QUALIFIED_CANDIDATE`. Giữ R37 frozen. P08A vẫn chờ co
 
 CLI intake đối chiếu đúng roster nhưng từ chối archive WAF mixed-chunk trước giải mã. Custodian cần cung cấp bản Development-only được tách từ kho phù hợp. Sau đó mới chạy back-projection, kiểm ABI v2 và khóa fresh benign panel cùng protocol. P08A bảo lưu với blocker dữ liệu riêng. P09 vẫn chặn ứng viên HGB đã bị loại. [Handoff R2](release/v1/p08b-r2-handoff.json)
 
+### Readback sau P08B-R2
+
+Custodian đã cho phép tách mù trong RAM. 405.061 dòng Development đã nạp và đối chiếu URI100. ABI v2 cải thiện projection Unicode trên fixture, nhưng giao vector giữa các split và coverage Validation 96,75% chặn khóa protocol. P08B-R2 có 0 fit. Tiếp tục từ cổng pre-fit với ABI hoặc embargo component đã đăng ký, đồng nhất chuẩn hóa Unicode và đối chiếu lại panel lành tính. P08A vẫn chờ dữ liệu Rule phù hợp. P09 tiếp tục chặn tích hợp ứng viên mới. [Báo cáo R2](docs/v1/AI_MODEL_TRAINING_P08B_R2.md)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.

@@ -3,10 +3,10 @@
   "aws_change_authorized": false,
   "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
   "blockers": [
-    "NO_EXPOSURE_ISOLATED_APPROVED_RAW_DEVELOPMENT_EXPORT",
-    "URI100_UNICODE_STILL_ABSTAINS",
-    "RECALL_AND_BALANCED_ACCURACY_RESEARCH_TARGETS_MISSED",
-    "DIRECT_OFFLINE_BENIGN_FP_REGRESSION",
+    "ABI_V2_EXACT_VECTOR_OVERLAP_ACROSS_FROZEN_DEVELOPMENT_ROLES",
+    "FROZEN_VALIDATION_AND_CAL_OP_PROJECTION_COVERAGE_BELOW_99_PERCENT",
+    "UNICODE_DATA_VERSION_PARITY_UNVERIFIED_OUTSIDE_FIXTURES",
+    "FREE_TEXT_PII_AND_SERVING_INPUT_TRUST_BOUNDARY_UNVERIFIED",
     "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED"
   ],
   "comparator": {
@@ -35,16 +35,24 @@
   "p08b_candidate_manifest": "release/v1/p08b-candidate-manifest.json",
   "report": "docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md",
   "required_before_p09_integration": [
-    "Qualified frozen candidate with compatibility and non-regression review",
-    "Independent gate protocol and Owner approval still apply"
+    "A qualified, frozen candidate passes paired post-lock validation and the direct benign guard.",
+    "Validate privacy-safe input eligibility, ABI version/checksum, receipt reconciliation and coverage by leg.",
+    "Prove DIRECT shadow compatibility and safe abstention. Keep authority Advisory and preserve current R37 fallback.",
+    "Keep the independent gate protocol and Owner approval before promotion."
   ],
   "required_before_research_restart": [
-    "Custodian-isolated rights-approved raw Development-only export and lineage",
-    "Owner-approved preregistration and new matched regression controls"
+    "Reproduce the zero-vector-overlap audit on a revised ABI or a separately approved whole-component embargo. Publish resulting support and coverage.",
+    "Align Unicode normalization data and verify privacy and fail-closed projection on the fixed cohorts.",
+    "Requalify the synthetic fresh panel after ABI or cohort changes before any candidate scoring."
   ],
   "stage": "P09",
   "started": false,
   "status": "BLOCKED_NO_QUALIFIED_CANDIDATE",
   "latest_r2_data_handoff": "release/v1/p08b-r2-handoff.json",
-  "latest_r2_status": "BLOCKED_EXTERNAL_DATA"
+  "latest_r2_status": "BLOCKED_TECHNICAL_OR_RESOURCE",
+  "latest_r2_candidate_manifest": {
+    "path": "release/v1/p08b-r2-candidate-manifest.json",
+    "sha256": "77e01c08b0d27877040e52fe35716072d5c6b992a77c027f6b480c7db07b9673"
+  },
+  "latest_r2_report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md"
 }

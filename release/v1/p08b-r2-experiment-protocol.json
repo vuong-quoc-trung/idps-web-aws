@@ -1,24 +1,23 @@
 {
   "schema_version": "p08b-r2-experiment-protocol-1",
-  "status": "DRAFT_BLOCKED_EXTERNAL_DATA",
+  "status": "BLOCKED_PRE_FIT_ELIGIBILITY",
   "fit_authorized": false,
   "started": false,
   "new_model_training_runs": 0,
   "holdout_evaluation_runs": 0,
   "predecessor_protocol_sha256": "6d9931b4ecbac12a90fbcacaed2e000ec57677ee4f6aa90f730e5a94535ec1f4",
   "required_before_lock": [
-    "Private Development-only raw export passes the exact coordinate allowlist, historical role cross-check, privacy and URI100 back-projection",
-    "Feature ABI v2 schema, feature order, bounds and Python/Rust parity pinned on admitted inputs, including valid Vietnamese UTF-8",
-    "Report mixed-label vectors, minority conflict floor and cross-role collisions before a fit",
-    "Fresh benign artifact and exposure ledger pinned, with verified comparable anti-leakage and R37-only baseline before candidate scoring",
-    "Explicit Owner approval after readiness. This draft authorizes zero fits."
+    "Show zero exact ABI vectors across TRAIN, VALIDATION, CAL_FIT and CAL_OP.",
+    "Preserve denominators and verify at least 99% projectable coverage for each registered evaluation cohort.",
+    "Pin common normalization data across Python/Rust and review admitted feature provenance and privacy.",
+    "Freeze the fresh benign controls and confirm separation from future selection inputs. Replace the panel if changed ABI invalidates its embargo."
   ],
   "proposed_budget": {
     "offline_wall_minutes_max": 180,
     "offline_cores_max": 2,
     "offline_ram_mib_max": 4096,
     "seed": 70437,
-    "fit_count_max": 3,
+    "fit_count_max": 4,
     "serving_reference": {
       "cpu_ms_per_second": 250,
       "memory_high_mib": 608,
@@ -28,35 +27,88 @@
   "proposed_arms": {
     "pure_waf": {
       "data_role": "TRAIN",
-      "feature_abi": "RESEARCH_URI_METHOD_SHAPE_UTF8_V2_PENDING_VALIDATION",
-      "models": ["HGB", "SMALL_MLP_MAX_64_HIDDEN_UNITS"],
+      "feature_abi": "research-uri-method-shape-utf8-v2",
+      "models": [
+        "HGB",
+        "SMALL_MLP_MAX_64_HIDDEN_UNITS"
+      ],
       "max_fits": 2
     },
     "method_mix_ablation": {
       "max_fits": 1,
       "design": "Same admitted WAF TRAIN and ABI as the selected pure arm. Apply predeclared capped inverse-frequency weights within class and method buckets.",
       "benign_adaptation_rows": 0,
-      "trigger": "Run only after a pure arm satisfies the development eligibility constraints. Keep separate compared baselines and evaluation scopes."
+      "trigger": "Run on the leading eligible family after the baseline screen under the same frozen roles."
+    },
+    "full_fit": {
+      "max_fits": 1,
+      "data_role": "TRAIN",
+      "design": "Winning frozen configuration. No validation or calibration data in classifier fit."
     }
   },
   "proposed_selection": {
     "TRAIN": "Fit only on admitted frozen TRAIN",
     "CAL_FIT": "Calibrated probabilities fit only here. Freeze error and abstention handling before evaluation.",
-    "CAL_OP": "For each arm, set strict raw score > threshold with both request and capped-component FPR at most 1%. Report intervals and support; stop when simultaneous constraints fail.",
+    "CAL_OP": "Fit Platt on CAL_FIT. Register the monotone probability and raw score mapping plus the strict > operator. Choose the operating point on CAL_OP for at most 1% FPR both per request and with capped component weights. Require the registered recall, accuracy and balanced accuracy targets on CAL_OP and VALIDATION against each paired R37 baseline.",
     "VALIDATION": "Reject arms with recall < 85%, accuracy < 85%, FPR > 1%, balanced accuracy below R37, or in-scope scoring coverage below 99%. Record Brier/ECE beside paired R37 and stop on predeclared calibration degradation.",
-    "tie_break_for_eligible_arms": ["Balanced accuracy", "Recall", "Brier", "CPU inference cost"],
-    "calibration_degradation_limits": {"brier_absolute_delta_max": 0.01, "ece_absolute_delta_max": 0.02},
+    "tie_break_for_eligible_arms": [
+      "Balanced accuracy",
+      "Recall",
+      "Brier",
+      "CPU inference cost"
+    ],
+    "calibration_degradation_limits": {
+      "brier_absolute_delta_max": 0.01,
+      "ece_absolute_delta_max": 0.02
+    },
     "TRANSFER_DIAGNOSTIC": "After model and threshold freeze. Notes and SR-BH remain diagnostic only. Mark incompatible if no approved equivalent ABI v2 inputs.",
     "BENIGN_FP_CONTROL": {
       "fresh_required_requests": 500,
       "fresh_required_unicode_cases": 150,
       "fresh_required_workflows": 30,
-      "scopes": ["SIGNED", "DIRECT", "EDGE_NON_API"],
-      "compared_lineage": ["P07B exposed controls", "admitted WAF TRAIN"],
+      "scopes": [
+        "SIGNED",
+        "DIRECT",
+        "EDGE_NON_API"
+      ],
+      "compared_lineage": [
+        "P07B exposed controls",
+        "admitted WAF TRAIN"
+      ],
       "candidate_scoring_only_after_freeze": true,
       "selection_input": false,
-      "status": "BLOCKED_BY_TRAIN_DISJOINTNESS_CHECK"
+      "status": "BASELINE_ONLY_PINNED_CANDIDATE_NOT_RUN"
     },
     "INDEPENDENT_TEST": "Separate custodian-owned holdout remains unopened. G06 requires independently adjudicated native data and the P07 dual-candidate protocol."
-  }
+  },
+  "owner_custodian_authorization": "Received for blind export and fit after mandatory gates",
+  "feature_abi": {
+    "id": "research-uri-method-shape-utf8-v2",
+    "dimension": 254,
+    "schema": {
+      "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
+      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
+    },
+    "python": {
+      "path": "ai-training/contracts/https-model-p08b-r2/projector.py",
+      "sha256": "f855c6cda7f989d835824450bbe5f76dc08492f6f09005fa712224b07843c7ae"
+    },
+    "rust": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/main.rs",
+      "sha256": "7da01f8545e22c2393a1360f1f8d959797fc7605dbc6a0309a9d17b781b8863c"
+    },
+    "rust_lock": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/Cargo.lock",
+      "sha256": "9af12f8cdd74ac2a63d4be222f760dc4563966865ec8c5d8ef0cc92aee9d2d22"
+    },
+    "status": "OFFLINE_PROTOTYPE_BLOCKED_FOR_FIT",
+    "python_unicode_db": "15.0.0",
+    "rust_unicode_db": "17.0.0"
+  },
+  "blockers": [
+    "ABI_V2_EXACT_VECTOR_OVERLAP_ACROSS_FROZEN_DEVELOPMENT_ROLES",
+    "FROZEN_VALIDATION_AND_CAL_OP_PROJECTION_COVERAGE_BELOW_99_PERCENT",
+    "UNICODE_DATA_VERSION_PARITY_UNVERIFIED_OUTSIDE_FIXTURES",
+    "FREE_TEXT_PII_AND_SERVING_INPUT_TRUST_BOUNDARY_UNVERIFIED"
+  ]
 }
