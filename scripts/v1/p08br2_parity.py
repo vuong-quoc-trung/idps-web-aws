@@ -29,7 +29,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("rust", type=Path)
     args = cli.parse_args()
-    schema = json.loads((ROOT / "ai-training/contracts/https-model-p08b-r2/schema.json").read_text())
+    schema = json.loads((ROOT / "ai-training/contracts/https-model-p08b-r2/schema-v2.json").read_text())
     if (schema["id"], schema["dimension"], schema["columns"], schema["normalization"]["python_unicode_database"]) != (
         ABI, len(NAMES), NAMES, unicodedata.unidata_version,
     ):

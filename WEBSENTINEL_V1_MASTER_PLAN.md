@@ -19,6 +19,10 @@ CLI intake đối chiếu đúng roster nhưng từ chối archive WAF mixed-chu
 
 Custodian đã cho phép tách mù trong RAM. 405.061 dòng Development đã nạp và đối chiếu URI100. ABI v2 cải thiện projection Unicode trên fixture, nhưng giao vector giữa các split và coverage Validation 96,75% chặn khóa protocol. P08B-R2 có 0 fit. Tiếp tục từ cổng pre-fit với ABI hoặc embargo component đã đăng ký, đồng nhất chuẩn hóa Unicode và đối chiếu lại panel lành tính. P08A vẫn chờ dữ liệu Rule phù hợp. P09 tiếp tục chặn tích hợp ứng viên mới. [Báo cáo R2](docs/v1/AI_MODEL_TRAINING_P08B_R2.md)
 
+### Readback sau ABI v2.1 Remediation
+
+ABI v2.1 đạt 100% projection, 0 giao vector và parity trên fixture. Giao thức dừng trước fit vì lõi URI100 vẫn phụ thuộc văn bản cá nhân giả lập. Cần quyết định hợp đồng lọc tại dispatch rồi kiểm chứng lại trên toàn bộ cohort. P08A bảo lưu. P09A UI Hotfix đã nghiệm thu, còn pipeline accounting và DIRECT shadow thuộc P09 khi có ứng viên. [Báo cáo remediation](docs/v1/AI_MODEL_TRAINING_P08B_R2.md)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.

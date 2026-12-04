@@ -1023,3 +1023,9 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 
 - Fresh benign panel có 706 mẫu, 50 nhóm và 288 Unicode sau đối chiếu WAF TRAIN/P07B. Ngoại tuyến R37 có 0/208 FP SIGNED và 0/187 FP trên DIRECT chấm được, với 288/475 DIRECT abstain. Không có candidate ONNX, lượt fit hoặc lượt mở holdout.
 - AWS đọc lại `f6bd599`, R37 frozen, `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/pending. P08A giữ nguyên. P09 vẫn `BLOCKED_NO_QUALIFIED_CANDIDATE`. G03, G06, G07 public, G10–G11, G13 và G15 mở. [Handoff R2](../../release/v1/p08b-r2-handoff.json) · [Handoff P09](../../release/v1/p09-handoff.json)
+
+## P08B-R2 · ABI v2.1 Remediation
+
+**BLOCKED_TECHNICAL_OR_RESOURCE.** ABI v2.1 giữ nguyên prefix URI100 trên 405.061 dòng, đạt 100% coverage trên bốn split, 0 giao vector ở sáu cặp và parity Python/Rust 1.103/1.103 vector. Privacy fixture phát hiện lõi URI100 vẫn cho vector khác nhau với tên giả trong free text, kể cả cặp cùng độ dài và cấu trúc. Gate đạt 4/5, 0 fit và 0 lượt đánh giá holdout. [Báo cáo](AI_MODEL_TRAINING_P08B_R2.md) · [Bằng chứng](../../release/v1/p08b-r2-training-evidence.json)
+
+- AWS readback khớp backend `f6bd599` và cả bốn asset frontend `61682b5`. Security PID hiện tại `905527`, SHA-256 binary khớp baseline. R37, MANUAL, `AUTO_BLOCK=false` giữ nguyên trong phiên. UI Hotfix P09A đã nghiệm thu, pipeline acceptance chưa bắt đầu. [Handoff P09](../../release/v1/p09-handoff.json)

@@ -1,17 +1,17 @@
 {
-  "stage": "P08B_R2_END_TO_END",
+  "stage": "P08B_R2_REMEDIATION_AND_TRAINING",
   "status": "BLOCKED_TECHNICAL_OR_RESOURCE",
   "report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md",
-  "start_head": "3a0a06c6551456344a6b5136c03432f690d63aac",
-  "prerequisites_reference": "e69df583e6001c194cd2345d2f187eb20fa32336",
+  "start_head": "9c3b27d679dca61d7d5fae9b8379469fc98b8344",
+  "prerequisites_reference": "9c3b27d679dca61d7d5fae9b8379469fc98b8344",
   "checkpoints": {
-    "CP1": "VERIFIED",
-    "CP2": "BLOCKED_PRE_FIT_ELIGIBILITY",
-    "CP3": "FRESH_BASELINE_PINNED_PROTOCOL_NOT_LOCKED",
-    "CP4": "FIT_NOT_STARTED",
-    "CP5": "NO_CANDIDATE_ONNX_OR_BENCHMARK",
-    "CP6": "NO_POST_LOCK_RUN",
-    "CP7": "HANDOFF_BLOCKED"
+    "CP1": "READ_ONLY_AND_ARTIFACT_VERIFIED",
+    "CP2": "OVERLAP_COVERAGE_PARITY_PASS_PRIVACY_FAIL",
+    "CP3": "PANEL_REQUALIFIED_PREFIT_FAILED",
+    "CP4": "NOT_STARTED",
+    "CP5": "NOT_STARTED",
+    "CP6": "NOT_STARTED",
+    "CP7": "BLOCKED_HANDOFF_RECORDED"
   },
   "lineage_and_custody": {
     "blind_export": {
@@ -65,9 +65,9 @@
     "excluded_rows_evaluated": 0,
     "data_manifest": {
       "path": "release/v1/p08b-r2-data-manifest.json",
-      "sha256": "6a0cd65b38f6a46ef1143df637974c0408c3d03729de08fe773d4c4774b286ac"
+      "sha256": "8416a162884be21977efe3c720d3da827ac75f0e8e5e660a589780d6dc359ace"
     },
-    "projection": {
+    "previous_v2_projection": {
       "data_sha256": "3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd",
       "p07_numeric_sha256": "2e5654b773792602d5295f8dc810ada98dca6d6fb7eca5ce13d571ad5c2afff3",
       "decoded_development_rows": 405061,
@@ -180,88 +180,163 @@
         }
       },
       "holdout_evaluation_runs": 0
+    },
+    "projection": {
+      "uri100_prefix_exact": true,
+      "overlap": {
+        "TRAIN|VALIDATION": 0,
+        "TRAIN|CAL_FIT": 0,
+        "TRAIN|CAL_OP": 0,
+        "VALIDATION|CAL_FIT": 0,
+        "VALIDATION|CAL_OP": 0,
+        "CAL_FIT|CAL_OP": 0
+      },
+      "train": {
+        "distinct_vectors": 31397,
+        "mixed_label_vectors": 507,
+        "minority_conflict_floor": 9616
+      },
+      "cohort_rows": {
+        "TRAIN": 399019,
+        "VALIDATION": 1325,
+        "CAL_FIT": 3627,
+        "CAL_OP": 1090
+      },
+      "projectable": {
+        "TRAIN": 399019,
+        "VALIDATION": 1325,
+        "CAL_FIT": 3627,
+        "CAL_OP": 1090
+      },
+      "artifact_reused": true,
+      "frozen_uri100_train_reference": {
+        "rows": 399019,
+        "distinct_vectors": 16453,
+        "mixed_label_vectors": 405,
+        "minority_conflict_floor": 12366
+      },
+      "rerun_blind_export": false
     }
   },
   "abi": {
-    "id": "research-uri-method-shape-utf8-v2",
-    "dimension": 254,
+    "id": "research-uri-superset-utf8-v2_1",
+    "dimension": 136,
     "schema": {
       "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
-      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
+      "sha256": "c90396fd86ec0050500242a4e56398a753bad9c0367cc5ac9c36be7cc715387c"
     },
     "python": {
-      "path": "ai-training/contracts/https-model-p08b-r2/projector.py",
-      "sha256": "f855c6cda7f989d835824450bbe5f76dc08492f6f09005fa712224b07843c7ae"
+      "path": "ai-training/contracts/https-model-p08b-r2/projector_v21.py",
+      "sha256": "2417c7dc5a5a3601f451f8f6745122e9b2bff0c3ee2b513646d8d6f1c5266f36"
     },
     "rust": {
-      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/main.rs",
-      "sha256": "7da01f8545e22c2393a1360f1f8d959797fc7605dbc6a0309a9d17b781b8863c"
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/bin/project_v21.rs",
+      "sha256": "d5c45128533546fe52b69c132b129f7ffd276c9725b2c3d2d06ccb26e0e153cc"
+    },
+    "rust_uri100_compat": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/legacy_compat.rs",
+      "sha256": "d1f266719fb9308523a02242698b5fcb40e37bdee8cbf00eca1d0a41138e81be"
     },
     "rust_lock": {
       "path": "ai-training/contracts/https-model-p08b-r2/rust/Cargo.lock",
-      "sha256": "9af12f8cdd74ac2a63d4be222f760dc4563966865ec8c5d8ef0cc92aee9d2d22"
+      "sha256": "cbe60389c552f4889f73898b87a510797512f8259cb17b97a15fc83933b0ff21"
+    },
+    "previous_schema": {
+      "path": "ai-training/contracts/https-model-p08b-r2/schema-v2.json",
+      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
     },
     "status": "OFFLINE_PROTOTYPE_BLOCKED_FOR_FIT",
-    "python_unicode_db": "15.0.0",
-    "rust_unicode_db": "17.0.0"
+    "nfc": "NONE"
   },
   "parity": {
-    "abi": "research-uri-method-shape-utf8-v2",
-    "feature_count": 254,
-    "benign_exact_vectors": 1089,
-    "p07b_unicode_valid": 316,
-    "invalid_fails_closed": 8,
-    "private_field_invariance": 3,
-    "classifier_runs": 0,
-    "onnx_candidate": null
+    "abi": "research-uri-superset-utf8-v2_1",
+    "dimension": 136,
+    "cases": {
+      "p07b": {
+        "inputs": 1086,
+        "rust_scored": 1086,
+        "extension_and_disposition_exact": 1086,
+        "full_vector_and_disposition_exact": 1086
+      },
+      "previous_additional": {
+        "inputs": 3,
+        "rust_scored": 3,
+        "extension_and_disposition_exact": 3,
+        "full_vector_and_disposition_exact": 3
+      },
+      "unicode_boundaries": {
+        "inputs": 7,
+        "rust_scored": 7,
+        "extension_and_disposition_exact": 7,
+        "full_vector_and_disposition_exact": 7
+      },
+      "non_utf8": {
+        "inputs": 7,
+        "rust_scored": 7,
+        "extension_and_disposition_exact": 7,
+        "full_vector_and_disposition_exact": 7
+      },
+      "invalid": {
+        "inputs": 7,
+        "rust_scored": 0,
+        "extension_and_disposition_exact": 7,
+        "full_vector_and_disposition_exact": 7
+      }
+    },
+    "non_utf8_oracles_matched": 7,
+    "p07b_unicode_total": 316,
+    "p07b_unicode_python_abstain": 0,
+    "p07b_unicode_rust_abstain": 0,
+    "privacy": {
+      "concrete_uri_text_exported": false,
+      "protected_key_value_pairs_invariant": 3,
+      "protected_key_value_pairs_tested": 3,
+      "free_text_extension_invariant": true,
+      "free_text_uri100_invariant": false,
+      "free_text_changed_prefix_coordinates": 23,
+      "same_shape_free_text_extension_invariant": true,
+      "same_shape_free_text_uri100_invariant": false,
+      "same_shape_free_text_changed_prefix_coordinates": 1
+    }
   },
   "projection_coverage": {
     "TRAIN": {
       "cohort_requests": 399019,
-      "projectable": 398702,
-      "abstain": 317,
-      "projection_coverage": 0.9992055516153366
+      "projectable": 399019,
+      "projection_coverage": 1.0
     },
     "VALIDATION": {
       "cohort_requests": 1325,
-      "projectable": 1282,
-      "abstain": 43,
-      "projection_coverage": 0.9675471698113207
+      "projectable": 1325,
+      "projection_coverage": 1.0
     },
     "CAL_FIT": {
       "cohort_requests": 3627,
-      "projectable": 3580,
-      "abstain": 47,
-      "projection_coverage": 0.9870416322029225
+      "projectable": 3627,
+      "projection_coverage": 1.0
     },
     "CAL_OP": {
       "cohort_requests": 1090,
-      "projectable": 1072,
-      "abstain": 18,
-      "projection_coverage": 0.9834862385321101
+      "projectable": 1090,
+      "projection_coverage": 1.0
     }
   },
   "blockers": [
-    "ABI_V2_EXACT_VECTOR_OVERLAP_ACROSS_FROZEN_DEVELOPMENT_ROLES",
-    "FROZEN_VALIDATION_AND_CAL_OP_PROJECTION_COVERAGE_BELOW_99_PERCENT",
-    "UNICODE_DATA_VERSION_PARITY_UNVERIFIED_OUTSIDE_FIXTURES",
-    "FREE_TEXT_PII_AND_SERVING_INPUT_TRUST_BOUNDARY_UNVERIFIED"
+    "RAW_URI100_PREFIX_RETAINS_SIGNAL_FROM_FREE_TEXT_PII_FIXTURE"
   ],
   "benign": {
-    "verified_private_fixture_rows": 706,
-    "workflow_groups": 50,
-    "scope": {
+    "source_panel_sha256": "92c6c039255fd25681ba82c95762a73ef1ea30892e655971f64862b1a264dbe3",
+    "groups_embargoed": 0,
+    "rows": 706,
+    "groups": 50,
+    "unicode": 288,
+    "scopes": {
       "SIGNED": 208,
       "DIRECT": 475,
       "EDGE_NON_API": 23
     },
-    "effective_synthetic_workflow_support": 32.479864459794086,
-    "unicode_rows": 288,
-    "entire_workflows_excluded_p07b": 1,
-    "entire_workflows_excluded_waf": 2,
-    "fixture_origin": "Synthetic benign route-based controls. No independence claim.",
-    "status": "PINNED_FOR_POST_LOCK_CANDIDATE_ONLY",
-    "panel_sha256": "92c6c039255fd25681ba82c95762a73ef1ea30892e655971f64862b1a264dbe3",
+    "abstain": {},
+    "passed": true,
     "r37_baseline": {
       "DIRECT": {
         "requests": 475,
@@ -350,7 +425,8 @@
         "fpr_cluster_ci95": null,
         "groups_with_at_least_one_fp_exact_ci95": null
       }
-    }
+    },
+    "retained_ids_sha256": "4f4e2fb40f8375229d94fc1c4ce71e35368722aee14caeebc6d640fe51761fed"
   },
   "candidate_post_lock_runs": 0,
   "p07b_historical_reference": {
@@ -733,7 +809,21 @@
   "tests": {
     "p08b_unittest": 5,
     "p07_unittest": 13,
-    "rust_build_offline": true
+    "rust_build_offline": true,
+    "v2_1_fixture_vectors_exact": 1103,
+    "v2_1_invalid_envelopes_exact": 7,
+    "v2_projection_regression": {
+      "abi": "research-uri-method-shape-utf8-v2",
+      "feature_count": 254,
+      "benign_exact_vectors": 1089,
+      "p07b_unicode_valid": 316,
+      "invalid_fails_closed": 8,
+      "private_field_invariance": 3,
+      "classifier_runs": 0,
+      "onnx_candidate": null
+    },
+    "privacy_fixture": "FAILED_FREE_TEXT_URI100_PREFIX",
+    "prefit_negative_controls": "PASS_PRIVACY_AND_DENOMINATOR_AND_OVERLAP"
   },
   "resources": {
     "cgroup_cpu_quota": "200%",
@@ -743,30 +833,68 @@
     "per_service_runtime_max_seconds": 10800,
     "offline_model_fits": 0,
     "cgroup_stage_resource_readbacks": {
-      "fresh": [
-        "Service runtime: 22.801s",
-        "CPU time consumed: 42.809s",
-        "Memory peak: 176.8M (swap: 0B)"
+      "final_regression_and_census": [
+        "Service runtime: 48.049s",
+        "CPU time consumed: 1min 30.619s",
+        "Memory peak: 308.9M (swap: 0B)"
       ],
-      "projection": [
-        "Service runtime: 56.720s",
-        "CPU time consumed: 1min 47.893s",
-        "Memory peak: 531.9M (swap: 0B)"
+      "offline_rust_build": [
+        "Service runtime: 4.780s",
+        "CPU time consumed: 9.298s",
+        "Memory peak: 392.8M (swap: 0B)"
+      ],
+      "privacy_fixture": [
+        "Service runtime: 930ms",
+        "CPU time consumed: 942ms",
+        "Memory peak: 69.7M (swap: 0B)"
       ]
     },
     "r2_local_serving_resource_benchmark": "NOT_RUN_NO_CANDIDATE"
   },
   "protocol": {
     "path": "release/v1/p08b-r2-experiment-protocol.json",
-    "sha256": "9d9c71418909b58b4597d59a071f8f4cc0aeca927f83add14b0e02e477691d8e"
+    "sha256": "69bd04d7573ac5a7e3cdb58aa42ae0d74c4773682f74da107528b23c5e13c38f"
   },
   "new_model_training_runs": 0,
   "holdout_evaluation_runs": 0,
   "aws_readback": {
-    "read_at": "2026-12-04T06:30:31.459747+00:00",
+    "read_at": "2026-12-04T07:42:47.726420+00:00",
+    "first_read_at": "2026-12-04T07:36:57.131167+00:00",
     "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
-    "commit_basis": "Live /proc executable SHA-256 matched to deployed build in P05RQ-01",
-    "security_pid": 881845,
+    "frontend_commit": "61682b52e08d84883c863f0c240731bd61910067",
+    "frontend_https_assets": {
+      "index.html": {
+        "status": 200,
+        "sha256": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+        "match": true
+      },
+      "assets/index-8pDCmmQG.js": {
+        "status": 200,
+        "sha256": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+        "match": true
+      },
+      "assets/index-CSXehCFc.css": {
+        "status": 200,
+        "sha256": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+        "match": true
+      },
+      "assets/logo-security-BhrcspKL.png": {
+        "status": 200,
+        "sha256": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+        "match": true
+      }
+    },
+    "frontend_origin_assets_match": true,
+    "frontend_serving_manifest": {
+      "path": "release/v1/p09a-ui-hotfix-serving.json",
+      "sha256": "e1093f3787d5d1816df4c3c47eae8d772c2fbaa9351586cece5633f6083c644e"
+    },
+    "p09a_ui_hotfix": "ACCEPTED_PREVIOUSLY_DEPLOYED_VERIFIED_READ_ONLY",
+    "p09a_pipeline_acceptance": "NOT_STARTED_DEFERRED_UNTIL_PRIVACY_APPROVED_CANDIDATE",
+    "commit_basis": "Live /proc binary SHA-256 and HTTPS asset digests matched to pinned serving manifest.",
+    "security_pid": 905527,
+    "historical_manifest_security_pid": 881845,
+    "security_pid_same_in_session": true,
     "security_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
     "security_migrations": [
       1,
@@ -809,8 +937,8 @@
     "kernel_entries": 0,
     "pending_jobs": 0,
     "scorer_cgroup": {
-      "MemoryCurrent": "41295872",
-      "TasksCurrent": "4",
+      "MemoryCurrent": "27455488",
+      "TasksCurrent": "2",
       "CPUQuotaPerSecUSec": "250ms",
       "MemoryHigh": "637534208",
       "MemoryMax": "805306368"
@@ -818,12 +946,8 @@
     "registry_accepted_baseline": {
       "declared": 59,
       "enabled": 58,
-      "sensor_loaded": 26,
-      "nginx": 13,
-      "audit": 19,
-      "audit_revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515"
+      "live_suricata_ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2"
     },
-    "registry_count_source": "Preserved P05RQ-01 acceptance",
     "writes": 0
   },
   "gates": {
@@ -838,5 +962,22 @@
       "G13",
       "G15"
     ]
+  },
+  "prefit_gate": {
+    "checks": {
+      "zero_overlap_with_exact_uri100_prefix": true,
+      "coverage_at_least_99_percent_on_frozen_denominators": true,
+      "fixture_parity_without_nfc": true,
+      "privacy_fixture": false,
+      "fresh_panel_requalified": true
+    },
+    "coverage_by_split": {
+      "TRAIN": 1.0,
+      "VALIDATION": 1.0,
+      "CAL_FIT": 1.0,
+      "CAL_OP": 1.0
+    },
+    "passed": false,
+    "holdout_evaluation_runs": 0
   }
 }

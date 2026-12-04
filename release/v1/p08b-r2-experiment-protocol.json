@@ -1,16 +1,15 @@
 {
   "schema_version": "p08b-r2-experiment-protocol-1",
-  "status": "BLOCKED_PRE_FIT_ELIGIBILITY",
+  "status": "BLOCKED_PRE_FIT_PRIVACY",
   "fit_authorized": false,
   "started": false,
   "new_model_training_runs": 0,
   "holdout_evaluation_runs": 0,
   "predecessor_protocol_sha256": "6d9931b4ecbac12a90fbcacaed2e000ec57677ee4f6aa90f730e5a94535ec1f4",
   "required_before_lock": [
-    "Show zero exact ABI vectors across TRAIN, VALIDATION, CAL_FIT and CAL_OP.",
-    "Preserve denominators and verify at least 99% projectable coverage for each registered evaluation cohort.",
-    "Pin common normalization data across Python/Rust and review admitted feature provenance and privacy.",
-    "Freeze the fresh benign controls and confirm separation from future selection inputs. Replace the panel if changed ABI invalidates its embargo."
+    "Approve a privacy-safe admission boundary that removes or replaces unstructured personal text before both feature blocks.",
+    "If that boundary changes the numeric prefix, approve the new ABI and leakage proof over the same frozen role denominators.",
+    "Requalify the locked benign panel and require all pre-fit checks before any fit."
   ],
   "proposed_budget": {
     "offline_wall_minutes_max": 180,
@@ -27,7 +26,7 @@
   "proposed_arms": {
     "pure_waf": {
       "data_role": "TRAIN",
-      "feature_abi": "research-uri-method-shape-utf8-v2",
+      "feature_abi": "research-uri-superset-utf8-v2_1",
       "models": [
         "HGB",
         "SMALL_MLP_MAX_64_HIDDEN_UNITS"
@@ -77,38 +76,59 @@
       ],
       "candidate_scoring_only_after_freeze": true,
       "selection_input": false,
-      "status": "BASELINE_ONLY_PINNED_CANDIDATE_NOT_RUN"
+      "status": "REQUALIFIED_UNCHANGED_BASELINE_ONLY"
     },
     "INDEPENDENT_TEST": "Separate custodian-owned holdout remains unopened. G06 requires independently adjudicated native data and the P07 dual-candidate protocol."
   },
   "owner_custodian_authorization": "Received for blind export and fit after mandatory gates",
   "feature_abi": {
-    "id": "research-uri-method-shape-utf8-v2",
-    "dimension": 254,
+    "id": "research-uri-superset-utf8-v2_1",
+    "dimension": 136,
     "schema": {
       "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
-      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
+      "sha256": "c90396fd86ec0050500242a4e56398a753bad9c0367cc5ac9c36be7cc715387c"
     },
     "python": {
-      "path": "ai-training/contracts/https-model-p08b-r2/projector.py",
-      "sha256": "f855c6cda7f989d835824450bbe5f76dc08492f6f09005fa712224b07843c7ae"
+      "path": "ai-training/contracts/https-model-p08b-r2/projector_v21.py",
+      "sha256": "2417c7dc5a5a3601f451f8f6745122e9b2bff0c3ee2b513646d8d6f1c5266f36"
     },
     "rust": {
-      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/main.rs",
-      "sha256": "7da01f8545e22c2393a1360f1f8d959797fc7605dbc6a0309a9d17b781b8863c"
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/bin/project_v21.rs",
+      "sha256": "d5c45128533546fe52b69c132b129f7ffd276c9725b2c3d2d06ccb26e0e153cc"
+    },
+    "rust_uri100_compat": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/legacy_compat.rs",
+      "sha256": "d1f266719fb9308523a02242698b5fcb40e37bdee8cbf00eca1d0a41138e81be"
     },
     "rust_lock": {
       "path": "ai-training/contracts/https-model-p08b-r2/rust/Cargo.lock",
-      "sha256": "9af12f8cdd74ac2a63d4be222f760dc4563966865ec8c5d8ef0cc92aee9d2d22"
+      "sha256": "cbe60389c552f4889f73898b87a510797512f8259cb17b97a15fc83933b0ff21"
+    },
+    "previous_schema": {
+      "path": "ai-training/contracts/https-model-p08b-r2/schema-v2.json",
+      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
     },
     "status": "OFFLINE_PROTOTYPE_BLOCKED_FOR_FIT",
-    "python_unicode_db": "15.0.0",
-    "rust_unicode_db": "17.0.0"
+    "nfc": "NONE"
   },
   "blockers": [
-    "ABI_V2_EXACT_VECTOR_OVERLAP_ACROSS_FROZEN_DEVELOPMENT_ROLES",
-    "FROZEN_VALIDATION_AND_CAL_OP_PROJECTION_COVERAGE_BELOW_99_PERCENT",
-    "UNICODE_DATA_VERSION_PARITY_UNVERIFIED_OUTSIDE_FIXTURES",
-    "FREE_TEXT_PII_AND_SERVING_INPUT_TRUST_BOUNDARY_UNVERIFIED"
-  ]
+    "RAW_URI100_PREFIX_RETAINS_SIGNAL_FROM_FREE_TEXT_PII_FIXTURE"
+  ],
+  "prefit_gate": {
+    "checks": {
+      "zero_overlap_with_exact_uri100_prefix": true,
+      "coverage_at_least_99_percent_on_frozen_denominators": true,
+      "fixture_parity_without_nfc": true,
+      "privacy_fixture": false,
+      "fresh_panel_requalified": true
+    },
+    "coverage_by_split": {
+      "TRAIN": 1.0,
+      "VALIDATION": 1.0,
+      "CAL_FIT": 1.0,
+      "CAL_OP": 1.0
+    },
+    "passed": false,
+    "holdout_evaluation_runs": 0
+  }
 }

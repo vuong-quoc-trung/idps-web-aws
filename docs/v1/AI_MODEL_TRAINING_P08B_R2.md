@@ -1,5 +1,25 @@
 # P08B-R2 · Kết quả kiểm chứng trước huấn luyện
 
+## Cập nhật P08B-R2 Remediation
+
+**`BLOCKED_TECHNICAL_OR_RESOURCE` tại cổng privacy.** ABI v2.1 đã xử lý giao vector, coverage và sai khác NFC của vòng trước. Bốn trong năm điều kiện pre-fit đạt. Ba cặp giá trị riêng tư ở các khóa được bảo vệ cho vector không đổi. Tuy nhiên, thay tên giả lập trong một trường tìm kiếm làm đổi 23 tọa độ URI100. Với một cặp tên giả cùng độ dài và cấu trúc, một tọa độ vẫn thay đổi. Phần mở rộng giữ nguyên ở cả hai cặp. Projector chỉ xuất số hữu hạn và trạng thái. Thống kê của lõi giữ nguyên vẫn phụ thuộc văn bản cá nhân, do đó giao thức chưa đủ điều kiện khóa. [Bằng chứng và cổng kiểm](../../release/v1/p08b-r2-training-evidence.json)
+
+| Checkpoint | Kết quả ABI v2.1 |
+|---|---|
+| CP1 | Dùng lại Parquet 405.061 dòng với SHA-256 `3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd`. Không lặp blind export. P09A UI Hotfix đã nghiệm thu. Pipeline acceptance và DIRECT shadow vẫn chờ ứng viên. |
+| CP2 | 136 giá trị float32 gồm 100 đặc trưng URI100 và 36 đặc trưng path/query. Prefix khớp multiset đã khóa theo từng role, component và lớp. 0 giao vector ở 6/6 cặp split. Coverage 100% trên 399.019 TRAIN, 1.325 VALIDATION, 3.627 CAL_FIT và 1.090 CAL_OP. |
+| CP3 | Panel lành tính giữ nguyên 706 mẫu, 50 nhóm, 288 Unicode, 0 nhóm giao với TRAIN. Gate pre-fit thất bại ở privacy, giữ nguyên mẫu số. |
+| CP4–CP6 | Dừng theo gate. 0 fit, 0 mở holdout, chưa có calibration, ngưỡng, checkpoint hoặc R2 ONNX. Không chạy hậu khóa và chưa đo latency ứng viên so với trần EC2. |
+| CP7 | Readback đầu và cuối phiên khớp `f6bd599` và frontend `61682b5`. Security PID hiện hành `905527` ở cả hai lần đọc, khác PID `881845` trong bàn giao cũ. SHA-256 binary khớp manifest. Bốn asset HTTPS khớp SHA-256. R37 frozen ở `> 0.7664756774902344`, MANUAL, AUTO_BLOCK=false, 0 lease/kernel/pending. Phiên này chỉ đọc AWS. |
+
+- **Parity và byte lỗi.** 1.103/1.103 vector Python/Rust khớp chính xác, trong đó 316/316 ca Unicode P07B chiếu được ở cả hai runtime. Bảy ca non-UTF-8 khớp số byte lỗi dự kiến. Bảy frame không hợp lệ trả abstain đúng. Phần mở rộng phân loại qua dải scalar cố định, không dùng NFC. NFD và NFC được giữ theo wire view tương ứng, nên hai cách viết tương đương về chữ có thể cho hai vector khác nhau. Parity được xác minh trên fixture, chưa phải chứng nhận toàn bộ đầu vào runtime. [Schema](../../ai-training/contracts/https-model-p08b-r2/schema.json) · [Parity harness](../../scripts/v1/p08br21_parity.py)
+- **Collision.** ABI v2.1 có 507 vector lẫn nhãn và conflict floor 9.616 trên toàn bộ TRAIN. Tham chiếu URI100 là 405 và 12.366. ABI v2 trước đó có 524 và 8.745 trên 398.702 dòng chiếu được. Các kiểm tra này đo thuộc tính của biểu diễn. Chất lượng dự báo vẫn chưa được đo.
+- **R37 và tài nguyên.** Requalification không đổi panel nên baseline cùng mẫu số vẫn là SIGNED 0/208 FP, DIRECT 0/187 FP trên 187/475 được chấm và 288 abstain, EDGE_NON_API 0/23 FP. Unicode 288/288 abstain ở R37, 0 abstain ở projector v2.1. Tham chiếu lịch sử P07B và Notes/SR-BH giữ nguyên. 18/18 regression Python đạt. Lượt kiểm chứng cuối chạy 48,0 giây, peak 308,9 MiB trong cgroup 2 CPU, 4 GiB, không swap. [Bằng chứng kiểm chứng](../../release/v1/p08b-r2-training-evidence.json)
+
+Để tiếp tục, cần xác minh đầu vào đã loại hoặc thay thế văn bản có khả năng chứa PII trước **cả** lõi URI100 lẫn phần mở rộng. Cách đó thay đổi điều kiện giữ nguyên bit của prefix trên raw target, nên cần hợp đồng mới được duyệt cùng bằng chứng anti-leakage, coverage và parity mới trên toàn bộ mẫu số. P09 giữ `BLOCKED_NO_QUALIFIED_CANDIDATE`, chờ ứng viên đủ điều kiện, pipeline accounting và DIRECT shadow trong phạm vi Advisory. P08A và các release gate tiếp tục mở. [Handoff P09](../../release/v1/p09-handoff.json)
+
+## Bằng chứng vòng trước tại `9c3b27d`
+
 **`BLOCKED_TECHNICAL_OR_RESOURCE`.** Tách mù và admission đã hoàn thành. ABI thử nghiệm có vector trùng ở cả sáu cặp split và chỉ chiếu được 96,75% cohort Validation đã khóa. Giao thức dừng ở cổng trước fit. R37 tiếp tục phục vụ AWS và P09 vẫn chặn tích hợp ứng viên mới. [Bằng chứng tổng hợp](../../release/v1/p08b-r2-training-evidence.json) · [Manifest ứng viên](../../release/v1/p08b-r2-candidate-manifest.json)
 
 ## 1. Tách mù và đối chiếu URI100
