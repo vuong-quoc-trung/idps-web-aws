@@ -26,7 +26,11 @@ fn policy_fixture_ai_changes_actual_rust_policy() {
     let a = hybrid::evaluate(&low, &config, false, Some("10.203.17.2"), 0, 0, true);
     let b = hybrid::evaluate(&high, &config, false, Some("10.203.17.2"), 0, 0, true);
     assert_eq!(a["policy_action"], "ALERT");
-    assert_eq!(b["policy_action"], "REVIEW");
+    // The legacy score can change the explanatory risk, while the REVIEW
+    // gate uses request-bound rule risk independently of AI.
+    assert_eq!(b["policy_action"], "ALERT");
+    assert_eq!(a["automatic_block"], false);
+    assert_eq!(b["automatic_block"], false);
     assert_eq!(a["rule_risk_component"], b["rule_risk_component"]);
     assert_eq!(a["ai_risk_component"], 0);
     assert_eq!(b["ai_risk_component"], 10);
@@ -72,8 +76,13 @@ fn policy_fixture_all_required_safety_scenarios() {
     let mut critical = fixture_row(0.1);
     critical["rules"][0]["severity"] = serde_json::json!(1);
     let failed = hybrid::evaluate(&critical, &config, false, Some("10.203.17.2"), 3, 0, false);
-    assert_eq!(failed["policy_action"], "REVIEW");
+    assert_eq!(failed["policy_action"], "PROPOSE_BLOCK");
     assert_eq!(failed["ai"]["signal"], "AI_UNAVAILABLE");
+    assert_eq!(failed["automatic_block"], false);
+    assert_eq!(
+        hybrid::evaluate(&critical, &config, false, Some("10.203.17.2"), 0, 0, false)["policy_action"],
+        "REVIEW"
+    );
     critical["request_ai"]["score"] = serde_json::json!(0.99);
     assert_eq!(
         hybrid::evaluate(&critical, &config, false, Some("10.203.17.2"), 3, 0, true)["policy_action"],
