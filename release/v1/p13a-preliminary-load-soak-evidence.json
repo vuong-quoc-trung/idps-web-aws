@@ -1,0 +1,205 @@
+{
+  "schema_version": "p13a-preliminary-load-soak-1",
+  "serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+  "by_phase": {
+    "concurrent": {
+      "from_utc": "2026-12-04T13:24:50.246766+00:00",
+      "target_seconds": 52.0,
+      "until_utc": "2026-12-04T13:25:42.247139+00:00",
+      "seconds": 52.00040953199641,
+      "workload": "Sequential waves, maximum 4 simultaneous benign HTTPS GET clients",
+      "client_sent": 208,
+      "client_http_200": 208,
+      "http_5xx": 0,
+      "client_duplicate_id": 0,
+      "latency_ms": {
+        "p50": 196.13,
+        "p95": 501.93,
+        "p99": 666.04
+      },
+      "roster_requests_per_wall_second": 4.0,
+      "api_expected": 139,
+      "api_edge_accounted": 139,
+      "api_audit_accounted": 139,
+      "static_acknowledged_outside_pipeline": 69,
+      "roster_accounted": 208,
+      "unexplained_missing": 0,
+      "pipeline_reconciliation": "VERIFIED",
+      "by_leg": [
+        {
+          "phase": "concurrent",
+          "leg": "direct",
+          "roster": 69,
+          "edge_accounted": 69,
+          "edge_missing": 0,
+          "edge_duplicate": 0,
+          "edge_mismatch": 0,
+          "audit_accounted": 69,
+          "audit_duplicate": 0,
+          "signed_matched": 0,
+          "direct_sensor_match": 69,
+          "direct_sensor_duplicate": 0,
+          "r37_marker": 0,
+          "r37_receipt": 0,
+          "r37_scored": 0
+        },
+        {
+          "phase": "concurrent",
+          "leg": "edge_non_api",
+          "roster": 69,
+          "edge_accounted": 0,
+          "edge_missing": 69,
+          "edge_duplicate": 0,
+          "edge_mismatch": 0,
+          "audit_accounted": 0,
+          "audit_duplicate": 0,
+          "signed_matched": 0,
+          "direct_sensor_match": 0,
+          "direct_sensor_duplicate": 0,
+          "r37_marker": 0,
+          "r37_receipt": 0,
+          "r37_scored": 0
+        },
+        {
+          "phase": "concurrent",
+          "leg": "signed",
+          "roster": 70,
+          "edge_accounted": 70,
+          "edge_missing": 0,
+          "edge_duplicate": 0,
+          "edge_mismatch": 0,
+          "audit_accounted": 70,
+          "audit_duplicate": 0,
+          "signed_matched": 70,
+          "direct_sensor_match": 0,
+          "direct_sensor_duplicate": 0,
+          "r37_marker": 70,
+          "r37_receipt": 70,
+          "r37_scored": 70
+        }
+      ],
+      "suricata_counter_deltas": {
+        "capture.kernel_drops|Total": 0,
+        "capture.errors|Total": 0,
+        "tcp.reassembly_gap|Total": 0,
+        "app_layer.error.http.gap|Total": 0,
+        "app_layer.error.http.parser|Total": 0,
+        "app_layer.error.http.internal|Total": 0,
+        "detect.lua.errors|Total": 0
+      },
+      "suricata_sample_bracket_utc": [
+        "2026-12-04T13:23:54+00:00",
+        "2026-12-04T13:25:54+00:00"
+      ]
+    },
+    "soak": {
+      "from_utc": "2026-12-04T13:25:42.247178+00:00",
+      "target_seconds": 900.0,
+      "until_utc": "2026-12-04T13:40:42.247632+00:00",
+      "seconds": 900.0005041699987,
+      "workload": "Sequential waves, maximum 4 simultaneous benign HTTPS GET clients",
+      "client_sent": 900,
+      "client_http_200": 900,
+      "http_5xx": 0,
+      "client_duplicate_id": 0,
+      "latency_ms": {
+        "p50": 181.07,
+        "p95": 448.0,
+        "p99": 814.96
+      },
+      "roster_requests_per_wall_second": 1.0,
+      "api_expected": 600,
+      "api_edge_accounted": null,
+      "api_audit_accounted": null,
+      "static_acknowledged_outside_pipeline": 300,
+      "roster_accounted": null,
+      "unexplained_missing": null,
+      "pipeline_reconciliation": "BLOCKED_SSM_SESSION_EXPIRED",
+      "by_leg": null,
+      "suricata_counter_deltas": null,
+      "suricata_sample_bracket_utc": null
+    }
+  },
+  "independent_roster_sha256": "c4bb6dfa42b09d823cba5c9ea40ae3a2acfd3770316c7c7e0e9e6359c7744905",
+  "stop_reason": null,
+  "private_checkpoint": "~/.local/share/websentinel/releases/p13a-load-checkpoint/",
+  "private_receipts_sha256": "36146144f98a10898a82b3c1186eeb704bec2ffe6b89dca06fb73edfd5c1dc76",
+  "autonomous_decisions": [
+    "Use a maximum of four read-only client sessions and pre-register the request roster.",
+    "Count static client-confirmed traffic outside the API instrumentation denominator.",
+    "Use actual host telemetry brackets for cumulative sensor counters. Keep unavailable end bracket null."
+  ],
+  "sample_summaries": {
+    "security": {
+      "peak_main_rss_bytes": 39440384,
+      "peak_cgroup_bytes_in_minute_samples": 29224960,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "scorer": {
+      "peak_main_rss_bytes": 26677248,
+      "peak_cgroup_bytes_in_minute_samples": 41451520,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "student": {
+      "peak_main_rss_bytes": 333111296,
+      "peak_cgroup_bytes_in_minute_samples": 326012928,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "sensor": {
+      "peak_main_rss_bytes": 311705600,
+      "peak_cgroup_bytes_in_minute_samples": 31797248,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "postgres": {
+      "peak_main_rss_bytes": 34201600,
+      "peak_cgroup_bytes_in_minute_samples": 300666880,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "edge": {
+      "peak_main_rss_bytes": 5488640,
+      "peak_cgroup_bytes_in_minute_samples": 8790016,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "correlator": {
+      "peak_main_rss_bytes": 26472448,
+      "peak_cgroup_bytes_in_minute_samples": 14217216,
+      "pid_changes": 0,
+      "oom_delta": 0
+    },
+    "actuator": {
+      "peak_main_rss_bytes": 20267008,
+      "peak_cgroup_bytes_in_minute_samples": 8695808,
+      "pid_changes": 0,
+      "oom_delta": 0
+    }
+  },
+  "minute_samples": 17,
+  "guard_samples": 194,
+  "scorer": {
+    "peak_5s_sample_cgroup_memory_bytes": 41586688,
+    "peak_5s_interval_cpu_ms_per_wall_s": 6.483,
+    "cpu_quota_ms_per_s": 250,
+    "memory_high_bytes": 637534208,
+    "memory_max_bytes": 805306368,
+    "memory_scope": "Five-second occupancy samples; end-to-end process peak is not inferred."
+  },
+  "root_free_bytes_change": -13893632,
+  "log_size_change_bytes": {
+    "eve": 0,
+    "http_metadata": 416646,
+    "receipt_db": 397312
+  },
+  "sqlite_live_vectors_at_last_soak_sample": 0,
+  "last_soak_sample_utc": "2026-12-04T13:40:50.196422+00:00",
+  "last_available_suricata_counters_utc": "2026-12-04T13:26:54+00:00",
+  "full_private_readback_completed": false,
+  "journal_error_max": 0,
+  "health_guards_passed": true,
+  "g10_g11": "OPEN_FINAL_CANDIDATE_EXTENDED_LOAD_AND_STABILITY"
+}

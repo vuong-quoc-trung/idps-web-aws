@@ -1,5 +1,5 @@
 {
-  "schema_version": "p12-admission-evidence-1",
+  "schema_version": "p12-admission-evidence-2",
   "intake_scan": {
     "root": "~/.local/share/websentinel/research/p12/intake",
     "complete_restricted_exposure_index_present": false,
@@ -76,7 +76,7 @@
   "intake_privacy": "SYNTHETIC_STRICT_METADATA_VERIFIED; SOURCE_PRIVACY_REVIEW_PENDING_DELIVERY",
   "intake_cli": {
     "path": "scripts/v1/p12_data_admit.py",
-    "sha256": "66b89d4ac9a6d935747ccc6fb9a2f3ca4a58f1d4bfcc2746050d09ec575f263d"
+    "sha256": "56204fa84c45e36f40e35de1e4ef23fe27bd2f858da4510c6d32e5bc0932d1ef"
   },
   "schemas": [
     {
@@ -95,7 +95,7 @@
   "templates": [
     {
       "path": "release/v1/p12-owner-intake-templates/README.md",
-      "sha256": "8890038cc66d6a36e87828d6c6269069d73331e489e8342b102de6ba8aaeb53b"
+      "sha256": "04e2195b3ca0e0cd0babfbe5eaac4a774e54bc97e27bcd112768a63b0055bebe"
     },
     {
       "path": "release/v1/p12-owner-intake-templates/ai-dev.manifest.json",
@@ -132,103 +132,39 @@
     }
   },
   "checklist_counts": {
-    "CLOSED": 2,
+    "CLOSED": 3,
     "AWS_VERIFIED": 9,
     "BLOCKED": 4,
-    "OPEN": 7,
-    "LOCAL_VERIFIED": 1
+    "OPEN": 7
   },
   "aws_readback": {
-    "serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
-    "frontend_commit": "61682b5",
-    "runtime": {
-      "observed_utc": "2026-12-04T13:04:01.754191+00:00",
-      "services_active": 8,
-      "service_pids": {
-        "nginx": 905668,
-        "postgresql@18-main": 905461,
-        "websentinel-aws-prevention": 905509,
-        "websentinel-r47-scorer": 918328,
-        "websentinel-r47-security": 932929,
-        "websentinel-r47-student": 905528,
-        "websentinel-r48-correlator": 906519,
-        "websentinel-r48-sensor": 931889
-      },
-      "backend_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
-      "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
-      "flyway_versions": [
-        "1",
-        "2"
-      ],
-      "schema_ledger": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22
-      ],
-      "loaded_rules": 26,
-      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
-      "nginx_config_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
-      "prevention_effective": {
-        "ENFORCEMENT_MODE": "MANUAL",
-        "AUTO_BLOCK": "false"
-      },
-      "db_leases_and_jobs": "0|0",
-      "kernel_entries": 0
+    "evidence": {
+      "path": "release/v1/p13a-operational-evidence.json",
+      "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
     },
-    "https_and_assets": {
-      "read_utc": "2026-12-04T12:56:07.021787+00:00",
-      "https": {
-        "security": 200,
-        "student": 200
-      },
-      "asset_hashes": {
-        "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
-        "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
-        "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
-        "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
-      },
-      "asset_matches": 4,
-      "signed_benign_http_200": 3
-    },
-    "model": {
-      "version": "r37-hgb-uri100-v1",
-      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
-      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
-      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
-      "threshold": 0.7664756774902344,
-      "operator": ">",
-      "enforcement_allowed": false
-    },
-    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
-    "model_runtime_identity_verified": true,
-    "registry": {
-      "sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde",
-      "declared": 59,
-      "enabled": 58,
-      "loaded": 26
-    },
-    "serving_manifest": {
-      "path": "release/v1/p11-acceptance-manifest.json",
-      "sha256": "b54ecb66f07deadaafb7c60c96b3caf12addee48365f2a833cde19ae9e4ed497"
+    "status": "BLOCKED_SSM_SESSION_EXPIRED",
+    "public_https_and_assets": {
+      "read_utc": "2026-12-04T13:43:30.421120+00:00",
+      "security": 200,
+      "student": 200,
+      "assets": {
+        "index.html": {
+          "status": 200,
+          "matches": true
+        },
+        "assets/index-8pDCmmQG.js": {
+          "status": 200,
+          "matches": true
+        },
+        "assets/index-CSXehCFc.css": {
+          "status": 200,
+          "matches": true
+        },
+        "assets/logo-security-BhrcspKL.png": {
+          "status": 200,
+          "matches": true
+        }
+      }
     }
   },
   "open_release_gates": [
@@ -245,5 +181,177 @@
     "sha256": "0b5380955d60a8743756e0a71c815f99a53e8b11a4c9eaf35175838e9767ed9f"
   },
   "new_model_training_runs": 0,
-  "holdout_evaluation_runs": 0
+  "holdout_evaluation_runs": 0,
+  "checkpoint": "P12_AUTO_P13A",
+  "baseline_evidence": {
+    "git_commit": "f53a0cce401f64639d1a12fdc3c688f7c7501553",
+    "sha256": "a09ac60ec5c69db4435a909653ed87b368f607e4cc3524707ed191999142ab4f"
+  },
+  "operator_authority": "DELEGATED_BY_OWNER_FOR_P12_AUTO_P13A",
+  "companies_or_reviewers_fabricated": false,
+  "preflight": [
+    {
+      "task": "rule-dev",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    },
+    {
+      "task": "ai-dev",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    },
+    {
+      "task": "g03-holdout",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    },
+    {
+      "task": "g06-holdout",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    }
+  ],
+  "staging_fixture": {
+    "status": "LOOPBACK_SYNTHETIC_CONTROLS_ONLY",
+    "fixture_rows": 98,
+    "successful_exchanges": 98,
+    "positive_rows": 0,
+    "scope_counts": {
+      "SIGNED": 32,
+      "DIRECT": 66
+    },
+    "method_counts": {
+      "GET": 50,
+      "POST": 16,
+      "PUT": 16,
+      "DELETE": 16
+    },
+    "percent_encoded_unicode": 8,
+    "template_groups": 32,
+    "template_kish": 26.53,
+    "rows_remaining_after_screen": 6,
+    "template_kish_remaining": 6.0,
+    "admitted_effective": 0,
+    "waf_development_roles": {
+      "TRAIN": 399019,
+      "VALIDATION": 1325,
+      "CAL_FIT": 3627,
+      "CAL_OP": 1090
+    },
+    "pinned_panels": {
+      "P07B": 1086,
+      "R2_FRESH": 706,
+      "R3_FRESH": 1321
+    },
+    "overlap_matches": {
+      "P07B": {
+        "wire": 16,
+        "decoded": 16,
+        "template": 80
+      },
+      "R2_FRESH": {
+        "wire": 0,
+        "decoded": 0,
+        "template": 8
+      },
+      "R3_FRESH": {
+        "wire": 0,
+        "decoded": 0,
+        "template": 4
+      },
+      "WAF_DEVELOPMENT": {
+        "wire": 0,
+        "decoded": 0,
+        "template": 0
+      }
+    },
+    "metadata_sha256": "e0af747dc33bf56c204055ed3af4347e3081a571a58fa35a236c3bbd64da8915",
+    "full_exposure_roster": "INCOMPLETE_CAPTURE_TIME_SESSION_AND_COMPARABLE_ABI_LINEAGE"
+  },
+  "privacy_status": "ALLOWLIST_METADATA_VERIFIED; NO REAL PACKAGE TO ATTEST",
+  "research_status": "BLOCKED_MISSING_APPROVED_POSITIVE_INDEPENDENT_LINEAGE_AND_REFERENCE_ROSTER",
+  "source_screening": [
+    {
+      "name": "WAF Data v2",
+      "license": "MIT as recorded by publisher and R25",
+      "used": "existing Development projection digest comparison only",
+      "provenance_record": "ai-training/contracts/development-bulk-v1/r25-sources.json"
+    },
+    {
+      "name": "CSIC 2010 HTTP",
+      "license": "purpose-limited prior regression; no verified artifact grant for these tasks",
+      "used": "prior provenance metadata",
+      "issue": "source differs from native Student Web; cannot supply candidate lineage"
+    },
+    {
+      "name": "ECML-PKDD 2007 HTTP",
+      "license": "artifact reuse for this task unverified",
+      "used": "proceedings metadata only",
+      "url": "https://fileadmin.cs.lth.se/ai/Proceedings/ECML-PKDD%202007/DC/workshop_main.pdf"
+    },
+    {
+      "name": "SR-BH 2020",
+      "license": "publisher dataset record identified; task grant unverified",
+      "used": "publisher provenance metadata only",
+      "issue": "partly detector-derived labeling and different observation scope",
+      "url": "https://portalcientifico.uah.es/documentos/668fc479b9e7c03b01bde810?lang=es"
+    },
+    {
+      "name": "Biblio-US17",
+      "license": "open-access paper; artifact rights separately scoped",
+      "used": "paper metadata only",
+      "issue": "URI-level source, detector-assisted labels and missing native header/body lineage",
+      "url": "https://link.springer.com/article/10.1186/s42400-024-00336-3"
+    },
+    {
+      "name": "Student Web loopback contract",
+      "license": "owner-authorized synthetic controls",
+      "used": "benign shape audit only",
+      "independent_effective_support": 0
+    }
+  ],
+  "autonomous_decisions": [
+    "Reuse confirmed Development fingerprints for overlap screening while retaining exposure scope.",
+    "Keep raw positive HTTP and detector-assisted labels out of admission.",
+    "Preserve six screened controls as synthetic metadata and preserve zero independent Kish.",
+    "Execute real preflight for all four packages. Admission and sealing require actual compliant data.",
+    "Keep training and Holdout evaluation at zero."
+  ],
+  "current_test_evidence": {
+    "path": "release/v1/p13a-operational-evidence.json",
+    "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
+  },
+  "current_checklist": "docs/v1/WEBSENTINEL_V1_MASTER_CLOSURE_CHECKLIST.md",
+  "staging_builder": {
+    "path": "scripts/v1/p13a_benign_contract.py",
+    "sha256": "6545c1af9d2fda5a783ab7507993c7f147b19d4f9e3f797393aa02f7f691b2d9"
+  }
 }

@@ -1,8 +1,10 @@
 """Content-free synthetic checks of the P12 admission and sealing contract."""
 
 from copy import deepcopy
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -32,6 +34,22 @@ class Admission(unittest.TestCase):
         self.enterContext(patch.object(cli, 'HISTORICAL', self.historical))
         self.ns = digest('reviewed namespace')
         self.write_references()
+
+    def test_preflight_checks_presence_without_validating_or_admitting(self):
+        argv = ['p12_data_admit.py', '--preflight', '--task', 'g03-holdout', '--intake', str(self.intake),
+                '--references', str(self.refs), '--state', str(self.state)]
+        missing = io.StringIO()
+        with patch('sys.argv', argv), redirect_stdout(missing):
+            self.assertEqual(cli.main(), 2)
+        report = json.loads(missing.getvalue())
+        self.assertEqual(report['missing'], ['ciphertext', 'manifest', 'projection'])
+        for name in ('manifest.json', 'projection.jsonl', 'corpus.age'):
+            self.write(self.intake / name, b'not parsed by preflight')
+        present = io.StringIO()
+        with patch('sys.argv', argv), redirect_stdout(present):
+            self.assertEqual(cli.main(), 0)
+        self.assertEqual(json.loads(present.getvalue())['status'], 'INPUT_PRESENT_UNVALIDATED')
+        self.assertFalse((self.state / 'g03-holdout').exists())
 
     def write(self, path, data):
         path.write_bytes(data)

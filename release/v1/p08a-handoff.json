@@ -61,5 +61,29 @@
   "p10_status": "PRESERVED_PENDING_RULE_DATA",
   "latest_scope": "OFFLINE_TECHNICAL_AND_BENIGN_VERIFIED_TWO_CLASS_BLOCKED",
   "required_native_benign_effective": 1000,
-  "required_native_positive_effective": 500
+  "required_native_positive_effective": 500,
+  "p12_auto": {
+    "readiness": "BLOCKED_RULE_DATA",
+    "admitted_support": {
+      "benign": 0,
+      "positive": 0
+    },
+    "task": "rule-dev",
+    "blockers": [
+      "No task-eligible independently adjudicated positive and negative package",
+      "No complete common-namespace exposure roster with comparable ABI and collection lineage"
+    ],
+    "p12_admission_evidence": {
+      "path": "release/v1/p12-admission-evidence.json",
+      "sha256": "4220e3999aa40a4b7ba46f0f7c4792761b1e35ff1e0eb3483b005afd4506471a"
+    },
+    "operational_baseline": {
+      "path": "release/v1/p13a-operational-evidence.json",
+      "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
+    },
+    "next": "ADMIT_TASK_PACKAGE_BEFORE_RESEARCH",
+    "holdout_evaluation_runs": 0,
+    "new_model_training_runs": 0
+  },
+  "aws_serving_commit_last_verified": "bde167d223292bc2b127898efcbdb96ac4f9b819"
 }

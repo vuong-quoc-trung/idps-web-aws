@@ -1,6 +1,6 @@
 {
   "schema_version": "p12-data-admission-handoff-v1",
-  "state": "TOOLCHAIN_READY_DATA_OWNER_DELIVERY_BLOCKED",
+  "state": "TOOLCHAIN_VERIFIED_NO_PACKAGES_ADMITTED_AFTER_AUTONOMOUS_SCREEN",
   "started_p12": true,
   "requirements": {
     "right": "Owner and Custodian issue separate collection, processing and evaluation permissions per task; confirm licence, retention and permitted redistribution.",
@@ -105,15 +105,15 @@
   "new_model_training_runs": 0,
   "intake": {
     "path": "release/v1/p12-owner-intake-templates/README.md",
-    "sha256": "8890038cc66d6a36e87828d6c6269069d73331e489e8342b102de6ba8aaeb53b"
+    "sha256": "04e2195b3ca0e0cd0babfbe5eaac4a774e54bc97e27bcd112768a63b0055bebe"
   },
   "intake_cli": {
     "path": "scripts/v1/p12_data_admit.py",
-    "sha256": "66b89d4ac9a6d935747ccc6fb9a2f3ca4a58f1d4bfcc2746050d09ec575f263d"
+    "sha256": "56204fa84c45e36f40e35de1e4ef23fe27bd2f858da4510c6d32e5bc0932d1ef"
   },
   "evidence": {
     "path": "release/v1/p12-admission-evidence.json",
-    "sha256": "a09ac60ec5c69db4435a909653ed87b368f607e4cc3524707ed191999142ab4f"
+    "sha256": "4220e3999aa40a4b7ba46f0f7c4792761b1e35ff1e0eb3483b005afd4506471a"
   },
   "status_by_task": {
     "rule-dev": {
@@ -175,7 +175,7 @@
       "holdout_seal": "NOT_SEALED"
     }
   },
-  "next": "DATA_OWNER_DELIVER_APPROVED_PACKAGES_RUN_P12_INTAKE",
+  "next": "QUALIFY_RIGHTS_LINEAGE_AND_INDEPENDENT_DATA_PER_TASK",
   "release_gates_open": [
     "G03",
     "G06",

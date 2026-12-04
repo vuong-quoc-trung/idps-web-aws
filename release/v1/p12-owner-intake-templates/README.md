@@ -22,3 +22,7 @@ python3 scripts/v1/p12_data_admit.py --task g06-holdout --intake "$HOME/.local/s
 ```
 
 CLI cần Python 3 và `jsonschema` có sẵn trong môi trường nghiên cứu. Chạy trong một cgroup chung giới hạn 2 CPU, 4 GiB và 0 swap. Các mẫu công khai trong thư mục này chỉ chứa field giữ chỗ.
+
+### Kiểm tra hồ sơ trước khi nạp
+
+Dùng cùng lệnh của gói, thêm `--preflight` và bỏ `--approval-sha256` nếu chỉ kiểm tra sự hiện diện và quyền thư mục/tệp. `INPUT_PRESENT_UNVALIDATED` chỉ xác nhận có đủ tệp để bắt đầu đối chiếu. Preflight không mở nội dung, không admission và không niêm phong Holdout.

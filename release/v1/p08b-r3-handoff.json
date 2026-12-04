@@ -20,5 +20,29 @@
   ],
   "independent_quality": "BLOCKED_INDEPENDENT_DATA",
   "new_model_training_runs": 0,
-  "holdout_evaluation_runs": 0
+  "holdout_evaluation_runs": 0,
+  "p12_auto": {
+    "readiness": "BLOCKED_NATIVE_DEVELOPMENT_DATA",
+    "admitted_support": {
+      "benign": 0,
+      "positive": 0
+    },
+    "task": "ai-dev",
+    "blockers": [
+      "No task-eligible independently adjudicated positive and negative package",
+      "No complete common-namespace exposure roster with comparable ABI and collection lineage"
+    ],
+    "p12_admission_evidence": {
+      "path": "release/v1/p12-admission-evidence.json",
+      "sha256": "4220e3999aa40a4b7ba46f0f7c4792761b1e35ff1e0eb3483b005afd4506471a"
+    },
+    "operational_baseline": {
+      "path": "release/v1/p13a-operational-evidence.json",
+      "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
+    },
+    "next": "ADMIT_TASK_PACKAGE_BEFORE_RESEARCH",
+    "holdout_evaluation_runs": 0,
+    "new_model_training_runs": 0
+  },
+  "aws_serving_commit_last_verified": "bde167d223292bc2b127898efcbdb96ac4f9b819"
 }

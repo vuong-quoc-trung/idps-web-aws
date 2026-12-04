@@ -40,6 +40,12 @@ WS-09 đã nghiệm thu SQLite live. Đã xóa riêng trường vector ở 977 r
 
 P12 đã bàn giao CLI và mẫu manifest cho bốn gói. Tại mốc kiểm tra, Custodian chưa cung cấp gói nào. P08A và P08B-R3 mở riêng khi gói Development tương ứng được nạp. G03 và G06 chuẩn bị, niêm phong và đánh giá độc lập theo từng gói, giữ quyền mở tại P14. Các gate G03, G06, G07 public, G10–G11, G13 và G15 vẫn mở. [Báo cáo P12](docs/v1/P12_DATA_ADMISSION.md) · [P12 handoff](release/v1/p12-data-admission-handoff.json)
 
+### Readback sau P12-AUTO và P13A
+
+P13A đã phục hồi được Security DB, Student DB và 19 thành phần từ ciphertext ngoài EC2, với 4,632 giây tính từ bắt đầu giải mã đến khi kiểm xong DB và artifact. G13 còn yêu cầu diễn tập full-service boot, ký gửi khóa độc lập và cutoff phối hợp. Bài tải 208 request đã đối soát đủ, bài soak 900 giây đã hoàn thành ở client và monitoring. SSM hết hạn sau soak, nên đối soát 600 API và thống kê Suricata cuối cửa sổ còn chờ. G10/G11 tiếp tục mở.
+
+P12-AUTO đối chiếu lịch sử exposure ở mức wire, decoded và template. Cả bốn gói vẫn thiếu dữ liệu được phân xử độc lập và roster với lineage đủ chiều. Giữ P08A và P08B-R3 chờ theo từng gói. WS-23 đã đóng trong phạm vi fixture. WS-21 mở cho tái lập binary byte-for-byte. [Báo cáo](docs/v1/P12_AUTO_AND_P13A_CLOSURE.md) · [Checklist](docs/v1/WEBSENTINEL_V1_MASTER_CLOSURE_CHECKLIST.md)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.

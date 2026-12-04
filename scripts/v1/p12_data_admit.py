@@ -415,10 +415,25 @@ def main():
     p.add_argument("--intake", type=Path, required=True)
     p.add_argument("--references", type=Path, required=True)
     p.add_argument("--state", type=Path, required=True)
-    p.add_argument("--approval-sha256", required=True, help="digest supplied via the trusted Owner/Custodian channel")
+    p.add_argument("--approval-sha256", help="digest supplied via the trusted Owner/Custodian channel")
+    p.add_argument("--preflight", action="store_true", help="report private-file presence without opening input data")
     args = p.parse_args()
     os.umask(0o077)
     try:
+        if args.preflight:
+            check_path(args.intake, directory=True)
+            check_path(args.state, directory=True)
+            required = {"manifest": args.intake / "manifest.json", "projection": args.intake / "projection.jsonl",
+                        "ciphertext": args.intake / "corpus.age", "exposure": args.references}
+            missing = sorted(key for key, path in required.items() if not path.exists())
+            for key, path in required.items():
+                if key not in missing:
+                    check_path(path)
+            print(json.dumps({"task": args.task, "status": "BLOCKED_MISSING_INPUT" if missing else "INPUT_PRESENT_UNVALIDATED",
+                              "missing": missing, "admission_executed": False, "holdout_evaluation_runs": 0}))
+            return 2 if missing else 0
+        if args.approval_sha256 is None:
+            p.error("--approval-sha256 is required for admission")
         print(json.dumps(admit(args.task, args.intake, args.references, args.state, args.approval_sha256)))
     except InsufficientSupport as error:
         print(json.dumps({"task": args.task, "status": "BLOCKED", "effective_deficits": error.deficits}))
@@ -430,4 +445,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
