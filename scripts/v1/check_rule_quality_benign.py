@@ -42,11 +42,11 @@ def panel():
     ]
 
 
-def make_capture(path, cases):
+def make_capture(path, cases, signed_indices=(1, 4, 5, 6)):
     with path.open("wb") as stream:
         stream.write(struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1))
         for index, (_, method, route, status, mime, body) in enumerate(cases):
-            dst, port = (EGRESS, PORT) if index in (1, 4, 5, 6) else (DIRECT, DIRECT_PORT)
+            dst, port = (EGRESS, PORT) if index in signed_indices else (DIRECT, DIRECT_PORT)
             sport = 40000 + index
             headers = f"Content-Type: {mime}\r\n" if mime else ""
             request = (f"{method} {route} HTTP/1.1\r\nHost: localhost\r\nUser-Agent: Browser\r\n"
@@ -66,12 +66,12 @@ def make_capture(path, cases):
                 stream.write(frame)
 
 
-def replay(binary, support):
-    cases = panel()
+def replay(binary, support, cases=None, signed_indices=(1, 4, 5, 6)):
+    cases = panel() if cases is None else cases
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         pcap = work / "benign.pcap"
-        make_capture(pcap, cases)
+        make_capture(pcap, cases, signed_indices)
         rules = work / "pbl4.rules"
         rules.write_text(rules_without_ingress((ROOT / "security-web/suricata/pbl4.rules").read_text()))
         config = yaml.safe_load(render_sensor(work, work))

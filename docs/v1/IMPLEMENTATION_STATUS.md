@@ -978,3 +978,10 @@ Khi chốt P05, [P06 handoff](../../release/v1/p06-handoff.json) trỏ đúng co
 - Native scorer và ORT ngoại tuyến khớp SHA AWS. 32/32 vector benign khớp Python và Rust, score checkpoint/ONNX chỉ lệch số nhỏ. Runtime từ chối decoded Unicode ở hai fixture được projector huấn luyện nhận. Không có lỗi class ordering hoặc đổi verdict ở phạm vi chung.
 - WAF development holdout tái lập đúng SHA báo cáo, Recall 86,04%, Accuracy 89,40%, FPR 0,41% và Balanced Accuracy 92,82%. Kiểm role có 0 exact-vector overlap và 0 component overlap. Holdout đã được tiếp xúc lịch sử. Điểm phù hợp nguồn trên AWS và chất lượng production vẫn chưa xác minh độc lập.
 - P07 chuẩn bị cohort độc lập cho G03/G06, sau đó P08A cho Rule, P08B cho AI và P09 cho tích hợp direct shadow/Hybrid. G03, G06, G07 public, G10–G11, G13 và G15 mở. [Handoff P07](../../release/v1/p07-handoff.json) chờ Owner khởi động.
+
+## P07 · Independent Dataset and Evaluation
+
+**ACCEPTED_SCOPED.** Đã tạo 21 ca Student Web lành tính, 42 dòng lineage cho hai gate, ma trận WAF Development ngoài Git và công cụ kiểm định ngoại tuyến. 7 test evaluator/admission đạt. Suricata Post-TLS quan sát 19/19 giao dịch API kiểm thử với 0 alert. Student Audit giữ 8 event duy nhất sau replay. R37 chấm 10/10 signed control với 0 FP, và trên WAF VALIDATION đạt Recall 89,94%, Accuracy 91,85%, FPR 0,74%. Các kết quả trên fixture và publisher có phạm vi riêng. [Báo cáo P07](INDEPENDENT_DATASET_EVALUATION_P07.md) · [Manifest](../../release/v1/p07-dataset-manifest.json) · [Evidence](../../release/v1/p07-dataset-evidence.json)
+
+- P08A thiếu panel Rule hai lớp phù hợp. P08B sẵn sàng trong phạm vi WAF publisher Development. Cả hai thiếu cohort native độc lập, mỗi gate còn thiếu 1.000 âm và 500 dương hiệu dụng. Có CLI để Custodian nhận và niêm phong batch khi đủ quyền sử dụng, lineage, review và support. Holdout chưa niêm phong, 0 lượt đánh giá. [P08A](../../release/v1/p08a-handoff.json) · [P08B](../../release/v1/p08b-handoff.json)
+- AWS đọc lại `f6bd599`, R37 frozen, `MANUAL` và `AUTO_BLOCK=false`. G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở. P08A và P08B chưa khởi động.

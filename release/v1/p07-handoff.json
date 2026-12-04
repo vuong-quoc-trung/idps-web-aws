@@ -1,8 +1,8 @@
 {
   "stage": "P07_INDEPENDENT_DATASET_AND_EVALUATION",
-  "status": "READY_FOR_OWNER_START",
-  "started": false,
-  "design_only_in_predecessor": true,
+  "status": "ACCEPTED_SCOPED_EXTERNAL_DATA_BLOCKED",
+  "started": true,
+  "design_only_in_predecessor": false,
   "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
   "serving_manifest": "release/v1/p05-rq01-serving.json",
   "p06_report": "docs/v1/AI_ROOT_CAUSE_ANALYSIS_P06.md",
@@ -89,5 +89,14 @@
       "G13",
       "G15"
     ]
-  }
+  },
+  "p07_report": "docs/v1/INDEPENDENT_DATASET_EVALUATION_P07.md",
+  "lineage_schema_v2": "contracts/evaluation-lineage-v2.schema.json",
+  "evidence": "release/v1/p07-dataset-evidence.json",
+  "manifest": "release/v1/p07-dataset-manifest.json",
+  "p08_readiness": {
+    "P08A": "BLOCKED_NO_ADMITTED_TWO_CLASS_RULE_DEVELOPMENT",
+    "P08B": "DEVELOPMENT_READY_PUBLISHER_ONLY_NATIVE_AND_HOLDOUT_BLOCKED"
+  },
+  "holdout_evaluation_runs": 0
 }
