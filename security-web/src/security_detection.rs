@@ -105,11 +105,26 @@ pub async fn observe(
         });
         let evidence = json!({"rule_code":rule.code,"source":"STUDENT_AUDIT","source_instance":event.source_instance,"subject_hmac_or_ip":subject,"first_seen":rows[0].occurred_at,"last_seen":watermark,"event_count":rows.len(),"window_event_count":rows.len(),"distinct_count":distinct.len(),"window_seconds":rule.seconds,"uri_path":event.uri_path,"request_id":trigger,"reason":format!("{}: {} server-confirmed {} in {} seconds; no IP/account auto-block",rule.name,count,if actor_group {"distinct objects"} else if rule.code=="APP-1011" {"attempted account pseudonyms"} else {"denials"},rule.seconds),"security_reasons":signals.reasons,"forbidden_fields":signals.forbidden_fields,"recommended_action":"ALERT_ONLY","action_mode":"ALERT_ONLY"});
         // Include a future episode for out-of-order arrival so late data never creates a second episode.
-        let existing:Option<(i64,String)>=sqlx::query_as("SELECT id,evidence FROM security_alerts WHERE source='STUDENT_AUDIT' AND signature=$1 AND evidence::jsonb->>'source_instance'=$2 AND evidence::jsonb->>'subject_hmac_or_ip'=$3 AND occurred_at>$4 AND occurred_at<$5 ORDER BY occurred_at DESC LIMIT 1 FOR UPDATE")
-            .bind(rule.code).bind(&event.source_instance).bind(&subject).bind(watermark-chrono::Duration::seconds(rule.seconds)).bind(watermark+chrono::Duration::seconds(rule.seconds)).fetch_optional(&mut **tx).await?;
-        if let Some((id, old)) = existing {
+        let existing: Option<(i64, String, Option<String>)> = sqlx::query_as(
+            "SELECT a.id,a.evidence,l.request_id
+             FROM security_alerts a
+             LEFT JOIN detector_alert_links l ON l.alert_id=a.id AND l.link_basis='REQUEST_ID'
+             WHERE a.source='STUDENT_AUDIT' AND a.signature=$1 AND a.evidence::jsonb->>'source_instance'=$2
+               AND a.evidence::jsonb->>'subject_hmac_or_ip'=$3 AND a.occurred_at>$4 AND a.occurred_at<$5
+             ORDER BY a.occurred_at DESC LIMIT 1 FOR UPDATE OF a",
+        )
+        .bind(rule.code)
+        .bind(&event.source_instance)
+        .bind(&subject)
+        .bind(watermark - chrono::Duration::seconds(rule.seconds))
+        .bind(watermark + chrono::Duration::seconds(rule.seconds))
+        .fetch_optional(&mut **tx)
+        .await?;
+        if let Some((id, old, linked_request_id)) = existing {
             let old: serde_json::Value = serde_json::from_str(&old)?;
             let mut evidence = evidence;
+            // Keep the episode trigger aligned with the persisted detector link.
+            evidence["request_id"] = json!(linked_request_id);
             if old["event_count"].as_u64() > evidence["event_count"].as_u64() {
                 evidence["event_count"] = old["event_count"].clone();
             }

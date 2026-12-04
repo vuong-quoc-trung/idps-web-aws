@@ -348,8 +348,23 @@ pub async fn observe(
             ""
         };
         let name = format!("{}: {}", rule.code, rule.name);
-        let existing:Option<(i64,i16,String)>=sqlx::query_as("SELECT id,severity,evidence FROM security_alerts WHERE source='STUDENT_AUDIT' AND rule_name=$1 AND src_ip=$2::inet AND evidence::jsonb->>'source_instance'=$3 AND evidence::jsonb->>'group_endpoint'=$4 AND occurred_at<=$5 AND occurred_at>$6 ORDER BY occurred_at DESC,id DESC LIMIT 1 FOR UPDATE")
-            .bind(&name).bind(ip.to_string()).bind(&event.source_instance).bind(group).bind(watermark).bind(watermark-chrono::Duration::seconds(rule.seconds)).fetch_optional(&mut **tx).await?;
+        let existing: Option<(i64, i16, String, Option<String>)> = sqlx::query_as(
+            "SELECT a.id,a.severity,a.evidence,l.request_id
+             FROM security_alerts a
+             LEFT JOIN detector_alert_links l ON l.alert_id=a.id AND l.link_basis='REQUEST_ID'
+             WHERE a.source='STUDENT_AUDIT' AND a.rule_name=$1 AND a.src_ip=$2::inet
+               AND a.evidence::jsonb->>'source_instance'=$3 AND a.evidence::jsonb->>'group_endpoint'=$4
+               AND a.occurred_at<=$5 AND a.occurred_at>$6
+             ORDER BY a.occurred_at DESC,a.id DESC LIMIT 1 FOR UPDATE OF a",
+        )
+        .bind(&name)
+        .bind(ip.to_string())
+        .bind(&event.source_instance)
+        .bind(group)
+        .bind(watermark)
+        .bind(watermark - chrono::Duration::seconds(rule.seconds))
+        .fetch_optional(&mut **tx)
+        .await?;
         let trigger = event.request_id.as_deref().filter(|_| {
             event.timestamp.timestamp_micros() == watermark.timestamp_micros()
                 && matching.iter().any(|o| o.event_key == key)
@@ -364,8 +379,10 @@ pub async fn observe(
                 login_failures
             ));
         }
-        if let Some((id, old_severity, old)) = existing {
+        if let Some((id, old_severity, old, linked_request_id)) = existing {
             let old: serde_json::Value = serde_json::from_str(&old)?;
+            // Episode updates keep the trigger fixed to the original detector link.
+            evidence["request_id"] = json!(linked_request_id);
             // Keep peak window count/severity during cooldown; never downgrade an episode.
             if old["event_count"].as_u64() > evidence["event_count"].as_u64() {
                 evidence["event_count"] = old["event_count"].clone();

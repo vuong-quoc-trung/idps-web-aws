@@ -2043,6 +2043,131 @@ pub(crate) async fn check_audit_details(pool: &PgPool, codes: &[&str]) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn student_episode_updates_preserve_initial_request_link(pool: PgPool) {
+    use std::fmt::Write;
+
+    let log = TempLog::new();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    let base = Utc::now() - chrono::Duration::seconds(30);
+    let cases = [
+        ("APP-1005", 15, true),
+        ("APP-1018", 5, true),
+        ("APP-1018", 5, false),
+    ];
+    let mut lines = String::new();
+    for (group, (code, threshold, has_initial_request)) in cases.into_iter().enumerate() {
+        for n in 1..=threshold + 1 {
+            let mut event =
+                events::CanonicalEvent::new("STUDENT_AUDIT", base + chrono::Duration::seconds(n));
+            event.event_id = format!("episode-{group}-{n}");
+            event.source_instance = format!("episode-fixture-{group}");
+            event.request_id = (n != threshold || has_initial_request)
+                .then(|| format!("{:016x}{n:016x}", group + 1));
+            event.client_ip = Some("192.0.2.10".parse().unwrap());
+            event.uri_path = Some("/catalog".into());
+            event.http_method = Some("POST".into());
+            event.status_code = Some(if code == "APP-1005" { 400 } else { 403 });
+            event.outcome = "failure".into();
+            event.redacted = true;
+            if code == "APP-1018" {
+                event.security = Some(events::SecuritySignals {
+                    reasons: vec!["CSRF_INVALID".into()],
+                    account_hmac: None,
+                    object_hmac: None,
+                    forbidden_fields: Vec::new(),
+                });
+            }
+            writeln!(lines, "{}", serde_json::to_string(&event).unwrap()).unwrap();
+        }
+    }
+    std::fs::write(log.file(), lines.repeat(2)).unwrap();
+    ingest::scan(&st, "STUDENT_AUDIT", log.file().to_str().unwrap())
+        .await
+        .unwrap();
+
+    let episodes: Vec<(String, i64, Option<String>, Option<String>)> = sqlx::query_as(
+        "SELECT a.rule_code,(a.evidence::jsonb->>'event_count')::bigint,
+                l.request_id,a.evidence::jsonb->>'request_id'
+         FROM security_alerts a LEFT JOIN detector_alert_links l ON l.alert_id=a.id
+         WHERE a.rule_code IN ('APP-1005','APP-1018')
+         ORDER BY a.evidence::jsonb->>'source_instance'",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    let expected: Vec<_> = cases
+        .into_iter()
+        .enumerate()
+        .map(|(group, (code, threshold, linked))| {
+            let request = linked.then(|| format!("{:016x}{threshold:016x}", group + 1));
+            (code.to_owned(), threshold + 1, request.clone(), request)
+        })
+        .collect();
+    assert_eq!(episodes, expected);
+    let events: i64 = sqlx::query_scalar("SELECT count(*) FROM normalized_events")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(events, cases.into_iter().map(|(_, n, _)| n + 1).sum::<i64>());
+    let actions: i64 = sqlx::query_scalar("SELECT count(*) FROM firewall_actions")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(actions, 0);
+    check_audit_details(&pool, &["APP-1005", "APP-1018"]).await;
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn student_benign_rule_panel_keeps_all_events_without_alerts(pool: PgPool) {
+    use std::fmt::Write;
+
+    let log = TempLog::new();
+    let mut st = state(pool.clone());
+    Arc::make_mut(&mut st.ingestion).collect_all = true;
+    let cases = [
+        ("GET", "/api/auth/csrf", 200),
+        ("POST", "/api/auth/login", 204),
+        ("GET", "/api/auth/me", 200),
+        ("GET", "/api/classes", 200),
+        ("GET", "/api/students", 200),
+        ("POST", "/api/faculties", 201),
+        ("POST", "/api/auth/logout", 204),
+        ("GET", "/api/auth/me", 401), // Normal session bootstrap after logout.
+    ];
+    let base = Utc::now() - chrono::Duration::seconds(30);
+    let mut lines = String::new();
+    for (index, (method, path, status)) in cases.into_iter().enumerate() {
+        let mut event = events::CanonicalEvent::new(
+            "STUDENT_AUDIT",
+            base + chrono::Duration::seconds(index as i64),
+        );
+        event.event_id = format!("benign-audit-{index}");
+        event.source_instance = "benign-audit-panel".into();
+        event.request_id = Some(format!("{:032x}", index + 1));
+        event.client_ip = Some("192.0.2.10".parse().unwrap());
+        event.uri_path = Some(path.into());
+        event.http_method = Some(method.into());
+        event.status_code = Some(status);
+        event.outcome = if status < 400 { "success" } else { "failure" }.into();
+        event.redacted = true;
+        writeln!(lines, "{}", serde_json::to_string(&event).unwrap()).unwrap();
+    }
+    std::fs::write(log.file(), lines.repeat(2)).unwrap();
+    ingest::scan(&st, "STUDENT_AUDIT", log.file().to_str().unwrap())
+        .await
+        .unwrap();
+    let observed: (i64, i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM normalized_events WHERE source='STUDENT_AUDIT'),
+                (SELECT count(*) FROM security_alerts), (SELECT count(*) FROM firewall_actions)",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(observed, (cases.len() as i64, 0, 0));
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn f2_nginx_classification_from_producer_journal(pool: PgPool) {
     use serde_json::Value;
     let temp = TempLog::new();
