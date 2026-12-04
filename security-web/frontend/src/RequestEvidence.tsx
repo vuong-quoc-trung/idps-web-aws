@@ -384,6 +384,8 @@ export function DecisionHistory({
     policy_reason?: string[];
     updated_at?: string;
     rule_risk_component?: number;
+    final_risk?: number;
+    rule_sources?: string[];
   };
   type Proposal = {
     id: number;
@@ -427,7 +429,7 @@ export function DecisionHistory({
   const decision = incident?.policy_action ?? storedDecision?.policy_action ?? result?.hybrid;
   const evaluatedAt = incident?.updated_at ?? storedDecision?.updated_at;
   const ruleRisk = incident?.rule_risk_component ?? storedDecision?.rule_risk;
-  const sources = result?.request_evidence?.rules?.map((rule) => rule.source) ?? [];
+  const sources = incident?.rule_sources ?? result?.request_evidence?.rules?.map((rule) => rule.source) ?? [];
   const proposals = stored?.proposals ?? [];
   const currentMode = protectionMode(runtimePrevention?.mode);
   const autoBlock = runtimePrevention?.autoBlock;
@@ -440,7 +442,7 @@ export function DecisionHistory({
     mode_at_readback: runtimePrevention?.mode,
     proposals: proposals.length ? proposals : undefined,
     actions: history.length
-      ? history.map(({ id, action, status }) => ({ id, action, status }))
+      ? history.map(({ id, action, status, reason }) => ({ id, action, status, reason }))
       : undefined,
   };
 
@@ -453,8 +455,10 @@ export function DecisionHistory({
           : <p className="muted">Chưa có kết quả đánh giá được liên kết.</p>}
         {decisionScope && decision && <p className="muted">{decisionScope}</p>}
         <EvidenceGrid compact values={{
+          "Điểm rủi ro tổng hợp": incident?.final_risk,
           "Điểm rủi ro từ luật": ruleRisk,
-          "Bằng chứng phát hiện": ruleEvidence ?? ([...new Set(sources)].join(", ") || undefined),
+          "Bằng chứng phát hiện": ruleEvidence,
+          "Nguồn bằng chứng": [...new Set(sources)].join(", ") || undefined,
         }} />
         {occurredAt && <EvidenceTime label="Thời điểm sự kiện" value={occurredAt} />}
         {evaluatedAt && <EvidenceTime label="Thời điểm cập nhật đánh giá" value={evaluatedAt} />}
@@ -489,6 +493,7 @@ export function DecisionHistory({
             }} />
             {row.created_at && <EvidenceTime label="Thời điểm tạo thao tác" value={row.created_at} />}
             {row.completed_at && <EvidenceTime label="Thời điểm hoàn tất" value={row.completed_at} />}
+            {row.reason && <p className="muted">{row.reason}</p>}
           </div>
         )) : <p className="muted">Chưa có thao tác thực thi được ghi nhận.</p>}
       </section>
