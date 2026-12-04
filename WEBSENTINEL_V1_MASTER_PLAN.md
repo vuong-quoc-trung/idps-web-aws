@@ -34,6 +34,12 @@ Lộ trình chính thức **P11 Engineering Closure → P12 Data Acquisition & P
 
 Mỗi bằng chứng nghiệm thu phải gắn source commit, binary/model hash, cấu hình và phạm vi quan sát. Khi thay đổi model, ABI, ruleset, config, schema hoặc trust boundary, kiểm chứng lại các gate bị ảnh hưởng trên cấu hình cuối. P09B chỉ tích hợp privacy và shadow có kiểm soát. Bất kỳ quyền thực thi mới nào cần đánh giá độc lập ở P14 và phê duyệt riêng. Gọi V1.0 Stable khi toàn bộ gate bắt buộc đạt trên cùng baseline. [Master Closure Checklist](docs/v1/WEBSENTINEL_V1_MASTER_CLOSURE_CHECKLIST.md)
 
+### Readback sau P12
+
+WS-09 đã nghiệm thu SQLite live. Đã xóa riêng trường vector ở 977 receipt và chạy VACUUM, giữ nguyên khóa replay và trạng thái receipt. Snapshot pre-cut 0600 vẫn chứa dữ liệu lịch sử và đến hạn rà soát 11/12/2026 12:55:40 UTC. WS-14/G13 tiếp tục mở cho backup độc lập khỏi volume và diễn tập mất host.
+
+P12 đã bàn giao CLI và mẫu manifest cho bốn gói. Tại mốc kiểm tra, Custodian chưa cung cấp gói nào. P08A và P08B-R3 mở riêng khi gói Development tương ứng được nạp. G03 và G06 chuẩn bị, niêm phong và đánh giá độc lập theo từng gói, giữ quyền mở tại P14. Các gate G03, G06, G07 public, G10–G11, G13 và G15 vẫn mở. [Báo cáo P12](docs/v1/P12_DATA_ADMISSION.md) · [P12 handoff](release/v1/p12-data-admission-handoff.json)
+
 ## 1. Executive Summary
 
 WebSentinel đã có đường giám sát hoạt động thực tế trên một EC2. Đã đối chiếu binary Rust đang chạy trong `/proc`, HTML và assets được HTML tham chiếu, file model, journal của tiến trình Suricata và dữ liệu đã lưu ở cả hai DB. **Khoảng trống cần sửa trước tiên là tính đầy đủ của bằng chứng và khả năng giải thích quyết định ở từng request.** Việc thêm luật hoặc train lại ngay sẽ không giải quyết được khoảng trống này.

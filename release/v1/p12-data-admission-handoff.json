@@ -1,7 +1,7 @@
 {
   "schema_version": "p12-data-admission-handoff-v1",
-  "state": "HANDOFF_READY_DATA_BLOCKED",
-  "started_p12": false,
+  "state": "TOOLCHAIN_READY_DATA_OWNER_DELIVERY_BLOCKED",
+  "started_p12": true,
   "requirements": {
     "right": "Owner and Custodian issue separate collection, processing and evaluation permissions per task; confirm licence, retention and permitted redistribution.",
     "lineage": "Bind source/version, capture window, evaluation unit, group provenance and SHA-256. Preserve original and adjudicated labels separately. Use two reviewers and adjudication for disagreements.",
@@ -17,7 +17,13 @@
       "admitted_native_positive_effective": 0,
       "effective_deficit": "Development quotas to preregister after group stratification; both native classes missing.",
       "scope": "Approved full HTTP evidence where available, URI/header/body, multi-method, distinct source applicability, request and authorized episode/incident units.",
-      "cli_interface": "P12 development admission must validate against evaluation-lineage-v2 with --batch --approval --evidence before any split or evaluator. P07 evaluator takes evaluation projections after admission."
+      "cli_interface": "Use the task-specific command in release/v1/p12-owner-intake-templates/README.md",
+      "task": "rule-dev",
+      "artifact_present": false,
+      "template": {
+        "path": "release/v1/p12-owner-intake-templates/rule-dev.manifest.json",
+        "sha256": "df7879b272c95b8f0c08d74635407db6636047e29608178f5e7d7f1ad8416783"
+      }
     },
     {
       "id": "P08B_R3_AI_DEVELOPMENT",
@@ -26,7 +32,13 @@
       "admitted_native_positive_effective": 0,
       "effective_deficit": "Native both classes missing; preregister support by SIGNED/DIRECT, method and Unicode.",
       "scope": "Represent native Student workflows by leg, method, Vietnamese UTF-8 and hard negatives. Only dispatch-available features. Disjoint from P07B, R2 and R3 Fresh.",
-      "cli_interface": "P12 development admission must validate v2 with --batch --approval --evidence. P08B-R2 custodian CLI is limited to historical WAF and does not admit native R3."
+      "cli_interface": "Use the task-specific command in release/v1/p12-owner-intake-templates/README.md",
+      "task": "ai-dev",
+      "artifact_present": false,
+      "template": {
+        "path": "release/v1/p12-owner-intake-templates/ai-dev.manifest.json",
+        "sha256": "2ba846643ac847fe30ff7291e5618fb174ed1759d062406ddb4e646edb1f01dd"
+      }
     },
     {
       "id": "G03_INDEPENDENT_RULE",
@@ -40,11 +52,14 @@
         "benign": 1000,
         "positive": 500
       },
-      "cli_interface": {
-        "audit": "python3 scripts/v1/p07_seal_holdout.py audit --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage>",
-        "seal": "python3 scripts/v1/p07_seal_holdout.py seal --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage> --approval <private-approval> --out <commitment>"
-      },
-      "blind_release": "Seal and guard exposure. Evaluate only after both candidates commit model/rules/evaluator hashes and approved protocol."
+      "cli_interface": "Use the task-specific command in release/v1/p12-owner-intake-templates/README.md",
+      "blind_release": "Seal and guard exposure. Evaluate only after both candidates commit model/rules/evaluator hashes and approved protocol.",
+      "task": "g03-holdout",
+      "artifact_present": false,
+      "template": {
+        "path": "release/v1/p12-owner-intake-templates/g03-holdout.manifest.json",
+        "sha256": "7878ca9bb9050e1dae3bdabd24b6e69610b6eb5a30d9b9a5512aa41e102a078f"
+      }
     },
     {
       "id": "G06_INDEPENDENT_AI",
@@ -58,11 +73,14 @@
         "benign": 1000,
         "positive": 500
       },
-      "cli_interface": {
-        "audit": "python3 scripts/v1/p07_seal_holdout.py audit --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage>",
-        "seal": "python3 scripts/v1/p07_seal_holdout.py seal --reference <private-exposure-lineage> --holdout <private-adjudicated-lineage> --approval <private-approval> --out <commitment>"
-      },
-      "blind_release": "Seal and guard exposure. Evaluate only after both candidates commit model/rules/evaluator hashes and approved protocol."
+      "cli_interface": "Use the task-specific command in release/v1/p12-owner-intake-templates/README.md",
+      "blind_release": "Seal and guard exposure. Evaluate only after both candidates commit model/rules/evaluator hashes and approved protocol.",
+      "task": "g06-holdout",
+      "artifact_present": false,
+      "template": {
+        "path": "release/v1/p12-owner-intake-templates/g06-holdout.manifest.json",
+        "sha256": "89a6d86610d6de0683950e4dc69219eda24270342228f65e1ac7aceb015f7397"
+      }
     }
   ],
   "ws_items": [
@@ -84,5 +102,87 @@
     "sha256": "721f29a300a28a1250eeefaea45e03958d95a351ec10a967d24d25c8ab664138"
   },
   "holdout_evaluation_runs": 0,
-  "new_model_training_runs": 0
+  "new_model_training_runs": 0,
+  "intake": {
+    "path": "release/v1/p12-owner-intake-templates/README.md",
+    "sha256": "8890038cc66d6a36e87828d6c6269069d73331e489e8342b102de6ba8aaeb53b"
+  },
+  "intake_cli": {
+    "path": "scripts/v1/p12_data_admit.py",
+    "sha256": "66b89d4ac9a6d935747ccc6fb9a2f3ca4a58f1d4bfcc2746050d09ec575f263d"
+  },
+  "evidence": {
+    "path": "release/v1/p12-admission-evidence.json",
+    "sha256": "a09ac60ec5c69db4435a909653ed87b368f607e4cc3524707ed191999142ab4f"
+  },
+  "status_by_task": {
+    "rule-dev": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": null,
+      "development_submitter_action": "Bind minimum Kish support per label and required split before admission.",
+      "holdout_seal": null
+    },
+    "ai-dev": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": null,
+      "development_submitter_action": "Bind minimum Kish support per label and required split before admission.",
+      "holdout_seal": null
+    },
+    "g03-holdout": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": {
+        "BENIGN": 1000,
+        "POSITIVE": 500
+      },
+      "development_submitter_action": null,
+      "holdout_seal": "NOT_SEALED"
+    },
+    "g06-holdout": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": {
+        "BENIGN": 1000,
+        "POSITIVE": 500
+      },
+      "development_submitter_action": null,
+      "holdout_seal": "NOT_SEALED"
+    }
+  },
+  "next": "DATA_OWNER_DELIVER_APPROVED_PACKAGES_RUN_P12_INTAKE",
+  "release_gates_open": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
 }

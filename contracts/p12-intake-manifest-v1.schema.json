@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Custodian approval for one WebSentinel P12 data package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task", "rights", "approval_refs", "artifact", "projection_sha256", "references_sha256", "namespace", "evaluation_unit", "exposure", "minimum_effective"],
+  "properties": {
+    "schema_version": {"const": "p12-intake-manifest-1"},
+    "task": {"enum": ["rule-dev", "ai-dev", "g03-holdout", "g06-holdout"]},
+    "rights": {
+      "type": "object", "additionalProperties": false,
+      "required": ["authorized_task", "authority_ref", "license_ref", "retention_until", "redistribution"],
+      "properties": {
+        "authorized_task": {"enum": ["rule-dev", "ai-dev", "g03-holdout", "g06-holdout"]},
+        "authority_ref": {"$ref": "#/$defs/sha256"},
+        "license_ref": {"$ref": "#/$defs/sha256"},
+        "retention_until": {"type": "string", "format": "date-time"},
+        "redistribution": {"const": "RESTRICTED"}
+      }
+    },
+    "approval_refs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["owner", "custodian", "label_review", "source_privacy_review", "scope_review", "fingerprint_method_review", "exposure_review", "recipient_custody"],
+      "properties": {
+        "owner": {"$ref": "#/$defs/sha256"}, "custodian": {"$ref": "#/$defs/sha256"},
+        "label_review": {"$ref": "#/$defs/sha256"}, "source_privacy_review": {"$ref": "#/$defs/sha256"},
+        "scope_review": {"$ref": "#/$defs/sha256"}, "fingerprint_method_review": {"$ref": "#/$defs/sha256"},
+        "exposure_review": {"$ref": "#/$defs/sha256"}, "recipient_custody": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["encrypted_sha256", "source_sha256", "source_version_ref", "source_provenance_ref", "format", "dataset_kind"],
+      "properties": {
+        "encrypted_sha256": {"$ref": "#/$defs/sha256"}, "source_sha256": {"$ref": "#/$defs/sha256"},
+        "source_version_ref": {"$ref": "#/$defs/sha256"}, "source_provenance_ref": {"$ref": "#/$defs/sha256"},
+        "format": {"const": "AGE_V1"},
+        "dataset_kind": {"enum": ["APPROVED_FULL_HTTP", "APPROVED_NATIVE_DISPATCH"]}
+      }
+    },
+    "projection_sha256": {"$ref": "#/$defs/sha256"},
+    "references_sha256": {"$ref": "#/$defs/sha256"},
+    "namespace": {"$ref": "#/$defs/sha256"},
+    "evaluation_unit": {"enum": ["REQUEST", "EVENT", "BEHAVIORAL_EPISODE", "INCIDENT"]},
+    "exposure": {"enum": ["DEVELOPMENT_ONLY", "UNEXPOSED_AND_ESCROWED_TO_P14"]},
+    "minimum_effective": {
+      "type": "object", "maxProperties": 5,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["BENIGN", "POSITIVE"],
+        "properties": {"BENIGN": {"type": "integer", "minimum": 1}, "POSITIVE": {"type": "integer", "minimum": 1}}
+      }
+    }
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

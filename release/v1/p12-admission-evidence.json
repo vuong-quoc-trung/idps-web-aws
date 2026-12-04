@@ -1,0 +1,249 @@
+{
+  "schema_version": "p12-admission-evidence-1",
+  "intake_scan": {
+    "root": "~/.local/share/websentinel/research/p12/intake",
+    "complete_restricted_exposure_index_present": false,
+    "packages_expected": 4,
+    "packages_present": 0,
+    "packages_admitted": 0
+  },
+  "packages": {
+    "rule-dev": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": null,
+      "development_submitter_action": "Bind minimum Kish support per label and required split before admission.",
+      "holdout_seal": null
+    },
+    "ai-dev": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": null,
+      "development_submitter_action": "Bind minimum Kish support per label and required split before admission.",
+      "holdout_seal": null
+    },
+    "g03-holdout": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": {
+        "BENIGN": 1000,
+        "POSITIVE": 500
+      },
+      "development_submitter_action": null,
+      "holdout_seal": "NOT_SEALED"
+    },
+    "g06-holdout": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": {
+        "BENIGN": 1000,
+        "POSITIVE": 500
+      },
+      "development_submitter_action": null,
+      "holdout_seal": "NOT_SEALED"
+    }
+  },
+  "reference_registry_checks_required": {
+    "WAF_DEVELOPMENT": 405061,
+    "P07B": 1086,
+    "R2_FRESH": 706,
+    "R3_FRESH": 1321
+  },
+  "intake_privacy": "SYNTHETIC_STRICT_METADATA_VERIFIED; SOURCE_PRIVACY_REVIEW_PENDING_DELIVERY",
+  "intake_cli": {
+    "path": "scripts/v1/p12_data_admit.py",
+    "sha256": "66b89d4ac9a6d935747ccc6fb9a2f3ca4a58f1d4bfcc2746050d09ec575f263d"
+  },
+  "schemas": [
+    {
+      "path": "contracts/p12-exposure-reference-v1.schema.json",
+      "sha256": "7c85e89c99efeebd908913fb9d10ba32f17bbcd178e13b07cedf98de2fb8e4b7"
+    },
+    {
+      "path": "contracts/p12-intake-manifest-v1.schema.json",
+      "sha256": "475f06518ef0457a1f55acc2ad117f92f4903b9546ab5e515c9a95bf91f210c8"
+    },
+    {
+      "path": "contracts/p12-intake-projection-v1.schema.json",
+      "sha256": "b4c803818f1ccd72692feb3fa75647db0130a8e151170e02ee545dc3f1a5c782"
+    }
+  ],
+  "templates": [
+    {
+      "path": "release/v1/p12-owner-intake-templates/README.md",
+      "sha256": "8890038cc66d6a36e87828d6c6269069d73331e489e8342b102de6ba8aaeb53b"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/ai-dev.manifest.json",
+      "sha256": "2ba846643ac847fe30ff7291e5618fb174ed1759d062406ddb4e646edb1f01dd"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/g03-holdout.manifest.json",
+      "sha256": "7878ca9bb9050e1dae3bdabd24b6e69610b6eb5a30d9b9a5512aa41e102a078f"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/g06-holdout.manifest.json",
+      "sha256": "89a6d86610d6de0683950e4dc69219eda24270342228f65e1ac7aceb015f7397"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/rule-dev.manifest.json",
+      "sha256": "df7879b272c95b8f0c08d74635407db6636047e29608178f5e7d7f1ad8416783"
+    }
+  ],
+  "tests": {
+    "status": "PASS_SYNTHETIC_AND_SCORER_REGRESSION",
+    "p12_cli": 11,
+    "p12_receipt_scrub": 4,
+    "p07_eval_and_seal": 7,
+    "r35_receiver": 3,
+    "r36_journal_outbox": 5,
+    "p11_retention_rehearsal": "PASS",
+    "linux_cgroup": {
+      "cpu_quota_cores": 2,
+      "memory_max_bytes": 4294967296,
+      "swap_max_bytes": 0,
+      "memory_peak_bytes": 67100672,
+      "oom_events": 0,
+      "oom_kills": 0
+    }
+  },
+  "checklist_counts": {
+    "CLOSED": 2,
+    "AWS_VERIFIED": 9,
+    "BLOCKED": 4,
+    "OPEN": 7,
+    "LOCAL_VERIFIED": 1
+  },
+  "aws_readback": {
+    "serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+    "frontend_commit": "61682b5",
+    "runtime": {
+      "observed_utc": "2026-12-04T13:04:01.754191+00:00",
+      "services_active": 8,
+      "service_pids": {
+        "nginx": 905668,
+        "postgresql@18-main": 905461,
+        "websentinel-aws-prevention": 905509,
+        "websentinel-r47-scorer": 918328,
+        "websentinel-r47-security": 932929,
+        "websentinel-r47-student": 905528,
+        "websentinel-r48-correlator": 906519,
+        "websentinel-r48-sensor": 931889
+      },
+      "backend_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+      "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+      "flyway_versions": [
+        "1",
+        "2"
+      ],
+      "schema_ledger": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "loaded_rules": 26,
+      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+      "nginx_config_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+      "prevention_effective": {
+        "ENFORCEMENT_MODE": "MANUAL",
+        "AUTO_BLOCK": "false"
+      },
+      "db_leases_and_jobs": "0|0",
+      "kernel_entries": 0
+    },
+    "https_and_assets": {
+      "read_utc": "2026-12-04T12:56:07.021787+00:00",
+      "https": {
+        "security": 200,
+        "student": 200
+      },
+      "asset_hashes": {
+        "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+        "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+        "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+        "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+      },
+      "asset_matches": 4,
+      "signed_benign_http_200": 3
+    },
+    "model": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "model_runtime_identity_verified": true,
+    "registry": {
+      "sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde",
+      "declared": 59,
+      "enabled": 58,
+      "loaded": 26
+    },
+    "serving_manifest": {
+      "path": "release/v1/p11-acceptance-manifest.json",
+      "sha256": "b54ecb66f07deadaafb7c60c96b3caf12addee48365f2a833cde19ae9e4ed497"
+    }
+  },
+  "open_release_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "retention": {
+    "path": "release/v1/p12-retention-closure-evidence.json",
+    "sha256": "0b5380955d60a8743756e0a71c815f99a53e8b11a4c9eaf35175838e9767ed9f"
+  },
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0
+}
