@@ -324,7 +324,6 @@ async fn refresh(
             // No AI result or threshold contributes to the canary action.
             firewall::enqueue_canary(&mut tx, proof).await?;
         }
-        public_auto::enqueue(&mut tx, state, rid).await?;
         sqlx::query("INSERT INTO hybrid_incidents(request_id,evidence_fingerprint,policy_version,observed_at,decision) VALUES($1,$2,$3,$4,$5) ON CONFLICT(request_id) DO UPDATE SET evidence_fingerprint=$2,policy_version=$3,observed_at=$4,decision=$5,updated_at=now() WHERE hybrid_incidents.evidence_fingerprint<>$2")
             .bind(rid).bind(&fingerprint).bind(decision["policy_version"].as_str().unwrap()).bind(at).bind(&decision).execute(&mut *tx).await?;
         sqlx::query("INSERT INTO hybrid_decision_audit(request_id,evidence_fingerprint,decision) VALUES($1,$2,$3) ON CONFLICT DO NOTHING").bind(rid).bind(&fingerprint).bind(&decision).execute(&mut *tx).await?;
@@ -356,6 +355,9 @@ pub async fn worker(state: AppState) {
         }
     };
     loop {
+        if let Err(e) = public_auto::recheck(&state).await {
+            tracing::error!(error=%e,"Public Auto Block evidence recheck failed");
+        }
         if let Err(e) = refresh(
             &state,
             &config,

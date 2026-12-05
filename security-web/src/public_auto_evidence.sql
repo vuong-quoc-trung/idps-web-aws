@@ -44,12 +44,19 @@ WHERE (SELECT count(*) FROM edge)=1
     AND $1 ~ '^[0-9a-f]{32}$' AND e.source_event_id='r51-main-'||$1 AND e.event_type='http_request'
     AND e.canonical->>'peer_ip'=host(e.client_ip)
     AND (
-        (e.canonical @> '{"observation_leg":"signed","ai_projection":true}' AND s.generation IS NOT NULL
-         AND (SELECT count(*)=1 AND bool_and(client_ip=e.client_ip) FROM audit))
-        OR (e.canonical @> '{"observation_leg":"direct","ai_projection":false}'
-            AND e.canonical->>'direct_witness_digest' ~ '^[0-9a-f]{64}$'
-            AND NOT EXISTS (SELECT 1 FROM request_correlations c WHERE c.request_id=$1 AND c.result->>'status'='AMBIGUOUS')
-            AND (SELECT count(*)<=1 AND coalesce(bool_and(client_ip IS NOT DISTINCT FROM e.client_ip),true) FROM audit))
+        -- Native edge alerts are already bound to this trusted request by key, peer and time.
+        -- Sensor alerts still require ingress-to-transaction evidence.
+        (a.source='NGINX' AND e.canonical->>'observation_leg' IN ('direct','signed'))
+        OR (a.source='SURICATA' AND (
+            (e.canonical @> '{"observation_leg":"signed","ai_projection":true}' AND s.generation IS NOT NULL
+             AND (SELECT count(*)=1 AND bool_and(client_ip=e.client_ip) FROM audit))
+            OR (e.canonical @> '{"observation_leg":"direct"}'
+                AND (NOT (e.canonical ? 'ai_projection') OR e.canonical->'ai_projection'='false'::jsonb)
+                AND h.id IS NOT NULL
+                AND e.canonical->>'direct_witness_digest' ~ '^[0-9a-f]{64}$'
+                AND NOT EXISTS (SELECT 1 FROM request_correlations c WHERE c.request_id=$1 AND c.result->>'status'='AMBIGUOUS')
+                AND (SELECT count(*)<=1 AND coalesce(bool_and(client_ip IS NOT DISTINCT FROM e.client_ip),true) FROM audit))
+        ))
     )
     AND a.action='ALERT' AND a.severity=1 AND a.triage_status IN ('NEW','INVESTIGATING')
     AND a.rule_code IS NOT NULL AND ($2::bigint IS NULL OR a.id=$2)

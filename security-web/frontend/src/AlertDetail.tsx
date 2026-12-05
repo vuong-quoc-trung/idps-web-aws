@@ -213,7 +213,7 @@ function TriggerAuditRequest({trigger, title}: {
 }
 
 const autoReason: Record<string, string> = {
-  ACTIVE_ADMIN_IP: "Bỏ qua vì IP thuộc phiên quản trị đang hoạt động.",
+  ACTIVE_ADMIN_IP: "Bỏ qua tự động chặn: IP trùng với phiên Quản trị viên đang hoạt động (chống tự khóa).",
   ADMIN_ORIGIN_UNVERIFIED: "Tạm dừng vì chưa xác minh được địa chỉ của phiên quản trị.",
   PROTECTED_OR_OUTSIDE_PUBLIC_SCOPE: "Địa chỉ được bảo vệ hoặc ngoài phạm vi chặn công khai.",
   STALE_OR_PRE_CUTOVER: "Cảnh báo đã cũ hoặc phát sinh trước khi kích hoạt profile.",
