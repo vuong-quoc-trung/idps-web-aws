@@ -93,10 +93,8 @@ impl Policy {
         );
         if p.post_proxy {
             anyhow::ensure!(
-                peer_acceptance::configured() || env::var("AUTO_BLOCK").unwrap_or_else(|_| "false".into()) == "false"
-                    && (env::var("ENFORCEMENT_MODE").unwrap_or_else(|_| "OFF".into()) == "OFF"
-                        || aws_firewall::configured()),
-                "Post-proxy capture requires OFF or the dedicated AWS manual scope with AUTO_BLOCK=false"
+                aws_firewall::observation_profile_allowed(),
+                "Post-proxy capture requires OFF or an attested AWS prevention profile"
             );
         }
         Ok(p)

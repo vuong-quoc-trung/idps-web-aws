@@ -33,6 +33,13 @@ pub fn configured() -> bool {
             || public_auto::since().is_some())
 }
 
+pub fn observation_profile_allowed() -> bool {
+    configured()
+        || peer_acceptance::configured()
+        || (env::var("ENFORCEMENT_MODE").as_deref().unwrap_or("OFF") == "OFF"
+            && env::var("AUTO_BLOCK").as_deref().unwrap_or("false") == "false")
+}
+
 fn public_address() -> Option<std::net::Ipv4Addr> {
     (env::var("WS_AWS_MANUAL_PUBLIC_IPV4").as_deref() == Ok("1"))
         .then(|| env::var("AWS_MANUAL_WEB_EIP").ok()?.parse().ok())

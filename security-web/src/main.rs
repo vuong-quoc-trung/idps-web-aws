@@ -365,12 +365,8 @@ async fn main() -> Result<()> {
         && !path.trim().is_empty()
     {
         anyhow::ensure!(
-            peer_acceptance::configured()
-                || public_auto::since().is_some() && aws_firewall::configured()
-                || env::var("AUTO_BLOCK").unwrap_or("false".into()) == "false"
-                    && (env::var("ENFORCEMENT_MODE").unwrap_or("OFF".into()) == "OFF"
-                        || aws_firewall::configured()),
-            "Lua shadow requires enforcement OFF or the dedicated AWS manual scope"
+            aws_firewall::observation_profile_allowed(),
+            "Lua metadata requires OFF or an attested AWS prevention profile"
         );
         sources.push(("SURICATA_LUA", path));
     }
