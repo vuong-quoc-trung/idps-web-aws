@@ -4,7 +4,8 @@ import {
   RelatedActivity,
   type RelatedNavigation,
 } from "./RelatedActivity";
-import { auditGroupSeed, directInvestigationSeed, networkSeed, type AuditGroup } from "./relatedActivity";
+import { aiAlertSeed, auditGroupSeed, directInvestigationSeed, networkSeed, type AuditGroup } from "./relatedActivity";
+import { aiAlertContext, aiAlertEndpoint, type AiAlertContext } from "./aiAlertContext";
 import { DirectObservation } from "./DirectObservation";
 import { SourceLabel } from "./SourceLabel";
 import { presentField } from "./presentation";
@@ -106,6 +107,7 @@ type Detail = {
     severity: number;
     src_ip: string | null;
     client_ip?: string | null;
+    ai_context?: AiAlertContext | null;
     client_ip_verified?: boolean | null;
     action: string;
     evidence: string;
@@ -287,8 +289,10 @@ export function AlertDetail({
           ? data.link.request_id
           : undefined
       : undefined;
+  const aiContext = aiAlertContext(a?.source, a?.ai_context);
+  const aiSeed = aiAlertSeed(aiContext);
   const analysis = useRequestAnalysis(api, requestId);
-  const source = guardedIp(
+  const source = a?.source === "AI" ? null : guardedIp(
     admin,
     a?.client_ip_verified === true ? a.client_ip : null,
     { status: net?.status, verifiedIp: net?.verified_client_ip },
@@ -327,7 +331,7 @@ export function AlertDetail({
   );
   const origin = canonical.suricata_origin as
     { post_proxy?: boolean } | undefined;
-  const seed = directSeed ?? groupSeed ?? networkSeed(
+  const seed = aiSeed ?? directSeed ?? groupSeed ?? networkSeed(
     net,
     origin?.post_proxy === false || a?.suricata_post_proxy === false,
   );
@@ -348,7 +352,8 @@ export function AlertDetail({
             </span>
             <SourceLabel source={a.source} />
             {directSeed && <span className="badge good">Client IP đã xác minh để điều tra</span>}
-            {!directSeed && net?.status && (
+            {aiSeed && <span className="badge">{aiSeed.role}</span>}
+            {!directSeed && !aiSeed && net?.status && (
               <span
                 className={`badge ${net.status === "VERIFIED" ? "good" : "warn"}`}
               >
@@ -390,7 +395,19 @@ export function AlertDetail({
         a && data
           ? [
               <>
-                {aggregate && app ? (
+                {aiContext ? (
+                  <section className="observation-section">
+                    <h3>Kết quả AI tư vấn</h3>
+                    <EvidenceGrid compact values={{
+                      "Request ID": aiContext.request_id,
+                      "Mô hình": aiContext.model_id,
+                      "Điểm AI": aiContext.score,
+                      "Điều kiện cảnh báo": `${aiContext.operator} ${aiContext.threshold}`,
+                      "Tuyến": aiContext.leg,
+                      "Quyền AI": "Tư vấn · tối đa ALERT",
+                    }} />
+                  </section>
+                ) : aggregate && app ? (
                   <>
                   <section className="observation-section aggregate-summary">
                     <h3>Tổng hợp hành vi</h3>
@@ -457,7 +474,7 @@ export function AlertDetail({
                 )}
               </>,
               <>
-                {!sensorHttp && !auditGroup && <LinkedEvidenceEmpty
+                {!aiContext && !sensorHttp && !auditGroup && <LinkedEvidenceEmpty
                   basis={data.link?.basis ?? net?.basis}
                   attribution={net?.status}
                   correlation={analysis?.result?.correlation_status}
@@ -465,6 +482,18 @@ export function AlertDetail({
                   hasHttp={exact.length > 0 || flow.length > 0}
                   hasEvidence={hasLinked}
                 />}
+                {aiContext && (
+                  <section className="observation-section">
+                    <h3>Request liên kết tại NGINX Edge</h3>
+                    <EvidenceGrid compact values={{
+                      "Request ID": aiContext.request_id,
+                      "Client IP quan sát": aiContext.client_ip,
+                      "Endpoint": aiAlertEndpoint(aiContext),
+                      "Căn cứ": aiContext.basis,
+                      "Phạm vi": "Chỉ phục vụ điều tra",
+                    }} />
+                  </section>
+                )}
                 {sensorHttp && (
                   <section className="observation-section">
                     <h3>{sensorHttp.status === "OBSERVED" ? "Liên kết chính xác tại sensor" : "Bản ghi HTTP tại sensor"}</h3>
@@ -516,7 +545,7 @@ export function AlertDetail({
                     ))}
                   </section>
                 )}
-                {hasLinked && !sensorHttp && <Attribution network={net} />}
+                {hasLinked && !sensorHttp && !aiContext && <Attribution network={net} />}
                 {auditGroup && (
                   <section className="observation-section">
                     <h3>Bằng chứng cảnh báo tổng hợp</h3>
@@ -560,7 +589,7 @@ export function AlertDetail({
                     ))}
                   </section>
                 )}
-                {requestId && <AiEvidence result={analysis?.result} error={analysis?.error}
+                {requestId && !aiContext && <AiEvidence result={analysis?.result} error={analysis?.error}
                   pending={analysis === undefined && /^[a-f0-9]{32}$/.test(requestId)} />}
                 {(!auditGroup || trigger) && !!data.related.length && (
                   <section>

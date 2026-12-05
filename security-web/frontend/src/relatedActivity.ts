@@ -2,6 +2,7 @@ import type { Center } from "./activity";
 import type { AiResult } from "./hybridLookup";
 import { vietnamInput } from "./presentation";
 import type { NetworkEvidence } from "./RequestEvidence";
+import type { AiAlertContext } from "./aiAlertContext";
 
 export type DetailTarget = { kind: Center; ref: string };
 export type ActivityRecord = DetailTarget & { source: string };
@@ -45,6 +46,11 @@ function address(value: unknown): string | undefined {
   } catch {
     return;
   }
+}
+
+export function aiAlertSeed(context?: AiAlertContext): HistorySeed | undefined {
+  const ip = context?.attribution === "OBSERVED" ? address(context.client_ip) : undefined;
+  if (ip) return { ip, role: "Client IP quan sát tại NGINX", status: "OBSERVED" };
 }
 
 export function directInvestigationSeed(evidence?: {

@@ -2940,7 +2940,7 @@ async fn v4_reports_both_legs_as_advisory_and_rejects_old_schema(pool: PgPool) {
     conf.ai_v4_since = Some(t - chrono::Duration::seconds(2));
     ingest::process_file(&st,"NGINX",&edges.file()).await.unwrap();
     ingest::process_file(&st,"HTTPS_RESEARCH",&log.file()).await.unwrap();
-    let app=router(st);
+    let app=router(st.clone());
     let viewer=login(app.clone(),"viewer").await;
     let (status, funnel)=request(app.clone(),"GET","/api/ai/funnel",Some(&viewer),Value::Null).await;
     assert_eq!(status,StatusCode::OK);
@@ -2948,9 +2948,38 @@ async fn v4_reports_both_legs_as_advisory_and_rejects_old_schema(pool: PgPool) {
     assert_eq!(funnel["total_requests"],3);
     assert_eq!(funnel["scored"],2);
     assert_eq!(funnel["scope_conflict"],0);
-    let (status, alerts)=request(app,"GET","/api/alerts/search?source=AI",Some(&viewer),Value::Null).await;
+    let (status, alerts)=request(app.clone(),"GET","/api/alerts/search?source=AI",Some(&viewer),Value::Null).await;
     assert_eq!(status,StatusCode::OK);
     assert_eq!(alerts["total"],2);
+    let rows = alerts["items"].as_array().unwrap();
+    let direct = rows.iter().find(|row| row["ai_context"]["leg"] == "DIRECT").unwrap();
+    let historic_id = direct["id"].as_i64().unwrap();
+    assert_eq!(direct["ai_context"]["client_ip"], "192.0.2.22");
+    assert_eq!(direct["ai_context"]["http_method"], "GET");
+    assert_eq!(direct["ai_context"]["uri_path"], "/api/classes");
+    assert_eq!(direct["ai_context"]["score"], 0.99);
+    assert_eq!(direct["ai_context"]["threshold"], slot["threshold"]);
+    assert_eq!(direct["ai_context"]["attribution"], "OBSERVED");
+    assert_eq!(direct["ai_context"]["prevention_eligible"], false);
+    assert!(direct["src_ip"].is_null() && direct["client_ip"].is_null());
+    Arc::make_mut(&mut st.ingestion).ai_v4_since = Some(t + chrono::Duration::seconds(60));
+    let old = router(st);
+    let old_viewer = login(old.clone(), "viewer").await;
+    let path = format!("/api/alerts/{historic_id}");
+    let (_, detail) = request(old.clone(), "GET", &path, Some(&old_viewer), Value::Null).await;
+    assert_eq!(detail["alert"]["ai_context"], direct["ai_context"]);
+    assert_ne!(detail["investigation"]["network"]["status"], "VERIFIED");
+    let now = Utc::now();
+    let related_path = format!("/api/alerts/search?source=AI&same_ip=192.0.2.22&from={}&to={}&omit=AI:{historic_id}",
+        (now-chrono::Duration::minutes(1)).format("%Y-%m-%dT%H:%M:%SZ"),
+        (now+chrono::Duration::seconds(1)).format("%Y-%m-%dT%H:%M:%SZ"));
+    let (_, related) = request(old.clone(), "GET", &related_path, Some(&old_viewer), Value::Null).await;
+    assert_eq!(related["total"], 1);
+    sqlx::query("UPDATE model_receipts SET conflicted=true WHERE request_id=$1")
+        .bind(direct["ai_context"]["request_id"].as_str().unwrap()).execute(&pool).await.unwrap();
+    let (_, unsafe_detail) = request(old, "GET", &path, Some(&old_viewer), Value::Null).await;
+    assert!(unsafe_detail["alert"]["ai_context"].is_null());
+
     let (errors,actions):(i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM ingestion_errors),(SELECT count(*) FROM firewall_actions)")
         .fetch_one(&pool).await.unwrap();
     assert_eq!((errors,actions),(1,0));
@@ -3044,8 +3073,16 @@ async fn current_signed_ai_advisory_alerts_are_visible_idempotent_and_never_rule
     assert_eq!(detail["investigation"]["detection"]["enforcement"], false);
     assert!(detail["investigation"]["network"]["verified_client_ip"].is_null());
     assert!(detail["alert"]["src_ip"].is_null());
-    assert!(!listed.to_string().contains("192.0.2.22"));
-    assert!(!detail.to_string().contains("192.0.2.22"));
+    assert!(detail["alert"]["client_ip"].is_null());
+    let listed_alert = listed["items"].as_array().unwrap().iter()
+        .find(|item| item["id"] == alerts[0].0).unwrap();
+    assert_eq!(detail["alert"]["ai_context"], listed_alert["ai_context"]);
+    assert_eq!(detail["alert"]["ai_context"]["client_ip"], "192.0.2.22");
+    assert_eq!(detail["alert"]["ai_context"]["leg"], "SIGNED");
+    assert_eq!(detail["alert"]["ai_context"]["prevention_eligible"], false);
+    let mut without_context = detail.clone();
+    without_context["alert"].as_object_mut().unwrap().remove("ai_context");
+    assert!(!without_context.to_string().contains("192.0.2.22"));
     let detector: Value = sqlx::query_scalar(include_str!("detector_view.sql"))
         .bind(id(1)).bind(1).bind(false).fetch_one(&pool).await.unwrap();
     assert_eq!(detector["rules"], json!([]));

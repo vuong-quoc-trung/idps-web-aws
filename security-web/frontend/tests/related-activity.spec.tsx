@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { aiAlertContext, aiAlertEndpoint, type AiAlertContext } from "../src/aiAlertContext";
 import {
   investigationTabs,
   InvestigationDrawer,
@@ -9,6 +10,7 @@ import {
   activityFilters,
   activityIdentity,
   aiSeed,
+  aiAlertSeed,
   auditGroupSeed,
   directInvestigationSeed,
   linkedEvidenceState,
@@ -217,4 +219,20 @@ describe("same-IP investigation", () => {
     );
     expect(linkedEvidenceState({})?.title).toBe("Chưa có bằng chứng liên kết");
   });
+});
+it("uses the AI alert's own observed request for investigation only", () => {
+  const context: AiAlertContext = {
+    request_id: "a".repeat(32), scope: "INVESTIGATION_ONLY", prevention_eligible: false,
+    basis: "NGINX_MAIN_REQUEST", attribution: "OBSERVED", client_ip: "192.0.2.22",
+    http_method: "GET", uri_path: "/api/classes", score: 0.99,
+    threshold: 0.9492753148078918, operator: ">", model_id: "v4-hgb-uri100-utf8", leg: "DIRECT",
+  };
+  const view = aiAlertContext("AI", context);
+  expect(aiAlertEndpoint(view)).toBe("GET /api/classes");
+  expect(view?.score).toBe(0.99);
+  expect(view?.threshold).toBe(context.threshold);
+  expect(aiAlertSeed(view)).toMatchObject({ ip: "192.0.2.22", status: "OBSERVED" });
+  expect(aiAlertSeed(aiAlertContext("NGINX", context))).toBeUndefined();
+  expect(aiAlertSeed({ ...context, client_ip: "127.0.0.1" })).toBeUndefined();
+  expect(aiAlertSeed({ ...context, attribution: "UNAVAILABLE" })).toBeUndefined();
 });

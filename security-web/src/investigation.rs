@@ -1,4 +1,5 @@
 //! Metadata for authenticated investigation views. No action target is inferred here.
+use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 use std::net::IpAddr;
 
@@ -14,6 +15,68 @@ fn observed_client(value: &Value) -> Option<IpAddr> {
         !addr.is_loopback() && !addr.is_unspecified() && !addr.is_multicast()
     })
 }
+/// Project exact request metadata from retained evidence for both existing
+/// and new advisory alerts. Authorization fields on the alert stay untouched.
+pub(crate) async fn ai_alert_context(
+    conn: &mut sqlx::PgConnection,
+    ids: &[i64],
+) -> sqlx::Result<std::collections::HashMap<i64, Value>> {
+    if ids.is_empty() {
+        return Ok(Default::default());
+    }
+    let rows: Vec<Value> = sqlx::query_scalar(include_str!("ai_alert_context.sql"))
+        .bind(ids)
+        .fetch_all(conn)
+        .await?;
+    Ok(rows.into_iter().filter_map(|row| {
+        let evidence = crate::https_research::alert_evidence(row["evidence"].as_str()?)?;
+        let edge = crate::events::canonical_evidence(row["edge"].clone()).ok()?;
+        let r = &row["receipt"];
+        let rid = &row["request_id"];
+        let leg = edge["observation_leg"].as_str()?;
+        if &edge["request_id"] != rid || &evidence["request_id"] != rid || &r["request_id"] != rid
+            || r["model_sha256"] != evidence["model_sha256"] || r["version"] != evidence["model_version"]
+            || r["score"] != evidence["score"] || r["threshold"] != evidence["threshold"]
+            || (leg == "signed" && edge["ai_projection"] != true)
+        {
+            return None;
+        }
+        let client = observed_client(&edge["client_ip"]);
+        Some((row["id"].as_i64()?, json!({
+            "request_id":rid, "scope":"INVESTIGATION_ONLY", "prevention_eligible":false,
+            "client_ip":client, "attribution":if client.is_some() { "OBSERVED" } else { "UNAVAILABLE" },
+            "basis":"NGINX_MAIN_REQUEST", "http_method":edge["http_method"], "uri_path":edge["uri_path"],
+            "score":evidence["score"], "threshold":evidence["threshold"], "operator":evidence["operator"],
+            "model_id":evidence["model_version"], "leg":leg.to_ascii_uppercase(),
+        })))
+    }).collect())
+}
+
+pub(crate) async fn ai_alert_ip_matches(
+    conn: &mut sqlx::PgConnection,
+    requested: [Option<IpAddr>; 3],
+    from: Option<DateTime<Utc>>,
+    to: Option<DateTime<Utc>>,
+) -> sqlx::Result<[Vec<i64>; 3]> {
+    let ips: Vec<_> = requested.iter().flatten().map(IpAddr::to_string).collect();
+    if ips.is_empty() {
+        return Ok(Default::default());
+    }
+    let ids: Vec<i64> = sqlx::query_scalar(
+        "SELECT DISTINCT a.id FROM normalized_events n
+        JOIN detector_alert_links l ON l.request_id=n.request_id
+        JOIN security_alerts a ON a.id=l.alert_id
+        WHERE n.client_ip=ANY($1::text[]::inet[]) AND n.source='NGINX'
+          AND a.source='AI' AND a.action='ALERT'
+          AND ($2::timestamptz IS NULL OR a.occurred_at >= $2)
+          AND ($3::timestamptz IS NULL OR a.occurred_at < $3)",
+    ).bind(ips).bind(from).bind(to).fetch_all(&mut *conn).await?;
+    let contexts = ai_alert_context(conn, &ids).await?;
+    Ok(requested.map(|want| contexts.iter().filter_map(|(&id, context)| {
+        (want.is_some() && want == observed_client(&context["client_ip"])).then_some(id)
+    }).collect()))
+}
+
 /// Both observations are already bound to a current signed transaction by the
 /// SQL query. Reapply the canonical display boundary before exposing a projection.
 pub static ALERT_DETAIL: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {

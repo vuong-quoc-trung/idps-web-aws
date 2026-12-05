@@ -537,11 +537,15 @@ async fn search_alerts(
     let omitted = activity_history::exclusion(q.same_ip, q.from, q.to, q.omit.as_deref(), true)?;
     use direct_attribution::Rows;
     let mut tx = direct_attribution::snapshot(&state.pool).await.map_err(api_error)?;
-    let [direct_search, direct_exact, direct_related] = direct_attribution::matching(
-        &mut tx, Rows::Alerts,
-        [direct_attribution::search_ip(q.search.as_deref()), q.client_ip, q.same_ip],
-        q.from, q.to,
-    ).await.map_err(api_error)?;
+    let ip_filters = [direct_attribution::search_ip(q.search.as_deref()), q.client_ip, q.same_ip];
+    let mut matches = direct_attribution::matching(&mut tx, Rows::Alerts, ip_filters, q.from, q.to)
+        .await.map_err(api_error)?;
+    for (ids, ai_ids) in matches.iter_mut().zip(
+        investigation::ai_alert_ip_matches(&mut tx, ip_filters, q.from, q.to).await.map_err(api_error)?
+    ) {
+        ids.extend(ai_ids);
+    }
+    let [projected_search, projected_exact, projected_related] = matches;
     let mut result = sqlx::query_scalar::<_, serde_json::Value>(include_str!("alert_search.sql"))
         .bind(q.limit.unwrap_or(50).clamp(1, 200))
         .bind(q.offset.unwrap_or(0).max(0))
@@ -561,9 +565,9 @@ async fn search_alerts(
         .bind(q.same_ip.map(|ip| ip.to_string()))
         .bind(omitted.map(|record| record.0))
         .bind(omitted.map(|record| record.1))
-        .bind(direct_search)
-        .bind(direct_exact)
-        .bind(direct_related)
+        .bind(projected_search)
+        .bind(projected_exact)
+        .bind(projected_related)
         .fetch_one(&mut *tx)
         .await
         .map_err(api_error)?;
@@ -573,9 +577,15 @@ async fn search_alerts(
         .collect();
     let mut attribution = direct_attribution::project(&mut tx, Rows::Alerts, &ids)
         .await.map_err(api_error)?;
+    let ai_ids: Vec<_> = result["items"].as_array().into_iter().flatten()
+        .filter(|row| row["source"] == "AI").filter_map(|row| row["id"].as_i64()).collect();
+    let mut advisory = investigation::ai_alert_context(&mut tx, &ai_ids).await.map_err(api_error)?;
     tx.commit().await.map_err(api_error)?;
     for alert in result["items"].as_array_mut().into_iter().flatten() {
         sanitize_alert_evidence(alert);
+        if let Some(context) = alert["id"].as_i64().and_then(|id| advisory.remove(&id)) {
+            alert["ai_context"] = context;
+        }
         if let Some(proof) = alert["id"].as_i64().and_then(|id| attribution.remove(&id)) {
             alert["direct_attribution"] = proof;
         }
@@ -609,16 +619,26 @@ async fn alert_detail(
     axum::extract::Path(id): axum::extract::Path<i64>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let (model, digest) = https_research::candidate_identity(state.ingestion.ai_v4_since);
+    let mut tx = direct_attribution::snapshot(&state.pool).await.map_err(api_error)?;
     let result = sqlx::query_scalar::<_, serde_json::Value>(&investigation::ALERT_DETAIL)
         .bind(id)
         .bind(operations::aws_staging())
         .bind(model)
         .bind(digest)
-        .fetch_optional(&state.pool)
+        .fetch_optional(&mut *tx)
         .await
         .map_err(api_error)?;
+    let context = if result.as_ref().is_some_and(|row| row["alert"]["source"] == "AI") {
+        investigation::ai_alert_context(&mut tx, &[id]).await.map_err(api_error)?.remove(&id)
+    } else {
+        None
+    };
+    tx.commit().await.map_err(api_error)?;
     result
         .map(|mut detail| {
+            if let Some(context) = context {
+                detail["alert"]["ai_context"] = context;
+            }
             let stored = alert_display_evidence(&detail["alert"]);
             if let Some(post) = stored.as_ref().and_then(|r|r["suricata_origin"]["post_proxy"].as_bool()) {
                 detail["alert"]["suricata_post_proxy"] = post.into();

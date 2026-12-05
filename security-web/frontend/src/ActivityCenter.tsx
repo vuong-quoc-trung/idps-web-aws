@@ -20,6 +20,7 @@ import { logClientIpLabel, sourceIpLabel, type DirectAttribution } from "./sourc
 import { triageLabels } from "./operations";
 import { localTime } from "./presentation";
 import { Pagination, pageCount } from "./Pagination";
+import { aiAlertContext, aiAlertEndpoint, type AiAlertContext } from "./aiAlertContext";
 
 type Api = (path: string, options?: RequestInit) => Promise<any>;
 type Watcher = { state: string; last_data_at?: string | null };
@@ -35,6 +36,7 @@ type Alert = {
   client_ip?: string | null;
   network_src_ip?: string | null;
   direct_attribution?: DirectAttribution | null;
+  ai_context?: AiAlertContext | null;
   client_ip_verified?: boolean | null;
   suricata_post_proxy?: boolean | null;
   action: string;
@@ -256,8 +258,9 @@ export function ActivityCenter({
       isAlerts ? "security-alerts-page.csv" : "monitoring-logs-page.csv",
       csvText([
         header,
-        ...rows.map((row) =>
-          "data" in row
+        ...rows.map((row) => {
+          const context = "data" in row ? undefined : aiAlertContext(row.source, row.ai_context);
+          return "data" in row
             ? [
                 row.occurred_at,
                 row.source,
@@ -280,11 +283,11 @@ export function ActivityCenter({
                 row.source,
                 row.rule_name,
                 row.id,
-                sourceIpLabel(row),
-                null,
+                context ? [context.client_ip, aiAlertEndpoint(context)].filter(Boolean).join(" · ") : sourceIpLabel(row),
+                context?.score ?? null,
                 row.action,
-              ],
-        ),
+              ];
+        }),
       ]),
     );
   }
@@ -667,17 +670,21 @@ export function ActivityCenter({
                         </td>
                       </tr>
                     );
-                  if (!isLog && aiTable)
+                  if (!isLog && aiTable) {
+                    const context = aiAlertContext(source, row.ai_context);
                     return (
                       <tr key={rowKey} data-record-key={rowKey}>
                         <td>
                           <Timestamp value={row.occurred_at} />
                         </td>
                         <td>
-                          <code>{logClientIpLabel(source, row)}</code>
+                          <code>{context?.client_ip ?? "—"}</code>
+                          {context?.client_ip && <small className="muted"> · Quan sát tại NGINX</small>}
                         </td>
-                        <td>—</td>
-                        <td>—</td>
+                        <td><code>{aiAlertEndpoint(context) ?? "—"}</code></td>
+                        <td title={context && `${context.model_id} · ${context.leg} · ${context.score} ${context.operator} ${context.threshold}`}>
+                          {context?.score ?? "—"}
+                        </td>
                         <td>{row.action}</td>
                         <td>
                           <button type="button" onClick={() => open(id)}>
@@ -686,6 +693,7 @@ export function ActivityCenter({
                         </td>
                       </tr>
                     );
+                  }
                   return (
                     <tr key={rowKey} data-record-key={rowKey}>
                       <td>
