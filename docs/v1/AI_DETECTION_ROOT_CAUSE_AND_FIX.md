@@ -28,3 +28,32 @@ Rust/PostgreSQL đạt **16/16**, Python runtime/Correlator/retention **21/21**,
 **AWS chưa triển khai candidate.** Cohort cục bộ đủ kiểm chứng lỗi xuất bản. Cổng phát hành FPR ≤1% và chất lượng DIRECT/Unicode/body trên dữ liệu độc lập vẫn thiếu bằng chứng. Binary phục vụ là `bde167d`, Security PID `932929`, scorer PID `918328`. R37 giữ ONNX `91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff`, ngưỡng `> 0.7664756774902344` và SIGNED Advisory. MemoryPeak readback của cgroup scorer là **39,70 MiB**. Mẫu peak CPU ở P13A là **6,483 ms/s** trên quota **250 ms/s**. Đây là số liệu của runtime hiện tại và baseline P13A. [P13A tải/soak](../../release/v1/p13a-preliminary-load-soak-evidence.json)
 
 SQLite live có 0 vector trên 1.415 biên nhận được soát, 0 mục outbox chờ và 0 khóa nhạy cảm đã dò. Snapshot WS-09 giữ checksum và mode `0600` ở cả hai lần đọc chỉ đọc. Prevention giữ `MANUAL`, `AUTO_BLOCK=false`, 0 lease/kernel/job. Binary candidate SHA-256 `9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578` lưu ngoài Git trong `~/.local/share/websentinel/releases/ai-fix-v2-local/` để xét phát hành. Bản rollback `bde167d` đã lưu và xác minh trong P13A. Không phát sinh snapshot hay restart AWS trong phiên. [P13A vận hành và rollback](../../release/v1/p13a-operational-evidence.json)
+
+## AI-FIX-V3 · Kết quả nghiên cứu và quyết định phát hành
+
+### Huấn luyện và đánh giá hậu khóa
+
+Dùng WAF MIT Development checksum `3653d4be…` với 405.061 dòng, giữ nguyên bốn split 399.019/1.325/3.627/1.090, và Benign-Adapt Student Web. Schema WAF có method, URL và protocol cùng metadata nhãn, thiếu body. Kiểm tra body tiếp tục ở Suricata Post-TLS trong phạm vi đã xác minh. Không mở 981 dòng WAF Exposed Holdout. Hai lượt fit HGB và hai lượt Platt hoàn tất trong 31,17 giây, CPU quota 2 core, RAM peak cgroup 671,9 MiB và 0 swap. Chọn HGB_FINE theo CAL_OP, khóa ngưỡng raw score `> 0.9961189329624176` trước khi chấm test. [Evidence V3](../../release/v1/ai-fix-v3-evidence.json)
+
+| Panel | WAF Recall | WAF Accuracy | WAF FPR | Benign FP | Unicode |
+|---|---:|---:|---:|---|---|
+| WAF VAL, 1.325/1.325 chấm | 54,46% [51,40–57,50%] | 63,77% [61,12–66,37%] | 0/271 [0–1,35%] | — | — |
+| Unseen tổng hợp, 1.748/1.748 chấm | — | — | — | SIGNED 0/1; DIRECT 0/1.747 [0–0,21%] | 0 mẫu đủ điều kiện |
+| P07B đã tiếp xúc | — | — | — | SIGNED 0/295; DIRECT 0/779 | 316/316 chấm, 0 FP, 0 abstain |
+| R3 Fresh đã tiếp xúc | — | — | — | DIRECT 0/960 | 960/960 chấm, 0 FP, 0 abstain |
+
+Các khoảng trong bảng là exact 95% CI theo request. Dữ liệu nhóm theo workflow, và thử nghiệm với một SIGNED có cận trên exact 97,5%. Benign-Adapt có 1.876 request, gồm 1.160 Unicode. Panel Unseen có 61 template và 0 trùng exact, canonical hoặc template với Adapt, P07B, R2 Fresh, R3 Fresh và WAF Development. Cả 36 template tìm kiếm Unicode hợp đồng đều đã có trong các panel trước. Panel Unseen vì vậy thiếu 250 mẫu Unicode theo yêu cầu. P07B và R3 là đối chứng lịch sử. [Builder](../../scripts/v1/p08bv3_benign.py)
+
+ABI 57 chiều `idps-uri-utf8-separated-v3` có 389/389 fixture Python/Rust khớp, 300/300 fixture tiếng Việt được chiếu và 54/54 kiểm tra khóa nhạy cảm giữ nguyên vector khi đổi giá trị. Hậu khóa, 4.155/4.155 phép chiếu benign khớp Python/Rust, 5.480/5.480 score và quyết định khớp Python ONNX/Rust ONNX. Chênh lệch tối đa giữa sklearn và ONNX là `5,18e-7`, không lệch quyết định. Rust scorer cô lập đạt p99 `0,0281 ms`, peak RSS `45,45 MiB`. Benchmark đo suy luận trong scorer, chưa gồm đường request trên EC2. [Schema](../../ai-training/contracts/https-model-vnext-v3/schema.json)
+
+**vNext không đạt cổng phát hành.** Recall và Accuracy dưới 85%, đồng thời thiếu Unicode chưa từng thấy trên template đủ điều kiện. Ngưỡng, checkpoint và ONNX của ứng viên được giữ nguyên sau đánh giá một lần. ONNX SHA-256 `80b2066346fea8ea5442980f6e98ed1be9e2304eb715468d2a3bd975876167f4` lưu ngoài Git với mode `0600`. G06 tiếp tục mở.
+
+### Phương án B đang phục vụ trên AWS
+
+Cutover lúc 07:30:34 ICT ngày 05/12/2026. Readback 07:33:18 ICT xác nhận Security chạy `b78ad3c`, PID `996913` và binary SHA-256 `9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578`. R37 giữ ONNX `91fe8bad…`, PID `918328`, ngưỡng `> 0.7664756774902344` và SIGNED Advisory. Frontend `61682b5`, NGINX, registry 59/58, ledger Security 1–22 và Prevention `MANUAL` được bảo toàn.
+
+Cohort qua NGINX HTTPS production trên EC2 đối soát 30/30 request. R37 chấm 21/21 SIGNED, gồm ba POST logout ẩn danh. Chín DIRECT, gồm tám URI Unicode hợp lệ, được ghi nhận ngoài phạm vi R37. Không có 5xx hoặc cảnh báo AI trên cohort. Kiểm thử điểm giả lập V2 tái sử dụng cho đúng SHA đang phục vụ chứng minh 2/2 cảnh báo lên DB, API và Chromium cô lập. Hai trang public trả 200, 8/8 unit active, 4/4 asset khớp. Chromium có 0 lỗi JS và một phản hồi 401 dự kiến khi Student kiểm tra phiên chưa đăng nhập. Journal cấp error có 0 bản ghi từ cutover.
+
+Readback SQLite ghi 0 vector và 0 khóa nhạy cảm được dò trên 1.440 biên nhận, outbox rỗng. Journal AI sau cutover có 0 khóa nhạy cảm trên 48 dòng được dò. WS-09 giữ mode `0600` và checksum gốc. Scorer peak RAM 39,80 MiB, CPU trung bình 5,34 ms/s trong cohort và peak 1,97 ms/s trong cửa sổ đo ngắn sau cutover. Quota giữ 250 ms/s, RAM high/max 608/768 MiB. `AUTO_BLOCK=false`, không có lease, kernel entry hoặc job chờ.
+
+Đã xác minh 12 thành phần snapshot rollback trước cutover. Đường phục hồi `/var/backups/websentinel-ai-fix-v3/bde167d/rollback.py` giữ lại trên EC2. Watchdog đã hủy sau smoke đạt. [Evidence AWS và nghiên cứu](../../release/v1/ai-fix-v3-evidence.json)
