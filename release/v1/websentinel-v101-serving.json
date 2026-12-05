@@ -1,0 +1,131 @@
+{
+  "version": "v1.0.1",
+  "candidate": {
+    "commit": "ba0af9acdc8d06c7ae77a136b53b0aa3b4cdb885",
+    "assets": {
+      "index.html": "c796b93e9191dc0afad6b6a0fb66c2ba46d5b13f6aaed5834768c095502f9eca",
+      "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64",
+      "assets/index-0HaB2W1v.js": "51fe4d1d2cabcebc09eb6d9d763bf7526af6e35b2d120b0f96da5108cab681c7",
+      "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+      "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967"
+    },
+    "binary": "47807078250a06a78248387152fac5226894b0c687a9b96888635251daac560d",
+    "bundle_sha256": "eb70cb0ec72b51e84c9da4d9cf190315dbd8eade1a15679a6617a41f6ebca804"
+  },
+  "serving": {
+    "started_at": "2026-12-05T11:54:22.621071+00:00",
+    "pid": "1058257",
+    "commit": "ba0af9acdc8d06c7ae77a136b53b0aa3b4cdb885",
+    "binary": "47807078250a06a78248387152fac5226894b0c687a9b96888635251daac560d",
+    "rollback": "/var/backups/websentinel-v101-rollback/ba0af9acdc8d/rollback.py",
+    "timer": "websentinel-v101-ba0af9acdc8d.timer"
+  },
+  "aws_runtime": {
+    "pid": "1058257",
+    "binary": "47807078250a06a78248387152fac5226894b0c687a9b96888635251daac560d",
+    "exe": "/opt/websentinel-v1/v101-ba0af9acdc8d/security.bin",
+    "index": "c796b93e9191dc0afad6b6a0fb66c2ba46d5b13f6aaed5834768c095502f9eca",
+    "services": [
+      "active",
+      "active",
+      "active",
+      "active",
+      "active",
+      "active",
+      "active",
+      "active"
+    ],
+    "watchdog": {
+      "WatchdogTimestampMonotonic": "857985349640",
+      "MainPID": "1010578",
+      "Result": "success",
+      "NRestarts": "0"
+    },
+    "model": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+    "snapshot": "5d37ad60a28c1faf9a944e5d3ee3ba4e449fd69a4a320d8aa0149ebb4d482c31",
+    "snapshot_mode": "0o600",
+    "auto": true,
+    "db": "0|0",
+    "entries": 0,
+    "receipts": 595,
+    "vectors": 0,
+    "outbox": 0
+  },
+  "rollback_timer_disarmed": true,
+  "browser": {
+    "step": "complete",
+    "assets": 5,
+    "https_sites": 2,
+    "console_errors": 0,
+    "js_errors": 0,
+    "alerts_clean": true,
+    "logs_ai_decimal_id": true,
+    "drawer_642_and_ai": true,
+    "sse": true,
+    "auto": true,
+    "ttl": 300,
+    "test_net_safely_rejected": true
+  },
+  "benign_cohort": {
+    "scope": "EC2 loopback ingress, benign",
+    "http_200": 48,
+    "server_errors": 0,
+    "journal_errors": 0,
+    "legs": [
+      {
+        "leg": "direct",
+        "requests": 24,
+        "scored": 24,
+        "ai_alerts": 0,
+        "auto_actions": 0
+      },
+      {
+        "leg": "signed",
+        "requests": 24,
+        "scored": 24,
+        "ai_alerts": 0,
+        "auto_actions": 0
+      }
+    ]
+  },
+  "isolated_prevention": {
+    "manual_auto_202": true,
+    "direct_401_no_audit": true,
+    "signed": true,
+    "db_ttl": 300,
+    "namespace_kernel": true,
+    "accelerated_expiry": true,
+    "admin_reason": true,
+    "ai_loopback_vpc_exempt": true,
+    "ssh_excluded_by_chain": true,
+    "final_entries": 0,
+    "final_leases": 0
+  },
+  "local_tests": {
+    "rust": {
+      "passed": 156,
+      "ignored": 5
+    },
+    "frontend": {
+      "passed": 50
+    }
+  },
+  "receipt_label": "Decimal representation of the complete 128-bit receipt key. Request references remain hexadecimal.",
+  "public_test_net": "Protected by the public IPv4 scope. Correctly rejected after manual API admission, no lease created.",
+  "aws_public_attack_probes": 0,
+  "cleanup": {
+    "trashed_allocated_bytes": 376098816,
+    "items": 13,
+    "worktrees_retained_due_to_user_changes": 3,
+    "critical_files_verified": true
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
+}
