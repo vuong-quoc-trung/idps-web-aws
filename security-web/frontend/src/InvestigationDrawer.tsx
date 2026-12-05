@@ -138,6 +138,8 @@ export function InvestigationDrawer({
   occurredAt,
   meta,
   action,
+  actionForm,
+  actionNotice,
   onClose,
   onBack,
   initialTab = 0,
@@ -149,6 +151,8 @@ export function InvestigationDrawer({
   occurredAt?: string | null;
   meta?: ReactNode;
   action?: ReactNode;
+  actionForm?: ReactNode;
+  actionNotice?: string;
   onClose: () => void;
   onBack?: () => void;
   initialTab?: number;
@@ -188,6 +192,7 @@ export function InvestigationDrawer({
             <h2 id={id}>{title}</h2>
           </div>
           <div className="drawer-controls">
+            {action}
             {onBack && (
               <button type="button" onClick={onBack}>
                 ← Quay lại
@@ -210,8 +215,9 @@ export function InvestigationDrawer({
         <div className="investigation-meta">
           {meta}
           {occurredAt && <Timestamp value={occurredAt} />}
-          {action}
         </div>
+        {actionForm}
+        {actionNotice && <p role="status">{actionNotice}</p>}
         {panels && (
           <div
             role="tablist"

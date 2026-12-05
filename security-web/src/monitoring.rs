@@ -124,6 +124,13 @@ pub async fn list(
         let event = record.remove("event").unwrap_or(Value::Null);
         let mut analysis = record.remove("analysis").unwrap_or(Value::Null);
         if let Some(fields) = analysis.as_object_mut() {
+            // The receipt relation is keyed by a 128-bit request ID, not a serial.
+            // Its lossless decimal form is display-only. Navigation keeps the key.
+            if let Some(id) = fields.get("request_id").and_then(Value::as_str)
+                .filter(|id| id.len() == 32).and_then(|id| u128::from_str_radix(id, 16).ok())
+            {
+                fields.insert("id_text".into(), json!(id.to_string()));
+            }
             let edge = fields
                 .remove("edge")
                 .and_then(|value| events::canonical_evidence(value).ok());

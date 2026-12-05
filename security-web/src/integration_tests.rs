@@ -2948,6 +2948,14 @@ async fn v4_reports_both_legs_as_advisory_and_rejects_old_schema(pool: PgPool) {
     assert_eq!(funnel["total_requests"],3);
     assert_eq!(funnel["scored"],2);
     assert_eq!(funnel["scope_conflict"],0);
+    let (status, logs) = request(app.clone(),"GET","/api/monitoring/logs?source=AI",Some(&viewer),Value::Null).await;
+    assert_eq!(status,StatusCode::OK);
+    let rows = logs["items"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    for row in rows {
+        let key = row["ref"].as_str().unwrap();
+        assert_eq!(row["data"]["id_text"], u128::from_str_radix(key, 16).unwrap().to_string());
+    }
     let (status, alerts)=request(app.clone(),"GET","/api/alerts/search?source=AI",Some(&viewer),Value::Null).await;
     assert_eq!(status,StatusCode::OK);
     assert_eq!(alerts["total"],2);
