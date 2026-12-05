@@ -9,6 +9,7 @@ import {
 } from "../src/InvestigationDrawer";
 import { aiPrefill, Comparison, NetworkFields } from "../src/RequestEvidence";
 import {
+  detailButtonLabel,
   guardedIp,
   identifier,
   presentField,
@@ -19,6 +20,13 @@ import {
 import type { AiResult } from "../src/hybridLookup";
 
 describe("P05 presentation", () => {
+  it("pads detail labels without truncating large IDs or exposing receipt keys", () => {
+    expect(detailButtonLabel("642")).toBe("Chi tiết #00642");
+    expect(detailButtonLabel("04821")).toBe("Chi tiết #04821");
+    expect(detailButtonLabel("11090")).toBe("Chi tiết #11090");
+    expect(detailButtonLabel("9223372036854775807")).toBe("Chi tiết #9223372036854775807");
+    expect(detailButtonLabel("")).toBe("Chi tiết");
+  });
   it("hydrates the persisted theme before application rendering and uses system preference initially", () => {
     const bootstrap = readFileSync("public/theme.js", "utf8");
     for (const [saved, matches, expected] of [

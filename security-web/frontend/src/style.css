@@ -3313,3 +3313,8 @@ button.source-card[aria-pressed="true"] {
     width: 100%;
   }
 }
+
+.activity-detail-button {
+  min-width: 8.5rem;
+  font-variant-numeric: tabular-nums;
+}

@@ -18,7 +18,7 @@ import { SourceLabel } from "./SourceLabel";
 import { EmptyState } from "./UiState";
 import { logClientIpLabel, sourceIpLabel, type DirectAttribution } from "./sourceIp";
 import { triageLabels } from "./operations";
-import { localTime } from "./presentation";
+import { detailButtonLabel, localTime } from "./presentation";
 import { Pagination, pageCount } from "./Pagination";
 import { aiAlertContext, aiAlertEndpoint, type AiAlertContext } from "./aiAlertContext";
 
@@ -49,7 +49,7 @@ export function AlertConnection({ row }: { row: Alert }) {
   return <code>{row.source === "AI" ? observedIp ?? "—" : sourceIpLabel(row)}</code>;
 }
 type LogData = {
-  id_text?: string;
+  display_id?: string;
   event_type?: string;
   client_ip?: string | null;
   attribution?: string;
@@ -74,9 +74,6 @@ export function logConnectionIp(source: string, data: LogData) {
     ? label : null;
 }
 
-export function logDetailLabel(id: string, displayId?: string) {
-  return /^\d+$/.test(displayId ?? id) ? `Chi tiết #${displayId ?? id}` : "Chi tiết";
-}
 type Log = { ref: string; occurred_at: string; source: string; data: LogData };
 type Page = {
   items: (Alert | Log)[];
@@ -664,6 +661,7 @@ export function ActivityCenter({
                   const source = sourceKey(row.source);
                   const isLog = "data" in row;
                   const id = isLog ? row.ref : (row.id_text ?? String(row.id));
+                  const detailLabel = detailButtonLabel(isLog && source === "AI" ? row.data.display_id ?? "" : id);
                   const rowKey = `${kind}:${source}:${id}`;
                   if (isLog && aiTable)
                     return (
@@ -681,8 +679,8 @@ export function ActivityCenter({
                         <td>{row.data.score ?? "—"}</td>
                         <td>{aiOutcome(row.data)}</td>
                         <td>
-                          <button type="button" onClick={() => open(id)}>
-                            {logDetailLabel(id, row.data.id_text)}
+                          <button type="button" className="activity-detail-button" onClick={() => open(id)}>
+                            {detailLabel}
                           </button>
                         </td>
                       </tr>
@@ -703,8 +701,8 @@ export function ActivityCenter({
                         </td>
                         <td>{row.action}</td>
                         <td>
-                          <button type="button" onClick={() => open(id)}>
-                            Chi tiết #{id}
+                          <button type="button" className="activity-detail-button" onClick={() => open(id)}>
+                            {detailLabel}
                           </button>
                         </td>
                       </tr>
@@ -775,8 +773,8 @@ export function ActivityCenter({
                         )}
                       </td>
                       <td>
-                        <button type="button" onClick={() => open(id)}>
-                          {isLog ? logDetailLabel(id, row.data.id_text) : `Chi tiết #${id}`}
+                        <button type="button" className="activity-detail-button" onClick={() => open(id)}>
+                          {detailLabel}
                         </button>
                       </td>
                     </tr>

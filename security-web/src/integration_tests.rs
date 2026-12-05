@@ -2954,7 +2954,9 @@ async fn v4_reports_both_legs_as_advisory_and_rejects_old_schema(pool: PgPool) {
     assert!(!rows.is_empty());
     for row in rows {
         let key = row["ref"].as_str().unwrap();
-        assert_eq!(row["data"]["id_text"], u128::from_str_radix(key, 16).unwrap().to_string());
+        let id = u128::from_str_radix(key, 16).unwrap();
+        assert_eq!(row["data"]["id_text"], id.to_string());
+        assert_eq!(row["data"]["display_id"], format!("{:05}", id % 100_000));
     }
     let (status, alerts)=request(app.clone(),"GET","/api/alerts/search?source=AI",Some(&viewer),Value::Null).await;
     assert_eq!(status,StatusCode::OK);

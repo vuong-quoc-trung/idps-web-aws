@@ -125,11 +125,13 @@ pub async fn list(
         let mut analysis = record.remove("analysis").unwrap_or(Value::Null);
         if let Some(fields) = analysis.as_object_mut() {
             // The receipt relation is keyed by a 128-bit request ID, not a serial.
-            // Its lossless decimal form is display-only. Navigation keeps the key.
+            // Keep the decimal projection for existing clients. The five-digit
+            // label may repeat; navigation always uses the full receipt key.
             if let Some(id) = fields.get("request_id").and_then(Value::as_str)
                 .filter(|id| id.len() == 32).and_then(|id| u128::from_str_radix(id, 16).ok())
             {
                 fields.insert("id_text".into(), json!(id.to_string()));
+                fields.insert("display_id".into(), json!(format!("{:05}", id % 100_000)));
             }
             let edge = fields
                 .remove("edge")
