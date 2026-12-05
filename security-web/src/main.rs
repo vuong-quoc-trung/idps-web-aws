@@ -614,6 +614,7 @@ async fn list_alerts(
 }
 async fn alert_detail(
     State(state): State<AppState>,
+    Extension(actor): Extension<auth::Identity>,
     axum::extract::Path(id): axum::extract::Path<i64>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let (model, digest) = https_research::candidate_identity(state.ingestion.ai_v4_since);
@@ -631,11 +632,18 @@ async fn alert_detail(
     } else {
         None
     };
+    let auto = match &result {
+        Some(detail) if actor.role == "admin" => public_auto::explain(&mut tx, &state, detail).await.map_err(api_error)?,
+        _ => None,
+    };
     tx.commit().await.map_err(api_error)?;
     result
         .map(|mut detail| {
             if let Some(context) = context {
                 detail["alert"]["ai_context"] = context;
+            }
+            if let Some(auto) = auto {
+                detail["public_auto_check"] = auto;
             }
             let stored = alert_display_evidence(&detail["alert"]);
             if let Some(post) = stored.as_ref().and_then(|r|r["suricata_origin"]["post_proxy"].as_bool()) {
@@ -763,7 +771,7 @@ async fn unblock_ip(
     Extension(actor): Extension<auth::Identity>,
     Path(ip): Path<String>,
 ) -> Result<(StatusCode, Json<serde_json::Value>), ApiError> {
-    firewall::admit_unblock(&state).await.map_err(bad_request)?;
+    firewall::admit_manual(&state).await.map_err(bad_request)?;
     let ip = firewall::validate(&state, &ip).map_err(bad_request)?;
     let id = firewall::enqueue(
         &state.pool,

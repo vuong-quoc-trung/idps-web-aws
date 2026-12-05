@@ -80,6 +80,50 @@ async fn evidence(
         .find(|e| risk(&e.source, &e.rule_code).is_some_and(|points| points >= THRESHOLD)))
 }
 
+/// Explain the current policy for an alert without mutating its history or
+/// turning an investigation projection into an enforcement credential.
+pub async fn explain(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, state: &AppState,
+    detail: &serde_json::Value,
+) -> Result<Option<serde_json::Value>> {
+    let alert = &detail["alert"];
+    let (Some(source), Some(code), Some(id)) = (
+        alert["source"].as_str(), alert["rule_code"].as_str(), alert["id"].as_i64(),
+    ) else { return Ok(None); };
+    let Some(points) = risk(source, code) else { return Ok(None); };
+    let rid = detail["link"]["request_id"].as_str().or_else(|| {
+        let rows = detail["sensor_http_candidates"].as_array()?;
+        let [sensor] = rows.as_slice() else { return None; };
+        sensor["request_id"].as_str()
+    });
+    let reason = if !enabled(state) {
+        "AUTO_PROFILE_UNAVAILABLE"
+    } else if let Some(rid) = rid {
+        let candidate = evidence(tx, rid, Some(id), DateTime::<Utc>::UNIX_EPOCH, 315_360_000).await?;
+        if let Some(candidate) = candidate {
+            match firewall::validate(state, &candidate.ip) {
+                Ok(ip) if aws_firewall::public_target(ip) => {
+                    if let Some(veto) = state.auth.public_block_veto(ip).await {
+                        veto
+                    } else if evidence(tx, rid, Some(id), since().unwrap(), state.ingestion.max_response_age_seconds).await?.is_some() {
+                        "RULE_CHECKS_PASSED"
+                    } else {
+                        "STALE_OR_PRE_CUTOVER"
+                    }
+                }
+                _ => "PROTECTED_OR_OUTSIDE_PUBLIC_SCOPE",
+            }
+        } else {
+            "INSUFFICIENT_RULE_ATTRIBUTION"
+        }
+    } else {
+        "INSUFFICIENT_RULE_ATTRIBUTION"
+    };
+    Ok(Some(serde_json::json!({
+        "scope":"CURRENT_POLICY_CHECK", "reason":reason, "risk":points, "threshold":THRESHOLD,
+    })))
+}
+
 pub async fn enqueue(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     state: &AppState,
@@ -209,6 +253,33 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
+        sqlx::query("DELETE FROM normalized_events WHERE source='STUDENT_AUDIT'")
+            .execute(&mut *tx).await.unwrap();
+        sqlx::query("DELETE FROM request_correlations").execute(&mut *tx).await.unwrap();
+        let digest = "c".repeat(64);
+        sqlx::query("UPDATE normalized_events SET canonical=$1 WHERE source='NGINX'")
+            .bind(serde_json::json!({"observation_leg":"direct","ai_projection":false,"peer_ip":ip,
+                "direct_witness_digest":digest,"http_method":"GET","status_code":401}))
+            .execute(&mut *tx).await.unwrap();
+        assert_eq!(evidence(&mut tx, &rid, Some(alert), cutover, 60).await.unwrap().unwrap().id,alert);
+        let sid = sqlx::query_scalar::<_,i64>("INSERT INTO security_alerts(occurred_at,source,event_type,rule_name,severity,action,evidence,event_key,suricata_post_proxy)
+            VALUES(now(),'SURICATA','alert','SURICATA: SID 1000008: fixture',1,'ALERT','{}','fixture-sid',true) RETURNING id")
+            .fetch_one(&mut *tx).await.unwrap();
+        sqlx::query("INSERT INTO detector_alert_links(alert_id,source_instance,flow_id,tx_id,link_basis)
+            VALUES($1,'suricata-'||$2,'14',0,'SENSOR_TRANSACTION')")
+            .bind(sid).bind(&generation).execute(&mut *tx).await.unwrap();
+        assert!(evidence(&mut tx,&rid,Some(sid),cutover,60).await.unwrap().is_none());
+        sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,request_id,event_type,canonical)
+            VALUES('fixture-sensor','1.0','SURICATA','suricata-'||$1,'sidecar',now(),$2,'http_request',$3)")
+            .bind(&generation).bind(&rid).bind(serde_json::json!({
+                "observation_leg":"direct","transport":"TCP","flow_id":"14","http_method":"GET","status_code":401,
+                "suricata_origin":{"post_proxy":true,"interface":"lo","network_src_ip":"127.77.0.1","tx_id":0},
+                "dest_ip":"127.0.0.1","dest_port":18081,"direct_witness_digest":digest}))
+            .execute(&mut *tx).await.unwrap();
+        assert_eq!(evidence(&mut tx,&rid,Some(sid),cutover,60).await.unwrap().unwrap().id,sid);
+        sqlx::query("UPDATE normalized_events SET canonical=canonical-'direct_witness_digest' WHERE source='SURICATA'")
+            .execute(&mut *tx).await.unwrap();
+        assert!(evidence(&mut tx,&rid,Some(sid),cutover,60).await.unwrap().is_none());
         tx.rollback().await.unwrap();
     }
 }
