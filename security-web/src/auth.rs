@@ -72,12 +72,22 @@ impl Auth {
         })
     }
     pub async fn public_block_safe(&self, target: std::net::IpAddr) -> bool {
+        self.public_block_veto(target).await.is_none()
+    }
+
+    pub(crate) async fn public_block_veto(&self, target: std::net::IpAddr) -> Option<&'static str> {
         let sessions = self.sessions.lock().await;
-        let mut admins = sessions
+        let admins: Vec<_> = sessions
             .values()
             .filter(|s| s.expires > Instant::now() && s.identity.role == "admin")
-            .peekable();
-        admins.peek().is_some() && admins.all(|s| s.admin_peer.is_some_and(|p| p != target))
+            .collect();
+        if admins.iter().any(|s| s.admin_peer == Some(target)) {
+            Some("ACTIVE_ADMIN_IP")
+        } else if admins.is_empty() || admins.iter().any(|s| s.admin_peer.is_none()) {
+            Some("ADMIN_ORIGIN_UNVERIFIED")
+        } else {
+            None
+        }
     }
 
     pub(crate) async fn identity(&self, token: &str) -> Option<Identity> {

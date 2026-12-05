@@ -58,6 +58,7 @@ type DirectRequestEvidence = {
 };
 
 type Detail = {
+  public_auto_check?: { reason: string; risk: number; threshold: number };
   direct_request_evidence?: DirectRequestEvidence | null;
   sensor_http_observation?: SensorHttpObservation | null;
   request_analysis?: {
@@ -211,6 +212,27 @@ function TriggerAuditRequest({trigger, title}: {
   );
 }
 
+const autoReason: Record<string, string> = {
+  ACTIVE_ADMIN_IP: "Bỏ qua vì IP thuộc phiên quản trị đang hoạt động.",
+  ADMIN_ORIGIN_UNVERIFIED: "Tạm dừng vì chưa xác minh được địa chỉ của phiên quản trị.",
+  PROTECTED_OR_OUTSIDE_PUBLIC_SCOPE: "Địa chỉ được bảo vệ hoặc ngoài phạm vi chặn công khai.",
+  STALE_OR_PRE_CUTOVER: "Cảnh báo đã cũ hoặc phát sinh trước khi kích hoạt profile.",
+  INSUFFICIENT_RULE_ATTRIBUTION: "Chưa có đủ bằng chứng gắn luật với địa chỉ nguồn tại biên.",
+  AUTO_PROFILE_UNAVAILABLE: "Profile tự động chặn chưa sẵn sàng.",
+  RULE_CHECKS_PASSED: "Bằng chứng hiện tại đủ điều kiện để xét chặn. Xem lịch sử thực thi để đối chiếu.",
+};
+
+export function manualIPv4(value?: string | null): string | null {
+  if (!value || !/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) return null;
+  const [a, b, c, d] = value.split(".").map(Number);
+  if ([a, b, c, d].some((byte) => byte > 255) || a === 0 || a === 10 || a === 127 || a >= 224
+      || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31
+      || a === 192 && (b === 168 || b === 0 && (c === 0 || c === 2) || b === 88 && c === 99)
+      || a === 100 && b >= 64 && b < 128 || a === 198 && (b === 18 || b === 19 || b === 51 && c === 100)
+      || a === 203 && b === 0 && c === 113) return null;
+  return value;
+}
+
 export function AlertDetail({
   id,
   api,
@@ -220,7 +242,7 @@ export function AlertDetail({
   onSelect,
   onAudit,
   onBlock,
-  onOpenManualBlock,
+  manualReady,
   admin,
   onChanged,
 }: {
@@ -234,7 +256,7 @@ export function AlertDetail({
   onSelect: (id: number) => void;
   onAudit: (id: string) => void;
   onBlock?: (alert: Detail["alert"]) => Promise<void>;
-  onOpenManualBlock?: (source: string | null) => void;
+  manualReady?: boolean;
 }) {
   const [load, setLoad] = useState<{
     id: string;
@@ -243,6 +265,10 @@ export function AlertDetail({
   }>();
   const [actionError, setActionError] = useState("");
   const [blocking, setBlocking] = useState(false);
+  const [manualForm, setManualForm] = useState(false);
+  const [manualReason, setManualReason] = useState("");
+  const [manualTtl, setManualTtl] = useState(300);
+  const [manualNotice, setManualNotice] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     api(`/api/alerts/${id}`, { signal: controller.signal })
@@ -298,8 +324,10 @@ export function AlertDetail({
     { status: net?.status, verifiedIp: net?.verified_client_ip },
   );
   const app = a ? applicationEvidence(a.evidence) : null;
-  const showBlock =
-    admin && !directSensor && (onOpenManualBlock || (onBlock && source && a?.src_ip === source));
+  const candidate = source ?? directSeed?.ip ?? aiSeed?.ip
+    ?? (a?.source === "NGINX" ? a.src_ip : groupSeed?.ip);
+  const manualTarget = manualIPv4(candidate);
+  const canBlock = !!(manualReady && manualTarget || onBlock && source && a?.src_ip === source);
   const flow =
     data?.suricata_http?.filter((row) => row.basis === "FLOW_CONTEXT") ?? [];
   const txId = identifier(data?.link?.transaction_id_text, data?.link?.tx_id);
@@ -367,13 +395,18 @@ export function AlertDetail({
         )
       }
       action={
-        showBlock && (
+        a && admin && (
           <button
             type="button"
-            disabled={blocking}
+            className="primary"
+            disabled={blocking || !canBlock}
+            title={!canBlock ? "Cần IPv4 nguồn phù hợp và firewall sẵn sàng" : undefined}
             onClick={async () => {
-              if (onOpenManualBlock) {
-                onOpenManualBlock(source);
+              if (manualReady && manualTarget) {
+                setManualReason(a.rule_name);
+                setManualNotice("");
+                setActionError("");
+                setManualForm(!manualForm);
                 return;
               }
               if (!onBlock || !a || !source || a.src_ip !== source) return;
@@ -391,6 +424,36 @@ export function AlertDetail({
           </button>
         )
       }
+      actionForm={manualTarget && manualForm && (
+        <form className="filters" onSubmit={async (event) => {
+          event.preventDefault();
+          setBlocking(true);
+          setActionError("");
+          try {
+            const reply = await api("/api/blocked-ips", {
+              method: "POST",
+              body: JSON.stringify({ ip: manualTarget, reason: manualReason.trim(), ttl_seconds: manualTtl }),
+            });
+            setManualNotice(`Yêu cầu #${reply.id} đang chờ xác nhận từ firewall.`);
+            setManualForm(false);
+            onChanged();
+          } catch (error) {
+            setActionError((error as Error).message);
+          } finally {
+            setBlocking(false);
+          }
+        }}>
+          <strong>Chặn {manualTarget} trên hai website AWS</strong>
+          <label>Lý do<input value={manualReason} onChange={(e) => setManualReason(e.target.value)} maxLength={500} required /></label>
+          <label>Thời hạn<select value={manualTtl} onChange={(e) => setManualTtl(Number(e.target.value))}>
+            <option value={60}>1 phút</option><option value={300}>5 phút</option>
+            <option value={900}>15 phút</option><option value={3600}>1 giờ</option>
+          </select></label>
+          <button type="submit" className="primary" disabled={blocking || !manualReason.trim()}>Xác nhận chặn</button>
+          <button type="button" onClick={() => setManualForm(false)}>Hủy</button>
+        </form>
+      )}
+      actionNotice={manualNotice}
       panels={
         a && data
           ? [
@@ -621,6 +684,11 @@ export function AlertDetail({
                 }).reason : undefined}
               />,
               <>
+                {data.public_auto_check && <section className="observation-section">
+                  <h3>Kiểm tra chính sách tự động hiện tại</h3>
+                  <p>{autoReason[data.public_auto_check.reason] ?? data.public_auto_check.reason}
+                    {" · "}{data.public_auto_check.risk}/{data.public_auto_check.threshold}</p>
+                </section>}
                 <DecisionHistory
                   api={api}
                   requestId={requestId}

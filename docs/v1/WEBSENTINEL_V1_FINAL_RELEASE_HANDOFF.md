@@ -1,4 +1,14 @@
-# WebSentinel V1.0 · Bàn giao vận hành
+# WebSentinel v1.0.1 · Bàn giao vận hành
+
+**AWS đang phục vụ Security Web `ba0af9a`**, PID `1058257`, binary SHA-256 `47807078250a06a78248387152fac5226894b0c687a9b96888635251daac560d`. AI V4 giữ nguyên ONNX, ABI 116 chiều, ngưỡng `> 0.9492753148078918` và PID `1010578`. [Manifest và bằng chứng v1.0.1](../../release/v1/websentinel-v101-serving.json)
+
+- **Giao diện.** Bảng cảnh báo chỉ hiển thị IP trong cột kết nối. Nhật ký bỏ dòng phụ khi chưa xác minh IP. Mã số nhật ký AI là biểu diễn thập phân của khóa receipt 128 bit, liên kết chi tiết tiếp tục dùng Request ID gốc. Chromium kiểm tra Drawer #642 và một cảnh báo AI, biểu mẫu chặn trong Drawer, SSE và 5/5 file frontend.
+- **Prevention.** Admin có thể chặn và gỡ trong cả `MANUAL` và `AUTO`. Profile AWS hiện chạy `AUTO_BLOCK=true`, TTL tự động 300 giây. `DIRECT` được xét khi có edge NGINX trùng peer thật và luật gắn chính xác với request. Cảnh báo Suricata cần thêm sidecar cùng flow, transaction và witness khớp. `SIGNED` tiếp tục yêu cầu proof, receipt và Student Audit. Các luật giữ nguyên `NGINX SQLI`, `COMMAND_INJECTION`, `SID 1000002`, `SID 1000008` tại ngưỡng 90. AI chỉ tư vấn. Tab Hybrid giải thích kết quả kiểm tra chính sách hiện tại, bao gồm IP quản trị và bằng chứng thiếu.
+- **Kiểm chứng.** 156 ca Rust/PostgreSQL, 50 ca frontend và bài thử worker/kernel cô lập đạt. Trên AWS, 48/48 request lành tính trả 200 và được chấm, gồm 24 SIGNED và 24 DIRECT có dấu tiếng Việt. Có 0 cảnh báo AI nhầm, 0 lệnh chặn tự động với cohort, 0 lease và 0 phần tử kernel lúc đọc lại. `203.0.113.250` được từ chối vì thuộc TEST-NET-3. Kiểm chứng chặn và gỡ thành công dùng fixture cô lập. Không có probe tấn công trên AWS. SQLite có 0 vector trong 595 receipt và WS-09 giữ nguyên.
+- **Rollback.** `sudo python3 -B /var/backups/websentinel-v101-rollback/ba0af9acdc8d/rollback.py rollback` khôi phục `a11b4be`. Snapshot đã kiểm checksum và timer đã tắt sau xác minh.
+- **Phạm vi.** G03, G06, G07 public, G10–G11, G13 và G15 vẫn mở. Cohort AWS qua loopback xác nhận độ ổn định, phạm vi chặn thực tế được kiểm thử trong namespace cô lập.
+
+## Bàn giao lịch sử v1.0.0
 
 **AWS đang phục vụ Security Web `a11b4be` và AI V4 Advisory trên cả SIGNED và DIRECT.** Supervisor vẫn ở `c807206`. `v1.0.0` được Owner phê duyệt phát hành với phạm vi nghiệm thu nêu dưới đây và các release gate còn mở. [Manifest đang phục vụ](../../release/v1/websentinel-v1-public-auto-serving.json)
 

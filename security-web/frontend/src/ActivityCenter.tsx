@@ -46,14 +46,10 @@ type Alert = {
 export function AlertConnection({ row }: { row: Alert }) {
   const context = aiAlertContext(row.source, row.ai_context);
   const observedIp = context?.attribution === "OBSERVED" ? context.client_ip : null;
-  return (
-    <>
-      <code>{row.source === "AI" ? observedIp ?? "—" : sourceIpLabel(row)}</code>
-      {observedIp && <small className="muted"> · Quan sát tại NGINX</small>}
-    </>
-  );
+  return <code>{row.source === "AI" ? observedIp ?? "—" : sourceIpLabel(row)}</code>;
 }
 type LogData = {
+  id_text?: string;
   event_type?: string;
   client_ip?: string | null;
   attribution?: string;
@@ -71,6 +67,16 @@ type LogData = {
   anomalous?: boolean | null;
   late?: boolean | null;
 };
+
+export function logConnectionIp(source: string, data: LogData) {
+  const label = logClientIpLabel(source, data);
+  return /^\d+(?:\.\d+){3}$/.test(label) || /^[a-f0-9:]+$/i.test(label) && label.includes(":")
+    ? label : null;
+}
+
+export function logDetailLabel(id: string, displayId?: string) {
+  return /^\d+$/.test(displayId ?? id) ? `Chi tiết #${displayId ?? id}` : "Chi tiết";
+}
 type Log = { ref: string; occurred_at: string; source: string; data: LogData };
 type Page = {
   items: (Alert | Log)[];
@@ -666,10 +672,7 @@ export function ActivityCenter({
                           <Timestamp value={row.occurred_at} />
                         </td>
                         <td>
-                          <code>{logClientIpLabel(source, row.data)}</code>
-                          {row.data.attribution && (
-                            <small>Quan sát từ NGINX</small>
-                          )}
+                          <code>{logConnectionIp(source, row.data)}</code>
                         </td>
                         <td>
                           {row.data.http_method}{" "}
@@ -679,7 +682,7 @@ export function ActivityCenter({
                         <td>{aiOutcome(row.data)}</td>
                         <td>
                           <button type="button" onClick={() => open(id)}>
-                            Chi tiết
+                            {logDetailLabel(id, row.data.id_text)}
                           </button>
                         </td>
                       </tr>
@@ -732,9 +735,9 @@ export function ActivityCenter({
                                 .filter(Boolean)
                                 .join(" ")}
                             </span>
-                            <small>
-                              <code>{logClientIpLabel(source, row.data)}</code>
-                            </small>
+                            {logConnectionIp(source, row.data) && <small>
+                              <code>{logConnectionIp(source, row.data)}</code>
+                            </small>}
                           </>
                         ) : (
                           <AlertConnection row={row} />
@@ -773,9 +776,7 @@ export function ActivityCenter({
                       </td>
                       <td>
                         <button type="button" onClick={() => open(id)}>
-                          {source === "AI" && isLog
-                            ? "Chi tiết"
-                            : `Chi tiết #${id}`}
+                          {isLog ? logDetailLabel(id, row.data.id_text) : `Chi tiết #${id}`}
                         </button>
                       </td>
                     </tr>

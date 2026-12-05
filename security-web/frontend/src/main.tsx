@@ -872,9 +872,9 @@ function App() {
               Hiệu ứng cảnh báo mới
             </label>
             <span
-              className={`badge status-badge ${!error && monitoringReady ? "good" : "warn"}`}
+              className={`badge status-badge ${streamState === "connected" && monitoringReady ? "good" : "warn"}`}
             >
-              {error
+              {streamState === "disconnected"
                 ? "Mất kết nối / dữ liệu có thể cũ"
                 : monitoringReady
                   ? "Giám sát sẵn sàng"
@@ -1355,6 +1355,7 @@ function App() {
                     >
                       {[
                         ["60", "1 phút"],
+                        ["300", "5 phút"],
                         ["900", "15 phút"],
                         ["3600", "1 giờ"],
                         ["86400", "24 giờ"],
@@ -1974,15 +1975,7 @@ function App() {
             admin={admin}
             onChanged={() => void refresh()}
             api={api}
-            onOpenManualBlock={
-              openManualFromEvidence
-                ? (source) =>
-                    openManualFromEvidence(
-                      source,
-                      `Rà soát cảnh báo #${selectedAlert}`,
-                    )
-                : undefined
-            }
+            manualReady={admin && publicManual && preventionReady}
             onBlock={
               admin && preventionReady && !scopedAws
                 ? async (alert) => {

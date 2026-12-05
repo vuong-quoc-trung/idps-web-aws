@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { aiAlertContext, aiAlertEndpoint, type AiAlertContext } from "../src/aiAlertContext";
-import { AlertConnection } from "../src/ActivityCenter";
+import { AlertConnection, logConnectionIp, logDetailLabel } from "../src/ActivityCenter";
+import { manualIPv4 } from "../src/AlertDetail";
 import {
   investigationTabs,
   InvestigationDrawer,
@@ -242,6 +243,18 @@ it("uses the AI alert's own observed request for investigation only", () => {
   };
   const connection = renderToStaticMarkup(<AlertConnection row={row} />);
   expect(connection).toContain("192.0.2.22");
-  expect(connection).toContain("Quan sát tại NGINX");
+  expect(connection).toBe("<code>192.0.2.22</code>");
   expect(renderToStaticMarkup(<AlertConnection row={{ ...row, ai_context: null }} />)).toBe("<code>—</code>");
+});
+
+it("renders only real IPs and keeps the full decimal AI receipt label", () => {
+  expect(logConnectionIp("SURICATA", {})).toBeNull();
+  expect(logConnectionIp("AI", { client_ip: "127.0.0.1" })).toBeNull();
+  expect(logConnectionIp("STUDENT_AUDIT", { client_ip: "192.0.2.12" })).toBe("192.0.2.12");
+  expect(logDetailLabel("f".repeat(32), "340282366920938463463374607431768211455"))
+    .toBe("Chi tiết #340282366920938463463374607431768211455");
+  expect(manualIPv4("44.43.42.17")).toBe("44.43.42.17");
+  for (const ip of ["127.77.0.1", "172.31.1.1", "203.0.113.250", "::1"]) {
+    expect(manualIPv4(ip)).toBeNull();
+  }
 });

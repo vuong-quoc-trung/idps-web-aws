@@ -29,19 +29,14 @@ pub async fn lab_rule_matches(pool: &sqlx::PgPool, event_id: i64, ip: IpAddr) ->
 
 pub async fn admit_manual(state: &AppState) -> Result<()> {
     prevention::require_execution()?;
-    anyhow::ensure!(state.safety.mode == "MANUAL", "Manual mode required");
+    anyhow::ensure!(
+        state.safety.mode == "MANUAL" || (state.safety.mode == "AUTO" && public_auto::enabled(state)),
+        "Manual firewall operation unavailable in this profile"
+    );
     parse_set(&run(&state.firewall_cmd, "list-json", None, None).await?)?;
     Ok(())
 }
 
-pub async fn admit_unblock(state: &AppState) -> Result<()> {
-    if state.safety.mode == "AUTO" {
-        prevention::require_execution()?;
-        parse_set(&run(&state.firewall_cmd, "list-json", None, None).await?)?;
-        return Ok(());
-    }
-    admit_manual(state).await
-}
 
 pub async fn check_session_guard(state: &AppState, ip: IpAddr) -> Result<()> {
     if aws_firewall::configured() && aws_firewall::public_target(ip) {
@@ -399,7 +394,8 @@ where
     };
     let validation = if job.source.starts_with("CANARY_") && !canary_allowed {
         Err(anyhow::anyhow!("C2_CANARY_SCOPE_UNVERIFIED"))
-    } else if job.action == "BLOCK" && state.safety.mode == "AUTO" && job.source != public_auto::SOURCE {
+    } else if job.action == "BLOCK" && state.safety.mode == "AUTO"
+        && job.source != public_auto::SOURCE && job.source != "API" {
         Err(anyhow::anyhow!("Public AUTO mode requires fresh rule authorization"))
     } else if job.action == "BLOCK"
         && ((job.source == "AUTO" && !prevention::automatic_execution_enabled(&state.safety.mode))
