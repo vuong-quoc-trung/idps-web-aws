@@ -74,7 +74,7 @@ pub async fn list(
     let from = q.from.unwrap_or(DateTime::<Utc>::UNIX_EPOCH);
     let (limit, offset) = q.validate(from)?;
     let omitted = activity_history::exclusion(q.same_ip, q.from, q.to, q.omit.as_deref(), false)?;
-    let (model, digest) = https_research::candidate_identity();
+    let (model, digest) = https_research::candidate_identity(state.ingestion.ai_v4_since);
     use crate::direct_attribution::{self, Rows};
     let mut tx = direct_attribution::snapshot(&state.pool).await.map_err(api_error)?;
     let [direct_search, direct_exact, direct_related] = direct_attribution::matching(

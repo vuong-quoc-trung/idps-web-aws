@@ -105,7 +105,7 @@ def drain(db, stream, registry):
             request_id=rid,
             version=identity["version"],
             model_sha256=identity["sha256"],
-            schema=SCHEMA,
+            schema=identity.get("abi", "idps-uri100-raw-ascii-r26-v1"),
             dispatch_ns=obs["dispatch_ns"],
             receipt_ns=obs["receipt_ns"],
             available_ns=obs["available_ns"],
@@ -153,17 +153,34 @@ def main():
     for name in ["socket", "database", "journal", "binary", "ort"]:
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--slot", choices=["candidate", "rollback"])
+    p.add_argument("--v4-projector", type=Path)
+    p.add_argument("--v4-onnx", type=Path)
     p.add_argument("--lineage", required=True)
     p.add_argument("--peer-uid", type=int, default=os.geteuid())
     p.add_argument("--peer-gid", type=int, help="NGINX connecting group, socket only")
     p.add_argument("--journal-gid", type=int, help="Read-only group for the Rust ingester")
     args = p.parse_args()
     os.umask(0o077)
-    selected = slot(args.slot)
     registry = {
         v["sha256"]: v for v in json.loads((SLOT_ROOT / "slots.json").read_text())["slots"].values()
     }
-    scorer = Scorer(args.binary, SLOT_ROOT / selected["model"], selected["sha256"], args.ort)
+    if args.v4_projector or args.v4_onnx:
+        from v4_runtime import ABI, V4Scorer
+        if not args.v4_projector or not args.v4_onnx or args.slot is not None:
+            p.error("V4 requires the pinned model and projector")
+        v4_root = HERE.parent / "https-model-vnext-v4"
+        selected = json.loads((v4_root / "release-lock.json").read_bytes())
+        if (
+            selected["abi"] != ABI or selected["enforcement_allowed"] is not False
+            or selected["operator"] != ">" or selected["schema_sha256"] != digest(v4_root / "schema.json")
+            or selected["sha256"] != digest(args.v4_onnx)
+        ):
+            raise ValueError("V4 release pin mismatch")
+        scorer = V4Scorer(args.v4_projector,args.binary,args.v4_onnx,selected["sha256"],args.ort)
+        registry[selected["sha256"]] = selected
+    else:
+        selected = slot(args.slot)
+        scorer = Scorer(args.binary, SLOT_ROOT / selected["model"], selected["sha256"], args.ort)
     stopping = False
 
     def terminate(*_):

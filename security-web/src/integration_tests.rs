@@ -1826,7 +1826,7 @@ async fn p03_funnel_model_isolation_and_rbac(pool: PgPool) {
             continue;
         }
         let marker = json!({"kind":"input-receipt-1","request_id":rid,"version":slot["version"],"model_sha256":slot["sha256"],"receipt_ns":now+1});
-        https_research::ingest(&mut tx, "marker", &serde_json::to_vec(&marker).unwrap())
+        https_research::ingest(&mut tx, "marker", &serde_json::to_vec(&marker).unwrap(), None)
             .await
             .unwrap();
         if i == 6 {
@@ -1843,7 +1843,7 @@ async fn p03_funnel_model_isolation_and_rbac(pool: PgPool) {
             }
         }
         for _ in 0..2 {
-            https_research::ingest(&mut tx, "sample", &serde_json::to_vec(&row).unwrap())
+            https_research::ingest(&mut tx, "sample", &serde_json::to_vec(&row).unwrap(), None)
                 .await
                 .unwrap();
         }
@@ -1856,7 +1856,7 @@ async fn p03_funnel_model_isolation_and_rbac(pool: PgPool) {
             ] {
                 row[dst] = rollback[src].clone();
             }
-            https_research::ingest(&mut tx, "shadow", &serde_json::to_vec(&row).unwrap())
+            https_research::ingest(&mut tx, "shadow", &serde_json::to_vec(&row).unwrap(), None)
                 .await
                 .unwrap();
         }
@@ -2897,6 +2897,63 @@ async fn p09a_native_restarted_pipeline_and_funnel(pool: PgPool) {
     ] {
         assert_eq!(amended[key], count, "{key}");
     }
+}
+
+#[cfg(feature = "ai-v4")]
+#[sqlx::test(migrations = "./migrations")]
+async fn v4_reports_both_legs_as_advisory_and_rejects_old_schema(pool: PgPool) {
+    use serde_json::{Value, json};
+    let slot: Value = serde_json::from_str(include_str!(
+        "../../ai-training/contracts/https-model-vnext-v4/release-lock.json"
+    )).unwrap();
+    let t = Utc::now() - chrono::Duration::seconds(1);
+    let ns = t.timestamp_nanos_opt().unwrap();
+    let mut rows = Vec::new();
+    let edges = TempLog::new();
+    let mut edge_lines = String::new();
+    for (i, leg) in [(1,"signed"), (2,"direct"), (3,"edge_non_api"), (4,"direct")] {
+        let rid = format!("{i:032x}");
+        let result = json!({
+            "request_id":rid,"version":slot["version"],"model_sha256":slot["sha256"],
+            "schema":slot["abi"],"dispatch_ns":ns,"receipt_ns":ns+1,"available_ns":ns+2,
+            "cutoff_ns":ns+1_000_000_000,"guard_ns":1_000_000,"status":"SCORED",
+            "score":0.99,"threshold":slot["threshold"],"enforcement":false
+        });
+        rows.push(json!({"kind":"input-receipt-1","request_id":rid,"version":slot["version"],
+            "model_sha256":slot["sha256"],"receipt_ns":ns+1}));
+        rows.push(result);
+        let at = if i == 4 { t - chrono::Duration::minutes(10) } else { t };
+        edge_lines.push_str(&format!("{}\n",json!({"timestamp":at,"request_id":rid,
+            "event_id":format!("r51-main-{rid}"),"uri_path":"/api/classes","http_method":"GET",
+            "client_ip":"192.0.2.22","observation_leg":leg,"dispatch":"1000000000.001","status":200})));
+    }
+    let wrong = rows[1].as_object().unwrap().clone();
+    let mut wrong = Value::Object(wrong);
+    wrong["schema"] = json!("idps-uri100-raw-ascii-r26-v1");
+    rows.push(wrong);
+    let log = TempLog::new();
+    std::fs::write(log.file(), rows.into_iter().map(|r|format!("{r}\n")).collect::<String>()).unwrap();
+    std::fs::write(edges.file(),edge_lines).unwrap();
+    let mut st=state(pool.clone());
+    let conf = Arc::make_mut(&mut st.ingestion);
+    conf.collect_all = true;
+    conf.ai_v4_since = Some(t - chrono::Duration::seconds(2));
+    ingest::process_file(&st,"NGINX",&edges.file()).await.unwrap();
+    ingest::process_file(&st,"HTTPS_RESEARCH",&log.file()).await.unwrap();
+    let app=router(st);
+    let viewer=login(app.clone(),"viewer").await;
+    let (status, funnel)=request(app.clone(),"GET","/api/ai/funnel",Some(&viewer),Value::Null).await;
+    assert_eq!(status,StatusCode::OK);
+    assert_eq!(funnel["eligible"],2);
+    assert_eq!(funnel["total_requests"],3);
+    assert_eq!(funnel["scored"],2);
+    assert_eq!(funnel["scope_conflict"],0);
+    let (status, alerts)=request(app,"GET","/api/alerts/search?source=AI",Some(&viewer),Value::Null).await;
+    assert_eq!(status,StatusCode::OK);
+    assert_eq!(alerts["total"],2);
+    let (errors,actions):(i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM ingestion_errors),(SELECT count(*) FROM firewall_actions)")
+        .fetch_one(&pool).await.unwrap();
+    assert_eq!((errors,actions),(1,0));
 }
 
 #[sqlx::test(migrations = "./migrations")]

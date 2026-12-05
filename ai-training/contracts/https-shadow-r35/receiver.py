@@ -30,7 +30,7 @@ SCORER_ABSTAIN_REASONS = frozenset({
 
 def vector_sha(vector):
     # IEEE -0 and +0 compare equal; enforce identical canonical bytes across languages.
-    return hashlib.sha256(struct.pack("<100f", *(0.0 if v == 0 else v for v in vector))).hexdigest()
+    return hashlib.sha256(struct.pack(f"<{len(vector)}f", *(0.0 if v == 0 else v for v in vector))).hexdigest()
 
 
 def decision(dispatch, receipt, ready, elapsed):
@@ -67,10 +67,9 @@ def record(db, row):
         return "COMMITTED"
 
 
-class Scorer:
-    def __init__(self, binary, model, sha, ort):
-        self.cmd = [binary, "--https-shadow", model, sha, ort]
-        self.sha = sha
+class BoundedWorker:
+    def __init__(self, cmd):
+        self.cmd = cmd
         self.worker = None
 
     def close(self):
@@ -79,9 +78,16 @@ class Scorer:
             self.worker.communicate(timeout=2)
             self.worker = None
 
-    def exchange(self, payload):
+    def exchange(self, payload, deadline=None):
+        if self.worker is None or self.worker.poll() is not None:
+            self.close()
+            self.worker = subprocess.Popen(
+                self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, bufsize=0,
+            )
         # One deadline covers pipe backpressure, first byte and the terminating newline.
-        deadline = time.monotonic() + 0.9
+        if deadline is None:
+            deadline = time.monotonic() + 0.9
         writer, reader = self.worker.stdin.fileno(), self.worker.stdout.fileno()
         os.set_blocking(writer, False)
         os.set_blocking(reader, False)
@@ -104,19 +110,15 @@ class Scorer:
                 return json.loads(reply)
         raise ValueError("Scorer frame too large")
 
+class Scorer(BoundedWorker):
+    def __init__(self, binary, model, sha, ort):
+        super().__init__([binary, "--https-shadow", model, sha, ort])
+        self.sha = sha
+
     def score(self, method, target):
         self.last_inference_error = False
         self.last_abstain_reason = None
         try:
-            if not self.worker or self.worker.poll() is not None:
-                self.close()
-                self.worker = subprocess.Popen(
-                    self.cmd,
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                    bufsize=0,
-                )
             frame = dict(schema=SCHEMA, mode=MODE, method=method, target=target)
             row = self.exchange(json.dumps(frame).encode() + b"\n")
             if not isinstance(row, dict):

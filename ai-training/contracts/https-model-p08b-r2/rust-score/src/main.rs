@@ -28,7 +28,7 @@ fn main() -> Result<()> {
         "Invalid model digest"
     );
     let dimension: usize = args[3].parse()?;
-    ensure!(matches!(dimension, 57 | 100 | 136), "Unregistered feature width");
+    ensure!(matches!(dimension, 57 | 100 | 116 | 136), "Unregistered feature width");
     ort::init_from(&args[2])?.with_telemetry(false).commit();
     let mut model = Session::builder()?
         .with_intra_threads(1)

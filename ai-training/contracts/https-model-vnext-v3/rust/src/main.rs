@@ -6,6 +6,10 @@ use std::{
     sync::OnceLock,
 };
 
+#[path = "../../../https-model-p08b-r2/rust/src/legacy_compat.rs"]
+mod legacy_compat;
+
+const ABI_V4: &str = "idps-uri100-utf8-v4";
 const ABI: &str = "idps-uri-utf8-separated-v3";
 const MODE: &str = "OFFLINE_RESEARCH";
 const MAX_TARGET_BYTES: usize = 8192;
@@ -302,9 +306,9 @@ impl Lane {
     }
 }
 
-fn project(frame: &Value) -> Result<Vec<f32>, &'static str> {
+fn project_shape(frame: &Value, abi: &str) -> Result<Vec<f32>, &'static str> {
     if frame.as_object().map(|value| value.len()) != Some(4)
-        || frame.get("schema").and_then(Value::as_str) != Some(ABI)
+        || frame.get("schema").and_then(Value::as_str) != Some(abi)
         || frame.get("mode").and_then(Value::as_str) != Some(MODE)
     {
         return Err("INVALID_ENVELOPE");
@@ -375,6 +379,49 @@ fn project(frame: &Value) -> Result<Vec<f32>, &'static str> {
     method_shape.extend(path_lane.shape());
     method_shape.extend(query_lane.shape());
     Ok(method_shape)
+}
+
+fn project(frame: &Value) -> Result<Vec<f32>, &'static str> {
+    if frame.get("schema").and_then(Value::as_str) != Some(ABI_V4) {
+        return project_shape(frame, ABI);
+    }
+    let target = frame.get("target").and_then(Value::as_str).ok_or("INVALID_ENVELOPE")?;
+    if target.len() > 4096 {
+        return Err("TARGET_BOUND");
+    }
+    let mut wire = String::with_capacity(target.len());
+    for &byte in target.as_bytes() {
+        if byte.is_ascii() {
+            wire.push(byte as char);
+        } else {
+            use std::fmt::Write as _;
+            write!(wire, "%{byte:02X}").expect("write percent byte");
+        }
+    }
+    if wire.len() > 4096 {
+        return Err("TARGET_BOUND");
+    }
+    let method = frame.get("method").and_then(Value::as_str).ok_or("INVALID_ENVELOPE")?;
+    let mut wire_frame = frame.clone();
+    wire_frame["target"] = Value::String(wire.clone());
+    let shape = project_shape(&wire_frame, ABI_V4)?;
+    let masked = if let Some((path, query)) = wire.split_once('?') {
+        let fields = query.split('&').map(|field| {
+            let key = field.split_once('=').map_or(field, |(key, _)| key);
+            if private_key(key.as_bytes()) { "auth=" } else { field }
+        }).collect::<Vec<_>>();
+        format!("{path}?{}", fields.join("&"))
+    } else {
+        wire
+    };
+    let mut vector = legacy_compat::project(method, &masked)?;
+    for offset in [5, 31] {
+        vector.extend([4, 5, 6, 7, 11, 13, 14, 16].map(|index| shape[offset + index]));
+    }
+    if vector.len() != 116 || vector.iter().any(|value| !value.is_finite()) {
+        return Err("INVALID_PROJECTED_VECTOR");
+    }
+    Ok(vector)
 }
 
 fn main() -> io::Result<()> {

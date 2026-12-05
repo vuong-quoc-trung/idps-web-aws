@@ -1,10 +1,11 @@
--- Use request IDs from the signed gateway leg, plus validated receipts that
--- arrived before the NGINX line. Direct routes are outside the denominator.
+-- Include validated receipts that arrived before the gateway line.
 WITH expected AS MATERIALIZED (
     SELECT DISTINCT request_id
     FROM normalized_events
     WHERE source='NGINX' AND observed_at >= now()-interval '15 minutes'
-      AND request_id IS NOT NULL AND canonical @> '{"ai_projection":true}'
+      AND ($3::timestamptz IS NULL OR occurred_at >= $3)
+      AND request_id IS NOT NULL AND (canonical @> '{"ai_projection":true}'
+        OR ($3::timestamptz IS NOT NULL AND canonical @> '{"observation_leg":"direct"}'))
 ), latest_receipts AS MATERIALIZED (
     SELECT request_id
     FROM https_research_observations

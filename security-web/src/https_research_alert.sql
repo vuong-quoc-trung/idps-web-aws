@@ -1,7 +1,9 @@
 WITH edge AS MATERIALIZED (
-    SELECT occurred_at, event_type='http_request'
+    SELECT occurred_at, ($6::timestamptz IS NULL OR occurred_at >= $6)
+           AND event_type='http_request'
            AND source_event_id='r51-main-'||$1
-           AND canonical @> '{"observation_leg":"signed","ai_projection":true}' AS signed
+           AND (canonical @> '{"observation_leg":"signed","ai_projection":true}'
+             OR ($6::timestamptz IS NOT NULL AND canonical @> '{"observation_leg":"direct"}')) AS eligible
     FROM normalized_events
     WHERE request_id=$1 AND source='NGINX'
     LIMIT 2
@@ -26,7 +28,7 @@ WITH edge AS MATERIALIZED (
                'operator','>','authority','ADVISORY','enforcement',false
            )::text,$4
     FROM edge e CROSS JOIN receipt r
-    WHERE (SELECT count(*) FROM edge)=1 AND e.signed AND NOT r.conflicted
+    WHERE (SELECT count(*) FROM edge)=1 AND e.eligible AND NOT r.conflicted
       AND r.observation->>'status'='SCORED'
       AND r.observation->>'request_id'=$1 AND r.observation->>'enforcement'='false'
       AND CASE WHEN jsonb_typeof(r.observation->'score')='number'

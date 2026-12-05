@@ -4,11 +4,20 @@ use serde_json::{Value, json};
 use std::sync::LazyLock;
 
 static SLOTS: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
+    let mut registry: Value = serde_json::from_str(include_str!(
         "../../ai-training/contracts/quality-freeze-r37/slots.json"
-    ))
-    .expect("compiled release registry")
+    )).expect("compiled release registry");
+    if cfg!(feature = "ai-v4") {
+        registry["slots"]["v4"] = serde_json::from_str(include_str!(
+            "../../ai-training/contracts/https-model-vnext-v4/release-lock.json"
+        )).expect("compiled V4 lock");
+    }
+    registry
 });
+
+fn active_slot(v4_since: Option<DateTime<Utc>>) -> &'static Value {
+    &SLOTS["slots"][if v4_since.is_some() { "v4" } else { "candidate" }]
+}
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -36,11 +45,11 @@ fn parse(raw: &[u8]) -> Result<Observation> {
         s["version"] == r.version
             && s["sha256"] == r.model_sha256
             && s["threshold"].as_f64() == Some(r.threshold)
+            && s["abi"].as_str().or(SLOTS["abi"].as_str()) == Some(r.schema.as_str())
     });
     anyhow::ensure!(
         valid_slot
             && !r.enforcement
-            && SLOTS["abi"] == r.schema
             && r.request_id.len() == 32
             && r.request_id
                 .bytes()
@@ -92,6 +101,7 @@ pub async fn ingest(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     key: &str,
     raw: &[u8],
+    v4_since: Option<DateTime<Utc>>,
 ) -> Result<()> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -117,9 +127,9 @@ pub async fn ingest(
     {
         sqlx::query("INSERT INTO model_inputs(request_id,version,model_sha256,receipt_ns) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING")
             .bind(&i.request_id).bind(&i.version).bind(&i.model_sha256).bind(i.receipt_ns).execute(&mut **tx).await?;
-        let (version, digest) = candidate_identity();
+        let (version, digest) = candidate_identity(v4_since);
         if i.version == version && i.model_sha256 == digest {
-            publish_advisory(tx, &i.request_id).await?;
+            publish_advisory(tx, &i.request_id, v4_since).await?;
         }
         return Ok(());
     }
@@ -129,25 +139,27 @@ pub async fn ingest(
     };
     sqlx::query("INSERT INTO model_receipts(request_id,version,model_sha256,observation,conflicted) VALUES($1,$2,$3,$4,$5) ON CONFLICT(request_id,version,model_sha256) DO UPDATE SET conflicted=true WHERE model_receipts.observation<>excluded.observation OR excluded.conflicted")
         .bind(&r.request_id).bind(&r.version).bind(&r.model_sha256).bind(serde_json::to_value(&r)?).bind(r.status=="CONFLICT").execute(&mut **tx).await?;
-    if r.version != SLOTS["slots"]["candidate"]["version"] {
+    if r.version != active_slot(v4_since)["version"] {
         return Ok(());
     }
     sqlx::query("INSERT INTO https_research_observations(request_id,observation,conflicted) VALUES($1,$2,$3) ON CONFLICT(request_id) DO UPDATE SET observation=CASE WHEN https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' THEN excluded.observation ELSE https_research_observations.observation END, conflicted=CASE WHEN https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' THEN excluded.conflicted ELSE true END WHERE https_research_observations.observation->>'version' IS DISTINCT FROM excluded.observation->>'version' OR (NOT https_research_observations.conflicted AND (https_research_observations.observation<>EXCLUDED.observation OR EXCLUDED.conflicted))")
         .bind(&r.request_id).bind(serde_json::to_value(&r)?).bind(r.status=="CONFLICT").execute(&mut **tx).await?;
-    publish_advisory(tx, &r.request_id).await
+    publish_advisory(tx, &r.request_id, v4_since).await
 }
 
 pub(crate) async fn publish_advisory(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     request_id: &str,
+    v4_since: Option<DateTime<Utc>>,
 ) -> Result<()> {
-    let (version, digest) = candidate_identity();
+    let (version, digest) = candidate_identity(v4_since);
     sqlx::query(include_str!("https_research_alert.sql"))
         .bind(request_id)
         .bind(version)
         .bind(digest)
         .bind(format!("https-advisory:{digest}:{request_id}"))
-        .bind(SLOTS["slots"]["candidate"]["threshold"].as_f64().unwrap())
+        .bind(active_slot(v4_since)["threshold"].as_f64().unwrap())
+        .bind(v4_since)
         .execute(&mut **tx)
         .await?;
     Ok(())
@@ -209,35 +221,45 @@ pub async fn funnel(
     let version = q
         .version
         .as_deref()
-        .unwrap_or(SLOTS["slots"]["candidate"]["version"].as_str().unwrap());
+        .unwrap_or(active_slot(state.ingestion.ai_v4_since)["version"].as_str().unwrap());
     let slot = SLOTS["slots"]
         .as_object()
         .unwrap()
         .values()
         .find(|s| s["version"] == version)
         .ok_or_else(|| bad_request("unknown model"))?;
+    let v4_since = cutoff(slot, state.ingestion.ai_v4_since)?;
     Ok(Json(
         sqlx::query_scalar(include_str!("ai_funnel.sql"))
             .bind(from)
             .bind(until)
             .bind(version)
             .bind(slot["sha256"].as_str().unwrap())
+            .bind(v4_since)
             .fetch_one(&state.pool)
             .await
             .map_err(api_error)?,
     ))
 }
 
-pub fn candidate_identity() -> (&'static str, &'static str) {
-    let slot = &SLOTS["slots"]["candidate"];
+fn cutoff(slot: &Value, v4_since: Option<DateTime<Utc>>) -> Result<Option<DateTime<Utc>>, ApiError> {
+    if slot["direct"] == true {
+        v4_since.map(Some).ok_or_else(|| bad_request("V4 has no active observation window"))
+    } else {
+        Ok(None)
+    }
+}
+
+pub fn candidate_identity(v4_since: Option<DateTime<Utc>>) -> (&'static str, &'static str) {
+    let slot = active_slot(v4_since);
     (
         slot["version"].as_str().unwrap(),
         slot["sha256"].as_str().unwrap(),
     )
 }
 
-pub fn current_result(value: &Value) -> bool {
-    let slot = &SLOTS["slots"]["candidate"];
+pub fn current_result(value: &Value, v4_since: Option<DateTime<Utc>>) -> bool {
+    let slot = active_slot(v4_since);
     value["model_id"] == slot["version"] && value["model_sha256"] == slot["sha256"]
 }
 
@@ -246,10 +268,12 @@ pub fn advisory(row: &Value) -> Option<Value> {
     if v.is_null() {
         return None;
     }
-    let slot = &SLOTS["slots"]["candidate"];
-    let scored = v["version"] == slot["version"]
-        && v["model_sha256"] == slot["sha256"]
-        && v["threshold"] == slot["threshold"]
+    let pinned = [active_slot(None), &SLOTS["slots"]["v4"]].into_iter().any(|slot| {
+        !slot.is_null() && v["version"] == slot["version"]
+            && v["model_sha256"] == slot["sha256"] && v["threshold"] == slot["threshold"]
+    });
+    // The observation table is written only by the active approved slot.
+    let scored = pinned
         && v["status"] == "SCORED"
         && v["request_id"] == row["request_id"]
         && row["correlation"]["late_event"] != true
@@ -293,7 +317,7 @@ pub async fn report(
     State(state): State<AppState>,
     Query(query): Query<ReportQuery>,
 ) -> Result<Json<Value>, ApiError> {
-    let slot = &SLOTS["slots"]["candidate"];
+    let slot = active_slot(state.ingestion.ai_v4_since);
     let version = slot["version"]
         .as_str()
         .expect("compiled candidate version");
@@ -326,6 +350,7 @@ pub async fn report(
     let summary: Value = sqlx::query_scalar(include_str!("ai_report.sql"))
         .bind(version)
         .bind(digest)
+        .bind(state.ingestion.ai_v4_since)
         .fetch_one(&state.pool)
         .await
         .map_err(api_error)?;
@@ -360,6 +385,7 @@ mod tests {
         let report: Value = sqlx::query_scalar(include_str!("ai_report.sql"))
             .bind(slot["version"].as_str().unwrap())
             .bind(slot["sha256"].as_str().unwrap())
+            .bind(None::<DateTime<Utc>>)
             .fetch_one(&pool)
             .await
             .unwrap();
@@ -380,6 +406,7 @@ mod tests {
         let older_report: Value = sqlx::query_scalar(include_str!("ai_report.sql"))
             .bind(slot["version"].as_str().unwrap())
             .bind(slot["sha256"].as_str().unwrap())
+            .bind(None::<DateTime<Utc>>)
             .fetch_one(&pool)
             .await
             .unwrap();
@@ -449,7 +476,7 @@ mod tests {
         let s = &SLOTS["slots"]["candidate"];
         let now = Utc::now().timestamp_nanos_opt().unwrap();
         let rid = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        let mut e = json!({"request_id":rid,"version":s["version"],"model_sha256":s["sha256"],"schema":SLOTS["abi"],
+        let mut e = json!({"request_id":rid,"version":s["version"],"model_sha256":s["sha256"],"schema":s["abi"].as_str().or(SLOTS["abi"].as_str()).unwrap(),
             "dispatch_ns":now-2_000_000,"receipt_ns":now-1_000_000,"available_ns":now,
             "cutoff_ns":now+998_000_000,"guard_ns":1_000_000,"status":"SCORED",
             "threshold":s["threshold"],"score":1.,"enforcement":false});

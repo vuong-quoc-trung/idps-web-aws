@@ -12,6 +12,7 @@ const SCAN_BYTES: usize = 1024 * 1024;
 pub struct Config {
     pub suricata_origin: crate::suricata_origin::Policy,
     pub collect_all: bool,
+    pub ai_v4_since: Option<DateTime<Utc>>,
     pub max_line_bytes: usize,
     pub auth_threshold: i64,
     pub auth_window_seconds: i64,
@@ -24,6 +25,7 @@ impl Default for Config {
         Self {
             suricata_origin: crate::suricata_origin::Policy::default(),
             collect_all: false,
+            ai_v4_since: None,
             max_line_bytes: 64 * 1024,
             auth_threshold: 10,
             auth_window_seconds: 60,
@@ -39,6 +41,12 @@ impl Config {
             suricata_origin: crate::suricata_origin::Policy::from_env()?,
             ..Self::default()
         };
+        if let Ok(v) = env::var("WS_AI_V4_SINCE") {
+            anyhow::ensure!(cfg!(feature = "ai-v4"), "V4 was not built into this binary");
+            let since: DateTime<Utc> = v.parse().context("Invalid V4 observation start")?;
+            anyhow::ensure!(since <= Utc::now(), "V4 observation start is in the future");
+            c.ai_v4_since = Some(since);
+        }
         if let Ok(v) = env::var("COLLECT_ALL_EVENTS") {
             c.collect_all = v.parse().context("COLLECT_ALL_EVENTS must be true/false")?;
         }
@@ -354,7 +362,7 @@ async fn ingest_line(
         return crate::lua_shadow::ingest(tx, physical_key, raw).await;
     }
     if source == "HTTPS_RESEARCH" {
-        return crate::https_research::ingest(tx, physical_key, raw).await;
+        return crate::https_research::ingest(tx, physical_key, raw, state.ingestion.ai_v4_since).await;
     }
     if source == "AI_SHADOW" {
         return ai_shadow::ingest(tx, physical_key, raw).await;
@@ -432,7 +440,7 @@ async fn ingest_line(
         sqlx::query("INSERT INTO normalized_events(event_key,schema_version,source,source_instance,source_event_id,occurred_at,request_id,client_ip,dest_ip,event_type,http_method,uri_path,status_code,canonical) VALUES($1,$2,$3,$4,$5,$6,$7,$8::inet,$9::inet,$10,$11,$12,$13,$14) ON CONFLICT DO NOTHING")
             .bind(&key).bind(&event.schema_version).bind(&event.source).bind(&event.source_instance).bind(&event.event_id).bind(event.timestamp).bind(&event.request_id).bind(event.client_ip.map(|v|v.to_string())).bind(event.dest_ip.map(|v|v.to_string())).bind(&event.event_type).bind(&event.http_method).bind(&event.uri_path).bind(event.status_code.map(i32::from)).bind(serde_json::to_value(&event)?).execute(&mut **tx).await?;
         if event.source == "NGINX" && let Some(request_id) = &event.request_id {
-            crate::https_research::publish_advisory(tx, request_id).await?;
+            crate::https_research::publish_advisory(tx, request_id, state.ingestion.ai_v4_since).await?;
         }
     }
     crate::nginx_detection::observe(tx, event, &key).await?;

@@ -391,6 +391,7 @@ pub async fn list(
                 fields.remove("control_ai");
                 if !https_research::current_result(
                     fields.get("https_research").unwrap_or(&Value::Null),
+                    state.ingestion.ai_v4_since,
                 ) {
                     fields.remove("https_research");
                     fields.remove("ai");
@@ -575,6 +576,7 @@ mod tests {
             &mut tx,
             "r51-score",
             &serde_json::to_vec(&advisory).unwrap(),
+            None,
         )
         .await
         .unwrap();

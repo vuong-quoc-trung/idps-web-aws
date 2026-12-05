@@ -5,10 +5,12 @@ WITH edges AS (
         bool_or(canonical @> '{"observation_leg":"direct"}') AS direct,
         bool_or(canonical @> '{"observation_leg":"edge_non_api"}') AS non_api
  FROM normalized_events WHERE source='NGINX' AND observed_at >= $1 AND observed_at < $2
+ AND ($5::timestamptz IS NULL OR occurred_at >= $5)
  AND request_id IS NOT NULL GROUP BY request_id
 ), cohorts AS (
  SELECT *,
-        signed AND NOT direct AND NOT non_api AS eligible,
+        ((signed AND NOT direct) OR ($5::timestamptz IS NOT NULL AND direct AND NOT signed AND NOT signed_leg))
+       AND NOT non_api AS eligible,
         ((signed OR signed_leg) AND (direct OR non_api)) OR (direct AND non_api) AS scope_conflict
  FROM edges
 ), data AS (
@@ -47,7 +49,7 @@ WITH edges AS (
  FROM data
 )
 SELECT jsonb_build_object('from',$1::timestamptz,'until',$2::timestamptz,'as_of',statement_timestamp(),
- 'model_version',$3::text,'model_sha256',$4::text,'scope','retained NGINX request IDs by collector receipt time',
+ 'model_version',$3::text,'model_sha256',$4::text,'activation_start',$5::timestamptz,'scope','retained NGINX request IDs by collector receipt time',
  'observed',count(*),'total_requests',count(*),'edge_events',coalesce(sum(edge_events),0),
  'eligible',count(*) FILTER(WHERE eligible),
  'out_of_scope',count(*) FILTER(WHERE outcome IN ('OUTSIDE_SCOPE_DIRECT','OUTSIDE_SCOPE_NON_API')),

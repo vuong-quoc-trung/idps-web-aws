@@ -608,7 +608,7 @@ async fn alert_detail(
     State(state): State<AppState>,
     axum::extract::Path(id): axum::extract::Path<i64>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
-    let (model, digest) = https_research::candidate_identity();
+    let (model, digest) = https_research::candidate_identity(state.ingestion.ai_v4_since);
     let result = sqlx::query_scalar::<_, serde_json::Value>(&investigation::ALERT_DETAIL)
         .bind(id)
         .bind(operations::aws_staging())
