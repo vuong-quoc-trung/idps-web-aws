@@ -6,7 +6,8 @@ test("split frames, heartbeat, reconnect snapshot and revoked session", async ()
   const original = globalThis.fetch;
   let requests = 0,
     changes = 0,
-    expired = 0;
+    expired = 0,
+    prevention = 0;
   const states = [],
     events = [];
   globalThis.fetch = async (url, options) => {
@@ -17,7 +18,7 @@ test("split frames, heartbeat, reconnect snapshot and revoked session", async ()
       requests === 1
         ? [
             ": heartbeat\n\nevent: res",
-            "ync\ndata: {}\n\nevent: alert.created\ndata: 1\n\n",
+            "ync\ndata: {}\n\nevent: alert.created\ndata: 1\n\nevent: prevention.updated\ndata: {}\n\n",
           ]
         : ["event: resync\ndata: {}\n\n"];
     return new Response(
@@ -41,6 +42,7 @@ test("split frames, heartbeat, reconnect snapshot and revoked session", async ()
       },
       () => expired++,
       (value) => states.push(value),
+      () => prevention++,
     );
     assert.deepEqual(events, [null, 1, null]);
     assert.deepEqual(states, [
@@ -53,7 +55,7 @@ test("split frames, heartbeat, reconnect snapshot and revoked session", async ()
       "reconnecting",
       "disconnected",
     ]);
-    assert.deepEqual([requests, changes, expired], [3, 3, 1]);
+    assert.deepEqual([requests, changes, expired, prevention], [3, 3, 1, 3]);
   } finally {
     globalThis.fetch = original;
   }

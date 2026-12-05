@@ -1,0 +1,185 @@
+{
+  "version": "v1.0.2",
+  "base_commit": "ba0af9acdc8d06c7ae77a136b53b0aa3b4cdb885",
+  "candidate": {
+    "commit": "19e0a5aeaf66cd83f2f41bf8373051ca49530227",
+    "assets": {
+      "index.html": "f9eb3d0a6ab419594572addcf5137cbaf94c5bf439561690b245f9580befa11a",
+      "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64",
+      "assets/index-DYOfzFmx.css": "c2931dd823e389473fabd2fbfea42800f1c9d35de4c38ae9a69831066aae249c",
+      "assets/index-BV9Z3n5B.js": "ad1a5945441184d4e9b8045d41359be8f0f0bbcf3e6d3dc6a1703f811dc3a8b2",
+      "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+    },
+    "binary": "fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f",
+    "bundle_sha256": "e903eaf94587a8fee44ee256f124832d0c7e0652d9bbcd9b376866667c248890"
+  },
+  "aws": {
+    "deploy": {
+      "started_at": "2026-12-05T13:01:42.929082+00:00",
+      "pid": "1064754",
+      "commit": "19e0a5aeaf66cd83f2f41bf8373051ca49530227",
+      "binary": "fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f",
+      "rollback": "/var/backups/websentinel-v102-rollback/19e0a5aeaf66/rollback.py",
+      "timer": "websentinel-v102-19e0a5aeaf66.timer"
+    },
+    "readback": {
+      "pid": "1064754",
+      "binary": "fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f",
+      "exe": "/opt/websentinel-v1/v102-19e0a5aeaf66/security.bin",
+      "index": "f9eb3d0a6ab419594572addcf5137cbaf94c5bf439561690b245f9580befa11a",
+      "services": [
+        "active",
+        "active",
+        "active",
+        "active",
+        "active",
+        "active",
+        "active",
+        "active"
+      ],
+      "watchdog": {
+        "WatchdogTimestampMonotonic": "862051639959",
+        "MainPID": "1010578",
+        "Result": "success",
+        "NRestarts": "0"
+      },
+      "model": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+      "snapshot": "5d37ad60a28c1faf9a944e5d3ee3ba4e449fd69a4a320d8aa0149ebb4d482c31",
+      "snapshot_mode": "0o600",
+      "auto": true,
+      "db": "0|0",
+      "entries": 0,
+      "receipts": 751,
+      "vectors": 0,
+      "outbox": 0,
+      "sensitive_keys": 0,
+      "ttl300": true,
+      "mode": "AUTO",
+      "ledger": "22"
+    },
+    "rollback_snapshot_verified": true,
+    "timer_disarmed": true,
+    "browser": {
+      "step": "complete",
+      "assets": 5,
+      "https_sites": 2,
+      "console_errors": 0,
+      "js_errors": 0,
+      "drawer_checks": [
+        "alerts/SURICATA",
+        "alerts/NGINX",
+        "alerts/STUDENT_AUDIT",
+        "alerts/AI",
+        "logs/SURICATA",
+        "logs/NGINX",
+        "logs/STUDENT_AUDIT",
+        "logs/AI"
+      ],
+      "button_width_px": 136,
+      "historical_reasons": {
+        "642": "STALE_OR_PRE_CUTOVER",
+        "701": "STALE_OR_PRE_CUTOVER"
+      },
+      "sse": {
+        "resync": true,
+        "heartbeat": true,
+        "seconds": 15.248299999999814
+      }
+    },
+    "benign_cohort": {
+      "scope": "EC2 loopback ingress, benign",
+      "http_200": 48,
+      "server_errors": 0,
+      "journal_errors": 0,
+      "legs": [
+        {
+          "leg": "direct",
+          "requests": 24,
+          "scored": 24,
+          "ai_alerts": 0,
+          "auto_actions": 0,
+          "eligible_edge_alerts": 0
+        },
+        {
+          "leg": "signed",
+          "requests": 24,
+          "scored": 24,
+          "ai_alerts": 0,
+          "auto_actions": 0,
+          "eligible_edge_alerts": 0
+        }
+      ]
+    }
+  },
+  "historical_read_only": {
+    "701": {
+      "rule": "NGINX SQLI",
+      "edge_leg": "direct",
+      "status_code": 401,
+      "trusted_peer_and_alert_key_match": true,
+      "ai_projection_value": "OMITTED_FALSE",
+      "historical_auto_actions": 0
+    },
+    "642": {
+      "rule": "Suricata SID 1000008",
+      "edge_leg": "direct",
+      "status_code": 401,
+      "tx_id": 0,
+      "exact_sensor_identity_and_witness_match": true,
+      "sidecar_after_edge_ms": 296.574,
+      "ai_projection_value": "OMITTED_FALSE",
+      "historical_auto_actions": 0
+    }
+  },
+  "local": {
+    "source": "Synthetic detector metadata and benign HTTP fields. No exploit payload or public traffic.",
+    "rust_postgres": {
+      "passed": 156,
+      "failed": 0,
+      "ignored_external_fixtures": 5
+    },
+    "frontend": {
+      "passed": 51,
+      "failed": 0,
+      "typescript_and_production_build": "PASS"
+    },
+    "collector_db_worker_browser": {
+      "local": {
+        "manual_add": 0.792202767,
+        "manual_remove": 0.7937115779999999,
+        "native_edge_add": 1.7964990820000002,
+        "sidecar_late_add": 1.7923860120000008,
+        "alert_late_add": 1.7967174739999991,
+        "expiry": 1.8013392499999992
+      },
+      "auto_leases_300": 3,
+      "kernel_entries_final": 0,
+      "pending_final": 0,
+      "active_admin_reason": true,
+      "rfc5737_exempt": true,
+      "accelerated_expiry": true,
+      "chromium": {
+        "errors": 0
+      }
+    },
+    "manual_and_ai_invariants": {
+      "manual_mode_block_and_unblock": true,
+      "ai_only_no_firewall_actions": true
+    },
+    "transport_scope": {
+      "scope": "isolated namespaces",
+      "tcp_80_443_blocked": true,
+      "tcp_22_unchanged": true,
+      "unblock_restores": true
+    }
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07 public",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
+}

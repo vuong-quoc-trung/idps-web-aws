@@ -8,6 +8,7 @@ export async function followAlerts(
   changed: (id: number | null) => void,
   expired: () => void,
   state: (value: StreamState) => void,
+  preventionChanged: () => void,
 ) {
   let delay = 500;
   let first = true;
@@ -48,6 +49,10 @@ export async function followAlerts(
           while ((end = buffer.indexOf("\n\n")) >= 0) {
             const frame = buffer.slice(0, end);
             buffer = buffer.slice(end + 2);
+            if (/^event: ?(resync|prevention\.updated)$/m.test(frame)) {
+              delay = 500;
+              preventionChanged();
+            }
             if (/^event: ?(resync|alert\.created)$/m.test(frame)) {
               delay = 500;
               const id = /^data: ?(\d+)$/m.exec(frame);

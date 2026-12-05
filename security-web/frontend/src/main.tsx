@@ -114,9 +114,35 @@ type Blocked = {
       }[]
     | null;
   kernel: string[] | null;
+  pending_jobs?: number;
+  checked_at?: string;
   sync?: SyncReport;
   error: string | null;
 };
+function LeaseCountdown({ expiresAt, onExpire }: {
+  expiresAt: string;
+  onExpire: () => void;
+}) {
+  const deadline = Date.parse(expiresAt);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!Number.isFinite(deadline)) return;
+    const update = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= deadline) {
+        clearInterval(timer);
+        onExpire();
+      }
+    };
+    const timer = setInterval(update, 1000);
+    update();
+    return () => clearInterval(timer);
+  }, [deadline, onExpire]);
+  if (!Number.isFinite(deadline)) return null;
+  const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
+  return <small>{remaining ? `Còn ${remaining} giây` : "Đang đối chiếu hết hạn"}</small>;
+}
 function auditSource(source: string) {
   return (
     (
@@ -489,11 +515,34 @@ function App() {
       refreshing.current = false;
     }
   }, []);
+  const blockedApi = useRef(api);
+  blockedApi.current = api;
+  const preventionRefreshRunning = useRef(false);
+  const preventionRefreshQueued = useRef(false);
+  const refreshPrevention = useCallback(async () => {
+    preventionRefreshQueued.current = true;
+    if (preventionRefreshRunning.current) return;
+    preventionRefreshRunning.current = true;
+    try {
+      while (preventionRefreshQueued.current) {
+        preventionRefreshQueued.current = false;
+        const fetchBlocked = blockedApi.current;
+        try {
+          const result: Blocked = await fetchBlocked("/api/blocked-ips");
+          if (blockedApi.current === fetchBlocked) setBlocked(result);
+        } catch (e) {
+          if (blockedApi.current === fetchBlocked) setError((e as Error).message);
+        }
+      }
+    } finally {
+      preventionRefreshRunning.current = false;
+    }
+  }, []);
   const refreshOther = useCallback(async () => {
     if (!session) return;
     try {
       const results = await Promise.all([
-        api("/api/blocked-ips"),
+        refreshPrevention(),
         api(
           `/api/audit${auditEvent !== null ? `?event_id=${auditEvent}` : ""}`,
         ),
@@ -501,14 +550,13 @@ function App() {
         api("/api/status"),
       ]);
       if (latestKey.current !== requestKey) return;
-      setBlocked(results[0]);
       setAudit(results[1]);
       setRules(results[2]);
       setHealth(results[3]);
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [session, api, auditEvent, requestKey]);
+  }, [session, api, auditEvent, requestKey, refreshPrevention]);
   const refresh = useCallback(async () => {
     await Promise.all([scheduleAlerts(), refreshOther()]);
   }, [scheduleAlerts, refreshOther]);
@@ -528,6 +576,7 @@ function App() {
         if (!ctl.signal.aborted) setSession(null);
       },
       setStreamState,
+      () => { void refreshPrevention(); },
     );
     // Reconcile only alert data if a notification was lost or suppressed by PostgreSQL.
     const reconcile = setInterval(() => void scheduleAlerts(), 55000);
@@ -536,12 +585,22 @@ function App() {
       ctl.abort();
       liveQueue.current.clear();
     };
-  }, [session, scheduleAlerts]);
+  }, [session, scheduleAlerts, refreshPrevention]);
   useEffect(() => {
     void refreshOther();
     const timer = setInterval(() => void refreshOther(), 60000);
     return () => clearInterval(timer);
   }, [refreshOther]);
+  const preventionActive = !!(blocked?.database?.length || blocked?.kernel?.length || blocked?.pending_jobs);
+  useEffect(() => {
+    if (!session || tab !== "blocked") return;
+    void refreshPrevention();
+  }, [session, tab, refreshPrevention]);
+  useEffect(() => {
+    if (!session || tab !== "blocked" || (!preventionActive && streamState === "connected")) return;
+    const timer = setInterval(() => void refreshPrevention(), 4000);
+    return () => clearInterval(timer);
+  }, [session, tab, preventionActive, streamState, refreshPrevention]);
   useEffect(() => {
     if (!session || pendingActionId === null) return;
     const controller = new AbortController();
@@ -842,7 +901,7 @@ function App() {
       </aside>
       <main id="dashboard-content" tabIndex={-1}>
         <div className="command-bar">
-          <RuntimeStatus health={health} stream={streamState} />
+          <RuntimeStatus health={health} syncSnapshot={blocked} stream={streamState} />
           <div className="command-user">
             <ThemeSwitch />
             <span title={admin ? "Quản trị viên" : "Chỉ xem"}>
@@ -1278,7 +1337,7 @@ function App() {
                 <Icon name="blocked" />
                 Trạng thái Prevention
               </h2>
-              <RuntimeStatus health={health} />
+              <RuntimeStatus health={health} syncSnapshot={blocked} />
               <div className="blocked-kpis">
                 <span>
                   <strong>{blocked?.kernel?.length ?? "—"}</strong> IP trong
@@ -1286,8 +1345,7 @@ function App() {
                 </span>
                 <span>
                   <strong>
-                    {stats?.jobs.find((job) => job.status === "PENDING")
-                      ?.count ?? (stats?.jobs ? 0 : "—")}
+                    {blocked?.pending_jobs ?? "—"}
                   </strong>{" "}
                   tác vụ chờ
                 </span>
@@ -1414,6 +1472,7 @@ function App() {
                       {row?.expires_at && (
                         <p>
                           Hết hạn <Timestamp value={row.expires_at} />
+                          <LeaseCountdown expiresAt={row.expires_at} onExpire={refreshPrevention} />
                         </p>
                       )}
                       <small>

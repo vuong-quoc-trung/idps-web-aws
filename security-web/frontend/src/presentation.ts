@@ -142,3 +142,7 @@ export function preventionLayers({
     "Hiệu lực đã xác minh": enforcement,
   };
 }
+
+export function detailButtonLabel(id: string): string {
+  return /^\d+$/.test(id) ? `Chi tiết #${id.padStart(5, "0")}` : "Chi tiết";
+}

@@ -56,16 +56,22 @@ export const streamLabels: Record<StreamState, string> = {
 export function RuntimeStatus({
   health,
   stream,
+  syncSnapshot,
 }: {
   health: State | null;
   stream?: StreamState;
+  syncSnapshot?: Pick<State, "checked_at" | "sync"> | null;
 }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10000);
     return () => clearInterval(timer);
   }, []);
-  const badges = runtimeBadges(health, Math.max(now, Date.now()));
+  const currentTime = Math.max(now, Date.now());
+  const badges = runtimeBadges(health, currentTime);
+  if (syncSnapshot?.checked_at) {
+    badges[2] = runtimeBadges(syncSnapshot, currentTime)[2];
+  }
   if (stream)
     badges.push([
       "Realtime",

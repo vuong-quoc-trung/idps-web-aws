@@ -1,6 +1,16 @@
-# WebSentinel v1.0.1 · Bàn giao vận hành
+# WebSentinel v1.0.2 · Bàn giao vận hành
 
-**AWS đang phục vụ Security Web `ba0af9a`**, PID `1058257`, binary SHA-256 `47807078250a06a78248387152fac5226894b0c687a9b96888635251daac560d`. AI V4 giữ nguyên ONNX, ABI 116 chiều, ngưỡng `> 0.9492753148078918` và PID `1010578`. [Manifest và bằng chứng v1.0.1](../../release/v1/websentinel-v101-serving.json)
+**AWS phục vụ Security Web `19e0a5a`**, PID `1064754`, SHA-256 `fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f`. AI V4 giữ PID `1010578`, ONNX `2e06675a…`, ngưỡng `> 0.9492753148078918`, 116 chiều và quyền Advisory. [Manifest v1.0.2](../../release/v1/websentinel-v102-serving.json)
+
+- **Auto Block.** PostgreSQL xác nhận cả #701 và #642 đi qua DIRECT. Canonical JSON bỏ trường `ai_projection` khi giá trị là `false`. Bộ chọn v1.0.1 lại yêu cầu khóa này có mặt. #701 có khóa cảnh báo và địa chỉ peer NGINX khớp. #642 có cùng thế hệ sensor, flow, `tx_id=0` và witness digest, với sidecar đến sau edge khoảng 297 ms. Luật NGINX S1 đã được cấp quyền dùng bản ghi biên gắn đúng request. Suricata vẫn yêu cầu bằng chứng giao dịch chính xác. Worker xét lại cảnh báo mới trong cửa sổ hiệu lực ngoài giới hạn danh sách Hybrid. Cả hai cảnh báo lịch sử được giữ nguyên và hiện nằm ngoài cửa sổ chặn. [Truy vấn admission](../../security-web/src/public_auto_evidence.sql) · [Truy vấn xét lại](../../security-web/src/public_auto_requests.sql)
+- **Chặn và bảo vệ quản trị.** Chế độ AUTO, TTL 300 giây, bốn luật 90 điểm gồm NGINX `SQLI`, `COMMAND_INJECTION` và Suricata `SID 1000002`, `SID 1000008`. Phiên quản trị đang hoạt động có thông báo loại trừ riêng. Local Collector/DB/worker tạo 3/3 lease 300 giây với metadata cô lập. Thử kết nối qua namespace xác nhận DROP TCP/80 và TCP/443, giữ TCP/22. Chặn và gỡ thủ công đạt ở AUTO và MANUAL. AI đơn lẻ tạo 0 action.
+- **Giao diện và realtime.** Nhãn chi tiết đủ tối thiểu năm chữ số. Mã nhật ký AI được rút gọn ổn định từ receipt để hiển thị, có thể trùng mã hiển thị và vẫn dùng Request ID gốc để tra cứu. SSE phát tín hiệu khi ghi yêu cầu chặn/gỡ, tạo lease tự động, worker chốt kết quả và DB đánh dấu hết hạn. Trang sử dụng lại đọc trạng thái DB/kernel, kèm đếm ngược và đối soát dự phòng mỗi 4 giây khi cần. Chromium local đo 0,79–1,81 giây qua các ca thêm/gỡ/hết hạn rút ngắn. Chromium AWS mở đúng Drawer cả bốn nguồn từ hai bảng, nút rộng 136 px tại viewport đo, 5/5 file HTTPS đúng hash và 0 lỗi console/JS. SSE gửi resync và heartbeat sau 15,25 giây.
+- **Kiểm chứng AWS.** 8/8 dịch vụ active, hai site HTTPS 200 và API ẩn danh 401. Cohort qua ingress loopback EC2 có 48/48 HTTP 200 và 48/48 SCORED, gồm 24 SIGNED và 24 DIRECT tiếng Việt. Có 0 lỗi 5xx, 0 cảnh báo AI nhầm và 0 lệnh chặn trong cohort. Lúc bàn giao có 0 lease, kernel entry, pending job và outbox. SQLite có 0 vector và 0 khóa nhạy cảm trong 751 receipt. Scorer watchdog báo `NRestarts=0`. Kết quả public enforcement trên một nguồn độc lập thuộc G07. [Bằng chứng](../../release/v1/websentinel-v102-serving.json)
+- **Rollback.** `sudo python3 -B /var/backups/websentinel-v102-rollback/19e0a5aeaf66/rollback.py verify` kiểm snapshot. Thay `verify` bằng `rollback` để về `ba0af9a`. Timer đã tắt sau nghiệm thu. WS-09 giữ nguyên checksum và mode `0600`. Các gate G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở.
+
+## Bàn giao lịch sử v1.0.1
+
+**AWS tại mốc v1.0.1 phục vụ Security Web `ba0af9a`**, PID `1058257`, binary SHA-256 `47807078250a06a78248387152fac5226894b0c687a9b96888635251daac560d`. AI V4 giữ nguyên ONNX, ABI 116 chiều, ngưỡng `> 0.9492753148078918` và PID `1010578`. [Manifest và bằng chứng v1.0.1](../../release/v1/websentinel-v101-serving.json)
 
 - **Giao diện.** Bảng cảnh báo chỉ hiển thị IP trong cột kết nối. Nhật ký bỏ dòng phụ khi chưa xác minh IP. Mã số nhật ký AI là biểu diễn thập phân của khóa receipt 128 bit, liên kết chi tiết tiếp tục dùng Request ID gốc. Chromium kiểm tra Drawer #642 và một cảnh báo AI, biểu mẫu chặn trong Drawer, SSE và 5/5 file frontend.
 - **Prevention.** Admin có thể chặn và gỡ trong cả `MANUAL` và `AUTO`. Profile AWS hiện chạy `AUTO_BLOCK=true`, TTL tự động 300 giây. `DIRECT` được xét khi có edge NGINX trùng peer thật và luật gắn chính xác với request. Cảnh báo Suricata cần thêm sidecar cùng flow, transaction và witness khớp. `SIGNED` tiếp tục yêu cầu proof, receipt và Student Audit. Các luật giữ nguyên `NGINX SQLI`, `COMMAND_INJECTION`, `SID 1000002`, `SID 1000008` tại ngưỡng 90. AI chỉ tư vấn. Tab Hybrid giải thích kết quả kiểm tra chính sách hiện tại, bao gồm IP quản trị và bằng chứng thiếu.
@@ -10,7 +20,7 @@
 
 ## Bàn giao lịch sử v1.0.0
 
-**AWS đang phục vụ Security Web `a11b4be` và AI V4 Advisory trên cả SIGNED và DIRECT.** Supervisor vẫn ở `c807206`. `v1.0.0` được Owner phê duyệt phát hành với phạm vi nghiệm thu nêu dưới đây và các release gate còn mở. [Manifest đang phục vụ](../../release/v1/websentinel-v1-public-auto-serving.json)
+**AWS tại mốc v1.0.0 phục vụ Security Web `a11b4be` và AI V4 Advisory trên cả SIGNED và DIRECT.** Supervisor vẫn ở `c807206`. `v1.0.0` được Owner phê duyệt phát hành với phạm vi nghiệm thu nêu dưới đây và các release gate còn mở. [Manifest đang phục vụ](../../release/v1/websentinel-v1-public-auto-serving.json)
 
 ## Phiên bản phục vụ ngày 05/12/2026
 

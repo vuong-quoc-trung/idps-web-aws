@@ -48,7 +48,7 @@ pub fn status(state: &AppState, firewall_synced: bool) -> serde_json::Value {
         "rules": if active {
             RULES.iter().map(|(source, code, risk)| serde_json::json!({"source": source, "code": code, "risk": risk})).collect::<Vec<_>>()
         } else { Vec::new() },
-        "attribution_scope": "SIGNED_EDGE_AND_MATCHED_TRANSACTION",
+        "attribution_scope": "SIGNED_OR_DIRECT_NATIVE_EDGE_AND_VERIFIED_SENSOR_TRANSACTION",
         "requires_verified_admin_session": true,
     })
 }
@@ -124,7 +124,29 @@ pub async fn explain(
     })))
 }
 
-pub async fn enqueue(
+/// Reconcile eligible alerts over their freshness window while the collector
+/// commits edge, alert, sidecar and proof independently. No dashboard/Hybrid
+/// page limit or in-memory cursor can discard a late-arriving prerequisite.
+pub async fn recheck(state: &AppState) -> Result<()> {
+    let Some(cutover) = since().filter(|_| enabled(state)) else { return Ok(()); };
+    let sources: Vec<_> = RULES.iter().map(|(source, _, _)| *source).collect();
+    let codes: Vec<_> = RULES.iter().map(|(_, code, _)| *code).collect();
+    let requests: Vec<String> = sqlx::query_scalar(include_str!("public_auto_requests.sql"))
+        .bind(cutover)
+        .bind(state.ingestion.max_response_age_seconds as f64)
+        .bind(sources)
+        .bind(codes)
+        .fetch_all(&state.pool)
+        .await?;
+    for rid in requests {
+        let mut tx = state.pool.begin().await?;
+        enqueue(&mut tx, state, &rid).await?;
+        tx.commit().await?;
+    }
+    Ok(())
+}
+
+async fn enqueue(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     state: &AppState,
     rid: &str,
@@ -229,7 +251,7 @@ mod tests {
         assert!(!aws_firewall::global_target("172.31.4.8".parse().unwrap()));
         for update in [
             "UPDATE normalized_events SET canonical=jsonb_set(canonical,'{peer_ip}','\"203.0.113.11\"') WHERE source='NGINX'",
-            "UPDATE suricata_lua_shadow SET mismatched=true WHERE true",
+            "UPDATE normalized_events SET source_event_id='unattested' WHERE source='NGINX'",
         ] {
             sqlx::query("SAVEPOINT conflict")
                 .execute(&mut *tx)
@@ -256,9 +278,11 @@ mod tests {
         sqlx::query("DELETE FROM normalized_events WHERE source='STUDENT_AUDIT'")
             .execute(&mut *tx).await.unwrap();
         sqlx::query("DELETE FROM request_correlations").execute(&mut *tx).await.unwrap();
+        sqlx::query("DELETE FROM suricata_lua_shadow").execute(&mut *tx).await.unwrap();
+        assert_eq!(evidence(&mut tx, &rid, Some(alert), cutover, 60).await.unwrap().unwrap().id, alert);
         let digest = "c".repeat(64);
         sqlx::query("UPDATE normalized_events SET canonical=$1 WHERE source='NGINX'")
-            .bind(serde_json::json!({"observation_leg":"direct","ai_projection":false,"peer_ip":ip,
+            .bind(serde_json::json!({"observation_leg":"direct","peer_ip":ip,
                 "direct_witness_digest":digest,"http_method":"GET","status_code":401}))
             .execute(&mut *tx).await.unwrap();
         assert_eq!(evidence(&mut tx, &rid, Some(alert), cutover, 60).await.unwrap().unwrap().id,alert);
@@ -296,7 +320,7 @@ async fn queue(
     if !firewall::block_budget(tx, ip).await? {
         return Ok(None);
     }
-    Ok(sqlx::query_scalar(
+    let id = sqlx::query_scalar(
         "INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at)
          SELECT $1::inet,'BLOCK',$2,$3,'PENDING','system',$4,now()+make_interval(secs=>$5)
          WHERE NOT EXISTS(SELECT 1 FROM firewall_actions WHERE source=$2 AND reason=$3)
@@ -308,7 +332,11 @@ async fn queue(
     .bind(id)
     .bind(TTL as f64)
     .fetch_optional(&mut **tx)
-    .await?)
+    .await?;
+    if id.is_some() {
+        realtime::notify_prevention(tx).await?;
+    }
+    Ok(id)
 }
 
 pub async fn still_authorized(
