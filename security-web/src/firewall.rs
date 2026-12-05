@@ -34,6 +34,15 @@ pub async fn admit_manual(state: &AppState) -> Result<()> {
     Ok(())
 }
 
+pub async fn admit_unblock(state: &AppState) -> Result<()> {
+    if state.safety.mode == "AUTO" {
+        prevention::require_execution()?;
+        parse_set(&run(&state.firewall_cmd, "list-json", None, None).await?)?;
+        return Ok(());
+    }
+    admit_manual(state).await
+}
+
 pub async fn check_session_guard(state: &AppState, ip: IpAddr) -> Result<()> {
     if aws_firewall::configured() && aws_firewall::public_target(ip) {
         anyhow::ensure!(
@@ -390,6 +399,8 @@ where
     };
     let validation = if job.source.starts_with("CANARY_") && !canary_allowed {
         Err(anyhow::anyhow!("C2_CANARY_SCOPE_UNVERIFIED"))
+    } else if job.action == "BLOCK" && state.safety.mode == "AUTO" && job.source != public_auto::SOURCE {
+        Err(anyhow::anyhow!("Public AUTO mode requires fresh rule authorization"))
     } else if job.action == "BLOCK"
         && ((job.source == "AUTO" && !prevention::automatic_execution_enabled(&state.safety.mode))
             || (state.safety.mode == "MANUAL"
@@ -432,6 +443,8 @@ where
     };
     let max_ttl = if job.source == "AUTO" {
         prevention::AUTO_LEASE_SECONDS
+    } else if job.source == public_auto::SOURCE {
+        public_auto::TTL
     } else {
         aws_firewall::delivery_ttl_limit() as i64
     };
@@ -463,6 +476,15 @@ where
         None
     };
     let validation = match validation {
+        Ok(ip) if job.source == public_auto::SOURCE => {
+            if job.action == "BLOCK" && ttl.is_some()
+                && public_auto::still_authorized(&mut tx, state, &job.reason, job.event_id, ip).await?
+            {
+                Ok(ip)
+            } else {
+                Err(anyhow::anyhow!("Public AUTO evidence unavailable or scope is no longer authorized"))
+            }
+        }
         Ok(ip) if job.action == "BLOCK" => check_session_guard(state, ip).await.map(|_| ip),
         other => other,
     };
@@ -481,7 +503,7 @@ where
     if status == "SUCCESS" {
         sqlx::query("INSERT INTO blocked_ips(ip,reason,active,unblocked_at,expires_at) VALUES($1::inet,$2,$3,CASE WHEN $3 THEN NULL ELSE now() END,CASE WHEN $3 THEN $4 ELSE NULL END) ON CONFLICT(ip) DO UPDATE SET reason=$2,active=$3,blocked_at=CASE WHEN $3 THEN now() ELSE blocked_ips.blocked_at END,unblocked_at=CASE WHEN $3 THEN NULL ELSE now() END,expires_at=CASE WHEN $3 THEN $4 ELSE NULL END")
             .bind(&job.ip).bind(&job.reason).bind(job.action=="BLOCK").bind(job.expires_at).execute(&mut *tx).await?;
-        if let Some(id) = job.event_id {
+        if let Some(id) = job.event_id.filter(|_| job.source != public_auto::SOURCE) {
             sqlx::query("UPDATE security_alerts SET action=$2 WHERE id=$1")
                 .bind(id)
                 .bind(if job.action == "UNBLOCK" {
@@ -706,7 +728,7 @@ pub async fn observation(state: &AppState) -> serde_json::Value {
         match (&rows, kernel) {
             (Some(db), Some(actual)) => {
                 let expected: BTreeSet<_> = db.iter().map(|row| row.ip.clone()).collect();
-                let audit = sqlx::query_scalar::<_, bool>("SELECT NOT EXISTS (SELECT 1 FROM blocked_ips b WHERE b.active AND b.expires_at>now() AND NOT EXISTS (SELECT 1 FROM firewall_actions a WHERE a.ip=b.ip AND a.action='BLOCK' AND a.source='API' AND a.status='SUCCESS' AND a.expires_at=b.expires_at))")
+                let audit = sqlx::query_scalar::<_, bool>("SELECT NOT EXISTS (SELECT 1 FROM blocked_ips b WHERE b.active AND b.expires_at>now() AND NOT EXISTS (SELECT 1 FROM firewall_actions a WHERE a.ip=b.ip AND a.action='BLOCK' AND a.source IN ('API','AUTO_PUBLIC') AND a.status='SUCCESS' AND a.expires_at=b.expires_at))")
                     .fetch_one(&state.pool).await;
                 let (status, reason) = match audit {
                     Ok(true) if expected == *actual => ("SYNCED", "AWS_DB_AUDIT_KERNEL"),

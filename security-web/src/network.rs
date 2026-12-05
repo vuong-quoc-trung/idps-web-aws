@@ -63,8 +63,9 @@ impl Safety {
             .collect::<Result<Vec<_>>>()?;
         let mode = env::var("ENFORCEMENT_MODE").unwrap_or("OFF".into());
         anyhow::ensure!(
-            matches!(mode.as_str(), "OFF" | "MANUAL" | "ENFORCE"),
-            "ENFORCEMENT_MODE must be OFF/MANUAL/ENFORCE"
+            matches!(mode.as_str(), "OFF" | "MANUAL" | "ENFORCE")
+                || (mode == "AUTO" && public_auto::since().is_some() && aws_firewall::configured()),
+            "ENFORCEMENT_MODE must be OFF, MANUAL, ENFORCE or a valid AWS AUTO profile"
         );
         let mut protected: BTreeSet<IpAddr> = [
             "127.0.0.1".parse()?,

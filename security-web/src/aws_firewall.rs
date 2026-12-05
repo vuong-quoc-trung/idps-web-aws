@@ -1,4 +1,4 @@
-//! Manual AWS prevention on a dedicated directly attached ingress.
+//! AWS prevention on an attested, directly attached web ingress.
 use crate::*;
 use std::{
     collections::BTreeSet,
@@ -28,8 +28,9 @@ pub fn valid_manual_ttl(ttl: u64) -> bool {
 pub fn configured() -> bool {
     operations::aws_staging()
         && env::var("WS_AWS_SCOPED_PREVENTION").as_deref() == Ok("1")
-        && env::var("ENFORCEMENT_MODE").as_deref() == Ok("MANUAL")
-        && env::var("AUTO_BLOCK").as_deref() == Ok("false")
+        && ((env::var("ENFORCEMENT_MODE").as_deref() == Ok("MANUAL")
+            && env::var("AUTO_BLOCK").as_deref() == Ok("false"))
+            || public_auto::since().is_some())
 }
 
 fn public_address() -> Option<std::net::Ipv4Addr> {
@@ -46,7 +47,7 @@ pub fn scope() -> &'static str {
     }
 }
 
-fn global_target(ip: std::net::Ipv4Addr) -> bool {
+pub(crate) fn global_target(ip: std::net::Ipv4Addr) -> bool {
     let [a, b, c, _] = ip.octets();
     a != 0
         && a < 224

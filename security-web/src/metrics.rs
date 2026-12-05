@@ -300,7 +300,7 @@ pub async fn readiness(State(state): State<AppState>) -> (StatusCode, Json<Value
             StatusCode::SERVICE_UNAVAILABLE
         },
         Json(
-            json!({"checked_at":Utc::now(),"operations":operations,"healthy":healthy,"monitoring_ready":monitoring_ready,"prevention_state":prevention_state,"database":database,"firewall":readable,"firewall_status":fw["error"].as_str().unwrap_or("READY"),"firewall_initialized":firewall_initialized,"kernel_blocked_count":fw["kernel"].as_array().map(Vec::len),"sync":fw["sync"],"firewall_in_sync":in_sync,"watchers":watchers,"collection":collection,"ingestion_errors":ingestion_errors,"dataset_collection":state.ingestion.collect_all,"schema_version":events::SCHEMA_VERSION,"enforcement_mode":state.safety.mode,"auto_block_enabled":state.policy.auto_block_enabled,"safety_discovery":state.safety.discovery_ok}),
+            json!({"checked_at":Utc::now(),"operations":operations,"healthy":healthy,"monitoring_ready":monitoring_ready,"prevention_state":prevention_state,"database":database,"firewall":readable,"firewall_status":fw["error"].as_str().unwrap_or("READY"),"firewall_initialized":firewall_initialized,"kernel_blocked_count":fw["kernel"].as_array().map(Vec::len),"sync":fw["sync"],"firewall_in_sync":in_sync,"watchers":watchers,"collection":collection,"ingestion_errors":ingestion_errors,"dataset_collection":state.ingestion.collect_all,"schema_version":events::SCHEMA_VERSION,"enforcement_mode":state.safety.mode,"auto_block_enabled":state.policy.auto_block_enabled,"public_auto_block":public_auto::status(&state, in_sync == Some(true)),"safety_discovery":state.safety.discovery_ok}),
         ),
     )
 }

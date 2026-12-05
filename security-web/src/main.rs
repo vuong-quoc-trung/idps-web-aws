@@ -28,6 +28,7 @@ mod operations;
 mod peer_acceptance;
 mod pipeline;
 mod prevention;
+mod public_auto;
 #[cfg(test)]
 mod prevention_simulation;
 mod realtime;
@@ -365,6 +366,7 @@ async fn main() -> Result<()> {
     {
         anyhow::ensure!(
             peer_acceptance::configured()
+                || public_auto::since().is_some() && aws_firewall::configured()
                 || env::var("AUTO_BLOCK").unwrap_or("false".into()) == "false"
                     && (env::var("ENFORCEMENT_MODE").unwrap_or("OFF".into()) == "OFF"
                         || aws_firewall::configured()),
@@ -765,7 +767,7 @@ async fn unblock_ip(
     Extension(actor): Extension<auth::Identity>,
     Path(ip): Path<String>,
 ) -> Result<(StatusCode, Json<serde_json::Value>), ApiError> {
-    firewall::admit_manual(&state).await.map_err(bad_request)?;
+    firewall::admit_unblock(&state).await.map_err(bad_request)?;
     let ip = firewall::validate(&state, &ip).map_err(bad_request)?;
     let id = firewall::enqueue(
         &state.pool,
@@ -788,9 +790,11 @@ async fn api_rules(State(state): State<AppState>) -> Json<Vec<serde_json::Value>
         .into_iter()
         .map(|r| {
             let mut v = serde_json::to_value(&r).expect("rule metadata");
-            let eligible = automatic && r.auto_block_eligible;
+            let code = format!("SID {}", r.sid);
+            let eligible = (automatic && r.auto_block_eligible)
+                || (public_auto::enabled(&state) && public_auto::risk("SURICATA", &code).is_some());
             v["auto_block_eligible"] = serde_json::json!(eligible);
-            v["code"] = serde_json::json!(format!("SID {}", r.sid));
+            v["code"] = serde_json::json!(code);
             v["source"] = serde_json::json!("SURICATA");
             v["action_mode"] = serde_json::json!(if eligible {
                 "POLICY_CONTROLLED"
@@ -837,7 +841,8 @@ async fn api_rules(State(state): State<AppState>) -> Json<Vec<serde_json::Value>
     ] {
         let eligible = automatic
             && code == "SQLI"
-            && state.policy.evaluate_nginx() == EventPolicyDecision::EligibleForAutoBlock;
+            && state.policy.evaluate_nginx() == EventPolicyDecision::EligibleForAutoBlock
+            || (public_auto::enabled(&state) && public_auto::risk("NGINX", code).is_some());
         let mut rule = serde_json::json!({
             "sid":null,"code":code,"source":"NGINX","name":name,
             "category":category,"severity":severity,"auto_block_eligible":eligible,
