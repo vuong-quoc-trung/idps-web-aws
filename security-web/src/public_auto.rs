@@ -320,7 +320,7 @@ async fn queue(
     if !firewall::block_budget(tx, ip).await? {
         return Ok(None);
     }
-    Ok(sqlx::query_scalar(
+    let id = sqlx::query_scalar(
         "INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at)
          SELECT $1::inet,'BLOCK',$2,$3,'PENDING','system',$4,now()+make_interval(secs=>$5)
          WHERE NOT EXISTS(SELECT 1 FROM firewall_actions WHERE source=$2 AND reason=$3)
@@ -332,7 +332,11 @@ async fn queue(
     .bind(id)
     .bind(TTL as f64)
     .fetch_optional(&mut **tx)
-    .await?)
+    .await?;
+    if id.is_some() {
+        realtime::notify_prevention(tx).await?;
+    }
+    Ok(id)
 }
 
 pub async fn still_authorized(

@@ -12,18 +12,36 @@ use sqlx::{PgPool, postgres::PgListener};
 use std::{convert::Infallible, sync::LazyLock, time::Duration};
 use tokio::sync::broadcast;
 
-static BUS: LazyLock<broadcast::Sender<Option<i64>>> = LazyLock::new(|| broadcast::channel(256).0);
+#[derive(Clone, Copy)]
+enum Update {
+    Alert(i64),
+    Prevention,
+    Resync,
+}
+
+pub const PREVENTION_CHANNEL: &str = "ws_prevention_updated";
+static BUS: LazyLock<broadcast::Sender<Update>> = LazyLock::new(|| broadcast::channel(256).0);
+
+pub async fn notify_prevention(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>) -> sqlx::Result<()> {
+    sqlx::query("SELECT pg_notify($1,'')")
+        .bind(PREVENTION_CHANNEL)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
 
 pub async fn listen(pool: PgPool) {
     loop {
         if let Ok(mut pg) = PgListener::connect_with(&pool).await {
-            if pg.listen("ws_alert_created").await.is_ok() {
-                let _ = BUS.send(None);
+            if pg.listen_all(["ws_alert_created", PREVENTION_CHANNEL]).await.is_ok() {
+                let _ = BUS.send(Update::Resync);
                 while let Ok(Some(msg)) = pg.try_recv().await {
-                    if msg.payload() == "resync" {
-                        let _ = BUS.send(None);
+                    if msg.channel() == PREVENTION_CHANNEL {
+                        let _ = BUS.send(Update::Prevention);
+                    } else if msg.payload() == "resync" {
+                        let _ = BUS.send(Update::Resync);
                     } else if let Ok(id) = msg.payload().parse::<i64>() {
-                        let _ = BUS.send(Some(id));
+                        let _ = BUS.send(Update::Alert(id));
                     }
                 }
             }
@@ -57,10 +75,13 @@ pub async fn events(
                 Event::default().event("resync").data("{}")
             } else {
                 match tokio::time::timeout(Duration::from_secs(15), rx.recv()).await {
-                    Ok(Ok(Some(id))) => {
+                    Ok(Ok(Update::Alert(id))) => {
                         Event::default().event("alert.created").data(id.to_string())
                     }
-                    Ok(Ok(None) | Err(broadcast::error::RecvError::Lagged(_))) => {
+                    Ok(Ok(Update::Prevention)) => {
+                        Event::default().event("prevention.updated").data("{}")
+                    }
+                    Ok(Ok(Update::Resync) | Err(broadcast::error::RecvError::Lagged(_))) => {
                         Event::default().event("resync").data("{}")
                     }
                     Ok(Err(broadcast::error::RecvError::Closed)) => return None,

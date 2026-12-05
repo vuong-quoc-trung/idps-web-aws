@@ -316,8 +316,10 @@ pub async fn enqueue_tx(
     ).bind(ip.to_string()).bind(actor).fetch_optional(&mut **tx).await? {
         return Ok(id);
     }
-    Ok(sqlx::query_scalar("INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at) VALUES($1::inet,$2,'API',$3,'PENDING',$4,$5,CASE WHEN $2='BLOCK' THEN now()+make_interval(secs=>$6) END) RETURNING id")
-        .bind(ip.to_string()).bind(action).bind(reason).bind(actor).bind(event).bind(ttl as f64).fetch_one(&mut **tx).await?)
+    let id = sqlx::query_scalar("INSERT INTO firewall_actions(ip,action,source,reason,status,actor,event_id,expires_at) VALUES($1::inet,$2,'API',$3,'PENDING',$4,$5,CASE WHEN $2='BLOCK' THEN now()+make_interval(secs=>$6) END) RETURNING id")
+        .bind(ip.to_string()).bind(action).bind(reason).bind(actor).bind(event).bind(ttl as f64).fetch_one(&mut **tx).await?;
+    realtime::notify_prevention(tx).await?;
+    Ok(id)
 }
 
 pub(crate) async fn block_budget(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, ip: IpAddr) -> Result<bool> {
@@ -519,6 +521,7 @@ where
         .bind(details)
         .execute(&mut *tx)
         .await?;
+    realtime::notify_prevention(&mut tx).await?;
     tx.commit().await?;
     Ok(true)
 }
@@ -545,7 +548,12 @@ pub async fn worker(state: AppState) {
         tokio::time::sleep(Duration::from_secs(2)).await;
     }
     loop {
-        if let Err(e)=sqlx::query("UPDATE blocked_ips SET active=false,unblocked_at=now() WHERE active AND expires_at<=now()").execute(&state.pool).await {
+        if let Err(e) = sqlx::query(
+            "WITH expired AS (
+                UPDATE blocked_ips SET active=false,unblocked_at=now()
+                WHERE active AND expires_at<=now() RETURNING 1
+            ) SELECT pg_notify($1,'') WHERE EXISTS(SELECT 1 FROM expired)"
+        ).bind(realtime::PREVENTION_CHANNEL).execute(&state.pool).await {
             tracing::error!(error=%e,"Cannot reconcile expired response deadlines");
         }
         let cmd = state.firewall_cmd.clone();
@@ -750,7 +758,13 @@ pub async fn observation(state: &AppState) -> serde_json::Value {
         "error":snapshot.as_ref().err().map(ToString::to_string)})
 }
 pub async fn list(State(state): State<AppState>) -> Result<Json<serde_json::Value>, ApiError> {
-    Ok(Json(observation(&state).await))
+    let mut result = observation(&state).await;
+    let pending = sqlx::query_scalar::<_, i64>(
+        "SELECT count(*) FROM firewall_actions WHERE status='PENDING'",
+    ).fetch_one(&state.pool).await.map_err(api_error)?;
+    result["pending_jobs"] = serde_json::json!(pending);
+    result["checked_at"] = serde_json::json!(Utc::now());
+    Ok(Json(result))
 }
 #[derive(Deserialize)]
 pub struct AuditQuery {
