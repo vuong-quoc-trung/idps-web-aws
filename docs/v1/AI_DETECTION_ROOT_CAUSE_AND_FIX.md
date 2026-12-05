@@ -57,3 +57,13 @@ Cohort qua NGINX HTTPS production trên EC2 đối soát 30/30 request. R37 ch�
 Readback SQLite ghi 0 vector và 0 khóa nhạy cảm được dò trên 1.440 biên nhận, outbox rỗng. Journal AI sau cutover có 0 khóa nhạy cảm trên 48 dòng được dò. WS-09 giữ mode `0600` và checksum gốc. Scorer peak RAM 39,80 MiB, CPU trung bình 5,34 ms/s trong cohort và peak 1,97 ms/s trong cửa sổ đo ngắn sau cutover. Quota giữ 250 ms/s, RAM high/max 608/768 MiB. `AUTO_BLOCK=false`, không có lease, kernel entry hoặc job chờ.
 
 Đã xác minh 12 thành phần snapshot rollback trước cutover. Đường phục hồi `/var/backups/websentinel-ai-fix-v3/bde167d/rollback.py` giữ lại trên EC2. Watchdog đã hủy sau smoke đạt. [Evidence AWS và nghiên cứu](../../release/v1/ai-fix-v3-evidence.json)
+
+## AI v4 · Hậu khóa, đường DIRECT và phán quyết phát hành
+
+ABI `idps-uri100-utf8-v4` giữ 100 chiều URI100 và bổ sung 16 chiều theo ngữ cảnh UTF-8. Ba lượt HGB và ba lượt Platt chạy trong quota 2 CPU, 4 GiB, 0 swap. Trọng số Benign-Adapt được chọn là 2. Với ngưỡng `> 0.9492753148078918`, WAF CAL_OP có 2/349 FP (0,57%) và benign CAL_OP có 0/308 FP. WAF Validation có 943 TP, 269 TN, 2 FP và 111 FN. Recall 89,47%, Accuracy 91,47%, FPR 0,74%. 0 lượt mở hoặc chấm WAF Exposed Holdout. [Bằng chứng tổng hợp](../../release/v1/websentinel-v1-final-evidence.json)
+
+Local V4 chấm 60/60 request SIGNED/DIRECT benign, gồm 12 Unicode, 0 abstain, 0 FP và 0 vector lưu. Native scorer chấm sáu mẫu đã có trong WAF Validation ngoại tuyến. Cả bốn điểm vượt ngưỡng xuất đúng một cảnh báo Advisory trên DB, API và Chromium, 0 tác vụ Firewall. Funnel V4 tính từ mốc kích hoạt và duy trì disposition của scope xung đột hoặc chưa biết. [Bản khóa V4](../../ai-training/contracts/https-model-vnext-v4/release-lock.json) · [Handoff](WEBSENTINEL_V1_FINAL_RELEASE_HANDOFF.md)
+
+### AWS và nguyên nhân rollback
+
+Cutover và readback ban đầu xác nhận candidate `349f2eb` đã khởi động đúng SHA-256. Phiên AWS hết hạn trước hậu kiểm đầu tiên và watchdog đưa hệ thống về `b78ad3c`. Lần thử lại dùng cùng artifact để đo hậu kiểm. systemd ghi scorer `Result=watchdog`, `NRestarts=3`; bản cutover dùng `serve.py` trực tiếp, làm mất heartbeat và các kiểm soát khởi chạy trong `cloud_profile.py`. Hoàn tác cấu hình, phục hồi supervisor gốc và chạy lại riêng scorer R37 sau khi xóa start-limit. Readback cuối giữ nguyên R37 SIGNED, profile MANUAL, 0 lease/kernel/pending và hai website HTTPS 200. Blocker phát hành V4 nằm ở tích hợp vòng đời process với supervisor AWS. [Supervisor](../../security-web/deploy/aws-r47/cloud_profile.py) · [Kết quả rollback và smoke](../../release/v1/websentinel-v1-final-evidence.json)
