@@ -1,18 +1,21 @@
 # WebSentinel V1.0 · Bàn giao vận hành
 
-**AWS phục vụ `b78ad3c620307f13c1702e0e44be2207d8dd6323` với R37 SIGNED Advisory.** AI v4 đạt tiêu chí Development và kiểm thử cục bộ. AWS đã thử candidate `349f2eb` và hoàn tác sau khi systemd phát hiện scorer thiếu heartbeat. Trạng thái bàn giao là `ACCEPTED_SCOPED_R37_FALLBACK`. [Bằng chứng theo checkpoint](../../release/v1/websentinel-v1-final-evidence.json)
+**AWS đang phục vụ AI V4 Advisory trên cả SIGNED và DIRECT.** Backend `349f2eb` chạy với supervisor `c807206`. Trạng thái bàn giao là `AWS_VERIFIED_SCOPED_V4_SIGNED_DIRECT`. R37 được giữ làm phương án rollback. [Bằng chứng theo checkpoint](../../release/v1/websentinel-v1-final-evidence.json)
 
 ## Phiên bản phục vụ ngày 05/12/2026
 
 | Hạng mục | Giá trị đã đọc trên EC2 |
 | --- | --- |
-| Security Web | PID `1008688`, SHA-256 `9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578` |
-| AI scorer | `r37-hgb-uri100-v1`, PID `1008853`, ONNX SHA-256 `91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff`, ngưỡng `> 0.7664756774902344` |
-| Độ phủ và quyền AI | `SIGNED` được chấm, `DIRECT` ngoài phạm vi R37. AI Advisory tối đa `ALERT`, tách khỏi Rule risk. |
-| Frontend và rules | `61682b5`, 4/4 asset HTTPS khớp. Registry 59 declared / 58 enabled, Suricata Post-TLS có 26 luật enabled. SID 1000001 vẫn disabled. |
+| Security Web | PID `1012017`, SHA-256 `01ce387103cf784bfa1463bab03c79f6baa87eb1811bd89a70cb3cf1f7d964bb` |
+| AI scorer | `v4-hgb-uri100-utf8`, PID `1010578`, ONNX SHA-256 `2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17`, ngưỡng `> 0.9492753148078918`, ABI 116 chiều |
+| Supervisor | `Type=notify`, `NotifyAccess=main`, `WatchdogSec=3s`. Qua 180 giây và 88 lần cập nhật heartbeat, `NRestarts=0`, `Result=success`, 0 lỗi journald mức `err`, timer cutover inactive. |
+| Độ phủ và quyền AI | `SIGNED` và `DIRECT` API được chấm. Advisory tối đa `ALERT`, tách khỏi Rule risk. |
+| Frontend và rules | Frontend `61682b5`, 4/4 asset HTTPS khớp. Registry 59 declared / 58 enabled. |
 | Cơ sở dữ liệu và Prevention | Security 1–22, Student Flyway V1–V2. `MANUAL`, `AUTO_BLOCK=false`, 0 lease, 0 kernel entry, 0 pending job. |
 
-Smoke sau hoàn tác đối soát **120/120** request qua HTTPS, đồng thời tối đa 4 client. 102 HTTP 200, 6 HTTP 204 đúng hợp đồng logout và 12 HTTP 401 đúng hợp đồng truy cập ẩn danh. Không có 5xx, mất bản ghi, trùng edge/receipt hoặc cảnh báo AI trên cohort. 54/54 SIGNED chấm, 36/36 DIRECT Unicode có edge record và 0/36 chấm, 30 request trang tĩnh ngoài mẫu số AI. Chromium xác minh hai trang public HTTP 200, 4/4 asset, 0 lỗi JavaScript và một 401 kiểm tra phiên Student dự kiến. Dashboard đã đăng nhập, Alert API và Drawer dùng binary V4 được kiểm chứng trong lab. Scorer R37 dùng đỉnh **38,39 MiB** và **96,47 ms CPU/s** trong 32 mẫu 0,5 giây, dưới trần 608/768 MiB và 250 ms/s. SQLite có 0 vector và 0 khóa nhạy cảm được dò trên 1.552 receipt, outbox rỗng. Suricata ghi thêm 91 HTTP transaction trong cửa sổ sensor bao quanh cohort, gồm cả traffic nền. Các bộ đếm drop, reassembly gap và lỗi parser giữ ở 0. Đối soát thêm 600/600 API của soak P13A từ roster đã khóa, gồm 300/300 SIGNED chấm và 300/300 DIRECT có bằng chứng sensor. [Evidence runtime](../../release/v1/websentinel-v1-final-evidence.json)
+Supervisor gửi `READY=1` sau khi ONNX chấm thử thành công qua pipe riêng và tiếp tục gửi `WATCHDOG=1` từ process chính. Giữ kiểm tra boot identity, manifest, cgroup, OOM và dung lượng đĩa. `EnvironmentFile` của Security Web từng ưu tiên đường journal R37, dù scorer V4 đã ghi 91 kết quả. Drop-in trỏ vào `EnvironmentFile` riêng của V4 đã khôi phục Collector. Chỉ Security Web đổi PID khi sửa journal. Có 7 kiểm thử Python đạt, kiểm cú pháp systemd đạt trên EC2 và 3/3 request mục tiêu qua NGINX/scorer cục bộ đạt. [Bằng chứng supervisor](../../release/v1/websentinel-v1-final-evidence.json)
+
+Cohort live độc lập sau sửa đối soát **82/82 HTTPS**. PostgreSQL có **30/30 SIGNED** và **36/36 DIRECT tiếng Việt UTF-8** `SCORED`. 16 request tĩnh nằm ngoài mẫu số AI. 64 HTTP 200, 6 HTTP 204 logout và 12 HTTP 401 ẩn danh đúng hợp đồng. Có 0 lỗi 5xx, 0 duplicate, 0 abstain và 0 cảnh báo AI nhầm. Suricata ghi thêm 66 giao dịch HTTP trong cửa sổ bao quanh cohort, giữ 0 drop/gap/parse error. Chromium xác minh 2 trang public HTTPS 200, 4/4 asset và 0 lỗi JavaScript. Luồng Drawer đã đăng nhập được kiểm chứng trong lab. Scorer dùng đỉnh **42,17 MiB** và **16,23 ms CPU/s**, dưới giới hạn 608/768 MiB và 250 ms/s. SQLite có 0 vector/khóa nhạy cảm được dò trên 157 receipt và outbox rỗng. 0 lượt train hoặc mở holdout ở lần phát hành này. [Runtime và cohort](../../release/v1/websentinel-v1-final-evidence.json)
 
 ## Bằng chứng chất lượng mô hình
 
@@ -29,12 +32,12 @@ Local E2E có **60/60** request benign qua NGINX cô lập và scorer V4, gồm 
 
 ## Khôi phục và vận hành
 
-Bản sao cuối **`~/.local/share/websentinel/backups/offhost-dr/v1-final/ws-v1-final-fallback-20261205T022530Z.tar.gz.gpg`** chứa hai PostgreSQL dump và artifact của release đang phục vụ. Ciphertext có 76.260.297 byte và SHA-256 `bd0adb8f71c17ea4596ef6a9014b723bc6c4f053b9264bb42a65c5035dc99e99`. Đã giải mã trong tmpfs, đối chiếu **94/94** thành phần và checksum bản rõ. Thư mục/ciphertext có mode `0700/0600`. Hai DB có khoảng chụp riêng. Full boot cấu hình cuối và ký gửi khóa độc lập vẫn thuộc G13. [Thông số backup](../../release/v1/websentinel-v1-final-evidence.json)
+Bản sao cuối **`~/.local/share/websentinel/backups/offhost-dr/v1-final/ws-v1-final-v4-supervised-20261205T024513Z.tar.gz.gpg`** chứa hai PostgreSQL dump và artifact của cấu hình V4 phục vụ. SHA-256 ciphertext là `69a63895835ec0e7f2c9b2bf240fb8155a427a9308e64c65e70f99dc681b5d3d`. Đã đối chiếu **114/114 thành phần**, checksum ciphertext và checksum archive giải mã trong tmpfs. Thư mục/file có mode `0700/0600`. Hai DB có khoảng chụp riêng. Full boot phục hồi và ký gửi khóa độc lập vẫn thuộc G13. [Bằng chứng backup](../../release/v1/websentinel-v1-final-evidence.json)
 
-- **Rollback về `b78ad3c` trên EC2** — `sudo python3 -B /var/backups/websentinel-v1-final-rollback/rollback.py rollback`. Kiểm tra bản rollback bằng cùng lệnh với tham số `verify`. Lần phục hồi thứ hai cần xóa trạng thái start-limit của riêng scorer và chạy lại unit gốc. Readback cuối xác nhận watchdog R37 3 giây, 0 restart sau phục hồi và timer cutover inactive.
-- **Kiểm tra sức khỏe và lưu trữ** — từ checkout có sẵn trên EC2, chạy `sudo python3 scripts/v1/p13a_operational_check.py --precut /var/backups/websentinel-p12-retention/p12-20261204T125540Z/receipts.db`.
-- **WS-09** — mode `0600`, checksum giữ nguyên. Rà soát thủ công vào **2026-12-11T12:55:40Z**, tức **19:55:40 giờ Việt Nam**. [Readback](../../release/v1/websentinel-v1-final-evidence.json)
+- **Rollback về `b78ad3c` + R37** — `sudo python3 -B /var/backups/websentinel-v4-supervisor-rollback/rollback.py rollback`. Dùng `verify` thay cho `rollback` để kiểm tra snapshot hiện có.
+- **Health scorer** — `systemctl show websentinel-r47-scorer -p MainPID -p ActiveState -p Result -p NRestarts -p WatchdogTimestampMonotonic`.
+- **WS-09** — checksum và mode `0600` nguyên vẹn. Rà soát thủ công **2026-12-11T12:55:40Z**, tức **19:55:40 giờ Việt Nam**.
 
 ## Các điều kiện đang mở
 
-G03/G06 chờ đánh giá độc lập. Các kết quả V4 chỉ áp dụng cho WAF MIT Development và cohort Student benign đã định danh. G07 public, G10/G11, G13 và G15 vẫn mở. Yêu cầu kỹ thuật trước cutover V4 là tích hợp candidate vào supervisor đang kiểm chứng boot identity, release pin, cgroup, disk headroom và heartbeat. Nghiệm thu bằng unit có cấu hình tương đương EC2, chạy scorer dưới tải lành tính qua nhiều chu kỳ watchdog, kiểm SQLite/journal và phục hồi sau lỗi. [Master Closure Checklist](WEBSENTINEL_V1_MASTER_CLOSURE_CHECKLIST.md)
+G03/G06 chờ đánh giá độc lập. Chất lượng định lượng của V4 dựa trên WAF MIT Development và Student Web benign. G07 public, G10/G11, G13 và G15 tiếp tục mở. R37 và bản sao fallback lịch sử được bảo lưu. [Bằng chứng và giới hạn](../../release/v1/websentinel-v1-final-evidence.json)
