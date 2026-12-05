@@ -156,15 +156,16 @@ def main():
     p.add_argument("--v4-projector", type=Path)
     p.add_argument("--v4-onnx", type=Path)
     p.add_argument("--lineage", required=True)
+    p.add_argument("--ready-fd", type=int, help="Inherited supervisor readiness pipe")
     p.add_argument("--peer-uid", type=int, default=os.geteuid())
     p.add_argument("--peer-gid", type=int, help="NGINX connecting group, socket only")
     p.add_argument("--journal-gid", type=int, help="Read-only group for the Rust ingester")
     args = p.parse_args()
     os.umask(0o077)
-    registry = {
-        v["sha256"]: v for v in json.loads((SLOT_ROOT / "slots.json").read_text())["slots"].values()
-    }
+    if args.ready_fd is not None and (args.ready_fd < 3 or not args.v4_projector or not args.v4_onnx):
+        p.error("Receiver readiness requires V4 and an inherited pipe")
     if args.v4_projector or args.v4_onnx:
+        sys.path.insert(0, str(HERE))
         from v4_runtime import ABI, V4Scorer
         if not args.v4_projector or not args.v4_onnx or args.slot is not None:
             p.error("V4 requires the pinned model and projector")
@@ -177,8 +178,11 @@ def main():
         ):
             raise ValueError("V4 release pin mismatch")
         scorer = V4Scorer(args.v4_projector,args.binary,args.v4_onnx,selected["sha256"],args.ort)
-        registry[selected["sha256"]] = selected
+        registry = {selected["sha256"]: selected}
     else:
+        registry = {
+            v["sha256"]: v for v in json.loads((SLOT_ROOT / "slots.json").read_text())["slots"].values()
+        }
         selected = slot(args.slot)
         scorer = Scorer(args.binary, SLOT_ROOT / selected["model"], selected["sha256"], args.ort)
     stopping = False
@@ -226,6 +230,13 @@ def main():
                     check=True,
                     timeout=2,
                 )
+            if args.ready_fd is not None:
+                with os.fdopen(args.ready_fd, "wb") as ready:
+                    # Warm the pinned model inside the private receiver. This path
+                    # bypasses HTTP intake and creates no marker or receipt.
+                    if scorer.score("GET", "/api/health") is None:
+                        raise RuntimeError("V4 readiness inference failed")
+                    ready.write(b"1")
             server.timeout = 0.25
             while not stopping:
                 server.handle_request()

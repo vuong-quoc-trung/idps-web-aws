@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import pwd
 import re
+import select
 import shutil
 import signal
 import socket
@@ -135,12 +136,12 @@ def verify_release(path):
                 raise AdmissionError("Scorer release bytes differ")
 
 
-def ping():
+def notify(message):
     name = os.environ["NOTIFY_SOCKET"]
     if name.startswith("@"):
         name = "\0" + name[1:]
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as channel:
-        channel.sendto(b"WATCHDOG=1", name)
+        channel.sendto(message, name)
 
 
 def stop_child(process):
@@ -154,7 +155,84 @@ def stop_child(process):
         process.wait(timeout=2)
 
 
-def run(release):
+def worker_args(release, runtime, state, private, edge_uid, model):
+    v4 = model == "v4"
+    args = [
+        sys.executable, "-IB", str(release / "ai-training/contracts/https-model-r36/serve.py"),
+        "--socket", str(runtime / "receiver.sock"),
+        "--database", str(private / ("receipts-v4-final.db" if v4 else "receipts.db")),
+        "--journal", str(state / ("observations-v4-final.jsonl" if v4 else "observations.jsonl")),
+        "--binary", str(release / "bin/scorer"),
+        "--ort", str(release / "lib/onnxruntime.so"),
+        "--lineage", os.environ["EVIDENCE_LINEAGE"], "--peer-uid", str(edge_uid),
+        "--journal-gid", str(os.getgid()),
+    ]
+    if v4:
+        args.extend(("--v4-projector", str(release / "bin/projector"), "--v4-onnx",
+                     str(release / "ai-training/contracts/https-model-vnext-v4/candidate.onnx")))
+    else:
+        args.extend(("--slot", os.environ.get("MODEL_SLOT", "candidate")))
+    return args
+
+
+def supervise_worker(args, release, guard, require_readiness):
+    env = {k: value for k, value in os.environ.items()
+           if k not in {"WATCHDOG_PID", "WATCHDOG_USEC", "NOTIFY_SOCKET"}}
+    interval = 0.5
+    if require_readiness:
+        watchdog_us = int(os.environ["WATCHDOG_USEC"])
+        if watchdog_us <= 0:
+            raise AdmissionError("V4 requires an active systemd watchdog")
+        interval = min(interval, watchdog_us / 3_000_000)
+    read_fd, write_fd = os.pipe() if require_readiness else (None, None)
+    process = None
+    stopping = False
+
+    def request_stop(*_):
+        nonlocal stopping
+        stopping = True
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, request_stop)
+    try:
+        inherited = () if write_fd is None else (write_fd,)
+        if write_fd is not None:
+            args = [*args, "--ready-fd", str(write_fd)]
+        process = subprocess.Popen(args, cwd=release, env=env, pass_fds=inherited)
+        if write_fd is not None:
+            os.close(write_fd)
+            write_fd = None
+        if read_fd is not None:
+            deadline = time.monotonic() + 9
+            while not stopping:
+                if process.poll() is not None:
+                    return process.returncode or 1
+                guard(process.pid)
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise AdmissionError("V4 readiness deadline exceeded")
+                if select.select([read_fd], [], [], min(interval, left))[0]:
+                    if os.read(read_fd, 1) != b"1" or process.poll() is not None:
+                        raise AdmissionError("V4 receiver failed to become ready")
+                    notify(b"READY=1")
+                    break
+        while not stopping:
+            if process.poll() is not None:
+                return process.returncode or 1
+            guard(process.pid)
+            notify(b"WATCHDOG=1")
+            time.sleep(interval)
+        return 0
+    finally:
+        if read_fd is not None:
+            os.close(read_fd)
+        if write_fd is not None:
+            os.close(write_fd)
+        if process is not None:
+            stop_child(process)
+
+
+def run(release, model="r37"):
     expected = protected_json(EXPECTED)
     marker = protected_json(ATTESTED)
     if (marker["boot_id"] != BOOT.read_text().strip() or marker["identity"] != expected):
@@ -175,46 +253,23 @@ def run(release):
     edge_uid = pwd.getpwnam("www-data").pw_uid
     if edge_uid == os.geteuid():
         raise AdmissionError("Scorer and gateway identities must differ")
-    args = [
-        sys.executable, "-IB", str(release / "ai-training/contracts/https-model-r36/serve.py"),
-        "--socket", str(runtime / "receiver.sock"), "--database", str(private / "receipts.db"),
-        "--journal", str(state / "observations.jsonl"), "--binary", str(release / "bin/scorer"),
-        "--ort", str(release / "lib/onnxruntime.so"), "--slot", os.environ.get("MODEL_SLOT", "candidate"),
-        "--lineage", os.environ["EVIDENCE_LINEAGE"], "--peer-uid", str(edge_uid),
-        "--journal-gid", str(os.getgid()),
-    ]
-    env = {k: value for k, value in os.environ.items()
-           if k not in {"WATCHDOG_PID", "WATCHDOG_USEC", "NOTIFY_SOCKET"}}
-    process = subprocess.Popen(args, cwd=release, env=env)
-    stopping = False
+    def guard(child_pid):
+        limits()
+        if str(child_pid) not in (CGROUP / "cgroup.procs").read_text().split():
+            raise AdmissionError("Scorer left the kernel resource envelope")
+        if (counters(CGROUP / "memory.events")["oom"] != oom
+                or shutil.disk_usage(state).free < MIN_DISK_FREE):
+            raise AdmissionError("Scorer stopped at the memory or disk safety gate")
 
-    def request_stop(*_):
-        nonlocal stopping
-        stopping = True
-
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(sig, request_stop)
-    try:
-        while not stopping:
-            if process.poll() is not None:
-                return process.returncode or 1
-            limits()
-            if str(process.pid) not in (CGROUP / "cgroup.procs").read_text().split():
-                raise AdmissionError("Scorer left the kernel resource envelope")
-            if (counters(CGROUP / "memory.events")["oom"] != oom
-                    or shutil.disk_usage(state).free < MIN_DISK_FREE):
-                raise AdmissionError("Scorer stopped at the memory or disk safety gate")
-            ping()
-            time.sleep(0.5)
-        return 0
-    finally:
-        stop_child(process)
+    args = worker_args(release, runtime, state, private, edge_uid, model)
+    return supervise_worker(args, release, guard, require_readiness=model == "v4")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("attest", "run"))
     parser.add_argument("--release", type=Path)
+    parser.add_argument("--model", choices=("r37", "v4"), default="r37")
     args = parser.parse_args()
     try:
         if args.action == "attest":
@@ -222,7 +277,7 @@ def main():
             return 0
         if args.release is None:
             parser.error("--release is required for run")
-        return run(args.release.resolve(strict=True))
+        return run(args.release.resolve(strict=True), args.model)
     except (AdmissionError, OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
         print(f"Cloud scorer refused: {type(error).__name__}", file=sys.stderr, flush=True)
         return 78
