@@ -2962,6 +2962,14 @@ async fn v4_reports_both_legs_as_advisory_and_rejects_old_schema(pool: PgPool) {
     assert_eq!(direct["ai_context"]["attribution"], "OBSERVED");
     assert_eq!(direct["ai_context"]["prevention_eligible"], false);
     assert!(direct["src_ip"].is_null() && direct["client_ip"].is_null());
+    for url in ["/api/alerts/search", "/api/alerts/search?search=192.0.2.22"] {
+        let (status, mixed) = request(app.clone(), "GET", url, Some(&viewer), Value::Null).await;
+        assert_eq!(status, StatusCode::OK);
+        let row = mixed["items"].as_array().unwrap().iter()
+            .find(|row| row["id"] == historic_id).unwrap();
+        assert_eq!(row["ai_context"], direct["ai_context"]);
+        assert!(row["src_ip"].is_null() && row["client_ip"].is_null());
+    }
     Arc::make_mut(&mut st.ingestion).ai_v4_since = Some(t + chrono::Duration::seconds(60));
     let old = router(st);
     let old_viewer = login(old.clone(), "viewer").await;

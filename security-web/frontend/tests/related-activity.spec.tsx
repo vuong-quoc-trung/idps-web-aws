@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { aiAlertContext, aiAlertEndpoint, type AiAlertContext } from "../src/aiAlertContext";
+import { AlertConnection } from "../src/ActivityCenter";
 import {
   investigationTabs,
   InvestigationDrawer,
@@ -235,4 +236,12 @@ it("uses the AI alert's own observed request for investigation only", () => {
   expect(aiAlertSeed(aiAlertContext("NGINX", context))).toBeUndefined();
   expect(aiAlertSeed({ ...context, client_ip: "127.0.0.1" })).toBeUndefined();
   expect(aiAlertSeed({ ...context, attribution: "UNAVAILABLE" })).toBeUndefined();
+  const row = {
+    id: 575, source: "AI", occurred_at: "2026-12-05T03:50:00Z", rule_name: "AI Advisory",
+    severity: 3, src_ip: null, dest_ip: null, action: "ALERT", ai_context: context,
+  };
+  const connection = renderToStaticMarkup(<AlertConnection row={row} />);
+  expect(connection).toContain("192.0.2.22");
+  expect(connection).toContain("Quan sát tại NGINX");
+  expect(renderToStaticMarkup(<AlertConnection row={{ ...row, ai_context: null }} />)).toBe("<code>—</code>");
 });

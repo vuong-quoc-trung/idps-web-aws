@@ -42,6 +42,17 @@ type Alert = {
   action: string;
   triage_status?: string;
 };
+
+export function AlertConnection({ row }: { row: Alert }) {
+  const context = aiAlertContext(row.source, row.ai_context);
+  const observedIp = context?.attribution === "OBSERVED" ? context.client_ip : null;
+  return (
+    <>
+      <code>{row.source === "AI" ? observedIp ?? "—" : sourceIpLabel(row)}</code>
+      {observedIp && <small className="muted"> · Quan sát tại NGINX</small>}
+    </>
+  );
+}
 type LogData = {
   event_type?: string;
   client_ip?: string | null;
@@ -283,7 +294,10 @@ export function ActivityCenter({
                 row.source,
                 row.rule_name,
                 row.id,
-                context ? [context.client_ip, aiAlertEndpoint(context)].filter(Boolean).join(" · ") : sourceIpLabel(row),
+                row.source === "AI"
+                  ? [context?.attribution === "OBSERVED" ? context.client_ip : null, aiAlertEndpoint(context)]
+                      .filter(Boolean).join(" · ")
+                  : sourceIpLabel(row),
                 context?.score ?? null,
                 row.action,
               ];
@@ -678,8 +692,7 @@ export function ActivityCenter({
                           <Timestamp value={row.occurred_at} />
                         </td>
                         <td>
-                          <code>{context?.client_ip ?? "—"}</code>
-                          {context?.client_ip && <small className="muted"> · Quan sát tại NGINX</small>}
+                          <AlertConnection row={row} />
                         </td>
                         <td><code>{aiAlertEndpoint(context) ?? "—"}</code></td>
                         <td title={context && `${context.model_id} · ${context.leg} · ${context.score} ${context.operator} ${context.threshold}`}>
@@ -724,10 +737,7 @@ export function ActivityCenter({
                             </small>
                           </>
                         ) : (
-                          <>
-                            <code>{sourceIpLabel(row)}</code>
-
-                          </>
+                          <AlertConnection row={row} />
                         )}
                       </td>
                       {!isLog && (
