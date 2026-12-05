@@ -1,0 +1,264 @@
+{
+  "status": "AWS_VERIFIED_SCOPED_PUBLIC_AUTO",
+  "candidate": {
+    "commit": "a11b4be559ebcf39f28c86a302f20fce96df6ebc",
+    "binary_sha256": "805063f970b20a61b75b93aac97872d4c8ba7ba2523178dfd84d068324f942d8",
+    "assets": {
+      "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+      "assets/index-DOoKW5zv.js": "6b9c2e84bcf5b1c1f8e84926bb06818a684a26ac63cfe99029c63a82a1e469d1",
+      "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+      "index.html": "6adcd73405903ee4f5ee112302cf742607d5ef598451138ee55519643fc43fa6",
+      "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64"
+    },
+    "bundle_sha256": "85f5fb5fef704086be5cb2bcb6fe394703b0da65030950f6409a27acdb85c4b1"
+  },
+  "aws": {
+    "verified_at_utc": "2026-12-05T05:29:59.370035+00:00",
+    "security": {
+      "pid": 1026803,
+      "sha256": "805063f970b20a61b75b93aac97872d4c8ba7ba2523178dfd84d068324f942d8",
+      "exe": "/opt/websentinel-v1/public-guarded-auto-a11b4be559eb/security.bin"
+    },
+    "active_services": 8,
+    "frontend_browser": {
+      "assets_verified": 5,
+      "sites_ok": 2,
+      "anonymous_api_401": true,
+      "js_errors": 0,
+      "console_errors": 0,
+      "step": "complete",
+      "prevention": {
+        "mode": "AUTO",
+        "profile": {
+          "actuator_ready": true,
+          "attribution_scope": "SIGNED_EDGE_AND_MATCHED_TRANSACTION",
+          "configured": true,
+          "requires_verified_admin_session": true,
+          "rule_risk_threshold": 90,
+          "rules": [
+            {
+              "code": "SQLI",
+              "risk": 90,
+              "source": "NGINX"
+            },
+            {
+              "code": "COMMAND_INJECTION",
+              "risk": 90,
+              "source": "NGINX"
+            },
+            {
+              "code": "SID 1000002",
+              "risk": 90,
+              "source": "SURICATA"
+            },
+            {
+              "code": "SID 1000008",
+              "risk": 90,
+              "source": "SURICATA"
+            }
+          ],
+          "ttl_seconds": 300
+        },
+        "active_leases": 0,
+        "kernel": 0
+      },
+      "alert_575_mixed": true,
+      "alert_575_ip_search_and_csv": true,
+      "alert_575_ai_view_and_five_tabs": true
+    },
+    "registry": {
+      "declared": 59,
+      "enabled": 58,
+      "sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde"
+    },
+    "migration_ledger": {
+      "security": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "student": [
+        1,
+        2
+      ]
+    },
+    "scorer": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "Type": "notify",
+      "NotifyAccess": "main",
+      "WatchdogUSec": "3s",
+      "WatchdogTimestampMonotonic": "834884776932",
+      "MainPID": "1010578",
+      "Result": "success",
+      "NRestarts": "0",
+      "ControlGroup": "/websentinelr47.slice/websentinel-r47-scorer.service",
+      "model_id": "v4-hgb-uri100-utf8",
+      "onnx_sha256": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+      "operator": ">",
+      "threshold": 0.9492753148078918,
+      "cgroup_peak_bytes": 44933120,
+      "cpu_ms_per_sec_cohort": 7.597
+    },
+    "sqlite": {
+      "receipts": 419,
+      "rows_with_vector": 0,
+      "rows_with_private_key": 0,
+      "outbox_total": 0,
+      "outbox_rows_with_vector": 0
+    },
+    "ws09_snapshot": {
+      "mode": "0o600",
+      "sha256": "5d37ad60a28c1faf9a944e5d3ee3ba4e449fd69a4a320d8aa0149ebb4d482c31"
+    },
+    "benign_cohort": {
+      "count": 82,
+      "accounted_including_static_client": 82,
+      "api_edge_roster": 66,
+      "db_rows": [
+        {
+          "leg": "direct",
+          "utf8": true,
+          "roster": 36,
+          "edge": 36,
+          "duplicate_edge": 0,
+          "scored": 36,
+          "duplicate_receipt": 0,
+          "input_markers": 36,
+          "abstains": 0,
+          "ai_alerts": 0
+        },
+        {
+          "leg": "signed",
+          "utf8": false,
+          "roster": 30,
+          "edge": 30,
+          "duplicate_edge": 0,
+          "scored": 30,
+          "duplicate_receipt": 0,
+          "input_markers": 30,
+          "abstains": 0,
+          "ai_alerts": 0
+        }
+      ],
+      "response_status": {
+        "200": 64,
+        "401": 12,
+        "204": 6
+      },
+      "journal_err_count": 0,
+      "request_loss_or_duplicate": 0,
+      "new_auto_actions": 0,
+      "client_scope": "HTTPS from EC2 loopback; no estimate of false block rate for independent public sources"
+    },
+    "public_auto": {
+      "enabled": true,
+      "ttl_seconds": 300,
+      "scope": "TCP/80,443 on attested public EC2 web ingress",
+      "accepted_rules": [
+        {
+          "code": "SQLI",
+          "risk": 90,
+          "source": "NGINX"
+        },
+        {
+          "code": "COMMAND_INJECTION",
+          "risk": 90,
+          "source": "NGINX"
+        },
+        {
+          "code": "SID 1000002",
+          "risk": 90,
+          "source": "SURICATA"
+        },
+        {
+          "code": "SID 1000008",
+          "risk": 90,
+          "source": "SURICATA"
+        }
+      ],
+      "rule_risk_threshold": 90,
+      "active_db_leases": 0,
+      "kernel_entries": 0,
+      "pending_jobs": 0,
+      "requires_bound_admin_session": true,
+      "public_positive_attack_probes": 0
+    },
+    "cutover_attempts": [
+      {
+        "candidate": "3383d02",
+        "outcome": "ROLLED_BACK_POST_TLS_STARTUP_GUARD",
+        "recoverable_reason": "The legacy capture startup guard rejected AUTO. The replacement validates the shared AWS profile."
+      }
+    ],
+    "rollback": {
+      "path": "/var/backups/websentinel-v1-final-autoblock-rollback/a11b4be559eb/rollback.py",
+      "target": "745f041",
+      "checksum_verified": true,
+      "timer_disarmed": true
+    }
+  },
+  "local": {
+    "rust_postgresql": {
+      "passed": 314,
+      "failed": 0,
+      "ignored_preexisting": 11,
+      "full_suite_commit": "3383d02",
+      "targeted_post_tls_candidate_passed": 13
+    },
+    "frontend": {
+      "passed": 49,
+      "failed": 0
+    },
+    "isolated_lease_path": {
+      "scope": "local private namespace",
+      "admitted": 2,
+      "blocked_cases": 6,
+      "db_ttl_secs": 300,
+      "kernel_initial_timeout_secs": 299,
+      "expiry_mechanism": "kernel_short_clock_and_db",
+      "api_unblock": 202,
+      "final_active": 0,
+      "final_kernel_entries": 0
+    },
+    "isolated_production_kernel_chain": {
+      "production_chain_http_443_drop": true,
+      "port_22_unaffected": true,
+      "kernel_entry_removed_restores_443": true,
+      "network": "local isolated veth; no default route"
+    }
+  },
+  "release": {
+    "version": "v1.0.0",
+    "owner_authorized_release_with_open_gates": true,
+    "open_gates": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ],
+    "g07_evidence_scope": "isolated actuation and live readiness/benign acceptance"
+  }
+}

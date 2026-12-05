@@ -1,0 +1,357 @@
+{
+  "schema_version": "p12-admission-evidence-2",
+  "intake_scan": {
+    "root": "~/.local/share/websentinel/research/p12/intake",
+    "complete_restricted_exposure_index_present": false,
+    "packages_expected": 4,
+    "packages_present": 0,
+    "packages_admitted": 0
+  },
+  "packages": {
+    "rule-dev": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": null,
+      "development_submitter_action": "Bind minimum Kish support per label and required split before admission.",
+      "holdout_seal": null
+    },
+    "ai-dev": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": null,
+      "development_submitter_action": "Bind minimum Kish support per label and required split before admission.",
+      "holdout_seal": null
+    },
+    "g03-holdout": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": {
+        "BENIGN": 1000,
+        "POSITIVE": 500
+      },
+      "development_submitter_action": null,
+      "holdout_seal": "NOT_SEALED"
+    },
+    "g06-holdout": {
+      "artifact_present": false,
+      "admitted": false,
+      "independent_review": "NOT_VERIFIED_NO_BATCH",
+      "status": "BLOCKED_APPROVED_ARTIFACT_MISSING",
+      "effective_support": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "minimum_effective_deficit": {
+        "BENIGN": 1000,
+        "POSITIVE": 500
+      },
+      "development_submitter_action": null,
+      "holdout_seal": "NOT_SEALED"
+    }
+  },
+  "reference_registry_checks_required": {
+    "WAF_DEVELOPMENT": 405061,
+    "P07B": 1086,
+    "R2_FRESH": 706,
+    "R3_FRESH": 1321
+  },
+  "intake_privacy": "SYNTHETIC_STRICT_METADATA_VERIFIED; SOURCE_PRIVACY_REVIEW_PENDING_DELIVERY",
+  "intake_cli": {
+    "path": "scripts/v1/p12_data_admit.py",
+    "sha256": "56204fa84c45e36f40e35de1e4ef23fe27bd2f858da4510c6d32e5bc0932d1ef"
+  },
+  "schemas": [
+    {
+      "path": "contracts/p12-exposure-reference-v1.schema.json",
+      "sha256": "7c85e89c99efeebd908913fb9d10ba32f17bbcd178e13b07cedf98de2fb8e4b7"
+    },
+    {
+      "path": "contracts/p12-intake-manifest-v1.schema.json",
+      "sha256": "475f06518ef0457a1f55acc2ad117f92f4903b9546ab5e515c9a95bf91f210c8"
+    },
+    {
+      "path": "contracts/p12-intake-projection-v1.schema.json",
+      "sha256": "b4c803818f1ccd72692feb3fa75647db0130a8e151170e02ee545dc3f1a5c782"
+    }
+  ],
+  "templates": [
+    {
+      "path": "release/v1/p12-owner-intake-templates/README.md",
+      "sha256": "04e2195b3ca0e0cd0babfbe5eaac4a774e54bc97e27bcd112768a63b0055bebe"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/ai-dev.manifest.json",
+      "sha256": "2ba846643ac847fe30ff7291e5618fb174ed1759d062406ddb4e646edb1f01dd"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/g03-holdout.manifest.json",
+      "sha256": "7878ca9bb9050e1dae3bdabd24b6e69610b6eb5a30d9b9a5512aa41e102a078f"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/g06-holdout.manifest.json",
+      "sha256": "89a6d86610d6de0683950e4dc69219eda24270342228f65e1ac7aceb015f7397"
+    },
+    {
+      "path": "release/v1/p12-owner-intake-templates/rule-dev.manifest.json",
+      "sha256": "df7879b272c95b8f0c08d74635407db6636047e29608178f5e7d7f1ad8416783"
+    }
+  ],
+  "tests": {
+    "status": "PASS_SYNTHETIC_AND_SCORER_REGRESSION",
+    "p12_cli": 11,
+    "p12_receipt_scrub": 4,
+    "p07_eval_and_seal": 7,
+    "r35_receiver": 3,
+    "r36_journal_outbox": 5,
+    "p11_retention_rehearsal": "PASS",
+    "linux_cgroup": {
+      "cpu_quota_cores": 2,
+      "memory_max_bytes": 4294967296,
+      "swap_max_bytes": 0,
+      "memory_peak_bytes": 67100672,
+      "oom_events": 0,
+      "oom_kills": 0
+    }
+  },
+  "checklist_counts": {
+    "CLOSED": 3,
+    "AWS_VERIFIED": 9,
+    "BLOCKED": 4,
+    "OPEN": 7
+  },
+  "aws_readback": {
+    "evidence": {
+      "path": "release/v1/p13a-operational-evidence.json",
+      "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
+    },
+    "status": "BLOCKED_SSM_SESSION_EXPIRED",
+    "public_https_and_assets": {
+      "read_utc": "2026-12-04T13:43:30.421120+00:00",
+      "security": 200,
+      "student": 200,
+      "assets": {
+        "index.html": {
+          "status": 200,
+          "matches": true
+        },
+        "assets/index-8pDCmmQG.js": {
+          "status": 200,
+          "matches": true
+        },
+        "assets/index-CSXehCFc.css": {
+          "status": 200,
+          "matches": true
+        },
+        "assets/logo-security-BhrcspKL.png": {
+          "status": 200,
+          "matches": true
+        }
+      }
+    }
+  },
+  "open_release_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "retention": {
+    "path": "release/v1/p12-retention-closure-evidence.json",
+    "sha256": "0b5380955d60a8743756e0a71c815f99a53e8b11a4c9eaf35175838e9767ed9f"
+  },
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0,
+  "checkpoint": "P12_AUTO_P13A",
+  "baseline_evidence": {
+    "git_commit": "f53a0cce401f64639d1a12fdc3c688f7c7501553",
+    "sha256": "a09ac60ec5c69db4435a909653ed87b368f607e4cc3524707ed191999142ab4f"
+  },
+  "operator_authority": "DELEGATED_BY_OWNER_FOR_P12_AUTO_P13A",
+  "companies_or_reviewers_fabricated": false,
+  "preflight": [
+    {
+      "task": "rule-dev",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    },
+    {
+      "task": "ai-dev",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    },
+    {
+      "task": "g03-holdout",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    },
+    {
+      "task": "g06-holdout",
+      "status": "BLOCKED_MISSING_INPUT",
+      "missing": [
+        "ciphertext",
+        "exposure",
+        "manifest",
+        "projection"
+      ],
+      "admission_executed": false,
+      "holdout_evaluation_runs": 0
+    }
+  ],
+  "staging_fixture": {
+    "status": "LOOPBACK_SYNTHETIC_CONTROLS_ONLY",
+    "fixture_rows": 98,
+    "successful_exchanges": 98,
+    "positive_rows": 0,
+    "scope_counts": {
+      "SIGNED": 32,
+      "DIRECT": 66
+    },
+    "method_counts": {
+      "GET": 50,
+      "POST": 16,
+      "PUT": 16,
+      "DELETE": 16
+    },
+    "percent_encoded_unicode": 8,
+    "template_groups": 32,
+    "template_kish": 26.53,
+    "rows_remaining_after_screen": 6,
+    "template_kish_remaining": 6.0,
+    "admitted_effective": 0,
+    "waf_development_roles": {
+      "TRAIN": 399019,
+      "VALIDATION": 1325,
+      "CAL_FIT": 3627,
+      "CAL_OP": 1090
+    },
+    "pinned_panels": {
+      "P07B": 1086,
+      "R2_FRESH": 706,
+      "R3_FRESH": 1321
+    },
+    "overlap_matches": {
+      "P07B": {
+        "wire": 16,
+        "decoded": 16,
+        "template": 80
+      },
+      "R2_FRESH": {
+        "wire": 0,
+        "decoded": 0,
+        "template": 8
+      },
+      "R3_FRESH": {
+        "wire": 0,
+        "decoded": 0,
+        "template": 4
+      },
+      "WAF_DEVELOPMENT": {
+        "wire": 0,
+        "decoded": 0,
+        "template": 0
+      }
+    },
+    "metadata_sha256": "e0af747dc33bf56c204055ed3af4347e3081a571a58fa35a236c3bbd64da8915",
+    "full_exposure_roster": "INCOMPLETE_CAPTURE_TIME_SESSION_AND_COMPARABLE_ABI_LINEAGE"
+  },
+  "privacy_status": "ALLOWLIST_METADATA_VERIFIED; NO REAL PACKAGE TO ATTEST",
+  "research_status": "BLOCKED_MISSING_APPROVED_POSITIVE_INDEPENDENT_LINEAGE_AND_REFERENCE_ROSTER",
+  "source_screening": [
+    {
+      "name": "WAF Data v2",
+      "license": "MIT as recorded by publisher and R25",
+      "used": "existing Development projection digest comparison only",
+      "provenance_record": "ai-training/contracts/development-bulk-v1/r25-sources.json"
+    },
+    {
+      "name": "CSIC 2010 HTTP",
+      "license": "purpose-limited prior regression; no verified artifact grant for these tasks",
+      "used": "prior provenance metadata",
+      "issue": "source differs from native Student Web; cannot supply candidate lineage"
+    },
+    {
+      "name": "ECML-PKDD 2007 HTTP",
+      "license": "artifact reuse for this task unverified",
+      "used": "proceedings metadata only",
+      "url": "https://fileadmin.cs.lth.se/ai/Proceedings/ECML-PKDD%202007/DC/workshop_main.pdf"
+    },
+    {
+      "name": "SR-BH 2020",
+      "license": "publisher dataset record identified; task grant unverified",
+      "used": "publisher provenance metadata only",
+      "issue": "partly detector-derived labeling and different observation scope",
+      "url": "https://portalcientifico.uah.es/documentos/668fc479b9e7c03b01bde810?lang=es"
+    },
+    {
+      "name": "Biblio-US17",
+      "license": "open-access paper; artifact rights separately scoped",
+      "used": "paper metadata only",
+      "issue": "URI-level source, detector-assisted labels and missing native header/body lineage",
+      "url": "https://link.springer.com/article/10.1186/s42400-024-00336-3"
+    },
+    {
+      "name": "Student Web loopback contract",
+      "license": "owner-authorized synthetic controls",
+      "used": "benign shape audit only",
+      "independent_effective_support": 0
+    }
+  ],
+  "autonomous_decisions": [
+    "Reuse confirmed Development fingerprints for overlap screening while retaining exposure scope.",
+    "Keep raw positive HTTP and detector-assisted labels out of admission.",
+    "Preserve six screened controls as synthetic metadata and preserve zero independent Kish.",
+    "Execute real preflight for all four packages. Admission and sealing require actual compliant data.",
+    "Keep training and Holdout evaluation at zero."
+  ],
+  "current_test_evidence": {
+    "path": "release/v1/p13a-operational-evidence.json",
+    "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
+  },
+  "current_checklist": "docs/v1/WEBSENTINEL_V1_MASTER_CLOSURE_CHECKLIST.md",
+  "staging_builder": {
+    "path": "scripts/v1/p13a_benign_contract.py",
+    "sha256": "6545c1af9d2fda5a783ab7507993c7f147b19d4f9e3f797393aa02f7f691b2d9"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "stage": "P09A_PIPELINE_AND_P08B_R2_CLOSURE_AND_TRAINING",
+  "status": "NO_QUALIFIED_CANDIDATE",
+  "started": true,
+  "fit_authorized": false,
+  "next_prompt": "P08B_R3_DOMAIN_DATA_AND_R37_BASELINE_REVIEW",
+  "report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md",
+  "one_custody_intake_checklist": "docs/v1/P08B_DATA_FIX_AND_R2_READINESS.md#yêu-cầu-bàn-giao-duy-nhất-cho-custodian",
+  "required_checkpoint": "NEW_PROTOCOL_AND_REPRESENTATIVE_NATIVE_DEVELOPMENT_SUPPORT",
+  "blocking_reason": [
+    "R2_VALIDATION_RECALL_ACCURACY_BALANCED_ACCURACY_AND_FPR_TARGETS_MISSED",
+    "R2_CAL_OP_RECALL_ACCURACY_AND_BALANCED_ACCURACY_TARGETS_MISSED",
+    "DIRECT_AND_UNICODE_BENIGN_FP_REGRESSION",
+    "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED",
+    "P09B_RUNTIME_PRIVACY_REVIEW_REQUIRED"
+  ],
+  "data_manifest": {
+    "path": "release/v1/p08b-r2-data-manifest.json",
+    "sha256": "10177f31472018da03a685f3927340beb598e1ec47327ceb16397b7992fc810f"
+  },
+  "evidence": {
+    "path": "release/v1/p08b-r2-training-evidence.json",
+    "sha256": "2c508c1e9f3545ecfcf6246ab9750c9850542d6a8a33c4c245cbeb005ff0bf54"
+  },
+  "protocol_draft": {
+    "path": "release/v1/p08b-r2-experiment-protocol.json",
+    "sha256": "7921e3fb50d2e0072ec7638bbd3ebbab479d3ab11897636389c75e0486270840"
+  },
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 4,
+  "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "P08A": "PRESERVED_PENDING_RULE_DATA",
+  "P09": "BLOCKED_NO_QUALIFIED_CANDIDATE",
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  },
+  "candidate_manifest": {
+    "path": "release/v1/p08b-r2-candidate-manifest.json",
+    "sha256": "04498cee64ee595c74513fb108cdbe92d6d03388b38173d124f8a9a00068367e"
+  },
+  "scope_privacy": {
+    "path": "release/v1/p08b-r2-privacy-assessment.json",
+    "sha256": "572c8de096aaccb1e94ac06738ef76c4afbbad6a4c1f882a05d54c3a0789d2dc"
+  }
+}

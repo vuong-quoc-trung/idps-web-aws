@@ -1,0 +1,773 @@
+{
+  "phase": "P10_P08A_RULE_TECHNICAL_AND_BENIGN",
+  "rule_evaluation_status": "BLOCKED_RULE_DATA",
+  "quality_type": "Synthetic benign regression with template grouping and separately bounded observation scopes.",
+  "static": {
+    "rules_hash": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "active_suricata": 26,
+    "registry_candidate": {
+      "SURICATA": 27,
+      "NGINX": 13,
+      "STUDENT_AUDIT": 19
+    },
+    "selected_buffer_counts": {
+      "http.uri": 10,
+      "http.uri.raw": 2,
+      "http.request_body": 8,
+      "http.header": 0,
+      "http.method": 7
+    },
+    "suricata_version": "8.0.3",
+    "engine_load": 26,
+    "failed": 0,
+    "skipped": 0,
+    "registry_check_after_fix": "PASS",
+    "disabled_sid": 1000001,
+    "local_rule_change": false,
+    "config_check_scope": "Rendered reviewed Post-TLS profile with offline log adapter. Production PID/rules unaffected.",
+    "package_warning": "Optional system threshold file absent in the extracted offline engine; no rule load failure."
+  },
+  "benign_panels": {
+    "P07B_EXPOSED": {
+      "NGINX": {
+        "requests_all": 1086,
+        "observed_and_applicable": 1074,
+        "fp": 0,
+        "false_positive_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.003428818979370477
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9965711810206295,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "excluded_outside_projection": 12,
+        "effective_groups": 13.346709247431269,
+        "distinct_template_groups": 40,
+        "group_any_false_positive_ci95": [
+          0.0,
+          0.08809730287880237
+        ],
+        "isolated_scope": "producer-format normalization, stored alerts and applicability. No raw header/body or private typed producer signal invented."
+      },
+      "STUDENT_AUDIT": {
+        "requests_all": 1086,
+        "observed_and_applicable": 1072,
+        "fp": 0,
+        "false_positive_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.0034352050295239204
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9965647949704761,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "excluded_outside_projection": 14,
+        "effective_groups": 13.297354840202726,
+        "distinct_template_groups": 38,
+        "group_any_false_positive_ci95": [
+          0.0,
+          0.09251276141587829
+        ],
+        "isolated_scope": "producer-format normalization, stored alerts and applicability. No raw header/body or private typed producer signal invented."
+      },
+      "NGINX_STUDENT_UNION": {
+        "applicable_joint": 1072,
+        "fp": 0
+      },
+      "RULE_UNION_THREE_SOURCES": {
+        "applicable_joint": 1072,
+        "fp": 0,
+        "effective_groups": 13.297354840202726,
+        "statistical_group_count": 38,
+        "ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.0034352050295239204
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9965647949704761,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "group_any_fp_ci95": [
+          0.0,
+          0.09251276141587829
+        ],
+        "computation": "Union of D / S / A on shared applicable requests. No alert in each verified panel."
+      },
+      "SURICATA": {
+        "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+        "pcap_sha256": "d311930fc0e264fa17cc82c158475267fb015e8b7511687b35758b2e173ce8d3",
+        "http_transactions": 1074,
+        "alerts": 0,
+        "detector": "SURICATA_POST_TLS",
+        "requests_all": 1086,
+        "applicable": 1074,
+        "out_of_scope_excluded": 12,
+        "fp": 0,
+        "workflow_templates": 40,
+        "effective_groups": 13.346709247431269,
+        "fpr_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.003428818979370477
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9965711810206295,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "groups_with_any_fp_ci95": [
+          0.0,
+          0.08809730287880237
+        ]
+      }
+    },
+    "R2_FRESH_EXPOSED": {
+      "NGINX": {
+        "requests_all": 706,
+        "observed_and_applicable": 683,
+        "fp": 0,
+        "false_positive_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.005386435658995667
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9946135643410043,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "excluded_outside_projection": 23,
+        "effective_groups": 14.428536079923294,
+        "distinct_template_groups": 31,
+        "group_any_false_positive_ci95": [
+          0.0,
+          0.11218874692236996
+        ],
+        "isolated_scope": "producer-format normalization, stored alerts and applicability. No raw header/body or private typed producer signal invented."
+      },
+      "STUDENT_AUDIT": {
+        "requests_all": 706,
+        "observed_and_applicable": 672,
+        "fp": 0,
+        "false_positive_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.00547436470313034
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9945256352968697,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "excluded_outside_projection": 34,
+        "effective_groups": 13.972277227722772,
+        "distinct_template_groups": 20,
+        "group_any_false_positive_ci95": [
+          0.0,
+          0.1684334709830853
+        ],
+        "isolated_scope": "producer-format normalization, stored alerts and applicability. No raw header/body or private typed producer signal invented."
+      },
+      "NGINX_STUDENT_UNION": {
+        "applicable_joint": 672,
+        "fp": 0
+      },
+      "RULE_UNION_THREE_SOURCES": {
+        "applicable_joint": 672,
+        "fp": 0,
+        "effective_groups": 13.972277227722772,
+        "statistical_group_count": 20,
+        "ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.00547436470313034
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9945256352968697,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "group_any_fp_ci95": [
+          0.0,
+          0.1684334709830853
+        ],
+        "computation": "Union of D / S / A on shared applicable requests. No alert in each verified panel."
+      },
+      "SURICATA": {
+        "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+        "pcap_sha256": "3293ed81db94dd9e32188af96e7d990421530a57a4d32b4518dd53a5bfcfff45",
+        "http_transactions": 683,
+        "alerts": 0,
+        "detector": "SURICATA_POST_TLS",
+        "requests_all": 706,
+        "applicable": 683,
+        "out_of_scope_excluded": 23,
+        "fp": 0,
+        "workflow_templates": 31,
+        "effective_groups": 14.428536079923294,
+        "fpr_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.005386435658995667
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9946135643410043,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "groups_with_any_fp_ci95": [
+          0.0,
+          0.11218874692236996
+        ]
+      }
+    },
+    "R3_FRESH_BENIGN": {
+      "NGINX": {
+        "requests_all": 1321,
+        "observed_and_applicable": 964,
+        "fp": 0,
+        "false_positive_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.0038193261870972384
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9961806738129028,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "excluded_outside_projection": 357,
+        "effective_groups": 30.24658247624007,
+        "distinct_template_groups": 34,
+        "group_any_false_positive_ci95": [
+          0.0,
+          0.10281792425901262
+        ],
+        "isolated_scope": "producer-format normalization, stored alerts and applicability. No raw header/body or private typed producer signal invented."
+      },
+      "STUDENT_AUDIT": {
+        "requests_all": 1321,
+        "observed_and_applicable": 964,
+        "fp": 0,
+        "false_positive_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.0038193261870972384
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9961806738129028,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "excluded_outside_projection": 357,
+        "effective_groups": 30.24658247624007,
+        "distinct_template_groups": 34,
+        "group_any_false_positive_ci95": [
+          0.0,
+          0.10281792425901262
+        ],
+        "isolated_scope": "producer-format normalization, stored alerts and applicability. No raw header/body or private typed producer signal invented."
+      },
+      "NGINX_STUDENT_UNION": {
+        "applicable_joint": 964,
+        "fp": 0
+      },
+      "RULE_UNION_THREE_SOURCES": {
+        "applicable_joint": 964,
+        "fp": 0,
+        "effective_groups": 30.24658247624007,
+        "statistical_group_count": 34,
+        "ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.0038193261870972384
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9961806738129028,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "group_any_fp_ci95": [
+          0.0,
+          0.10281792425901262
+        ],
+        "computation": "Union of D / S / A on shared applicable requests. No alert in each verified panel."
+      },
+      "SURICATA": {
+        "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+        "pcap_sha256": "7d6dcc334192495a9ce9e516d8a501cc5c3d12fdcac94623c868ca2378a8884c",
+        "http_transactions": 964,
+        "alerts": 0,
+        "detector": "SURICATA_POST_TLS",
+        "requests_all": 1321,
+        "applicable": 964,
+        "out_of_scope_excluded": 357,
+        "fp": 0,
+        "workflow_templates": 34,
+        "effective_groups": 30.24658247624007,
+        "fpr_ci95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.0038193261870972384
+            ],
+            "precision": null,
+            "accuracy": [
+              0.9961806738129028,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "groups_with_any_fp_ci95": [
+          0.0,
+          0.10281792425901262
+        ]
+      }
+    }
+  },
+  "suricata_replay": {
+    "path": "scripts/v1/check_rule_quality_benign.py",
+    "sha256": "e0c3505b5becabb7c6f889085e4158ef0a3ecd5ed05439c6704e021d8cb994a8"
+  },
+  "same_rule_engine_as_aws_security_source": "d4bd6275cf478ddaf11ecb7bd869d0367ed68e217947ee5855e3d07aee1a357b",
+  "local_detection_limits": [
+    "Synthetic producer shapes. No raw credentials or unapproved source fields.",
+    "Per-request fixtures do not establish the quality of rate-window or actor-group rules under production load.",
+    "No standalone two-class metric or FPR claim for production. Out-of-scope excluded."
+  ],
+  "dataset_readiness": {
+    "mit_waf_development": {
+      "right": "approved MIT development for AI only within registered use",
+      "count": 405061,
+      "split": {
+        "TRAIN": 399019,
+        "VALIDATION": 1325,
+        "CAL_FIT": 3627,
+        "CAL_OP": 1090
+      },
+      "component_support": {
+        "TRAIN": {
+          "all": {
+            "requests": 399019,
+            "distinct_components": 3060,
+            "effective_kish": 1.1184279946746098
+          },
+          "1": {
+            "requests": 31791,
+            "distinct_components": 2386,
+            "effective_kish": 3.1898075531383556
+          },
+          "0": {
+            "requests": 367228,
+            "distinct_components": 736,
+            "effective_kish": 1.0421307565375713
+          }
+        },
+        "VALIDATION": {
+          "all": {
+            "requests": 1325,
+            "distinct_components": 354,
+            "effective_kish": 66.36269136269136
+          },
+          "1": {
+            "requests": 1054,
+            "distinct_components": 267,
+            "effective_kish": 48.229400017365634
+          },
+          "0": {
+            "requests": 271,
+            "distinct_components": 91,
+            "effective_kish": 23.836741317753976
+          }
+        },
+        "CAL_FIT": {
+          "all": {
+            "requests": 3627,
+            "distinct_components": 166,
+            "effective_kish": 2.7540428345239487
+          },
+          "1": {
+            "requests": 1862,
+            "distinct_components": 129,
+            "effective_kish": 4.118382697072861
+          },
+          "0": {
+            "requests": 1765,
+            "distinct_components": 41,
+            "effective_kish": 1.156279890831307
+          }
+        },
+        "CAL_OP": {
+          "all": {
+            "requests": 1090,
+            "distinct_components": 193,
+            "effective_kish": 21.999407473243714
+          },
+          "1": {
+            "requests": 741,
+            "distinct_components": 148,
+            "effective_kish": 19.062003124457558
+          },
+          "0": {
+            "requests": 349,
+            "distinct_components": 49,
+            "effective_kish": 4.9728902135303965
+          }
+        }
+      },
+      "sha256": "3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd"
+    },
+    "rule_positive_development": {
+      "status": "BLOCKED_NO_ASSIGNED_TWO_CLASS_RULE_CORPUS",
+      "eligible_positives": 0
+    },
+    "synthetic_panels": {
+      "p07b": 1086,
+      "r2_fresh": 706,
+      "permission": "project synthetic benign regression only"
+    },
+    "operational_aws": {
+      "permission": "normal workflow accounting and aggregate readback only",
+      "independent_labels": 0
+    },
+    "independent": {
+      "G03": {
+        "benign_admitted_effective": 0,
+        "positive_admitted_effective": 0,
+        "minimum_benign_remaining": 1000,
+        "minimum_positive_remaining": 500,
+        "status_since_p07": "NOT_ADMITTED_NOT_SEALED"
+      },
+      "G06": {
+        "benign_admitted_effective": 0,
+        "positive_admitted_effective": 0,
+        "minimum_benign_remaining": 1000,
+        "minimum_positive_remaining": 500,
+        "status_since_p07": "NOT_ADMITTED_NOT_SEALED"
+      }
+    },
+    "new_task_specific_grants_found": 0,
+    "reference": {
+      "path": "release/v1/p07-dataset-manifest.json",
+      "sha256": "e9184d72527058735fe3cc472d0b40038e7f801531f47d8aadc3354ec7503ee8"
+    }
+  },
+  "open_gate": "G03",
+  "holdout_evaluation_runs": 0
+}

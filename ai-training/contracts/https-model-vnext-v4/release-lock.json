@@ -1,0 +1,10 @@
+{
+  "version": "v4-hgb-uri100-utf8",
+  "abi": "idps-uri100-utf8-v4",
+  "operator": ">",
+  "direct": true,
+  "sha256": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+  "threshold": 0.9492753148078918,
+  "schema_sha256": "7faeaabf15f9f06f6ee720bf0ba7409cc7a5f0f7b737693e78dccf3709593a16",
+  "enforcement_allowed": false
+}

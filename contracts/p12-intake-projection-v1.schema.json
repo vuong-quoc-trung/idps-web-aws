@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Content-free P12 sample projection accompanying evaluation-lineage-v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lineage", "canonical", "observation", "methods", "utf8", "http_fields", "label_origin"],
+  "properties": {
+    "lineage": {"type": "object"},
+    "canonical": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "observation": {"enum": ["SIGNED", "DIRECT", "EDGE_NON_API", "OTHER_APPROVED", "UNKNOWN"]},
+    "methods": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "OTHER_APPROVED", "UNKNOWN"]}},
+    "utf8": {"enum": ["VIETNAMESE_UTF8", "OTHER_UTF8", "ABSENT", "UNKNOWN"]},
+    "http_fields": {
+      "type": "object", "additionalProperties": false, "required": ["uri", "headers", "body"],
+      "properties": {
+        "uri": {"enum": ["AVAILABLE", "REDACTED", "ABSENT", "NOT_COLLECTED"]},
+        "headers": {"enum": ["AVAILABLE", "REDACTED", "ABSENT", "NOT_COLLECTED"]},
+        "body": {"enum": ["AVAILABLE", "REDACTED", "ABSENT", "NOT_COLLECTED"]}
+      }
+    },
+    "label_origin": {"const": "INDEPENDENT_ADJUDICATION"}
+  }
+}

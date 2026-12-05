@@ -1,0 +1,138 @@
+{
+  "schema_version": "p12-retention-closure-1",
+  "scope_status": "AWS_VERIFIED_LIVE_CLEANUP_BACKUP_EXPIRY_PENDING",
+  "source_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+  "p11_evidence": {
+    "path": "release/v1/p11-retention-evidence.json",
+    "sha256": "162cefa4e71c0af6683ae4f1c253ce394a6a49bbbf0d9f6493475ad6a9303ab9"
+  },
+  "live_source_pins": {
+    "ai-training/contracts/https-model-r36/serve.py": "54c464ce9369a30929aacf2b8432881fb7a5710ad7e16aaef617088dd792b33f",
+    "ai-training/contracts/https-shadow-r35/receiver.py": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9"
+  },
+  "replay_identity": {
+    "primary_key": [
+      "lineage",
+      "request_id"
+    ],
+    "equality_inputs": [
+      "dispatch_ns",
+      "vector_sha256",
+      "model_sha256"
+    ],
+    "conflict_flag_preserved": true,
+    "replay_expiry_proved": false,
+    "edge_cutoff_is_scoring_eligibility_only": true,
+    "downstream_journal_source": "durable https_outbox fsync before dequeue; receipt model key dedup in https_research.rs"
+  },
+  "time_based_prune_status": "REJECTED_NO_PROVEN_REPLAY_KEY_EXPIRY",
+  "selected_method": "REMOVE_TOP_LEVEL_FEATURES_ONLY_THEN_VACUUM",
+  "pre_cut_audit": {
+    "legacy_vectors": 977,
+    "expired_with_clock": 726,
+    "unexpired_or_uncertain": 251,
+    "retained_keys_with_digest": 977,
+    "freelist_pages": 0,
+    "journal_mode": "delete",
+    "outbox_pending": 0,
+    "live_integrity_quick_check": true
+  },
+  "pre_cut_audit_utc": "2026-12-04T12:49:42.974809+00:00",
+  "four_owner_conditions": {
+    "replay_keys_and_non_vector_state_unchanged": true,
+    "outbox_pending_before": 0,
+    "on_ec2_ram_scrub_compact_restore_and_replay": true,
+    "exact_snapshot_mode_0600_before_write": true
+  },
+  "ram_rehearsal": {
+    "before": {
+      "receipt_rows": 1040,
+      "receipt_vectors": 977,
+      "vectors_without_replay_digest": 0,
+      "outbox_pending": 0,
+      "outbox_vectors": 0,
+      "free_pages": 0,
+      "quick_check_ok": true
+    },
+    "after": {
+      "receipt_rows": 1040,
+      "receipt_vectors": 0,
+      "vectors_without_replay_digest": 0,
+      "outbox_pending": 0,
+      "outbox_vectors": 0,
+      "free_pages": 0,
+      "quick_check_ok": true
+    },
+    "changed": 977,
+    "non_vector_state_preserved": true,
+    "commit_seconds": 0.0355,
+    "vacuum_seconds": 0.0009,
+    "backup_restore_exact": true,
+    "duplicate_no_outbox": true,
+    "changed_identity_quarantined": true,
+    "conflict_journal_no_vector": true,
+    "live_open_read_only": true,
+    "swaps_active": 0
+  },
+  "live_operation": {
+    "scrub": {
+      "before": {
+        "receipt_rows": 1040,
+        "receipt_vectors": 977,
+        "vectors_without_replay_digest": 0,
+        "outbox_pending": 0,
+        "outbox_vectors": 0,
+        "free_pages": 0,
+        "quick_check_ok": true
+      },
+      "after": {
+        "receipt_rows": 1040,
+        "receipt_vectors": 0,
+        "vectors_without_replay_digest": 0,
+        "outbox_pending": 0,
+        "outbox_vectors": 0,
+        "free_pages": 0,
+        "quick_check_ok": true
+      },
+      "changed": 977,
+      "non_vector_state_preserved": true,
+      "commit_seconds": 0.0635,
+      "vacuum_seconds": 0.011
+    },
+    "verified_utc": "2026-12-04T12:55:40.503291+00:00",
+    "unintended_sidecar": false
+  },
+  "postcut_smoke": {
+    "input_markers": 3,
+    "receipts": 3,
+    "scored": 3,
+    "conflicted": 0,
+    "sqlite_receipts": 3,
+    "sqlite_vectors": 0,
+    "sqlite_conflicts": 0,
+    "live_freelist_pages": 0,
+    "live_pending_outbox": 0,
+    "scorer_error_journal_count": 0
+  },
+  "backup_copy": {
+    "path": "/var/backups/websentinel-p12-retention/p12-20261204T125540Z/receipts.db",
+    "mode": "0600",
+    "created_utc": "2026-12-04T12:55:40.353694+00:00",
+    "expiry_due_utc": "2026-12-11T12:55:40.353694+00:00",
+    "expiry_mode": "SRE_MANUAL_TRACKED",
+    "failure_domain": "EC2_ROOT_VOLUME",
+    "contains_legacy_vectors": true,
+    "mode_and_checksum_verified": true,
+    "vector_rows": 977
+  },
+  "other_copy_status": "NONE_IN_PRIOR_ENUMERATED_SCOPE; OUTSIDE_SCOPE_UNVERIFIED",
+  "physical_volume_media_sanitization_claim": false,
+  "scrubber": {
+    "path": "scripts/v1/p12_scrub_receipts.py",
+    "sha256": "82c6f132c7e3f550be071990a7bc7e961d93927179884c76d102e09f78927559"
+  },
+  "scrubber_regression": {
+    "path": "scripts/v1/test_p12_scrub_receipts.py",
+    "sha256": "72b4d124ddf8a27b0535f862f3a562a17e5e119ab57515f7e25598b4f6ac204b"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WebSentinel research lineage and evaluation unit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sample_id", "source_artifact_sha256", "gate", "unit", "unit_id", "task", "feature_abi", "source_label", "research_label", "label_basis", "permission_ref", "adjudication_ref", "reviewer_refs", "independent_review", "role", "source_kind", "collection_window", "fingerprints", "in_scope", "observable_at", "admission_reason"],
+  "properties": {
+    "schema_version": {"const": "evaluation-lineage-2"},
+    "sample_id": {"$ref": "#/$defs/digest"},
+    "source_artifact_sha256": {"$ref": "#/$defs/digest"},
+    "gate": {"enum": ["G03", "G06"]},
+    "unit": {"enum": ["REQUEST", "EVENT", "BEHAVIORAL_EPISODE", "INCIDENT"]},
+    "unit_id": {"$ref": "#/$defs/digest"},
+    "task": {"enum": ["RULE_DETECTION", "AI_REQUEST_ANOMALY", "POLICY_VIOLATION_RESEARCH", "PUBLISHER_DEVELOPMENT"]},
+    "feature_abi": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+    "source_label": {"enum": ["BENIGN", "NORMAL", "ANOMALOUS", "POSITIVE", "ALLOWED", "DENIED", "UNLABELLED"]},
+    "research_label": {"enum": ["BENIGN", "POSITIVE", "INDETERMINATE"]},
+    "label_basis": {"enum": ["CONTROLLED_FIXTURE", "INDEPENDENT_ADJUDICATION", "PUBLISHER", "MACHINE_ORACLE"]},
+    "permission_ref": {"$ref": "#/$defs/digest"},
+    "adjudication_ref": {"$ref": "#/$defs/digest"},
+    "reviewer_refs": {"type": "array", "items": {"$ref": "#/$defs/digest"}, "uniqueItems": true, "maxItems": 8},
+    "independent_review": {"type": "boolean"},
+    "role": {"enum": ["TRAIN", "VALIDATION", "CAL_FIT", "CAL_OP", "RULE_DEVELOPMENT", "BENIGN_HARD_NEGATIVE", "INDEPENDENT_TEST", "EXCLUDED"]},
+    "source_kind": {"enum": ["CONTROLLED", "ARCHIVED_DEVELOPMENT", "INDEPENDENT_APPROVED"]},
+    "collection_window": {
+      "type": "object", "additionalProperties": false, "required": ["from", "until"],
+      "properties": {"from":{"type":"string","format":"date-time"}, "until":{"type":"string","format":"date-time"}}
+    },
+    "fingerprints": {
+      "type": "object", "additionalProperties": false,
+      "required": ["namespace", "exact", "near_bands", "vector", "source", "session", "capture_group", "template"],
+      "properties": {
+        "namespace": {"$ref":"#/$defs/digest"},
+        "exact": {"$ref":"#/$defs/digest"},
+        "near_bands": {"type":"array","minItems":4,"maxItems":4,"uniqueItems":true,"items":{"$ref":"#/$defs/digest"}},
+        "vector": {"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},
+        "source":{"$ref":"#/$defs/digest"},
+        "session":{"$ref":"#/$defs/digest"},
+        "capture_group":{"$ref":"#/$defs/digest"},
+        "template":{"$ref":"#/$defs/digest"}
+      }
+    },
+    "in_scope": {"enum": ["IN_SCOPE", "OUTSIDE_SCOPE", "UNKNOWN_SCOPE"]},
+    "observable_at": {"enum": ["AT_DISPATCH", "AFTER_REQUEST", "EPISODE_CLOSE"]},
+    "admission_reason": {"enum": ["CONTROLLED_BENIGN_REGRESSION", "ARCHIVED_PURPOSE_LIMITED", "INDEPENDENT_APPROVAL", "INDETERMINATE", "LEGACY_EXPOSED", "MISSING_PERMISSION", "OUT_OF_TASK"]}
+  },
+  "allOf": [
+    {"if":{"properties":{"gate":{"const":"G06"}}},"then":{"properties":{"unit":{"const":"REQUEST"},"feature_abi":{"type":"string"},"observable_at":{"const":"AT_DISPATCH"}}}},
+    {"if":{"properties":{"research_label":{"const":"INDETERMINATE"}}},"then":{"properties":{"role":{"const":"EXCLUDED"}}}},
+    {"if":{"properties":{"role":{"const":"BENIGN_HARD_NEGATIVE"}}},"then":{"properties":{"research_label":{"const":"BENIGN"}}}},
+    {"if":{"properties":{"role":{"const":"INDEPENDENT_TEST"}}},"then":{"properties":{"source_kind":{"const":"INDEPENDENT_APPROVED"},"admission_reason":{"const":"INDEPENDENT_APPROVAL"},"label_basis":{"const":"INDEPENDENT_ADJUDICATION"},"independent_review":{"const":true},"reviewer_refs":{"minItems":2}}}}
+  ],
+  "$defs":{"digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}}
+}

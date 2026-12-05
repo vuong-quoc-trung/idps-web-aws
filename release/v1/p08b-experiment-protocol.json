@@ -1,0 +1,153 @@
+{
+  "schema_version": "p08b-experiment-protocol-1",
+  "status": "LOCKED_RESEARCH_ONLY",
+  "started": false,
+  "registered_from_commit": "460f8d4af87a31e77684461232ff5f27b3bfe115",
+  "aws_serving_baseline": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "holdout_evaluation_runs": 0,
+  "available_archive": "FULL_RAW_REQUEST_AVAILABLE",
+  "ai_control": {
+    "version": "r37-hgb-uri100-v1",
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "threshold": 0.7664756774902344,
+    "operator": ">",
+    "enforcement_allowed": false
+  },
+  "model_authority": "ADVISORY_MAX_ALERT",
+  "route_scope": {
+    "signed": "Runtime comparator under existing observation scope",
+    "direct": "Offline counterfactual and Unicode research only",
+    "edge_non_api": "Offline diagnostics only",
+    "contract": {
+      "path": "contracts/observation-scope-v1.json",
+      "sha256": "3029ea1731953204cf1eb33007b97b1e5222c3f6486aa803f471a82322f92ddb"
+    },
+    "unicode_signed_gate": "BLOCKED_CURRENT_GATEWAY_ALLOWLIST"
+  },
+  "feature_experiment": {
+    "primary_id": "research-uri-method-shape-v1",
+    "decision_time": "AT_DISPATCH",
+    "approved_fields": [
+      "method",
+      "normalized_path_shape",
+      "query_count_and_shape",
+      "bounded_unicode_indicators"
+    ],
+    "source": "Pinned WAF publisher TRAIN originals restricted to already assigned development roles",
+    "entry_guard": "Verify original-to-component role map from R25/R26 with immutable coordinates. Exclude historically exposed rows before projecting. Stop raw branch if map cannot be reconstructed without opening protected roles.",
+    "hash_guard": "Check exact material, group/template and feature overlap after any ABI change and before first fit. Keep pinned role assignments. Quarantine bridge components under recorded rules without reading candidate outcomes.",
+    "fallback": "If the guarded raw branch cannot run, use only the pinned URI100 publisher development artifact and retain the Unicode ABI change as parity-only research.",
+    "unicode": "Register tested bounded decoding order, strict UTF-8 validity, normalization version and deterministic error taxonomy. Run Python/Rust parity before ONNX score parity. Preserve fail-closed behavior.",
+    "parity_acceptance": {
+      "finite_float_vectors": true,
+      "status_match": "exact",
+      "vector_abs_tol": 1e-07,
+      "score_abs_tol": 2e-06,
+      "threshold_boundary_decision_match": "exact"
+    },
+    "defer": [
+      "header values",
+      "body content",
+      "coarse request length and Content-Type until presence and serving parity are evidenced",
+      "HTTP status",
+      "response latency",
+      "audit outcome"
+    ],
+    "diagnostics": [
+      "Record train-role mixed-label vector counts and minority floor",
+      "Report all format and parity failures with denominators"
+    ]
+  },
+  "fits": {
+    "seed": 70437,
+    "screened_families": [
+      "HistGradientBoosting",
+      "one-hidden-layer MLP (64 units maximum)"
+    ],
+    "screening_fits_per_family": 1,
+    "ablation_fits": 1,
+    "ablation": "Winner family with legacy URI100 on same roles",
+    "full_fits": 1,
+    "full_fit": "Winner configuration on admissible TRAIN only with fixed budget",
+    "resource_budget_offline": {
+      "wall_minutes_max": 180,
+      "cores_max": 2,
+      "ram_mib_max": 4096,
+      "gpu": false
+    },
+    "pins_before_first_fit": [
+      "feature map",
+      "candidate recipes",
+      "package lock",
+      "role checksums",
+      "seed",
+      "calibration and threshold policies"
+    ],
+    "stop": "Stop on privacy, leakage, parity or resource failure. No extra fit after budget or valid family selection."
+  },
+  "selection": {
+    "training_role": "TRAIN",
+    "screen_role": "VALIDATION",
+    "screen_rank": [
+      "Average Precision",
+      "Balanced Accuracy at prespecified policy",
+      "bounded inference cost"
+    ],
+    "validation_operating_policy": "Rank with prespecified raw score decision 0.5 for BA tie-break only",
+    "non_selection_role": "CAL_FIT",
+    "calibration": "Monotone Platt fit on CAL_FIT only, report Brier and ECE before and after",
+    "operating_role": "CAL_OP",
+    "decision": "Select lowest fixed threshold for strict > with FPR <= 0.01 by request and cluster-weighted benign unit convention. Report CIs and stop if support or recall fails.",
+    "locked_final_validation": "Hold primary statistical reporting separate from evidence needed to close G06. No reuse of CAL_FIT/CAL_OP as test."
+  },
+  "runtime_budget": {
+    "cpu_ms_per_second": 250,
+    "memory_high_mib": 608,
+    "memory_max_mib": 768,
+    "acceptance": "Same bounded offline environment and eligible benign panel as R37. No p95 latency beyond 1.10x R37 or memory pressure at MemoryHigh. Report CPU, peak RAM and inference coverage. No AWS load test in P07B."
+  },
+  "panels": {
+    "waf_dev_sha256": "2e5654b773792602d5295f8dc810ada98dca6d6fb7eca5ce13d571ad5c2afff3",
+    "source_roles": {
+      "WAF": "TRAIN_VALIDATION_CAL_FIT_CAL_OP",
+      "WAF historical holdout": "EXPOSED_HOLDOUT_FORBIDDEN",
+      "NOTES": "TRANSFER_DIAGNOSTIC_ONLY",
+      "SRBH": "TRANSFER_DIAGNOSTIC_ONLY"
+    },
+    "transfer_raw_use": "Do not reproject the raw transfer source on the new ABI unless rights and frozen row mapping are verified. Use pinned numeric panels only for compatible models. Otherwise report unavailable transfer.",
+    "transfer_order": "After candidate and threshold lock, report once per allowed source. No use for model selection."
+  },
+  "student_panel": {
+    "role": "BENIGN_HARD_NEGATIVE",
+    "adaptation_rows": 0,
+    "selection_input": false,
+    "full_panel": "R37 baseline and regression reference",
+    "final_fp_subset": "Whole workflows without collisions in checked prior P07 template/exact/near or archived numeric panels",
+    "review_collision_subset": "Recheck exact/canonical vectors after new ABI before FP readback and retain provenance of unpublished candidates.",
+    "population_claim": "Synthetic, previously baselined. Neither population nor independent final test."
+  },
+  "research_targets": {
+    "recall_min": 0.85,
+    "accuracy_min": 0.85,
+    "fpr_max": 0.01,
+    "scoring_coverage_min": 0.99,
+    "balanced_accuracy": "At least R37 on same predeclared scope and role",
+    "interval": "Report exact and group-bootstrap 95% intervals separately from point estimates"
+  },
+  "independent_gate": {
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "requires_sealed_dual_candidate_evaluation": true,
+    "research_is_not_release_acceptance": true
+  },
+  "roadmap": [
+    "P07B",
+    "P08B",
+    "P08A_WHEN_DATA_ADMITTED",
+    "P09",
+    "INDEPENDENT_RULE_AI_HYBRID_EVALUATION",
+    "FINAL_ACCEPTANCE"
+  ]
+}

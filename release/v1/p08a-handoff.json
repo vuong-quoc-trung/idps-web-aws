@@ -1,0 +1,89 @@
+{
+  "started": false,
+  "aws_serving_commit": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+  "p07_report": "docs/v1/INDEPENDENT_DATASET_EVALUATION_P07.md",
+  "dataset_manifest": "release/v1/p07-dataset-manifest.json",
+  "dataset_evidence": "release/v1/p07-dataset-evidence.json",
+  "holdout_status": "NOT_SEALED",
+  "holdout_evaluation_runs": 0,
+  "independent_support_benign": 0,
+  "independent_support_positive": 0,
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  },
+  "protected_independent_evaluation": "Custodian verifies both P08A and P08B immutable candidate/evaluator locks before a single paired independent run.",
+  "phase": "P08A",
+  "readiness": "BLOCKED_NO_ADMITTED_TWO_CLASS_RULE_DEVELOPMENT",
+  "gate": "G03",
+  "available": [
+    "P07 matched benign controls",
+    "P05 Rule validation metadata and archived regression",
+    "P07B scoped benign non-regression baseline"
+  ],
+  "required_before_progress": [
+    "Admit a separately assigned Rule development panel with both independently adjudicated classes and unit/observation scope",
+    "Keep P05 registry and historical records frozen during acquisition"
+  ],
+  "preregistered": {
+    "targets": {
+      "recall_min": 0.9,
+      "precision_min": 0.9,
+      "fpr_max": 0.01,
+      "balanced_accuracy_min": 0.9
+    },
+    "primary_unit": "REQUEST",
+    "separately_report": [
+      "EVENT",
+      "BEHAVIORAL_EPISODE",
+      "INCIDENT"
+    ]
+  },
+  "p07b_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
+  "p07b_evidence": "release/v1/p07b-feature-data-evidence.json",
+  "experiment_protocol": "release/v1/p08b-experiment-protocol.json",
+  "roadmap_priority": "PRESERVED_AFTER_P08B_AND_PENDING_RULE_DATA",
+  "p08b_r2_dependency": "SEPARATE_AI_DATA_BLOCKER_P08A_PRESERVED",
+  "p08b_r2_data_handoff": "release/v1/p08b-r2-handoff.json",
+  "p10_rule_evidence": {
+    "path": "release/v1/p08a-rule-quality-evidence.json",
+    "sha256": "e02a91400f2388eae05c6591f99ef5b85c04cceb6a7efde01cb458756ddb8d36"
+  },
+  "p10_status": "PRESERVED_PENDING_RULE_DATA",
+  "latest_scope": "OFFLINE_TECHNICAL_AND_BENIGN_VERIFIED_TWO_CLASS_BLOCKED",
+  "required_native_benign_effective": 1000,
+  "required_native_positive_effective": 500,
+  "p12_auto": {
+    "readiness": "BLOCKED_RULE_DATA",
+    "admitted_support": {
+      "benign": 0,
+      "positive": 0
+    },
+    "task": "rule-dev",
+    "blockers": [
+      "No task-eligible independently adjudicated positive and negative package",
+      "No complete common-namespace exposure roster with comparable ABI and collection lineage"
+    ],
+    "p12_admission_evidence": {
+      "path": "release/v1/p12-admission-evidence.json",
+      "sha256": "4220e3999aa40a4b7ba46f0f7c4792761b1e35ff1e0eb3483b005afd4506471a"
+    },
+    "operational_baseline": {
+      "path": "release/v1/p13a-operational-evidence.json",
+      "sha256": "f3f55657e44ddae64075565c5f0111d54aa231dbd35c9dc194019f2573c5ab22"
+    },
+    "next": "ADMIT_TASK_PACKAGE_BEFORE_RESEARCH",
+    "holdout_evaluation_runs": 0,
+    "new_model_training_runs": 0
+  },
+  "aws_serving_commit_last_verified": "bde167d223292bc2b127898efcbdb96ac4f9b819"
+}

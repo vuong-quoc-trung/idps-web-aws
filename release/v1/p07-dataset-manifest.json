@@ -1,0 +1,849 @@
+{
+  "version": "p07-dataset-manifest-v1",
+  "report": "docs/v1/INDEPENDENT_DATASET_EVALUATION_P07.md",
+  "baseline": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "p06_commit": "8e5ac5cb0d0c7f882cdf7e0b7642732c06feb6cf",
+  "checkpoints": {
+    "CP1": "VERIFIED_INVENTORY_METADATA_AND_PINNED_ARTIFACTS",
+    "CP2": "ACCEPTED_SCOPED_CONTROLS_EXTERNAL_POSITIVES_BLOCKED",
+    "CP3": "VERIFIED_SCHEMA_AND_CONTROL_PRIVACY_INDEPENDENT_LABEL_REVIEW_PENDING",
+    "CP4": "DEVELOPMENT_AND_CONTROLS_FROZEN_HOLDOUT_BLOCKED",
+    "CP5": "VERIFIED_EVALUATOR_SCOPED_BASELINES",
+    "CP6": "VERIFIED_READ_ONLY_AWS_AND_HANDOFFS"
+  },
+  "sources": [
+    {
+      "id": "P07_STUDENT_BENIGN_V1",
+      "status": "REGRESSION_ONLY",
+      "originals": 21,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "G03_CONTROL",
+        "G06_CONTROL"
+      ],
+      "admission_or_exclusion_reason": "Owner-approved synthetic scenario oracle. No independent human review.",
+      "pins": [
+        {
+          "path": "scripts/v1/p07_build_panels.py",
+          "sha256": "83c4f2ab744419edd90f5076ee109d000b26bd1a5f499102d13b9d2c016d29b8"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": {
+        "BENIGN": 21,
+        "POSITIVE": 0
+      },
+      "groups": 8,
+      "label_source": "Controlled workflow",
+      "rights": "P07 approved local synthetic fixture",
+      "privacy": "Committed aggregate and digest-only lineage",
+      "dataset_version": "2026-12-04"
+    },
+    {
+      "id": "WAF_DATA_V2_TRAIN",
+      "status": "TRAINING_ELIGIBLE",
+      "originals": 399019,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "G06_PUBLISHER_TRAIN"
+      ],
+      "admission_or_exclusion_reason": "Recorded R19/R25 publisher development grant. Reuses R37 historical split. Publisher semantics only.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        },
+        {
+          "path": "ai-training/contracts/quality-freeze-r37/evidence/selection.json",
+          "sha256": "9d8df4bc7e5009a67bcf343654b91dc08fea74286fd6c19f4661078f41a5e8c3"
+        },
+        {
+          "sha256": "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5"
+        },
+        {
+          "sha256": "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": {
+        "BENIGN": 367228,
+        "POSITIVE": 31791
+      },
+      "groups": 3060,
+      "group_kind": "archived connected component",
+      "label_source": "publisher normal/anomalous, task-scoped",
+      "rights": "Existing pinned MIT publisher TRAIN development grant and R19 role manifest",
+      "dataset_version": "b035dc17f875f1f732c10654709abed66a4e9742",
+      "privacy": "Numerical derivative outside Git"
+    },
+    {
+      "id": "WAF_DATA_V2_VALIDATION",
+      "status": "DEVELOPMENT_ELIGIBLE",
+      "originals": 1325,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "G06_PUBLISHER_VALIDATION"
+      ],
+      "admission_or_exclusion_reason": "Recorded R19/R25 publisher development grant. Reuses R37 historical split. Publisher semantics only.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        },
+        {
+          "path": "ai-training/contracts/quality-freeze-r37/evidence/selection.json",
+          "sha256": "9d8df4bc7e5009a67bcf343654b91dc08fea74286fd6c19f4661078f41a5e8c3"
+        },
+        {
+          "sha256": "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5"
+        },
+        {
+          "sha256": "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": {
+        "BENIGN": 271,
+        "POSITIVE": 1054
+      },
+      "groups": 354,
+      "group_kind": "archived connected component",
+      "label_source": "publisher normal/anomalous, task-scoped",
+      "rights": "Existing pinned MIT publisher TRAIN development grant and R19 role manifest",
+      "dataset_version": "b035dc17f875f1f732c10654709abed66a4e9742",
+      "privacy": "Numerical derivative outside Git"
+    },
+    {
+      "id": "WAF_DATA_V2_CAL_FIT",
+      "status": "CALIBRATION_ELIGIBLE",
+      "originals": 3627,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "G06_PUBLISHER_CAL_FIT"
+      ],
+      "admission_or_exclusion_reason": "Recorded R19/R25 publisher development grant. Reuses R37 historical split. Publisher semantics only.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        },
+        {
+          "path": "ai-training/contracts/quality-freeze-r37/evidence/selection.json",
+          "sha256": "9d8df4bc7e5009a67bcf343654b91dc08fea74286fd6c19f4661078f41a5e8c3"
+        },
+        {
+          "sha256": "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5"
+        },
+        {
+          "sha256": "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": {
+        "BENIGN": 1765,
+        "POSITIVE": 1862
+      },
+      "groups": 166,
+      "group_kind": "archived connected component",
+      "label_source": "publisher normal/anomalous, task-scoped",
+      "rights": "Existing pinned MIT publisher TRAIN development grant and R19 role manifest",
+      "dataset_version": "b035dc17f875f1f732c10654709abed66a4e9742",
+      "privacy": "Numerical derivative outside Git"
+    },
+    {
+      "id": "WAF_DATA_V2_CAL_OP",
+      "status": "CALIBRATION_ELIGIBLE",
+      "originals": 1090,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "G06_PUBLISHER_CAL_OP"
+      ],
+      "admission_or_exclusion_reason": "Recorded R19/R25 publisher development grant. Reuses R37 historical split. Publisher semantics only.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        },
+        {
+          "path": "ai-training/contracts/quality-freeze-r37/evidence/selection.json",
+          "sha256": "9d8df4bc7e5009a67bcf343654b91dc08fea74286fd6c19f4661078f41a5e8c3"
+        },
+        {
+          "sha256": "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5"
+        },
+        {
+          "sha256": "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": {
+        "BENIGN": 349,
+        "POSITIVE": 741
+      },
+      "groups": 193,
+      "group_kind": "archived connected component",
+      "label_source": "publisher normal/anomalous, task-scoped",
+      "rights": "Existing pinned MIT publisher TRAIN development grant and R19 role manifest",
+      "dataset_version": "b035dc17f875f1f732c10654709abed66a4e9742",
+      "privacy": "Numerical derivative outside Git"
+    },
+    {
+      "id": "WAF_EXPOSED_HOLDOUT",
+      "status": "EXPOSED_HOLDOUT",
+      "originals": 981,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "Previously evaluated in R36/R37/P06. No P07 output or scoring.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/quality-freeze-r37/evidence/selection.json",
+          "sha256": "9d8df4bc7e5009a67bcf343654b91dc08fea74286fd6c19f4661078f41a5e8c3"
+        },
+        {
+          "sha256": "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417"
+        },
+        {
+          "sha256": "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": {
+        "BENIGN": 243,
+        "POSITIVE": 738
+      },
+      "groups": 319,
+      "label_source": "publisher normal/anomalous",
+      "rights": "Historical publisher comparison only",
+      "privacy": "Not exported"
+    },
+    {
+      "id": "NOTES_TRANSFER",
+      "status": "REGRESSION_ONLY",
+      "originals": 2019,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "ARCHIVED_SOURCE_TRANSFER_DIAGNOSTIC"
+      ],
+      "admission_or_exclusion_reason": "Previously exposed. Task labels cannot be merged with native rules/AI or used as native holdout.",
+      "pins": [
+        {
+          "path": "release/v1/p06-rca-evidence.json",
+          "sha256": "f5718a6e28faa21c3c8000f40e277e6f8a72e68c82ec26d03fda61cf26a37a5b"
+        },
+        {
+          "sha256": "492dda435cb1a5fcba2de286c4a35322634981a7e7ba05b6aa848b5bef6244b0"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "archived_counts_by_role": {
+        "FIT": 1745,
+        "TUNING": 274
+      },
+      "groups": null,
+      "by_label": null,
+      "rights": "Historical auxiliary role only. New use requires review.",
+      "label_source": "Synthetic source oracle",
+      "privacy": "Aggregate only, no new scoring or materialization"
+    },
+    {
+      "id": "SRBH_TRANSFER",
+      "status": "REGRESSION_ONLY",
+      "originals": 36282,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "ARCHIVED_SOURCE_TRANSFER_DIAGNOSTIC"
+      ],
+      "admission_or_exclusion_reason": "Previously exposed. Task labels cannot be merged with native rules/AI or used as native holdout.",
+      "pins": [
+        {
+          "path": "release/v1/p06-rca-evidence.json",
+          "sha256": "f5718a6e28faa21c3c8000f40e277e6f8a72e68c82ec26d03fda61cf26a37a5b"
+        },
+        {
+          "sha256": "fb8cf80dd12fd1685fb32f1197db3455b0a52b723fec19cf771bb7ad0180b54b"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "archived_counts_by_role": {
+        "FIT": 31516,
+        "TUNING": 4766
+      },
+      "groups": null,
+      "by_label": null,
+      "rights": "Historical auxiliary role only. New use requires review.",
+      "label_source": "Publisher CAPEC/Normal",
+      "privacy": "Aggregate only, no new scoring or materialization"
+    },
+    {
+      "id": "R27_NATIVE_POLICY",
+      "status": "DEVELOPMENT_ELIGIBLE",
+      "originals": 6,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "POLICY_VIOLATION_RESEARCH_ONLY"
+      ],
+      "admission_or_exclusion_reason": "Different target task, three laboratory policy families and machine witnesses; no independent final test.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/native-independent-r27/admission-profile.json",
+          "sha256": "ff34be7dfeb7e5a6fb5042628f6f7ef9875ff9e4c1a58ed688d31deed6317adc"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": 3,
+      "by_source_outcome": {
+        "ALLOWED": 3,
+        "DENIED": 3
+      },
+      "split": {
+        "TRAIN": 2,
+        "DEV": 4
+      },
+      "label_source": "Pinned policy/principal/database machine oracle",
+      "rights": "Approved narrow internal fixture",
+      "privacy": "Existing private custody",
+      "dataset_version": "R27"
+    },
+    {
+      "id": "P03_P05_RULE_FIXTURES",
+      "status": "REGRESSION_ONLY",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "G03_ARCHIVED_PER_RULE_REGRESSION"
+      ],
+      "admission_or_exclusion_reason": "Producer/engine/detection compatibility controls. Mixed source windows and units. No equivalent native label census.",
+      "pins": [
+        {
+          "path": "release/v1/p05-rule-quality-evidence.json",
+          "sha256": "332847bfd0fe703e27a8326ebe0dce7a7e1b20bdcc408f4ea3cb555069d80079"
+        },
+        {
+          "path": "release/v1/p05-suricata-batch.json",
+          "sha256": "8ce88e79f12d657d961bd712998053813cb762d01d7c9a232d2456c865d8cfda"
+        },
+        {
+          "path": "release/v1/p03-final-rule-matrix.json",
+          "sha256": "68809d6d20b5e440621bf4b4039b1852a9d58e20582d4fdd1f4d016d6db9376f"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "units": [
+        "REQUEST",
+        "EVENT",
+        "BEHAVIORAL_EPISODE"
+      ],
+      "groups": null,
+      "by_label": null,
+      "label_source": "Archived fixture oracle",
+      "rights": "Existing repository regression only",
+      "privacy": "Aggregate only"
+    },
+    {
+      "id": "AWS_NATURAL_RETENTION",
+      "status": "EXCLUDED",
+      "originals": 1186,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "No independent request-bound labels or sampling frame. Natural traffic, alert/score and status not labels.",
+      "pins": [
+        {
+          "path": "release/v1/p06-rca-evidence.json",
+          "sha256": "f5718a6e28faa21c3c8000f40e277e6f8a72e68c82ec26d03fda61cf26a37a5b"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "by_label": null,
+      "groups": null,
+      "rights": "Operational readback only",
+      "label_source": "Unlabelled",
+      "privacy": "Only existing aggregate, no operational logs copied"
+    },
+    {
+      "id": "P05RQ01_LEGACY_DISCORDANT",
+      "status": "EXCLUDED",
+      "originals": 25,
+      "evaluation_unit": "EVENT",
+      "purpose": [],
+      "admission_or_exclusion_reason": "Historical evidence preserved. Discordant JSON excluded from research labels/linkage.",
+      "pins": [
+        {
+          "path": "release/v1/p05-rq01-serving.json",
+          "sha256": "cacdf715d423a56553e1e7cbf8e809c8363a9dc05555d2598e3586860b548d14"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "rights": "Readback only",
+      "privacy": "Aggregate, no backfill"
+    },
+    {
+      "id": "CSIC 2010 normal TRAIN via WebRequests",
+      "status": "REGRESSION_ONLY",
+      "originals": 36000,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "ARCHIVED_STRESS_ONLY"
+      ],
+      "admission_or_exclusion_reason": "Existing research/stress role only. Native provenance and label review missing.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        },
+        {
+          "sha256": "d3344377d4721b03b906ca232ab44bfd81b9c1356f967ec9d348532ec420f000"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "CC BY 4.0",
+      "privacy": "Not imported"
+    },
+    {
+      "id": "PKDD TRAIN via WebRequests",
+      "status": "REGRESSION_ONLY",
+      "originals": 24504,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "ARCHIVED_STRESS_ONLY"
+      ],
+      "admission_or_exclusion_reason": "Existing research/stress role only. Native provenance and label review missing.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        },
+        {
+          "sha256": "b4e85e85a315eb522f5175e11ed0d35d0e0aab5cd41c4618102b624772692a86"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "CC BY 4.0",
+      "privacy": "Not imported"
+    },
+    {
+      "id": "WebRequests derived unigrams",
+      "status": "EXCLUDED",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "Publisher fits the 500-token TF-IDF vocabulary across the entire merged corpus; includes CSIC/PKDD and protected evaluation derivatives",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "No new recorded grant",
+      "privacy": "Not imported"
+    },
+    {
+      "id": "WebRequests goodqueries/badqueries",
+      "status": "EXCLUDED",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "URI-only Malicious-URLs inputs do not establish an observed HTTP method or raw request, and offer no independent native semantic review. Do not impute GET.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/development-bulk-v1/r25-sources.json",
+          "sha256": "674a81769745341a3f8d6ec53b9da572eae42b76c6ba6c5387c73a6be7f94d58"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "No new recorded grant",
+      "privacy": "Not imported"
+    },
+    {
+      "id": "Web Server Log Dataset",
+      "status": "UNVERIFIED_PROVENANCE",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "Independent request-bound outcomes and a verified benign exposure denominator. Publisher assigns labels using patterns and treats unmatched lines as benign.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/defensive-handoff-r29/source-decisions.json",
+          "sha256": "9c8bf68392e754f9fd2ea93b335d5f315456e2ca77ad89f4da5d6f681c48b2ec"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "MIT, open record",
+      "privacy": "Metadata decision only, no dataset intake"
+    },
+    {
+      "id": "SecAlertBench",
+      "status": "UNVERIFIED_PROVENANCE",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "The public normalized release omits timestamps and provides alerted cases, not a sampled request roster or collector receipts.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/defensive-handoff-r29/source-decisions.json",
+          "sha256": "9c8bf68392e754f9fd2ea93b335d5f315456e2ca77ad89f4da5d6f681c48b2ec"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "No approved use evidenced",
+      "privacy": "Metadata decision only, no dataset intake"
+    },
+    {
+      "id": "Biblio-US17",
+      "status": "BLOCKED_PERMISSION",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "An authorized RAW/LABEL copy with permitted use and a checked row-level benign and attack basis. Documented URI records do not carry local cutoff or native source proofs.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/defensive-handoff-r29/source-decisions.json",
+          "sha256": "9c8bf68392e754f9fd2ea93b335d5f315456e2ca77ad89f4da5d6f681c48b2ec"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "CC BY-NC-ND 4.0 in current idUS metadata",
+      "privacy": "Metadata decision only, no dataset intake"
+    },
+    {
+      "id": "SOC-MLD v2",
+      "status": "UNVERIFIED_PROVENANCE",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "64 local dossiers remain pending. A request-to-incident/outcome map and safe split are missing; 38 attack instance IDs span the published split in the local audit.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/defensive-handoff-r29/source-decisions.json",
+          "sha256": "9c8bf68392e754f9fd2ea93b335d5f315456e2ca77ad89f4da5d6f681c48b2ec"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "CC BY 4.0",
+      "privacy": "Metadata decision only, no dataset intake"
+    },
+    {
+      "id": "ModSec-WP",
+      "status": "UNVERIFIED_PROVENANCE",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "Request-level semantic provenance and independent campaign links. Existing audit records 20 conflicting transaction IDs.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/defensive-handoff-r29/source-decisions.json",
+          "sha256": "9c8bf68392e754f9fd2ea93b335d5f315456e2ca77ad89f4da5d6f681c48b2ec"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "CC BY 4.0 in the project source ledger",
+      "privacy": "Metadata decision only, no dataset intake"
+    },
+    {
+      "id": "R28_R34_CONTEXT_AND_SHADOW_ARCHIVES",
+      "status": "REGRESSION_ONLY",
+      "originals": null,
+      "evaluation_unit": "REQUEST",
+      "purpose": [
+        "ARCHIVED_RESEARCH_ONLY"
+      ],
+      "admission_or_exclusion_reason": "Historical information, ranking, session, context and shadow studies reference protected or derived sources. No separate gate admission.",
+      "pins": [
+        {
+          "path": "ai-training/contracts/quality-study-r30/r30-evidence.json",
+          "sha256": "0236b5843857b36b99631aa0ccb669cfc4c570625a7b9a7b28f9adddf43530ee"
+        },
+        {
+          "path": "ai-training/contracts/defensive-handoff-r29/source-decisions.json",
+          "sha256": "9c8bf68392e754f9fd2ea93b335d5f315456e2ca77ad89f4da5d6f681c48b2ec"
+        }
+      ],
+      "independent_evaluation_eligible": false,
+      "groups": null,
+      "by_label": null,
+      "rights": "Existing purpose-limited study permissions",
+      "privacy": "No new raw intake"
+    },
+    {
+      "id": "CUSTODIAN_PROSPECTIVE_HOLDOUT",
+      "status": "BLOCKED_PERMISSION",
+      "originals": 0,
+      "evaluation_unit": "REQUEST",
+      "purpose": [],
+      "admission_or_exclusion_reason": "No corpus delivery, rights, sampling frame, lineage or blind dual review.",
+      "pins": [],
+      "independent_evaluation_eligible": false,
+      "groups": 0,
+      "by_label": {
+        "BENIGN": 0,
+        "POSITIVE": 0
+      },
+      "rights": "Approval required",
+      "privacy": "No rows available"
+    }
+  ],
+  "contracts": {
+    "observation-scope-v1": {
+      "path": "contracts/observation-scope-v1.json",
+      "sha256": "3029ea1731953204cf1eb33007b97b1e5222c3f6486aa803f471a82322f92ddb"
+    },
+    "evaluation-lineage-v1.schema": {
+      "path": "contracts/evaluation-lineage-v1.schema.json",
+      "sha256": "315cef35bc4fccb02871b1251331c9b6449b404fdd5385424369250a1dbce553"
+    },
+    "evaluation-lineage-v2.schema": {
+      "path": "contracts/evaluation-lineage-v2.schema.json",
+      "sha256": "49b01f075ed50bc9a6c8e6f8711474ed71d7e49d13bb2abeccc6ddb4f14b5f95"
+    }
+  },
+  "artifacts": {
+    "benign": [
+      {
+        "path": "release/v1/fixtures/p07/benign-catalog.jsonl",
+        "sha256": "4efcd67eff3775616f2fb599731c5ecbf808a7cf9a47fbcc82779e55d9211e2f"
+      },
+      {
+        "path": "release/v1/fixtures/p07/benign-lineage.jsonl",
+        "sha256": "44f1943d16e15ccbfae06048169827c7728e6081d1ddc8ef789887aa8dc26d3f"
+      },
+      {
+        "path": "release/v1/fixtures/p07/r37-benign-predictions.json",
+        "sha256": "eeda723e941cbf885f492fb5741999a3d209de058d14dd0717ef0fecf4bab145"
+      },
+      {
+        "path": "release/v1/fixtures/p07/suricata-benign-predictions.json",
+        "sha256": "41676e3abab4c090bf784019a8b48bdad782c1f1f27db4a9f04696a191690ae5"
+      }
+    ],
+    "publisher_dev": {
+      "file": "waf-development.npz",
+      "local_storage": "Private user research directory outside Git",
+      "mode": "0600",
+      "sha256": "2e5654b773792602d5295f8dc810ada98dca6d6fb7eca5ce13d571ad5c2afff3",
+      "bytes": 472480,
+      "roles": {
+        "TRAIN": {
+          "label_counts_benign_positive": [
+            367228,
+            31791
+          ],
+          "groups": 3060
+        },
+        "VALIDATION": {
+          "label_counts_benign_positive": [
+            271,
+            1054
+          ],
+          "groups": 354
+        },
+        "CAL_FIT": {
+          "label_counts_benign_positive": [
+            1765,
+            1862
+          ],
+          "groups": 166
+        },
+        "CAL_OP": {
+          "label_counts_benign_positive": [
+            349,
+            741
+          ],
+          "groups": 193
+        }
+      },
+      "private_rebuild_requires_pinned_waf_arrays_and_lineage": true
+    }
+  },
+  "split": {
+    "A": {
+      "resolved": {
+        "TRAIN": {
+          "label_counts_benign_positive": [
+            367228,
+            31791
+          ],
+          "groups": 3060
+        },
+        "VALIDATION": {
+          "label_counts_benign_positive": [
+            271,
+            1054
+          ],
+          "groups": 354
+        },
+        "CAL_FIT": {
+          "label_counts_benign_positive": [
+            1765,
+            1862
+          ],
+          "groups": 166
+        },
+        "CAL_OP": {
+          "label_counts_benign_positive": [
+            349,
+            741
+          ],
+          "groups": 193
+        }
+      },
+      "G03_status": "BLOCKED_NO_ADMITTED_TWO_CLASS_RULE_DEVELOPMENT",
+      "prospective_builder": "scripts/v1/p07_build_panels.py",
+      "source_bridge_rejected": true
+    },
+    "B": {
+      "role": "BENIGN_HARD_NEGATIVE",
+      "non_independent": true,
+      "groups": 8,
+      "requests": 21,
+      "shared_physical_cases_per_gate": true
+    },
+    "C": {
+      "role": "INDEPENDENT_TEST",
+      "status": "NOT_SEALED",
+      "rows": 0,
+      "groups": 0,
+      "evaluation_runs": 0
+    }
+  },
+  "registered_exposure_artifact_sha256": [
+    "14223a46cecefc65590cc3bd9306c73cc26dc70f6c37409d798b541aae205d4f",
+    "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5",
+    "2ea80f8020c3509e7b26a15c27153ea4b2d06a95482c89f74c0d39a273ec658a",
+    "332847bfd0fe703e27a8326ebe0dce7a7e1b20bdcc408f4ea3cb555069d80079",
+    "3e1f8bc6e3acfccf87218fc9e5272ff2218e808d7686c6ce461335c00a7a3fd6",
+    "492dda435cb1a5fcba2de286c4a35322634981a7e7ba05b6aa848b5bef6244b0",
+    "5f9a3a299ea78d1a3522e2c7d97e446e18ec1d4e434503b794bf4dfde8e26411",
+    "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417",
+    "83c4f2ab744419edd90f5076ee109d000b26bd1a5f499102d13b9d2c016d29b8",
+    "8ce88e79f12d657d961bd712998053813cb762d01d7c9a232d2456c865d8cfda",
+    "b4e85e85a315eb522f5175e11ed0d35d0e0aab5cd41c4618102b624772692a86",
+    "d3344377d4721b03b906ca232ab44bfd81b9c1356f967ec9d348532ec420f000",
+    "fb8cf80dd12fd1685fb32f1197db3455b0a52b723fec19cf771bb7ad0180b54b",
+    "ff34be7dfeb7e5a6fb5042628f6f7ef9875ff9e4c1a58ed688d31deed6317adc"
+  ],
+  "leakage": {
+    "axes": [
+      "exact",
+      "near_duplicate",
+      "feature_vector",
+      "source",
+      "session",
+      "capture_group",
+      "template",
+      "collection_window"
+    ],
+    "WAF_verified_axes": [
+      "feature_vector",
+      "archived_component"
+    ],
+    "WAF_role_pairs": 10,
+    "holdout_vs_exposure": "NOT_RUN_NO_COMPARABLE_EXPOSURE_INDEX_OR_ADMITTED_HOLDOUT",
+    "custodian_namespace": "One common reviewed keyed namespace for all raw materials; include other known lineage exposures and aliases even beyond pinned minimum."
+  },
+  "gate_protocol": {
+    "G03": {
+      "targets": {
+        "recall_min": 0.9,
+        "precision_min": 0.9,
+        "fpr_max": 0.01,
+        "balanced_accuracy_min": 0.9
+      },
+      "primary_unit": "REQUEST",
+      "separately_report": [
+        "EVENT",
+        "BEHAVIORAL_EPISODE",
+        "INCIDENT"
+      ]
+    },
+    "G06": {
+      "targets": {
+        "recall_min": 0.85,
+        "accuracy_min": 0.85,
+        "fpr_max": 0.01,
+        "in_scope_scoring_coverage_min": 0.99,
+        "balanced_accuracy": "at least R37 on locked paired cohort"
+      },
+      "primary_unit": "REQUEST",
+      "separately_report": [
+        "IN_SCOPE",
+        "END_TO_END"
+      ]
+    },
+    "support_per_gate_primary_unit": {
+      "BENIGN_effective_min": 1000,
+      "POSITIVE_effective_min": 500,
+      "estimate": "Kish group sizes under full within-group dependence"
+    },
+    "confidence": {
+      "level": 0.95,
+      "point_estimates_separate": true,
+      "minimum_support_not_automatic_pass": true,
+      "receipt": "exact binomial conditional on IID for direct proportions and cluster-bootstrap by capture group",
+      "gate_evidence": "Upper 95% bound on FPR must support the registered ceiling for closure. If cluster support or confidence is inadequate, collect an untouched panel. Report other bounds separately."
+    },
+    "holdout_dual_lock_required": true,
+    "holdout_scored_in_p07": false
+  },
+  "remaining_blockers": [
+    "NO_APPROVED_INDEPENDENT_DUAL_CLASS_CORPUS",
+    "NO_CUSTODIAN_DUAL_BLIND_ADJUDICATION",
+    "NO_COMPARABLE_ALL_EXPOSURES_PRIVATE_LINEAGE",
+    "NO_NATIVE_TWO_CLASS_DEVELOPMENT"
+  ],
+  "readiness": {
+    "P08A": "BLOCKED_NO_ADMITTED_TWO_CLASS_RULE_DEVELOPMENT",
+    "P08B": "DEVELOPMENT_READY_PUBLISHER_ONLY_NATIVE_AND_HOLDOUT_BLOCKED"
+  },
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  },
+  "p07b_benign_extension": {
+    "artifacts": [
+      {
+        "path": "release/v1/fixtures/p07b/benign-catalog.jsonl.gz",
+        "sha256": "2ea80f8020c3509e7b26a15c27153ea4b2d06a95482c89f74c0d39a273ec658a"
+      },
+      {
+        "path": "release/v1/fixtures/p07b/benign-lineage.jsonl.gz",
+        "sha256": "5f9a3a299ea78d1a3522e2c7d97e446e18ec1d4e434503b794bf4dfde8e26411"
+      }
+    ],
+    "evidence": "release/v1/p07b-feature-data-evidence.json",
+    "baseline_report": "docs/v1/P07B_FEATURE_AND_DATA_READINESS.md",
+    "protocol": "release/v1/p08b-experiment-protocol.json",
+    "workflow_groups": 58,
+    "role": "BENIGN_HARD_NEGATIVE",
+    "provenance": "SYNTHETIC_LAB_BENIGN_CONFIRMED",
+    "scope_guard": "Unicode targets are DIRECT in the immutable gateway.",
+    "independent_support": 0
+  }
+}

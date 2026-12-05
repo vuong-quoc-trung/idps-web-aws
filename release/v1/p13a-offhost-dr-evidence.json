@@ -1,0 +1,111 @@
+{
+  "status": "PASS_CROSS_HOST_DATABASE_AND_ARTIFACT_RESTORE_SCOPED",
+  "restores": {
+    "security": {
+      "migration_ledger": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "public_base_tables": 36,
+      "pg_restore": "PASS"
+    },
+    "student": {
+      "migration_ledger": [
+        "1",
+        "2"
+      ],
+      "public_base_tables": 14,
+      "pg_restore": "PASS"
+    }
+  },
+  "rto_seconds": 4.632,
+  "rto_start_utc": "2026-12-04T13:24:27.064464+00:00",
+  "rto_ready_utc": "2026-12-04T13:24:31.696774+00:00",
+  "container_image_id": "4ea77c7055dec6a632156aa2cd9f1abaaedeba5f812f104f4e9e1ac37363469b",
+  "container_network": "none",
+  "rpo_bounds_s_at_simulated_loss_after_offhost_commit": {
+    "security.dump": [
+      103.608,
+      104.183
+    ],
+    "student.dump": [
+      103.437,
+      103.608
+    ]
+  },
+  "common_database_cutoff": null,
+  "valid_members": 19,
+  "artifact_controls_count": 2,
+  "systemd_scope": "PINNED_REFERENCES_ONLY",
+  "full_service_boot": "DEFERRED",
+  "private_plaintext_restore": "TMPFS_CLEANED",
+  "schema_version": "p13a-offhost-dr-1",
+  "captured_offhost_utc": "2026-12-04T13:24:03.670590+00:00",
+  "captured": {
+    "security.dump": {
+      "member": "security.dump",
+      "sha256": "8a92fcef443eaba22ff669789adcc671103d25e3d661d9544d4d0f8d5d1c441a",
+      "bytes": 1830542,
+      "capture_bound_utc": [
+        "2026-12-04T13:22:19.487150+00:00",
+        "2026-12-04T13:22:20.062909+00:00"
+      ]
+    },
+    "student.dump": {
+      "member": "student.dump",
+      "sha256": "9c4b43ffd611c9d8b9d25bf3a8ab9e8076ada1a957102c1ff2dd425e329eced3",
+      "bytes": 123486,
+      "capture_bound_utc": [
+        "2026-12-04T13:22:20.062932+00:00",
+        "2026-12-04T13:22:20.233667+00:00"
+      ]
+    }
+  },
+  "serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+  "ciphertext_path": "~/.local/share/websentinel/backups/offhost-dr/p13a-20261204T132221Z.tar.gz.gpg",
+  "ciphertext_bytes": 61254131,
+  "ciphertext_sha256": "c4cbeab05f415f6e93b6df136246cc740caa42d536e3c1ec88277ab71a68f861",
+  "pre_encryption_archive_sha256": "ffb326ab63129174960e59380af80ab8ca7298cabdc96cc6fe94d72add712cc8",
+  "offhost_ciphertext_verified": true,
+  "snapshot_manifest_sha256": "25e5a70ca50bfade8561bc4e0868a961dfe0a2a1ddb0bbacf55d300cee255b75",
+  "crypto": "GPG public-key envelope with AES-256",
+  "transport": "SSM EC2 session, ciphertext only",
+  "storage_modes": {
+    "directory": "0700",
+    "ciphertext": "0600",
+    "recovery_private_keys": "0600"
+  },
+  "new_aws_resources": 0,
+  "aws_session_manager_additional_fee_for_ec2": 0,
+  "net_egress_billing": "NOT_ATTESTED",
+  "p11_snapshot_reference": {
+    "path": "release/v1/p11-recovery-evidence.json",
+    "sha256": "6965fb7a037c5d40a6b7c18d1d63037146cb808d9693ed747370d9bced5354f6"
+  },
+  "g13": "OPEN_FINAL_FULL_BOOT_AND_DURABLE_KEY_ESCROW",
+  "autonomous_decisions": [
+    "SSM port forwarding was unavailable; the existing authorized shell streamed only ciphertext.",
+    "Fresh DB dumps and verified P11 non-DB artifacts share one archive; DB cutoffs remain separate.",
+    "Restore uses a network-disabled container, with plaintext in tmpfs removed after verification."
+  ]
+}

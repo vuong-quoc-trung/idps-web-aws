@@ -1,0 +1,576 @@
+format_version: 1
+purpose: external_request_view_challenge_not_full_three_source_training
+doi: 10.60895/redata/RWUUSV
+repository: https://redata.anii.org.uy
+metadata_api: https://redata.anii.org.uy/api/datasets/:persistentId/?persistentId=doi:10.60895/redata/RWUUSV
+version: 1
+repository_license: CC BY 4.0
+attribution: Biardo, Deborah; Gonzalez Guzman; Lanzotti, Sabrina (2024), WebRequests,
+  Repositorio ANII, V1
+limitations:
+- Underlying CSIC 2010 generated e-commerce HTTP transcripts; not new live traffic.
+- CSIC anomalous includes unintentional invalid requests with no malicious intent
+  according to the source catalog. Its binary 1 means anomalous, not verified attack
+  intent; earlier request-view benchmarks are anomaly research only.
+- Repository license verified; original publisher license lineage not independently
+  recovered. Raw files stay private.
+- Publisher binary normal/anomalous labels; no independently reviewed families or
+  exploit success.
+- Missing time, actor, response and flow must remain unavailable.
+- Derived TF-IDF CSV uses global vocabulary and overlaps original corpora; do not
+  import it.
+- Exact view collisions and body/header-only anomalies require full-test and filtered
+  sensitivity reporting.
+files:
+- id: 383
+  filename: csic_2010_anomalousTrafficTest.txt
+  bytes: 16090299
+  sha256: ec77d784966896330869c5b596ede6a716101c14b5f139144915bb10822a03e1
+  label: 1
+  partition: test
+- id: 390
+  filename: csic_2010_normalTrafficTest.txt
+  bytes: 20643204
+  sha256: 89600eea871cd0770544a96f6580da14874c4a5211372ad56d23002e1c572603
+  label: 0
+  partition: test
+- id: 389
+  filename: csic_2010_normalTrafficTraining.txt
+  bytes: 20640988
+  sha256: d3344377d4721b03b906ca232ab44bfd81b9c1356f967ec9d348532ec420f000
+  label: 0
+  partition: train
+additional_real_sources:
+- name: SR-BH2020
+  doi: 10.7910/DVN/OGOIXX
+  repository: https://dataverse.harvard.edu
+  metadata_api: https://dataverse.harvard.edu/api/datasets/export?exporter=dataverse_json&persistentId=doi:10.7910/DVN/OGOIXX
+  version: '1.2'
+  dataset_license: CC0 1.0
+  file_id: 6319496
+  filename: data_capec_multilabel.csv
+  bytes: 436437661
+  md5: 173ec515308bdce5aec19cfd5b792596
+  sha256: 9c73c90ce6564ae48b14f7179cd864d037a6a130ef69c68c1626ec5d7ce4a910
+  publisher_records: 907814
+  source_environment: one WordPress VM exposed to the Internet for12days inJuly2020
+  label_provenance: ModSecurity detection-only plus publisher manual/semi-automatic
+    review
+  use: exposed_development_curation_candidate
+  limitations:
+  - No Student audit, EVE flow or behavior context is invented for this source.
+  - Body/header attacks may be unobservable inURI-only features.
+  - Contradictory/missing publisher labels remain unknown; no LLM relabeling.
+  - CAPEC242CodeInjection is not guessed to be XSS; mixed families remain unknown.
+  - Source acquisition, duplicate audit and independent human realism review are separate
+    gates.
+  observed_records: 907815
+  curation_policy:
+    version: http-curation-1
+    positive_scope:
+    - sqli
+    - path_traversal
+    - cmd_injection
+    body_present: quarantine_for_URI_only_research
+    outside_documented_July: quarantine_not_correct
+    missing_clock_client_or_URI: quarantine_not_impute
+    contradictory_natural_or_model_view_labels: quarantine_all_members_not_majority_vote
+    duplicate: first_source_row_only_keep_every_index_reference
+    independent_human_review: false
+    production_admitted: false
+  research_training_gate:
+    sources_with_both_labels_minimum: 2
+    each_source_train_calibration_val_requires_both_labels: true
+    minimum_records_per_source_role_class: 32
+    temporal_embargo_seconds: 300
+    cross_partition_group_or_model_view_overlap: 0
+    fresh_holdout_used: false
+    current_status: RETROSPECTIVE_FORWARD_DEVELOPMENT_SUPPORT_PASS
+    minimum_unique_model_views_per_source_role_class: 32
+    prospective_temporal_acceptance: false
+    independent_campaign_acceptance: false
+    active_development_boundaries_UTC:
+    - '2020-07-18T00:00:00Z'
+    - '2020-07-19T00:00:00Z'
+- name: OrganizationXWebLogs
+  doi: 10.5281/zenodo.20001206
+  dataset_license: MIT
+  filename: organization-x.zip
+  bytes: 2135289
+  md5: b4bf79effa6f3ee1b9e53f278d916620
+  sha256: 1429caba2803c3e8c90e9fb287bc04f6f8249f8bb34712b39127044e134d631f
+  use: unlabeled_observability_research_only
+  parseable_access_rows: 213182
+  distinct_log_observations: 211178
+  trusted_labeled_training_requests: 0
+  labels: unknown; publisher pattern rules not applied, nonmatch never assumed benign
+  limitations:
+  - One independently described application environment, but no independent per-request
+    label review
+  - Duplicate rotated observations are removed from audit counts; no new physical
+    request-ID verification
+  - No fake Student audit/EVE flow or source timestamps generated
+- name: openappsec_WCP_legitimate
+  repository: https://github.com/openappsec/waf-comparison-project
+  revision: 8ec8263eebba76816601f7c7052f8ffb83e31312
+  download_url: https://downloads.openappsec.io/waf-comparison-project/legitimate.zip
+  dataset_license: Apache-2.0 explicit legitimate-data grant
+  bytes: 1203983791
+  sha256: 58faee18c54229759287a574f6f8cb1e3b951fa135e403ea9a679d2b18efd778
+  ETag: 7f7b53e6e8d780e4d390c8070bffce88-71
+  label_basis: Publisher recorded legitimate browsing/operations; not our independent
+    human review; not inferred from status or no-alert
+  publisher_declared_requests: 1040242
+  archive_case_files: 692
+  capture_time: not supplied per request; no invented timestamps
+  use: benign-only source audit and frozen external development FPR stress, no immediate
+    supervised fit
+  projections: existing raw70 tobounded76, fixed privateHMACsignature sampling modulo17
+  reserved_holdout: WebsitecaseHMACbuckets0,1 never opened; recorded requestcount
+    unknown
+  training_admitted: false
+  count_warning: Audit actual nonreserved rawrecords/duplicates separately. Distinct
+    storedHTTPsignatures are not verified physicalrequestIDs or newly generated traffic.
+  limitations:
+  - Source has no positive class; do not bypass dualclasssourceadmission or infer
+    attackrecall
+  - README185sites/12categories differs from docs692/14; archive692casefiles are group
+    proxies, not certified independent environments
+  - Requestbody/header/actor/flow/time unavailable to thisURI-onlymodel; no fabricated
+    context
+  - Malicious payload collection has mixed copyright lineage; not imported with thislicense
+  source_records_audited: 811129
+  distinct_recorded_HTTP_signatures: 756548
+  duplicate_records: 54391
+  quarantined_records: 190
+  nonreserved_case_files: 544
+  reserved_case_files_unopened: 148
+  reserved_request_count: null
+  projected_sample_records: 44437
+  supervised_training_permitted: false
+  independent_label_review: false
+- name: SOC_MLD_2026_v2
+  doi: 10.5281/zenodo.23116148
+  dataset_license: CC BY 4.0
+  attribution: Mai Hoang Dinh; Nguyen Phuc Thinh; Phan Ngoc Vuong; Le Dang Giap (2026),
+    SOC-MLD v2, Zenodo
+  download_url: https://zenodo.org/api/records/23116148/files/SOC-MLD-v1.zip/content
+  bytes: 10430367
+  md5: 764ca570a35753a90f6ac3046750c716
+  sha256: 66aafa96a69ab54ee061abbb69284444476919295f1b16985122283dae2b3054
+  use: quarantined_label_evidence_research_only
+  raw_access_lines: 198122
+  parseable_http_observations: 198082
+  distinct_complete_log_observations: 193220
+  distinct_method_URI_UA_representations: 6856
+  verified_physical_requests: null
+  trusted_labeled_training_requests: 0
+  supervised_training_permitted: false
+  label_state: unknown; no timestamp, rule, model, OK-status or nonmatch-derived truth
+  original_train_test_shared_attack_instances: 38
+  limitations:
+  - Operator ledger has 6600 timezone-naive rows, zero request IDs; nearest-time consume
+    then payload-rule fallback has no per-row basis trace.
+  - Published precomputed features include SID/alert information, future +/-60s Suricata
+    and whole-session context; not imported into model.
+  - Archive actually has train4786/test1220 versus README5058/947 and178941EVE events
+    versus documented partial counts; use audited artifacts, not claims.
+  - Synthetic traffic in a distinct publisher lab, not independently reviewed production
+    HTTP. EVE HTTP/flow/alert observations are not additional request counts.
+  - No model fitting/scoring, automatic relabeling, replay or final-holdout designation.
+reserved_holdout_sources:
+- name: ModSecurity production30day supplementary
+  doi: 10.5281/zenodo.17178461
+  license: CC BY 4.0
+  archive_bytes: 29524147
+  md5: 95b7a8237abc163d8ca31e49f7318efd
+  sha256: 3c4c976f58cd2da61a543a237ede770529ceee59cdb09295a5998d420a8b30b8
+  role: sealed_final_supplement
+  used_for_train_calibration_or_model_selection: false
+  extracted: false
+  label_basis: CRS-flagged/blocked only, no independenthumantruth
+  limits:
+  - Positive-only; cannot measure benignFPR orselectchampion
+  - Do notcount archivebytes asverifiedrequestcount
+  - Unseal only after futuremodel/preprocessor/threshold/sourcefreeze
+prospective_evaluation_plan:
+  status: DESIGNED_NOT_COLLECTED
+  purpose: Independent labeled HTTP acceptance, not another retuned SRBH retrospective
+    split
+  authorized_targets_only: true
+  new_live_target_allowlist: []
+  application_behavior_strata:
+  - browser catalog/search/cart with matched query hard negatives
+  - documentation/code search with legitimate hostile-looking syntax
+  - structured API read/mutation/auth sessions with observed outcomes
+  campaign_registration: Freeze source/environment/campaign/time/seed and payload-template
+    groups before requests, collect publisher/runner evidence separately from model
+    features
+  temporal_roles:
+  - train
+  - calibration
+  - development_validation
+  - sealed_final
+  embargo_seconds: 300
+  behavior_windows_seconds:
+  - 10
+  - 60
+  - 300
+  require_actual_clock_and_receipt_order_for_behavior: true
+  missing_clock_or_flow: Keep unavailable; never synthesize from array index or pretend
+    public requests are three-source events
+  label_review: Unknown stays unknown; independent reviewer/evidence/hash-bound attestation
+    required. No 200/no-alert/nonmatch-to-benign, no model-prediction labels. Controlled
+    intent is not exploit-success ground truth.
+  curation: Fit-side duplicate/conflict rules frozen before evaluation; do not filter
+    final heldout errors using future labels. Preserve every exclusion reason and
+    unfiltered sensitivity.
+  cross_source_lineage: Audit site/application/campaign/template/raw-signature and
+    actual encoded-vector overlap; correlated websites/day blocks are not independent
+    attacks
+  models: Keep MLP and GLU frozen controls; short hypothesis study only with eligible
+    fitting data and untouched validation; no automatic champion or blocking
+  acceptance: Precision/Recall/FPR/AP/family and latency plus cluster uncertainty;
+    benign-only public supplement cannot establish recall or select champion
+
+new_source_screening_20261101:
+- name: WAMM
+  url: https://github.com/CyShield-Security-R-D/WAMM-Dataset-Repository
+  revision: 2783eab560c4355f5976a57fc2e97a2e6c5c79a1
+  license_claim: CC BY 4.0
+  decision: not_downloaded_not_admitted
+  reason: Explicit SR-BH derivative plus Burp mutations; regex/LLM agreement filtering and expert sample
+    review. Need per-record lineage and label evidence; not an independent replacement for exposed SR-BH,
+    not automatically all human-reviewed.
+- name: puyang2025/waf_data_v2
+  url: https://huggingface.co/datasets/puyang2025/waf_data_v2
+  revision: b035dc17f875f1f732c10654709abed66a4e9742
+  license_claim: MIT
+  decision: metadata_only_not_admitted
+  reason: No capture provenance, relabeling methodology or campaign/time lineage in card; displayed records
+    resemble SR-BH. Independence unverified, not proven; do not assume 2.55M new real requests.
+
+autonomous_source_screening_20261103:
+- name: WAMM_DS_Augmented_v2
+  revision: 2783eab560c4355f5976a57fc2e97a2e6c5c79a1
+  license_claim: CC BY 4.0 from repository LICENSE
+  lineage_parent: SR-BH2020
+  independent_from_exposed_development: false
+  per_row_campaign_available: false
+  per_row_timestamp_available: false
+  archive_sha256: 2631c31b8f4bdc389365274e6f22d9753534ef1e2eab52f3d1fd20c4f6bc65c9
+  sqlite_sha256: c692dcdebaf9984dff49ad01f1c21964c8a83ebe1c426bd12e26f9bff9ce335d
+  role: publisher_label_research_staging_only
+  audit_report: ai-training/.artifacts/autonomous_research_20261103/wamm/audit-v4.json
+  audit_report_sha256: 3fd155f90e475e844ea03b7e8330a1e77a22c85f2b99ee8b699c13706f5056df
+  overlap_report: ai-training/.artifacts/autonomous_research_20261103/wamm/overlap-v2.json
+  overlap_report_sha256: adf6b46d7eea7730bf019a1cd7f1968c26b741be0512e8ffa09eec38d45d77c8
+  parsed_representations: 704649
+  exact_unique_http_text_representations: 312241
+  unique_float32_request_views: 67620
+  conflict_free_views: 66863
+  exposed_development_overlap_views: 23576
+  nonoverlap_numeric_staging_views: 43287
+  research_policy_status: RESEARCH_FIT_ONLY_PUBLISHER_LABELS_NO_INDEPENDENT_EVALUATION
+  physical_request_count_verified: 0
+  formal_admitted: 0
+  reason: SR-BH derivative with LLM/regex/expert-sample label process; no per-row
+    lineage or independent acceptance. Actual SQLite counts differ from README
+    per-family counts. Exact float32 view conflicts are quarantined and exposed
+    development views excluded from numeric staging.
+- name: puyang2025/waf_data_v2
+  revision: b035dc17f875f1f732c10654709abed66a4e9742
+  license_claim: MIT in Hugging Face card
+  role: weak_label_internal_research_corpus_not_independent_evaluation
+  downloaded_train_only: true
+  train_parquet_sha256: 3e1f8bc6e3acfccf87218fc9e5272ff2218e808d7686c6ce461335c00a7a3fd6
+  train_audit_report: ai-training/.artifacts/autonomous_research_20261104/waf_v2/audit-train-v2.json
+  publisher_train_rows: 1924461
+  exact_request_representations: 1612017
+  exact_request_label_conflicts: 192
+  sampled_unique_76_views: 9826
+  sampled_view_scope: deterministic 1/32 of complete request hashes, not full train
+  later_research_corpus: ai-training/.artifacts/autonomous_http_intelligence_20261104/waf-content-v2/report.json
+  superseded_research_corpus: ai-training/.artifacts/autonomous_http_intelligence_20261104/waf-content-v1/report.json
+  superseded_reason: Symbolic method allowlist privacy fix; v1 evidence retained.
+  later_research_scope: deterministic 1/16 exact-request hash sample from train only
+  exact_nonconflicting_representations_full_train: 1611825
+  selected_exact_representations: 101098
+  selected_unique_numeric_content_views_after_quarantine: 28336
+  selected_feature_view_conflicts: 245
+  selected_rows_on_conflicting_feature_views: 43171
+  internal_grouped_validation_only: true
+  independent_attack_evaluation_ready: false
+  reason: Card says anomalous means suspicious or attack-like, not confirmed intent.
+    No capture/campaign/time or label-review method. Thirteen HTTP methods have
+    5228 anomalous and zero normal rows; this can be a method-label shortcut.
+    The 76-feature request encoder omits nonempty bodies and headers. Keep train
+    split as weak-label research candidate, not independent quality or formal.
+- name: Kyoushi_LDS_scenario1
+  url: https://zenodo.org/records/5779411
+  license_claim: CC BY-NC-SA 4.0 in official Zenodo API
+  publisher_archive_bytes: 783022916
+  publisher_md5: 6706a0bf3f570ef5e7c56bd14e3c08d1
+  role: publisher_attack_only_slice_no_benign_evaluation
+  downloaded_complete: false
+  range_extracted_members: 3
+  slice_audit_report: ai-training/.artifacts/autonomous_research_20261104/kyoushi_s1/slice-audit.json
+  apache_access_lines: 408477
+  publisher_attack_label_lines: 406402
+  benign_label_lines: 0
+  unlabeled_lines_unknown: 2075
+  unique_method_uri_request_lines: 406692
+  verified_requests: 0
+  formal_admitted: 0
+  reason: Official record describes synthetic testbed logs, Apache labels,
+    attacker PCAP and rule lineage. HTTPS Range extraction checked ZIP member
+    CRC for one intranet access/label/rule trio; full ZIP SHA remains unverified.
+    All 406402 labels in this slice mark attacker_http; 2075 unlabeled lines
+    remain UNKNOWN, not benign. Thus this slice is positive-only and cannot
+    support FPR or two-class independent evaluation. AIT-LDSv2 extends Kyoushi;
+    lineage and noncommercial share-alike model terms need review before reuse.
+- name: Biblio_US17
+  doi: 10.12795/11441/148254
+  metadata_api: https://idus.us.es/server/api/core/items/53034f60-d215-44b0-a198-eb8a5229218e
+  dataset_license: CC BY-NC-ND 4.0
+  paper_doi: 10.1186/s42400-024-00336-3
+  decision: strongest_independent_label_candidate_access_restricted_not_admitted
+  access_checked_20261102:
+    archive_content_http: 401
+    request_copy_page_http: 200
+    archive_bytes_repository_metadata: 1223176305
+    archive_downloaded: false
+    request_copy_url: https://idus.us.es/items/53034f60-d215-44b0-a198-eb8a5229218e/request-a-copy?bitstream=17b2ff3b-90ea-48a4-8ecd-a12edc394361
+    needed_files: [RAW, LABEL, README]
+    permission_owner_action: Request legitimate copy and clarify private feature extraction,
+      model training, derived artifact sharing and non-commercial terms; no request sent by collector.
+  access_checked_20261103:
+    official_item_and_bundle_metadata_http: 200
+    original_archive_metadata_bytes: 1223176305
+    authorized_RAW_LABEL_copy_present_locally: false
+    archive_content_retried: false
+    access_state: PENDING_OWNER_GRANT
+  reason: Publisher describes 47,402,907 real web requests and 327,906 LVL1 attack records
+    manually confirmed in S2/S3; RID joins RAW and LABEL by day/order. CLEAN also includes
+    S2=-1/S3=-1 records not manually reviewed, so CLEAN as a whole is not independently
+    verified benign. A narrow S2=0/S3=-1/OOS=0 false-positive subset may qualify for
+    expert-reviewed benign research after row-level inspection. Official idUS metadata
+    says CC BY-NC-ND 4.0; archive content endpoint returned HTTP 401 on 2026-11-02,
+    requiring an authorized copy and usage check. No archive downloaded or rows admitted.
+    Only method/URI/response/day-order are documented; no full timestamp, body, client,
+    three-source flow or 207-feature parity. Author claims are not locally verified counts.
+- name: ModSec_WP_v2
+  doi: 10.5281/zenodo.21872151
+  dataset_license: CC BY 4.0
+  workbook_sha256: f959c79e185502b03206f6fdeb29306a65571394c2f009dda503d43ba306d16d
+  workbook_md5: 6d02547829e0b460ef6473d5603a84db
+  workbook_bytes: 27822255
+  decision: local_source_audited_quarantined_pending_request_bound_label_basis
+  source_rows: 108883
+  distinct_transaction_ids: 27686
+  distinct_request_representations_method_url_body: 18474
+  repeated_transaction_rows: 81197
+  conflicting_transaction_label_keys: 20
+  event_years: {2024: 108823, 2026: 60}
+  supervised_training_admitted: 0
+  reason: Publisher calls each row a transaction, but the workbook repeats transaction IDs and full
+    request-event keys; 20 IDs have contradictory labels. Counts are rows, not independently verified
+    physical requests. Hybrid scenario/time/regex/manual annotation lacks per-request basis. One
+    WordPress testbed has no verifiable campaign IDs. WAF rule/response fields are excluded from
+    causal request features and cannot establish intent or exploit success. Private raw workbook retained;
+    no payload or PII in reports.
+- name: Polish_ecommerce_anonymized_2025
+  doi: 10.5281/zenodo.18895701
+  dataset_license: CC BY 4.0
+  publisher_declared_http_log_rows: 178939
+  decision: metadata_only_unlabeled_observability_candidate
+  reason: Independent production e-commerce application and pseudonymized identifiers are promising
+    for behavior/FPR research, but the public record supplies no per-request benign/attack intent
+    labels. Sanitized URI removes query strings, limiting attack-feature parity. No raw download,
+    review or training admission; non-alert and HTTP 200 cannot establish benign truth.
+label_source_screening_20261102:
+  - name: AIT_LDS_v2_1_russellmitchell
+    url: https://zenodo.org/records/19483937
+    doi: 10.5281/zenodo.19483937
+    license: CC BY-NC-SA 4.0, official Zenodo API; noncommercial research only
+    raw_private_file: ai-training/.artifacts/source_screen_20261102/ait/russellmitchell_no-pcaps.zip
+    archive_bytes: 522084364
+    archive_md5: abb43a46c70939ad9f98669e3510d2b7
+    archive_sha256: 51a03f51daea0fbbdcfe9b8abe0dbbe10633716f4f98074f861204a162ee1978
+    apache_attack_log_member_sha256: 4d3d700f50c6dde5295ebc57a00701b7c3049812c6f6709b3f809e36be362153
+    apache_attack_labels_member_sha256: ab6a834e2f9b8321cb7045cd78e0d88eea851a0f4b5231827f16e87ca7286154
+    apache_rules_member_sha256: b48be2f52951c47d2f14c518faae4a5a2dfa83c252c59017d6d11b15acce4868
+    observed_environment: independently published simulated enterprise testbed, not live Internet
+    request_observation_scope: Apache intranet access logs only; no physical request ID
+    publisher_labeled_attack_lines: 7695
+    preattack_parseable_benign_candidates: 2831
+    unknown_or_unparseable_intranet_lines: 658
+    request_view_76_unique: {benign_candidates: 25, publisher_attack: 3146, cross_label_overlap: 4}
+    decision: provenance_verified_research_candidate_not_training_eligible
+    reason: The official archive checksum, mirrored Apache line labels and attacker activity
+      log verify publisher scenario provenance. The labels are produced by publisher rules
+      and attacker schedule, not independent semantic review of each HTTP request. Only
+      intranet has an Apache access label file; 7,695 labeled lines are mostly scans.
+      Preattack benign candidates have just 25 distinct 76-feature views, below the
+      existing 32-per-source-role-class minimum even before split; 4 views cross labels.
+      One scenario/source cannot meet the two-source balanced research study gate.
+      Do not treat unlabeled attack-period traffic as benign, infer exploit outcome,
+      import status/host/rule labels as features, or admit this source formally.
+  - name: MWAD_2026
+    url: https://github.com/paul12345-cyber/Multimodal-web-attack-Dataset
+    revision: a7a19c525bfa94095120c7fa5731ccf33bf2022e
+    license: CC BY 4.0, author repository LICENSE
+    raw_private_dir: ai-training/.artifacts/source_screen_20261102/mwad
+    uri_csv_sha256: cdcaa60587a707b16023471d500c99dd2efb82e4ccfa69ad7ae36e844809a743
+    flow_csv_sha256: a7dcd061119ce61a07a43e2f3651230429aa8c00f29b47d012a02f1edd53e476
+    observed_rows: 1000
+    publisher_labels: {benign: 500, sqli: 500}
+    distinct_uri_sha256: 975
+    distinct_flow_vector_sha256: 989
+    decision: research_only_not_admitted
+    reason: Two CSV files have no request ID, timestamp, campaign or cryptographic URI-flow
+      join key; matching 1000 labels by row order does not establish paired physical
+      requests. Labels come from author-generated SQLi campaign, not independent semantic
+      review per request. One lab and one attack family; no verified three-source or
+      207-feature contract. Row-order label blocks are a shortcut risk. No training fit.
+  - name: OWASP_CRS_regression_tests
+    url: https://coreruleset.org/docs/index.print
+    decision: rule_regression_fixture_only_not_admitted
+    reason: Positive/negative expectations test a particular rule match. They do not
+      certify per-request malicious intent, exploit outcome or globally benign traffic.
+  - name: WAF_Bench_77
+    url: https://huggingface.co/datasets/netgoat-ai/WAF-Bench
+    revision: 674f8bdcfc2d177beaf323cb80d3d889baaff063
+    license: CC BY 4.0, dataset card
+    raw_private_file: ai-training/.artifacts/source_screen_20261102/waf_bench/test.jsonl
+    raw_file_sha256: 0065adf48f29f82c50652e788a8f89b418dd66888d32853dd3a79aa57c7b27f0
+    observed_rows: 77
+    unique_record_ids: 77
+    observed_labels: {malicious: 57, benign: 20}
+    query_object_rows: 56
+    body_only_rows: 13
+    body_only_malicious: 8
+    limitation: Query is a JSON object, not original wire bytes; URI encoding/order cannot be
+      reconstructed with certainty. Body and header-only attack evidence is outside the
+      76-column method/URI-only research profile.
+    publisher_declared_rows: 77
+    publisher_declared_labels: {malicious: 57, benign: 20}
+    decision: external_hand_curated_synthetic_fixture_only_not_admitted
+    reason: Request-level manually authored labels and hard-negative examples are useful
+      for request-view smoke checks, but the publisher says the 77 cases are synthetic,
+      not captured physical traffic. Benign count is below the 32 per role/source/class
+      research minimum even before split; no campaign/time, real application oracle,
+      three-source capture or independent final-evaluation basis. Test split is exposed.
+  - name: CICIDS2017
+    url: https://www.unb.ca/cic/datasets/ids-2017.html
+    decision: flow_campaign_metadata_only_not_admitted
+    reason: Published PCAP/flows are labeled using attack schedules and network tuples,
+      not independent semantic HTTP-request evidence or the current 207-feature contract.
+  - name: multi_agent_honeypot_2026
+    url: https://arxiv.org/html/2603.02963v1
+    publisher_claimed_pairs: 140973
+    decision: paper_only_not_admitted
+    reason: Paper describes generated requests and labels mapped from generator technique,
+      not independent request-level semantic review. No downloadable dataset or usage grant
+      was identified from the paper; claims are not locally verified HTTP rows.
+source_screening_20261103:
+  - name: CIKM2026_IoT_CVE_HTTP
+    repository: https://github.com/mm-doshisha/CIKM2026-iot-vuln-pipeline
+    revision: bf43a370084d6b59a6e0c29319a51da251a6d6b3
+    paper: https://arxiv.org/html/2608.22889
+    private_intake_report: ai-training/.artifacts/source_screen_20261103/iot_cve_intake.json
+    private_intake_sha256: 4538b1c3207593a750c320a469b7f93ffcfcab6772b2204901612b935d98c62b
+    repository_license: MIT for code; bundled traces have mixed upstream provenance
+    upstream_benign_dataset: https://doi.org/10.5061/dryad.w0vt4b94b
+    upstream_benign_license: CC0-1.0, official Dryad API
+    publisher_examples: {attack_CVE: 281, benign_real_IoT: 281, benign_CVE_paired: 281}
+    request_only_path_projection_views: {attack_CVE: 214, benign_real_IoT: 140, benign_CVE_paired: 114}
+    attack_vs_real_benign_view_conflicts: 4
+    attack_examples_with_separate_body: 167
+    attack_examples_with_structured_params: 48
+    attack_examples_with_query_in_path: 9
+    new_verified_physical_HTTP_requests: 0
+    research_training_eligible: 0
+    formal_admitted: 0
+    decision: EXTERNAL_CVE_STRESS_CANDIDATE_ONLY
+    reason: Paper states 245 attack requests were manually reconstructed from public exploit
+      code/advisories; 36 originate in another open research set. CVE ground truth describes
+      vulnerable parameters, not observed exploit outcomes. The 281 real benign examples
+      come from a separate IoT dataset, so class and source generation are perfectly
+      confounded. Body, headers and structured params are often outside the method/path
+      70+6 profile; original wire query bytes cannot be reconstructed. The CVE-paired
+      benign examples are authored controls, not new physical captures. There is no
+      two-source dual-class train/calibration/val split or verified campaign chronology.
+      Do not use for new MLP/GLU training, formal admission or 207-feature parity.
+  - name: ForenWebLog_2026
+    paper: https://arxiv.org/html/2606.08649
+    decision: PAPER_ONLY_PENDING_DATA_AND_LABEL_METHOD
+    reason: Paper describes WordPress logs mixed with synthetic attack sequences, but
+      no official downloadable request corpus, source-specific license or request-level
+      label-review trail was found in this bounded screening. Do not count claims as rows.
+  - name: DEDALE_2026
+    source: https://dedale.inria.fr/download.html
+    decision: FLOW_LABELS_NOT_REQUEST_INTENT
+    reason: Publisher labels Zeek connection flows by time/IP/port and has benign and
+      attack-related classes. It does not provide reviewed HTTP-request intent; large
+      packet archives are not justified for this request-only study.
+  - name: WebSpotter_FPAD_CVE_2026
+    paper: https://www.ndss-symposium.org/ndss-paper/achieving-interpretable-dl-based-web-attack-detection-through-malicious-payload-localization/
+    repository: https://github.com/Sec-AI-research/WebSpotter
+    dataset_tree: https://github.com/Sec-AI-research/WebSpotter/tree/main/datasets
+    screened_from: publisher paper and repository metadata only; no archive downloaded or rows projected
+    repository_license: MIT for repository; upstream CSIC/PKDD and generated-data rights require dataset-level review
+    publisher_reported_FPAD: {train: 38179, test: 16363, test_attacks: 10771}
+    publisher_reported_CVE_attacks: over 750 manually localized exploit examples from 2021-2024 CVEs
+    decision: RESEARCH_ATTACK_STRESS_CANDIDATE_NOT_TRAINING_OR_FORMAL
+    reason: FPAD benign requests are inherited from CSIC, while attack requests are
+      generated by applying collected payloads with Burp Bounty; source and class are
+      confounded. CVE examples have manually annotated malicious locations but no
+      matched independently reviewed benign physical HTTP traffic. Counts are publisher
+      claims, not locally verified requests or unique feature views. No admission,
+      independent evaluation or new 207-feature training from this screening.
+independent_label_evidence_contract:
+  version: 2
+  implementation: src/idps_ai/data/label_evidence.py
+  audit_command: scripts/audit-label-evidence.py
+  required_per_approved_request:
+  - capture artifact SHA256 and event key
+  - intent provenance artifact SHA256 and event key
+  - independent semantic-review artifact SHA256, distinct from raw capture
+  separate_fields:
+  - 'intent: benign/attack/unknown'
+  - 'attack_family: known supported family or null'
+  - 'exploit_outcome: unknown/succeeded/failed/not_applicable'
+  independence: Collector and independent human reviewer identifiers distinct; actual human identity/semantic
+    reliability must be verified externally. Hash integrity does not certify truth.
+  unknown_policy: Pending/rejected/unknown has null label; no status/rule/model/time proximity inference.
+    Existing approved dataset label must match evidence, no silent relabel. Resolve unknown through explicit
+    review and a new immutable labeled dataset/provenance chain before admission.
+  outcome_policy: Attack remains positive if exploit fails. Succeeded/failed needs application-oracle
+    evidence, not response status alone.
+  heldout_policy: Review or evidence paths under sealed markers fail closed. Do not open any of148WCP
+    reserved case files.
+generalization_acceptance_requirements:
+  status: NOT_READY
+  purpose: Prerequisites for a preregistered balanced acceptance experiment; not production certification
+  data:
+  - Approved use and source/capture provenance verified
+  - Request-bound independent intent evidence and visibility audit, unknown excluded from supervised loss
+  - Distinct request observations, representations and training admission reported separately
+  - At least two eligible dual-class sources in research fitting, no source-label confounding by benign-only
+    admission
+  - Independent benign/attack campaign and environment assessment registered before scores, final holdouts
+    unchanged
+  - No cross-role request/campaign/template leak; report view collisions without deleting future hard
+    cases
+  - Actual chronology and receipt-order required for behavior; no invented clock or future flow context
+  comparison:
+  - Same feature visibility, fitting data, random-seed protocol, calibration data and FPR budget for MLP/GLU/baselines
+  - Threshold and model selection from allowed calibration/development only; freeze before new acceptance
+    data
+  - Precision/Recall/F1/FPR/AP by source/campaign/family, fixed-threshold score/calibration distributions
+  - Cluster-aware uncertainty, adequate benign and attack counts; benign-only metrics cannot establish
+    recall
+  - Measured model and end-to-end latency reported separately; ONNX tolerances and exact resume retained
+  formal_gate: Existing scale policy remains closed (0 admitted requests); independent balanced acceptance
+    not collected, no formal command, champion or live blocking.

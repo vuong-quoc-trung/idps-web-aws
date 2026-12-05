@@ -1,0 +1,497 @@
+{
+  "schema_version": "registry-1",
+  "provenance": {
+    "network": [
+      "suricata/pbl4.rules"
+    ],
+    "edge": [
+      "src/detection.rs",
+      "src/ingest.rs",
+      "src/events.rs",
+      "nginx/pbl4-access.conf",
+      "deploy/aws-r48/gateway.py"
+    ],
+    "proxy": [
+      "src/nginx_detection.rs"
+    ],
+    "application": [
+      "src/application_detection.rs",
+      "src/security_detection.rs"
+    ]
+  },
+  "records": [
+    {
+      "source": "SURICATA",
+      "code": "SID 1000001",
+      "revision": "5",
+      "implementation": "network",
+      "scope": "NETWORK_PACKET_OR_FLOW",
+      "requires": "network observation on a configured interface",
+      "post_tls_status": "DISABLED_BY_POST_TLS_ARCHITECTURE"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000002",
+      "revision": "4",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000003",
+      "revision": "3",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000004",
+      "revision": "4",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000005",
+      "revision": "3",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000006",
+      "revision": "3",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000007",
+      "revision": "3",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000008",
+      "revision": "3",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000009",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000010",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000011",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000012",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000013",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000014",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000015",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000016",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000017",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000018",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000019",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000020",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000021",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000022",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000023",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000024",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000025",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000026",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000027",
+      "revision": "1",
+      "implementation": "network",
+      "scope": "HTTP_TRANSACTION",
+      "requires": "parsed sensor HTTP transaction"
+    },
+    {
+      "source": "NGINX",
+      "code": "SQLI",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "implementation": "edge",
+      "scope": "EDGE_METADATA",
+      "requires": "per-request edge detection metadata"
+    },
+    {
+      "source": "NGINX",
+      "code": "XSS",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "implementation": "edge",
+      "scope": "EDGE_METADATA",
+      "requires": "per-request edge detection metadata"
+    },
+    {
+      "source": "NGINX",
+      "code": "PATH_TRAVERSAL",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "implementation": "edge",
+      "scope": "EDGE_METADATA",
+      "requires": "per-request edge detection metadata"
+    },
+    {
+      "source": "NGINX",
+      "code": "COMMAND_INJECTION",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "implementation": "edge",
+      "scope": "EDGE_METADATA",
+      "requires": "per-request edge detection metadata"
+    },
+    {
+      "source": "NGINX",
+      "code": "SCANNER_UA",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "implementation": "edge",
+      "scope": "EDGE_METADATA",
+      "requires": "permitted user-agent observation or trusted edge classification"
+    },
+    {
+      "source": "NGINX",
+      "code": "AUTH_BRUTE_FORCE",
+      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "implementation": "edge",
+      "scope": "EDGE_METADATA",
+      "requires": "authentication outcome and request identity"
+    },
+    {
+      "source": "NGINX",
+      "code": "HTTP_REQUEST_BURST",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "NGINX",
+      "code": "HTTP_REJECTION_BURST",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "NGINX",
+      "code": "LARGE_RESPONSE_BURST",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "NGINX",
+      "code": "GATEWAY_ERROR_BURST",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "NGINX",
+      "code": "UNEXPECTED_HTTP_METHOD",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "NGINX",
+      "code": "SENSITIVE_PATH_PROBE",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "NGINX",
+      "code": "PATH_ENUMERATION_BURST",
+      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "implementation": "proxy",
+      "scope": "PROXY_BEHAVIOR",
+      "requires": "typed proxy event and applicable counter scope"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1001",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1002",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1003",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1004",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1005",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1006",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1007",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1008",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1009",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1010",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "application audit identity and business outcome"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1011",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1012",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1013",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1014",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1015",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1016",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1017",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1018",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1019",
+      "revision": "968e7762eefcb09eb1ba322ef982209a45f4ae2891032d81651e7889e0489515",
+      "implementation": "application",
+      "scope": "APPLICATION_AUDIT",
+      "requires": "server-issued security reason and identity where applicable"
+    }
+  ]
+}

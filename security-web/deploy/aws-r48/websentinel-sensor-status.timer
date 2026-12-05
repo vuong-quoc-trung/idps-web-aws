@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Suricata load evidence
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=45s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

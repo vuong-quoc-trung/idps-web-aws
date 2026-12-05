@@ -1,0 +1,63 @@
+# WebSentinel V1.0 · Bàn giao vận hành
+
+**AWS đang phục vụ Security Web `a11b4be` và AI V4 Advisory trên cả SIGNED và DIRECT.** Supervisor vẫn ở `c807206`. `v1.0.0` được Owner phê duyệt phát hành với phạm vi nghiệm thu nêu dưới đây và các release gate còn mở. [Manifest đang phục vụ](../../release/v1/websentinel-v1-public-auto-serving.json)
+
+## Phiên bản phục vụ ngày 05/12/2026
+
+| Hạng mục | Giá trị đã đọc trên EC2 |
+| --- | --- |
+| Security Web | PID `1026803`, SHA-256 `805063f970b20a61b75b93aac97872d4c8ba7ba2523178dfd84d068324f942d8` |
+| AI scorer | `v4-hgb-uri100-utf8`, PID `1010578`, ONNX SHA-256 `2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17`, ngưỡng `> 0.9492753148078918`, ABI 116 chiều |
+| Supervisor | `Type=notify`, `NotifyAccess=main`, `WatchdogSec=3s`. Qua 180 giây và 88 lần cập nhật heartbeat, `NRestarts=0`, `Result=success`, 0 lỗi journald mức `err`, timer cutover inactive. |
+| Độ phủ và quyền AI | `SIGNED` và `DIRECT` API được chấm. Advisory tối đa `ALERT`, tách khỏi Rule risk. |
+| Frontend và rules | Frontend có bản vá `b085d8a`, 5/5 file HTTPS khớp checksum. Registry 59 declared / 58 enabled. |
+| Cơ sở dữ liệu và Prevention | Security 1–22, Student Flyway V1–V2. `AUTO`, `AUTO_BLOCK=true`, TTL 300 giây, 0 lease, 0 kernel entry, 0 pending job lúc nghiệm thu. |
+
+Supervisor gửi `READY=1` sau khi ONNX chấm thử thành công qua pipe riêng và tiếp tục gửi `WATCHDOG=1` từ process chính. Giữ kiểm tra boot identity, manifest, cgroup, OOM và dung lượng đĩa. `EnvironmentFile` của Security Web từng ưu tiên đường journal R37, dù scorer V4 đã ghi 91 kết quả. Drop-in trỏ vào `EnvironmentFile` riêng của V4 đã khôi phục Collector. Chỉ Security Web đổi PID khi sửa journal. Có 7 kiểm thử Python đạt, kiểm cú pháp systemd đạt trên EC2 và 3/3 request mục tiêu qua NGINX/scorer cục bộ đạt. [Bằng chứng supervisor](../../release/v1/websentinel-v1-final-evidence.json)
+
+## Bản vá hiển thị và nghiệm thu AWS
+
+Danh sách và Drawer đọc `ai_context` từ đúng Request ID, bản ghi NGINX duy nhất và receipt của đúng model. IP có nhãn quan sát tại NGINX và chỉ dùng để điều tra. Thông tin đã được bổ sung khi đọc cho **9/9 cảnh báo #523–#531**. Cách này giữ nguyên các cột PostgreSQL lịch sử dùng cho quy thuộc và quyền chặn. Khi bằng chứng mâu thuẫn hoặc không còn, API giữ trạng thái thiếu dữ liệu.
+
+Chromium đã đăng nhập trên AWS và xác minh #575 hiển thị Client IP quan sát tại NGINX ở cả bảng tổng và bảng lọc AI. Tìm nhanh theo IP trả đúng #575, CSV chứa IP và Drawer giữ đủ năm tab. Có 0 lỗi console hoặc JavaScript và API ẩn danh trả 401. Kiểm thử frontend đạt 49 ca. Bộ Rust/PostgreSQL chạy 314 ca thành công trên các target và bỏ qua 11 ca fixture ngoài theo cấu hình sẵn. Sau bản sửa khởi động Post-TLS, cả 13 ca hồi quy liên quan đều đạt. [Kết quả API và trình duyệt](../../release/v1/websentinel-v1-public-auto-serving.json)
+
+Cohort sau cutover đối soát **82/82 HTTPS**, gồm **30/30 SIGNED** và **36/36 DIRECT tiếng Việt UTF-8** được chấm. 16 request tĩnh nằm ngoài mẫu số. Có 0 lỗi 5xx, 0 duplicate, 0 abstain, 0 cảnh báo AI nhầm, 0 action chặn và 0 lỗi journald mức `err` trong cửa sổ cohort. Cohort đi qua HTTPS trên loopback của EC2, nên kết quả không ước lượng tỷ lệ chặn nhầm đối với các IP công khai độc lập. 8/8 dịch vụ active, scorer giữ PID `1010578` với `NRestarts=0` và `Result=success`. SQLite có 0 vector và 0 khóa nhạy cảm trong 419 receipt, outbox rỗng. [Đối soát cohort](../../release/v1/websentinel-v1-public-auto-serving.json)
+
+## Phạm vi tự động chặn công khai
+
+| Nguồn | SID hoặc mã luật | Điểm / ngưỡng |
+| --- | --- | --- |
+| NGINX | `SQLI` | 90 / 90 |
+| NGINX | `COMMAND_INJECTION` | 90 / 90 |
+| Suricata | `SID 1000002` | 90 / 90 |
+| Suricata | `SID 1000008` | 90 / 90 |
+
+Chỉ giao dịch `SIGNED` có bản ghi NGINX và Student Audit cùng IP, proof/receipt khớp transaction, cảnh báo mới và chưa bị bác bỏ mới được xét. Đích chặn phải là IPv4 TCP/80 hoặc 443 trên ingress đã xác thực. IP quản trị đang xác minh, allowlist, loopback, VPC, link-local và địa chỉ hạ tầng được bảo vệ. Cổng 22 vẫn hoạt động. Khi thiếu phiên quản trị đã xác minh hoặc mất chứng cứ giao dịch, hệ thống không tạo lease. AI chỉ cung cấp tư vấn tối đa `ALERT`.
+
+Kiểm thử cô lập ghi nhận TTL 300 giây từ PostgreSQL và 299 giây còn lại khi worker chuyển lease sang kernel. Đã kiểm tra gỡ chặn qua API, cơ chế hết hạn với khoảng chờ rút ngắn, TCP/443 bị chặn và TCP/22 vẫn thông trong namespace riêng. AWS xác minh cấu hình hiệu lực, đồng bộ DB/kernel và cohort lành tính. Phiên này có 0 probe tấn công công khai. [Kết quả cô lập và AWS](../../release/v1/websentinel-v1-public-auto-serving.json)
+
+## Bằng chứng chất lượng mô hình
+
+| Cấu hình | WAF VAL Recall / Accuracy / FPR | Benign-Unseen DIRECT | P07B SIGNED / DIRECT | R3 Fresh Unicode |
+| --- | --- | --- | --- | --- |
+| R37 · `bde167d` | 89,94% / 91,85% / 0,74% | Chưa đo cùng panel | 0/295 FP SIGNED. Tham chiếu ASCII lịch sử DIRECT 99/438 FP. | 960/960 abstain khi thử ngoài tuyến serving. |
+| R37 · `b78ad3c` | 89,94% / 91,85% / 0,74% từ cùng ONNX, với pipeline xuất ALERT cải tiến | Chưa đo cùng panel | Cùng mô hình, phạm vi AWS SIGNED. | Cùng mô hình, Unicode DIRECT ngoài phạm vi. |
+| V3 · ABI 57 chiều | 54,46% / 63,77% / 0% | 0/1.747 FP | 0/295 và 0/779 FP | 960/960 chấm, 0 FP. |
+| V4 · ABI 116 chiều | 89,47% / 91,47% / 0,74% | 0/1.747 FP | 0/295 và 0/779 FP | 960/960 chấm, 0 FP. |
+
+CI exact 95% trên WAF Validation của V4 là **87,46–91,26% Recall**, **89,84–92,92% Accuracy** và **0,09–2,64% FPR**. V4 giữ 100 chiều URI100, cộng 16 chiều UTF-8 phân theo path/query. Ba lượt HGB và ba lượt Platt hoàn tất trong ngân sách. Ngưỡng V4 `> 0.9492753148078918` cho 2/349 FP trên WAF CAL_OP và 0/308 trên Benign-Adapt CAL_OP. Native và Python khớp 4.155/4.155 phép chiếu hậu khóa. Hai đường ONNX khớp 5.480/5.480 score và quyết định. Benchmark worker p99 0,0142 ms, peak RSS 37,54 MiB. Panel Unseen DIRECT gồm 1.747 request, thiếu ca Unicode chưa từng thấy trên panel đó. Unicode được đối chiếu với 316 ca P07B và 960 ca R3, đều là bằng chứng lịch sử đã tiếp xúc. Body thuộc phạm vi Suricata Post-TLS. [Chi tiết chất lượng](AI_DETECTION_ROOT_CAUSE_AND_FIX.md) · [Kết quả hậu khóa](../../release/v1/websentinel-v1-final-evidence.json)
+
+Local E2E có **60/60** request benign qua NGINX cô lập và scorer V4, gồm 30 SIGNED, 30 DIRECT và 12 Unicode, 0 FP, 0 abstain và 0 vector. Sáu mẫu dương có sẵn được chấm bằng ONNX V4 hoàn toàn ngoại tuyến. Bốn điểm vượt ngưỡng đi qua journal đến PostgreSQL, API và Chromium, một SIGNED và ba DIRECT. Phần replay dùng score và metadata riêng, còn nội dung corpus ở lại đường chấm trong RAM. Viewer thấy 4/4 Drawer và không phát sinh thao tác Firewall. [Kiểm chứng V4](../../release/v1/websentinel-v1-final-evidence.json)
+
+## Khôi phục và vận hành
+
+Bản sao cuối **`~/.local/share/websentinel/backups/offhost-dr/v1-final/ws-v1-final-v4-supervised-20261205T024513Z.tar.gz.gpg`** chứa hai PostgreSQL dump và artifact của cấu hình V4 phục vụ. SHA-256 ciphertext là `69a63895835ec0e7f2c9b2bf240fb8155a427a9308e64c65e70f99dc681b5d3d`. Đã đối chiếu **114/114 thành phần**, checksum ciphertext và checksum archive giải mã trong tmpfs. Thư mục/file có mode `0700/0600`. Hai DB có khoảng chụp riêng. Full boot phục hồi và ký gửi khóa độc lập vẫn thuộc G13. [Bằng chứng backup](../../release/v1/websentinel-v1-final-evidence.json)
+
+- **Rollback về `745f041` ở chế độ MANUAL** — `sudo python3 -B /var/backups/websentinel-v1-final-autoblock-rollback/a11b4be559eb/rollback.py rollback`. Snapshot đã qua `verify` và timer đã tắt sau nghiệm thu. Lần cutover đầu đã phục hồi bản cũ sau khi điều kiện khởi động Post-TLS từ chối cấu hình AUTO. Bản cuối dùng kiểm tra profile chung cho đường quan sát và Prevention.
+- **Gỡ chặn thủ công** — trong **IP bị chặn**, chọn **Bỏ chặn**. CLI với token Admin và IPv4 cần gỡ được cung cấp qua biến môi trường. `printf 'header = "Authorization: Bearer %s"\n' "$WS_ADMIN_TOKEN" | curl --config - --fail --request DELETE "https://websentinal.duckdns.org/api/blocked-ips/${WS_BLOCKED_IP:?}"`
+- **Health scorer** — `systemctl show websentinel-r47-scorer -p MainPID -p ActiveState -p Result -p NRestarts -p WatchdogTimestampMonotonic`.
+- **WS-09** — checksum và mode `0600` nguyên vẹn. Rà soát thủ công **2026-12-11T12:55:40Z**, tức **19:55:40 giờ Việt Nam**.
+
+## Các điều kiện đang mở
+
+G03/G06 chờ đánh giá độc lập. G07 public chờ bằng chứng thực thi trên nguồn công khai kiểm soát được. G10/G11, G13 và G15 vẫn mở. Chất lượng định lượng của V4 dựa trên WAF MIT Development và Student Web benign. Owner duyệt phát hành `v1.0.0` trong phạm vi hiện có. [Bằng chứng và giới hạn](../../release/v1/websentinel-v1-public-auto-serving.json)

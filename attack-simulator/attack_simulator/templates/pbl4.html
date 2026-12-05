@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="simulator-token" content="{{ csrf }}">
+  <title>WebSentinel · Trình diễn PBL4</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='pbl4.css') }}">
+  <script src="{{ url_for('static', filename='aws-smoke.js') }}" defer></script>
+  {% if live_enabled %}<script src="{{ url_for('static', filename='pbl4-live.js') }}" defer></script>{% endif %}
+</head>
+<body>
+<main class="demo">
+  <header>
+    <div>
+      <h1>WebSentinel · Trình diễn PBL4</h1>
+      <p>Kiểm tra HTTPS trên AWS và quan sát kết quả IDS/IPS mới từ canary EC2 cô lập.</p>
+    </div>
+    <a class="demo-link" href="https://websentinal.duckdns.org/" target="_blank" rel="noopener noreferrer">Mở Security Dashboard ↗</a>
+  </header>
+  <nav class="demo-nav" aria-label="Nhóm trình diễn">
+    <a href="#truy-cap">Truy cập bình thường</a>
+    <a href="#canh-bao">Cảnh báo</a>
+    <a href="#ngan-chan">Ngăn chặn</a>
+  </nav>
+  <section id="truy-cap" aria-labelledby="normal-title">
+    <h2 id="normal-title">Truy cập bình thường</h2>
+    <div class="demo-grid">
+      <article class="demo-case demo-live">
+        <p class="demo-scope">AWS · Kiểm tra trực tiếp</p>
+        <h3>Kiểm tra hai website</h3>
+        <p>Gửi một GET lành tính đến Student Web và một GET đến Security Dashboard.</p>
+        <p><strong>Dự kiến</strong> · HTTP 200 và TLS hợp lệ.</p>
+        <button id="aws-smoke" type="button" aria-controls="aws-results">Chạy kiểm tra HTTPS</button>
+        <p id="aws-message" role="status" aria-atomic="true"></p>
+        <div class="table-wrap">
+          <table aria-label="Kết quả HTTPS trực tiếp">
+            <thead><tr><th>Website</th><th>HTTP</th><th>TLS</th><th>Request ID</th><th>Độ trễ</th><th>Kết quả</th></tr></thead>
+            <tbody id="aws-results"></tbody>
+          </table>
+        </div>
+        <p class="muted">Dùng Request ID của Student Web trong <strong>AI → Tra cứu Request ID</strong> để xem điểm và quyết định Hybrid của lượt mới.</p>
+      </article>
+    </div>
+  </section>
+  <section id="canh-bao" aria-labelledby="alerts-title">
+    <h2 id="alerts-title">Cảnh báo trực tiếp</h2>
+    <article class="demo-case">
+      <h3>Dấu hiệu kiểm thử Suricata</h3>
+      <p>Canary gửi GET lành tính qua listener riêng. Dự kiến Suricata tạo cảnh báo gắn với Request ID của lượt này.</p>
+      <p class="muted">Canary có kho dữ liệu riêng. Kết quả lượt mới xuất hiện ngay trên trang này.</p>
+      {% if live_enabled %}
+        <button id="live-canary" type="button" aria-controls="live-alerts live-prevention">Chạy cảnh báo và chặn trực tiếp</button>
+        <p id="live-status" role="status" aria-atomic="true"></p>
+        <div class="table-wrap" id="live-alerts" hidden>
+          <table aria-label="Cảnh báo canary của lượt mới">
+            <thead><tr><th>Nguồn cảnh báo</th><th>Request ID</th><th>HTTP ban đầu</th><th>Nhánh xử lý</th></tr></thead>
+            <tbody id="live-alert-rows"></tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>Mở simulator với <code>--pbl4-live</code> để bật ca chạy AWS.</p>
+      {% endif %}
+    </article>
+  </section>
+  <section id="ngan-chan" aria-labelledby="prevention-title">
+    <h2 id="prevention-title">Ngăn chặn trực tiếp</h2>
+    <article class="demo-case">
+      <h3>Rule, Hybrid, Unblock và TTL</h3>
+      <p>Dự kiến Rule và Hybrid tạo lease của peer đã xác minh. Canary kiểm tra packet drop, Unblock, hết TTL và đọc lại DB cùng nftables.</p>
+      <a href="#canh-bao">Tới nút chạy canary</a>
+      <dl class="demo-result" id="live-prevention" hidden></dl>
+    </article>
+  </section>
+</main>
+</body>
+</html>

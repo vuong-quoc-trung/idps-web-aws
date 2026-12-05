@@ -1,0 +1,27 @@
+# Rust build artifacts
+target/
+**/*.rs.bk
+
+# Environment & secrets
+.env
+.env.local
+
+# Backups and temporary files
+*.bak
+*.bak*
+*.err
+*.log
+
+# IDE & editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Frontend artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Runtime captures are never source/training fixtures.
+logs/

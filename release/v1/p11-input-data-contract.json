@@ -1,0 +1,76 @@
+{
+  "schema_version": "p11-input-data-contract-v1",
+  "ws_items": [
+    "WS-02",
+    "WS-03",
+    "WS-04"
+  ],
+  "aws_serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+  "steps": [
+    "sent",
+    "acknowledged",
+    "observed",
+    "accounted",
+    "eligible",
+    "valid_scoring_outcome"
+  ],
+  "denominator": "Independent immutable client roster. Join by confirmed exact request identity or mark external-to-observation.",
+  "coverage": {
+    "observation": "observed / acknowledged expected in the source contract",
+    "accounting": "requests with a terminal explained disposition / sent from registered roster",
+    "scoring": "valid score at the frozen ABI/version / signed eligible. ABSTAIN is a separate disposition.",
+    "undefined": "Use null when denominator is zero. Record unacknowledged and acknowledged-but-unobserved separately."
+  },
+  "scopes": {
+    "SIGNED": {
+      "expects_student_api_telemetry": true,
+      "eligibility": "Verified signed edge dispatch and no contradictory leg",
+      "verification": "signed three-source linkage"
+    },
+    "DIRECT": {
+      "expects_student_api_telemetry": true,
+      "eligibility": "OUTSIDE_SCOPE_DIRECT",
+      "verification": "exact matching direct witness plus Audit, investigation only"
+    },
+    "EDGE_NON_API": {
+      "expects_student_api_telemetry": false,
+      "eligibility": "OUTSIDE_SCOPE_NON_API only if explicit trusted producer metadata; otherwise static client acknowledgement and expected external-to-funnel disposition",
+      "verification": "client request/response roster. No inferred source event."
+    },
+    "UNKNOWN_SCOPE": {
+      "expects_student_api_telemetry": null,
+      "eligibility": "not eligible until verified, conflict reason separate",
+      "verification": "keep absent evidence separate from contradictory leg"
+    }
+  },
+  "applied_runtime": {
+    "configuration_evidence_scope": "Suricata --dump-config, nginx -T. Values retained in restricted operator readback.",
+    "restricted_readback_sha256": "9ee90321c1dea7208edb99661193c43fffb59b156d7bc639f2e75b1a74695231",
+    "sensor_config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
+    "nginx_config_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+    "sensor_fields": {
+      "request-body-limit": "INHERITED_VERSION_DEFAULT",
+      "response-body-limit": "INHERITED_VERSION_DEFAULT",
+      "double-decode-path": "INHERITED_VERSION_DEFAULT",
+      "double-decode-query": "INHERITED_VERSION_DEFAULT",
+      "personality": "INHERITED_VERSION_DEFAULT"
+    },
+    "nginx_fields": {
+      "client_max_body_size": "EFFECTIVE_CONFIG_HAS_EXPLICIT_OVERRIDES_BY_CONTEXT",
+      "large_client_header_buffers": "INHERITED_DEFAULT",
+      "client_header_buffer_size": "INHERITED_DEFAULT",
+      "log_truncation": "Redacted producer projection is deliberate. Oversized collector records are dispositioned through bounded quarantine. Per-transaction engine body truncation not asserted from a missing field."
+    },
+    "sensitive_values": "Restricted file mode 0600; Git contains configuration and evidence digests only.",
+    "source_references": [
+      "https://raw.githubusercontent.com/OISF/suricata/suricata-8.0.3/src/app-layer-htp.h",
+      "https://nginx.org/en/docs/http/ngx_http_core_module.html"
+    ]
+  },
+  "edge_non_api_local_fix": {
+    "status": "NOT_REQUIRED_FOR_CURRENT_CONTRACT",
+    "reason": "Public frontend/static requests are outside the existing Student API journal; rechecked by roster. No unexplained data loss or legitimate scope expansion.",
+    "evidence": "Existing explicit edge_non_api fixture in scripts/v1/p09a_pipeline_fixture.py and the P11 SQL isolated classification control."
+  },
+  "final_binding": "Recheck after NGINX, sensor, dispatch ABI, ingest cap or redaction changes."
+}

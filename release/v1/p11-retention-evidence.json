@@ -1,0 +1,82 @@
+{
+  "schema_version": "p11-retention-v1",
+  "gate": "WS-09",
+  "retention_policy_approval": "OWNER_APPROVED_7D_CONDITIONAL",
+  "retention_execution_status": "BLOCKED_LIVE_SAFETY_GATE",
+  "metadata": {
+    "audited_utc": "2026-12-04T11:55:12.529848+00:00",
+    "approved_policy_days": 7,
+    "legacy_summary": {
+      "legacy_vectors": 977,
+      "expired_with_clock": 726,
+      "unexpired_or_uncertain": 251,
+      "retained_keys_with_digest": 977,
+      "freelist_pages": 0,
+      "journal_mode": "delete",
+      "outbox_pending": 0,
+      "live_integrity_quick_check": true
+    },
+    "checked_roots": [
+      "/var/backups/websentinel*",
+      "/var/lib/websentinel-r47-scorer",
+      "/opt/websentinel-v1"
+    ],
+    "identified_private_sqlite_files": [
+      {
+        "path": "/var/lib/websentinel-r47-scorer/private/receipts.db",
+        "mode": "0o600",
+        "size": 2150400,
+        "device": 66305,
+        "unique_link": true
+      }
+    ],
+    "sidecar_exists": {
+      "-wal": false,
+      "-shm": false,
+      "-journal": false
+    },
+    "external_copies_status": "UNVERIFIED_OUTSIDE_ENUMERATED_ROOTS",
+    "page_erase_evidence": "No page byte read; freelist count does not prove eradication across other copies.",
+    "live_deleted": 0,
+    "live_vacuum": false
+  },
+  "on_ec2_ram_rehearsal": {
+    "scope": "EC2 RAM only; live SQLite opened read-only; no swap",
+    "rows_before": 1040,
+    "expired_rows_removed_on_memory_copy": 726,
+    "retained_rows_exact": 314,
+    "remaining_young_or_uncertain_vectors_on_copy": 251,
+    "free_pages_after_vacuum": 0,
+    "backup_restore_matches": true,
+    "replay_keys_retained_rows_unchanged": true,
+    "retirement_of_deleted_keys_in_production_proved": false,
+    "live_rows_affected": 0
+  },
+  "synthetic_rotation_restore": {
+    "dry_run_candidates": 1,
+    "free_pages_after_vacuum": 0,
+    "journal_rotation_and_partial_tail": "PASS",
+    "live_rows_changed": 0,
+    "production_replay_retirement_verified": false,
+    "receipt_rows_retained_unchanged": 2,
+    "restore_rows_reconciled": 3,
+    "scope": "synthetic SQLite and deployed-format journal only",
+    "sqlite_integrity_check": "ok"
+  },
+  "gate_evaluation": {
+    "cp5_backups_and_restore": "PASS_EC2_LOCAL_SCOPE_G13_OPEN",
+    "outbox_pending_at_audit": 0,
+    "proof_old_live_replay_keys_not_needed": "UNVERIFIED",
+    "isolated_compaction_and_restore": "PASS",
+    "precut_snapshot": "NOT_CREATED_LIVE_CUT_WITHHELD",
+    "zero_live_vectors_postcut": "BLOCKED_251_NOT_ELIGIBLE_OR_UNCERTAIN"
+  },
+  "historical_copy_expiration_scope": "Enumerated live store has no new snapshot. Expiry for any remote custody beyond enumerated roots unverified.",
+  "live_rows_deleted": 0,
+  "live_vacuum_executed": false,
+  "copy_inventory_complete_only_in_enumerated_folders": true,
+  "retention_script": {
+    "path": "scripts/v1/p11_retention_rehearsal.py",
+    "sha256": "24dfcac0b85535d7fbd021132ab2e5665fe422a0b0058efd9f4ad36b9eb9aa35"
+  }
+}

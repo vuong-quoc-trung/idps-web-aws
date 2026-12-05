@@ -1,0 +1,249 @@
+{
+  "stage": "P05-FINAL-UI-AND-AUDIT-DRAWER-POLISH",
+  "status": "ACCEPTED",
+  "previous_serving_commit": "d978520dfaf3b06ae2a479d3541bc67ae3d51d55",
+  "previous_serving_manifest": "release/v1/p05-final-direct-list-serving.json",
+  "serving_commit": "e2eca6f3ceb5acd6871f96fb8310377afa065bd7",
+  "accepted_at_utc": "2026-12-03T18:03:07Z",
+  "runtime": {
+    "pid": 839989,
+    "security_binary": "/opt/websentinel-v1/e2eca6f/pbl4-security-demo",
+    "binary_sha256": "1773377ad3fd9b9fa0eb69d82db37f03d90fe600b4c79fd0a8600f72450fb432",
+    "https_assets": {
+      "index.html": "1fc9b8ca5fb675580c3dd5b3c30874c7c74d8f2d2a1cb53d18c7fe4efefdccd0",
+      "index-D4ux-txY.js": "02f6ca36212d41ad29a035f47137045f00f7773fb4ce6c3134f633d3495abf83"
+    },
+    "services_active": 8,
+    "https_sites_200": 2,
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "student_ledger": [
+      1,
+      2
+    ],
+    "prevention": {
+      "profile": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_actions": 0
+    },
+    "readback_checks": [
+      "Suricata ruleset SHA-256",
+      "NGINX Post-TLS config SHA-256",
+      "Student JAR SHA-256",
+      "R37 ONNX SHA-256 and threshold"
+    ],
+    "frozen_ai": {
+      "version": "r37-hgb-uri100-v1",
+      "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "manifest_sha256": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "maximum_action": "ALERT"
+    }
+  },
+  "alert_393": {
+    "before": {
+      "alert": 393,
+      "rule": "APP-1005",
+      "linkBasis": "REQUEST_ID",
+      "canonicalScope": "TRIGGER_REQUEST",
+      "attribution": "OBSERVED",
+      "basis": "SOURCE_REPORTED_ADDRESS",
+      "alertIpPresent": true,
+      "observedIpPresent": true,
+      "verifiedIpPresent": false,
+      "requestLinkPresent": true,
+      "canonicalRecordPresent": true,
+      "linkedRequestEvidencePresent": false,
+      "requestAnalysisPresent": true,
+      "drawerUnavailable": true
+    },
+    "history_api_alert_counts_before": {
+      "NGINX": 5,
+      "STUDENT_AUDIT": 3,
+      "SURICATA": 13
+    },
+    "history_api_log_counts_before": {
+      "AI": 24,
+      "NGINX": 59,
+      "STUDENT_AUDIT": 59,
+      "SURICATA": 48
+    },
+    "root_cause": "The frontend history seed rejected every TRIGGER_REQUEST aggregate even when the alert had a persisted observed group IP.",
+    "after": {
+      "subject_scope": "IP_GROUP",
+      "subject_status": "OBSERVED",
+      "subject_provenance": "STORED_ALERT_GROUP_ADDRESS",
+      "prevention_eligible": false,
+      "trigger_http_method": "POST",
+      "trigger_http_status": 403,
+      "trigger_hybrid": "REVIEW",
+      "trigger_r37_receipt": "NOT_RETAINED"
+    }
+  },
+  "browser": {
+    "navigation": {
+      "sameIpWindowSourceSnapshot": true,
+      "openRecordExcluded": true,
+      "fourSources": 4,
+      "zeroAi": true,
+      "lateResponseIgnored": true,
+      "backRestored": true
+    },
+    "fiveTabs393": true,
+    "remaining": [
+      "APP-1018",
+      "APP-1002"
+    ],
+    "onScreen": [
+      {
+        "width": 1440,
+        "theme": "dark",
+        "source": "SURICATA"
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "source": "NGINX"
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "source": "STUDENT_AUDIT"
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "source": "AI"
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "source": "SURICATA"
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "source": "NGINX"
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "source": "STUDENT_AUDIT"
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "source": "AI"
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "source": "SURICATA"
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "source": "NGINX"
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "source": "STUDENT_AUDIT"
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "source": "AI"
+      },
+      {
+        "width": 390,
+        "theme": "light",
+        "source": "SURICATA"
+      },
+      {
+        "width": 390,
+        "theme": "light",
+        "source": "NGINX"
+      },
+      {
+        "width": 390,
+        "theme": "light",
+        "source": "STUDENT_AUDIT"
+      },
+      {
+        "width": 390,
+        "theme": "light",
+        "source": "AI"
+      }
+    ],
+    "loggedOnlyProbeErrors": 0,
+    "csvAlertsAndLogs": true,
+    "historical250": true,
+    "alert_ids": {
+      "history_parent": 392,
+      "student_aggregate": 393,
+      "other_student_aggregates": [
+        383,
+        384
+      ],
+      "nginx": 381,
+      "student_single_event": 5863,
+      "unverified_control": 250
+    }
+  },
+  "regression": {
+    "rust_targeted_pass": 12,
+    "frontend_node_pass": 21,
+    "frontend_vitest_pass": 23,
+    "actor_group_1012": "isolated viewer integration fixture; no retained production alert found in the focused query",
+    "verified_scope": [
+      "actor grouping exclusion",
+      "observed IP separated from trigger and proxy",
+      "RBAC",
+      "redaction",
+      "signed/direct evidence",
+      "manual prevention boundary"
+    ]
+  },
+  "rollback": {
+    "manual": "sudo /var/backups/websentinel-p05-audit-ui/e2eca6f/rollback.sh manual",
+    "target": "d978520dfaf3b06ae2a479d3541bc67ae3d51d55",
+    "timer": "INACTIVE_AFTER_ACCEPTANCE"
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
+}

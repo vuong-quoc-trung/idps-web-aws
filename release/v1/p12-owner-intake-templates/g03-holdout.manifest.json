@@ -1,0 +1,40 @@
+{
+  "schema_version": "p12-intake-manifest-1",
+  "task": "g03-holdout",
+  "rights": {
+    "authorized_task": "g03-holdout",
+    "authority_ref": "<SHA256_TASK_RIGHT>",
+    "license_ref": "<SHA256_LICENSE>",
+    "retention_until": "<ISO8601_UTC_OR_OFFSET>",
+    "redistribution": "RESTRICTED"
+  },
+  "approval_refs": {
+    "owner": "<SHA256_OWNER_DOSSIER>",
+    "custodian": "<SHA256_CUSTODIAN_DOSSIER>",
+    "label_review": "<SHA256_LABEL_REVIEW_DOSSIER>",
+    "source_privacy_review": "<SHA256_SOURCE_PRIVACY_REVIEW_DOSSIER>",
+    "scope_review": "<SHA256_SCOPE_REVIEW_DOSSIER>",
+    "fingerprint_method_review": "<SHA256_FINGERPRINT_METHOD_REVIEW_DOSSIER>",
+    "exposure_review": "<SHA256_EXPOSURE_REVIEW_DOSSIER>",
+    "recipient_custody": "<SHA256_RECIPIENT_CUSTODY_DOSSIER>"
+  },
+  "artifact": {
+    "encrypted_sha256": "<SHA256_CORPUS_AGE>",
+    "source_sha256": "<SHA256_ORIGINAL_ARTIFACT>",
+    "source_version_ref": "<SHA256_SOURCE_VERSION_RECORD>",
+    "source_provenance_ref": "<SHA256_SOURCE_PROVENANCE_RECORD>",
+    "format": "AGE_V1",
+    "dataset_kind": "APPROVED_FULL_HTTP"
+  },
+  "projection_sha256": "<SHA256_PROJECTION_JSONL>",
+  "references_sha256": "<SHA256_EXPOSURE_JSONL>",
+  "namespace": "<SHA256_APPROVED_FINGERPRINT_NAMESPACE>",
+  "evaluation_unit": "REQUEST",
+  "exposure": "UNEXPOSED_AND_ESCROWED_TO_P14",
+  "minimum_effective": {
+    "INDEPENDENT_TEST": {
+      "BENIGN": 1000,
+      "POSITIVE": 500
+    }
+  }
+}

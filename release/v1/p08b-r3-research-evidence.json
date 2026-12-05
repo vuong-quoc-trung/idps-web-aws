@@ -1,0 +1,1787 @@
+{
+  "phase": "P10_R3_FORENSICS",
+  "status": "BLOCKED_NATIVE_DATA",
+  "dataset_readiness": {
+    "mit_waf_development": {
+      "right": "approved MIT development for AI only within registered use",
+      "count": 405061,
+      "split": {
+        "TRAIN": 399019,
+        "VALIDATION": 1325,
+        "CAL_FIT": 3627,
+        "CAL_OP": 1090
+      },
+      "component_support": {
+        "TRAIN": {
+          "all": {
+            "requests": 399019,
+            "distinct_components": 3060,
+            "effective_kish": 1.1184279946746098
+          },
+          "1": {
+            "requests": 31791,
+            "distinct_components": 2386,
+            "effective_kish": 3.1898075531383556
+          },
+          "0": {
+            "requests": 367228,
+            "distinct_components": 736,
+            "effective_kish": 1.0421307565375713
+          }
+        },
+        "VALIDATION": {
+          "all": {
+            "requests": 1325,
+            "distinct_components": 354,
+            "effective_kish": 66.36269136269136
+          },
+          "1": {
+            "requests": 1054,
+            "distinct_components": 267,
+            "effective_kish": 48.229400017365634
+          },
+          "0": {
+            "requests": 271,
+            "distinct_components": 91,
+            "effective_kish": 23.836741317753976
+          }
+        },
+        "CAL_FIT": {
+          "all": {
+            "requests": 3627,
+            "distinct_components": 166,
+            "effective_kish": 2.7540428345239487
+          },
+          "1": {
+            "requests": 1862,
+            "distinct_components": 129,
+            "effective_kish": 4.118382697072861
+          },
+          "0": {
+            "requests": 1765,
+            "distinct_components": 41,
+            "effective_kish": 1.156279890831307
+          }
+        },
+        "CAL_OP": {
+          "all": {
+            "requests": 1090,
+            "distinct_components": 193,
+            "effective_kish": 21.999407473243714
+          },
+          "1": {
+            "requests": 741,
+            "distinct_components": 148,
+            "effective_kish": 19.062003124457558
+          },
+          "0": {
+            "requests": 349,
+            "distinct_components": 49,
+            "effective_kish": 4.9728902135303965
+          }
+        }
+      },
+      "sha256": "3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd"
+    },
+    "rule_positive_development": {
+      "status": "BLOCKED_NO_ASSIGNED_TWO_CLASS_RULE_CORPUS",
+      "eligible_positives": 0
+    },
+    "synthetic_panels": {
+      "p07b": 1086,
+      "r2_fresh": 706,
+      "permission": "project synthetic benign regression only"
+    },
+    "operational_aws": {
+      "permission": "normal workflow accounting and aggregate readback only",
+      "independent_labels": 0
+    },
+    "independent": {
+      "G03": {
+        "benign_admitted_effective": 0,
+        "positive_admitted_effective": 0,
+        "minimum_benign_remaining": 1000,
+        "minimum_positive_remaining": 500,
+        "status_since_p07": "NOT_ADMITTED_NOT_SEALED"
+      },
+      "G06": {
+        "benign_admitted_effective": 0,
+        "positive_admitted_effective": 0,
+        "minimum_benign_remaining": 1000,
+        "minimum_positive_remaining": 500,
+        "status_since_p07": "NOT_ADMITTED_NOT_SEALED"
+      }
+    },
+    "new_task_specific_grants_found": 0,
+    "reference": {
+      "path": "release/v1/p07-dataset-manifest.json",
+      "sha256": "e9184d72527058735fe3cc472d0b40038e7f801531f47d8aadc3354ec7503ee8"
+    }
+  },
+  "runner": {
+    "mechanism": [
+      "Strict numpy scalar normalization",
+      "Write-once atomic metadata",
+      "Pinned arm checkpoint before evaluation",
+      "Lock and fail-closed resume"
+    ],
+    "legacy_failure_reproduced": "TypeError: Object of type bool is not JSON serializable",
+    "new_regression_tests_passed": 5,
+    "prior_research_suite_passed": 18,
+    "implementation": {
+      "path": "scripts/v1/p10_research_checkpoint.py",
+      "sha256": "7b6160519caf035b34422e620d23358fd0e302f5feebf4916a4c54f2a335776e"
+    },
+    "runner": {
+      "path": "scripts/v1/p08br2_train.py",
+      "sha256": "406049294617d368884fd5d1945e9d3a4988027ba8be4d7a450c6b067e439fc4"
+    },
+    "preservation": "R2 registration, evidence, weights, thresholds and holdout exposure metadata are preserved at their registered hashes."
+  },
+  "three_r2_configurations": {
+    "HGB": {
+      "eligible": false,
+      "family": "HGB",
+      "checks": {
+        "CAL_OP": {
+          "accuracy": false,
+          "balanced_accuracy": false,
+          "brier": false,
+          "component_weighted_fpr": true,
+          "coverage": true,
+          "ece": false,
+          "fpr": true,
+          "recall": false
+        },
+        "VALIDATION": {
+          "accuracy": false,
+          "balanced_accuracy": false,
+          "brier": false,
+          "coverage": true,
+          "ece": false,
+          "fpr": true,
+          "recall": false
+        }
+      },
+      "roles": {
+        "CAL_OP": {
+          "accuracy": 0.7128440366972477,
+          "balanced_accuracy": 0.7880410194540793,
+          "calibration": {
+            "brier": 0.039858407502954406,
+            "ece_10_bins": 0.03848687210761079,
+            "n": 1090
+          },
+          "counts": {
+            "fn": 312,
+            "fp": 1,
+            "tn": 348,
+            "tp": 429
+          },
+          "coverage": 1.0,
+          "f1": 0.7327070879590094,
+          "fpr": 0.0028653295128939827,
+          "precision": 0.9976744186046511,
+          "recall": 0.5789473684210527,
+          "sample_support": {
+            "positive": 741,
+            "negative": 349
+          },
+          "component_support": {
+            "all": {
+              "requests": 1090,
+              "distinct_components": 193,
+              "effective_kish": 21.999407473243714
+            },
+            "1": {
+              "requests": 741,
+              "distinct_components": 148,
+              "effective_kish": 19.062003124457558
+            },
+            "0": {
+              "requests": 349,
+              "distinct_components": 49,
+              "effective_kish": 4.9728902135303965
+            }
+          },
+          "arm_cluster_ci_note": "Per-component outcomes for all arms are not in the preserved aggregate. Selected-arm grouped intervals remain in original R2 evidence.",
+          "exact_95_ci": {
+            "recall": [
+              0.5424680683343739,
+              0.6147958031331204
+            ],
+            "fpr": [
+              7.254123117680857e-05,
+              0.015860423530865912
+            ],
+            "precision": [
+              0.9871113596629706,
+              0.9999411231100929
+            ],
+            "accuracy": [
+              0.6849766451595694,
+              0.7395572450911493
+            ]
+          }
+        },
+        "VALIDATION": {
+          "accuracy": 0.7011320754716981,
+          "balanced_accuracy": 0.8121442125237192,
+          "calibration": {
+            "brier": 0.08985351230192586,
+            "ece_10_bins": 0.0921641498916554,
+            "n": 1325
+          },
+          "counts": {
+            "fn": 396,
+            "fp": 0,
+            "tn": 271,
+            "tp": 658
+          },
+          "coverage": 1.0,
+          "f1": 0.7686915887850467,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "recall": 0.6242884250474383,
+          "sample_support": {
+            "positive": 1054,
+            "negative": 271
+          },
+          "component_support": {
+            "all": {
+              "requests": 1325,
+              "distinct_components": 354,
+              "effective_kish": 66.36269136269136
+            },
+            "1": {
+              "requests": 1054,
+              "distinct_components": 267,
+              "effective_kish": 48.229400017365634
+            },
+            "0": {
+              "requests": 271,
+              "distinct_components": 91,
+              "effective_kish": 23.836741317753976
+            }
+          },
+          "arm_cluster_ci_note": "Per-component outcomes for all arms are not in the preserved aggregate. Selected-arm grouped intervals remain in original R2 evidence.",
+          "exact_95_ci": {
+            "recall": [
+              0.5942616030279263,
+              0.6536190396812654
+            ],
+            "fpr": [
+              0.0,
+              0.013519875591873644
+            ],
+            "precision": [
+              0.9944094856341475,
+              1.0
+            ],
+            "accuracy": [
+              0.6756801157895262,
+              0.7256886118374621
+            ]
+          }
+        }
+      }
+    },
+    "MLP": {
+      "eligible": false,
+      "family": "MLP",
+      "checks": {
+        "CAL_OP": {
+          "accuracy": true,
+          "balanced_accuracy": false,
+          "brier": false,
+          "component_weighted_fpr": true,
+          "coverage": true,
+          "ece": false,
+          "fpr": true,
+          "recall": false
+        },
+        "VALIDATION": {
+          "accuracy": false,
+          "balanced_accuracy": false,
+          "brier": false,
+          "coverage": true,
+          "ece": false,
+          "fpr": false,
+          "recall": false
+        }
+      },
+      "roles": {
+        "CAL_OP": {
+          "accuracy": 0.8908256880733945,
+          "balanced_accuracy": 0.9189452029898418,
+          "calibration": {
+            "brier": 0.03832724587268373,
+            "ece_10_bins": 0.04126416051059688,
+            "n": 1090
+          },
+          "counts": {
+            "fn": 118,
+            "fp": 1,
+            "tn": 348,
+            "tp": 623
+          },
+          "coverage": 1.0,
+          "f1": 0.9128205128205128,
+          "fpr": 0.0028653295128939827,
+          "precision": 0.9983974358974359,
+          "recall": 0.8407557354925776,
+          "sample_support": {
+            "positive": 741,
+            "negative": 349
+          },
+          "component_support": {
+            "all": {
+              "requests": 1090,
+              "distinct_components": 193,
+              "effective_kish": 21.999407473243714
+            },
+            "1": {
+              "requests": 741,
+              "distinct_components": 148,
+              "effective_kish": 19.062003124457558
+            },
+            "0": {
+              "requests": 349,
+              "distinct_components": 49,
+              "effective_kish": 4.9728902135303965
+            }
+          },
+          "arm_cluster_ci_note": "Per-component outcomes for all arms are not in the preserved aggregate. Selected-arm grouped intervals remain in original R2 evidence.",
+          "exact_95_ci": {
+            "recall": [
+              0.812388353455822,
+              0.8663774381026323
+            ],
+            "fpr": [
+              7.254123117680857e-05,
+              0.015860423530865912
+            ],
+            "precision": [
+              0.9911037239184216,
+              0.9999594274128585
+            ],
+            "accuracy": [
+              0.87078787693049,
+              0.9087235612164819
+            ]
+          }
+        },
+        "VALIDATION": {
+          "accuracy": 0.8211320754716981,
+          "balanced_accuracy": 0.8766060763074424,
+          "calibration": {
+            "brier": 0.10430878131520335,
+            "ece_10_bins": 0.10658756352820487,
+            "n": 1325
+          },
+          "counts": {
+            "fn": 229,
+            "fp": 8,
+            "tn": 263,
+            "tp": 825
+          },
+          "coverage": 1.0,
+          "f1": 0.8744038155802861,
+          "fpr": 0.02952029520295203,
+          "precision": 0.9903961584633854,
+          "recall": 0.7827324478178368,
+          "sample_support": {
+            "positive": 1054,
+            "negative": 271
+          },
+          "component_support": {
+            "all": {
+              "requests": 1325,
+              "distinct_components": 354,
+              "effective_kish": 66.36269136269136
+            },
+            "1": {
+              "requests": 1054,
+              "distinct_components": 267,
+              "effective_kish": 48.229400017365634
+            },
+            "0": {
+              "requests": 271,
+              "distinct_components": 91,
+              "effective_kish": 23.836741317753976
+            }
+          },
+          "arm_cluster_ci_note": "Per-component outcomes for all arms are not in the preserved aggregate. Selected-arm grouped intervals remain in original R2 evidence.",
+          "exact_95_ci": {
+            "recall": [
+              0.756589895799103,
+              0.8072855650394191
+            ],
+            "fpr": [
+              0.01282917311593042,
+              0.05733591111470407
+            ],
+            "precision": [
+              0.9811647024198742,
+              0.9958448826359757
+            ],
+            "accuracy": [
+              0.799414359066051,
+              0.8414147159958738
+            ]
+          }
+        }
+      }
+    },
+    "DEBIASED": {
+      "eligible": false,
+      "family": "MLP",
+      "checks": {
+        "CAL_OP": {
+          "accuracy": false,
+          "balanced_accuracy": false,
+          "brier": true,
+          "component_weighted_fpr": true,
+          "coverage": true,
+          "ece": true,
+          "fpr": true,
+          "recall": false
+        },
+        "VALIDATION": {
+          "accuracy": false,
+          "balanced_accuracy": false,
+          "brier": false,
+          "coverage": true,
+          "ece": false,
+          "fpr": false,
+          "recall": false
+        }
+      },
+      "roles": {
+        "CAL_OP": {
+          "accuracy": 0.755045871559633,
+          "balanced_accuracy": 0.8190801557563736,
+          "calibration": {
+            "brier": 0.021266256339440192,
+            "ece_10_bins": 0.021170223661518973,
+            "n": 1090
+          },
+          "counts": {
+            "fn": 266,
+            "fp": 1,
+            "tn": 348,
+            "tp": 475
+          },
+          "coverage": 1.0,
+          "f1": 0.780608052588332,
+          "fpr": 0.0028653295128939827,
+          "precision": 0.9978991596638656,
+          "recall": 0.6410256410256411,
+          "sample_support": {
+            "positive": 741,
+            "negative": 349
+          },
+          "component_support": {
+            "all": {
+              "requests": 1090,
+              "distinct_components": 193,
+              "effective_kish": 21.999407473243714
+            },
+            "1": {
+              "requests": 741,
+              "distinct_components": 148,
+              "effective_kish": 19.062003124457558
+            },
+            "0": {
+              "requests": 349,
+              "distinct_components": 49,
+              "effective_kish": 4.9728902135303965
+            }
+          },
+          "arm_cluster_ci_note": "Per-component outcomes for all arms are not in the preserved aggregate. Selected-arm grouped intervals remain in original R2 evidence.",
+          "exact_95_ci": {
+            "recall": [
+              0.6053045060802797,
+              0.675619055143995
+            ],
+            "fpr": [
+              7.254123117680857e-05,
+              0.015860423530865912
+            ],
+            "precision": [
+              0.9883509221646731,
+              0.9999468127422565
+            ],
+            "accuracy": [
+              0.7283883042829791,
+              0.7803188485013091
+            ]
+          }
+        },
+        "VALIDATION": {
+          "accuracy": 0.6935849056603773,
+          "balanced_accuracy": 0.7964352983188276,
+          "calibration": {
+            "brier": 0.0744676346426153,
+            "ece_10_bins": 0.07777802078229076,
+            "n": 1325
+          },
+          "counts": {
+            "fn": 398,
+            "fp": 8,
+            "tn": 263,
+            "tp": 656
+          },
+          "coverage": 1.0,
+          "f1": 0.7636786961583236,
+          "fpr": 0.02952029520295203,
+          "precision": 0.9879518072289156,
+          "recall": 0.6223908918406073,
+          "sample_support": {
+            "positive": 1054,
+            "negative": 271
+          },
+          "component_support": {
+            "all": {
+              "requests": 1325,
+              "distinct_components": 354,
+              "effective_kish": 66.36269136269136
+            },
+            "1": {
+              "requests": 1054,
+              "distinct_components": 267,
+              "effective_kish": 48.229400017365634
+            },
+            "0": {
+              "requests": 271,
+              "distinct_components": 91,
+              "effective_kish": 23.836741317753976
+            }
+          },
+          "arm_cluster_ci_note": "Per-component outcomes for all arms are not in the preserved aggregate. Selected-arm grouped intervals remain in original R2 evidence.",
+          "exact_95_ci": {
+            "recall": [
+              0.5923403021582677,
+              0.6517559173712685
+            ],
+            "fpr": [
+              0.01282917311593042,
+              0.05733591111470407
+            ],
+            "precision": [
+              0.9763988767101102,
+              0.9947844871210358
+            ],
+            "accuracy": [
+              0.6679755664626823,
+              0.7183325393988429
+            ]
+          }
+        }
+      }
+    }
+  },
+  "original_r2_evidence": {
+    "path": "release/v1/p08b-r2-training-evidence.json",
+    "sha256": "2c508c1e9f3545ecfcf6246ab9750c9850542d6a8a33c4c245cbeb005ff0bf54"
+  },
+  "r2_historical_fit_attempts": 4,
+  "reporting_recovery": {
+    "previous_locked_protocol_sha256": "006df9b00c0ef07ecee169e45cfe5125ad2f68c5e2af180568b5f3f5e2d89c4b",
+    "previous_trainer_sha256": "6ccd1cd1ab6f03d5f6266bb61cc03e80dbad7b69e3612e2366dcde32c3a5bc5e",
+    "consumed_fit_attempts": 1,
+    "remaining_fit_attempts": 3,
+    "failed_checkpoint": "HGB training finished; JSON report stopped on a NumPy boolean before a model artifact was saved.",
+    "correction": "Normalize scalar output before JSON. Persist each completed model arm before report serialization.",
+    "scientific_parameters_changed": false
+  },
+  "frozen_r37_baseline": {
+    "VALIDATION": {
+      "abstain_rate": 0.0,
+      "calibration": {
+        "brier": 0.023913738419961503,
+        "ece_10_bins": 0.02249763014181605,
+        "n": 1325
+      },
+      "calibration_raw_score": {
+        "brier": 0.02935598598620844,
+        "ece_10_bins": 0.0478428287326165,
+        "n": 1325
+      },
+      "decision_availability": {
+        "denominator": 1325,
+        "numerator": 1325,
+        "value": 1.0
+      },
+      "eligible": 1325,
+      "end_to_end": {
+        "accuracy": 0.9184905660377358,
+        "balanced_accuracy": 0.9460253331186064,
+        "counts": {
+          "fn": 106,
+          "fp": 2,
+          "tn": 269,
+          "tp": 948
+        },
+        "f1": 0.9461077844311377,
+        "fpr": 0.007380073800738007,
+        "groups": 354,
+        "intervals_95": {
+          "cluster_bootstrap": {
+            "accuracy": [
+              0.8681012810633789,
+              0.9574714533895725
+            ],
+            "balanced_accuracy": [
+              0.9136409288708423,
+              0.9705843984706233
+            ],
+            "f1": [
+              0.908387303910738,
+              0.9722496668820795
+            ],
+            "fpr": [
+              0.0,
+              0.021055976806422818
+            ],
+            "precision": [
+              0.9942279525709087,
+              1.0
+            ],
+            "recall": [
+              0.8339127129374646,
+              0.9473280458071188
+            ]
+          },
+          "defined_replicates": {
+            "accuracy": 2000,
+            "balanced_accuracy": 2000,
+            "f1": 2000,
+            "fpr": 2000,
+            "precision": 2000,
+            "recall": 2000
+          },
+          "exact_binomial": {
+            "accuracy": [
+              0.9024342673987472,
+              0.932659447532405
+            ],
+            "fpr": [
+              0.0008950141182666963,
+              0.02640361059549974
+            ],
+            "precision": [
+              0.9924159492276117,
+              0.9997449411008912
+            ],
+            "recall": [
+              0.8796691031827348,
+              0.9169269298067166
+            ]
+          }
+        },
+        "non_decision_rows": 0,
+        "precision": 0.9978947368421053,
+        "recall": 0.8994307400379506
+      },
+      "gate": "G06",
+      "in_scope": {
+        "accuracy": 0.9184905660377358,
+        "balanced_accuracy": 0.9460253331186064,
+        "counts": {
+          "fn": 106,
+          "fp": 2,
+          "tn": 269,
+          "tp": 948
+        },
+        "f1": 0.9461077844311377,
+        "fpr": 0.007380073800738007,
+        "groups": 354,
+        "intervals_95": {
+          "cluster_bootstrap": {
+            "accuracy": [
+              0.8681012810633789,
+              0.9574714533895725
+            ],
+            "balanced_accuracy": [
+              0.9136409288708423,
+              0.9705843984706233
+            ],
+            "f1": [
+              0.908387303910738,
+              0.9722496668820795
+            ],
+            "fpr": [
+              0.0,
+              0.021055976806422818
+            ],
+            "precision": [
+              0.9942279525709087,
+              1.0
+            ],
+            "recall": [
+              0.8339127129374646,
+              0.9473280458071188
+            ]
+          },
+          "defined_replicates": {
+            "accuracy": 2000,
+            "balanced_accuracy": 2000,
+            "f1": 2000,
+            "fpr": 2000,
+            "precision": 2000,
+            "recall": 2000
+          },
+          "exact_binomial": {
+            "accuracy": [
+              0.9024342673987472,
+              0.932659447532405
+            ],
+            "fpr": [
+              0.0008950141182666963,
+              0.02640361059549974
+            ],
+            "precision": [
+              0.9924159492276117,
+              0.9997449411008912
+            ],
+            "recall": [
+              0.8796691031827348,
+              0.9169269298067166
+            ]
+          }
+        },
+        "precision": 0.9978947368421053,
+        "recall": 0.8994307400379506
+      },
+      "in_scope_observation_coverage": {
+        "denominator": 1325,
+        "numerator": 1325,
+        "value": 1.0
+      },
+      "inference_availability": {
+        "denominator": 1325,
+        "numerator": 1325,
+        "value": 1.0
+      },
+      "interval_note": "Exact binomial for four direct proportions. F1 and balanced accuracy use cluster bootstrap. End-to-end no decision counts as no alert.",
+      "n": 1325,
+      "observation_coverage": {
+        "denominator": 1325,
+        "numerator": 1325,
+        "value": 1.0
+      },
+      "outcomes": {
+        "SCORED": 1325
+      },
+      "population": "PANEL_ONLY_NO_DEPLOYMENT_PREVALENCE_ESTIMATE"
+    },
+    "CAL_OP": {
+      "abstain_rate": 0.0,
+      "calibration": {
+        "brier": 0.013651714914376528,
+        "ece_10_bins": 0.013215003565910759,
+        "n": 1090
+      },
+      "calibration_raw_score": {
+        "brier": 0.017512671507114008,
+        "ece_10_bins": 0.044842917902753986,
+        "n": 1090
+      },
+      "decision_availability": {
+        "denominator": 1090,
+        "numerator": 1090,
+        "value": 1.0
+      },
+      "eligible": 1090,
+      "end_to_end": {
+        "accuracy": 0.9568807339449541,
+        "balanced_accuracy": 0.9675281989412587,
+        "counts": {
+          "fn": 46,
+          "fp": 1,
+          "tn": 348,
+          "tp": 695
+        },
+        "f1": 0.9672929714683368,
+        "fpr": 0.0028653295128939827,
+        "groups": 193,
+        "intervals_95": {
+          "cluster_bootstrap": {
+            "accuracy": [
+              0.9226585498965668,
+              0.977212605983288
+            ],
+            "balanced_accuracy": [
+              0.9393620543742097,
+              0.982995115732114
+            ],
+            "f1": [
+              0.9367626517195877,
+              0.9837600334397508
+            ],
+            "fpr": [
+              0.0,
+              0.014603947012706106
+            ],
+            "precision": [
+              0.9944949059759746,
+              1.0
+            ],
+            "recall": [
+              0.882923036527016,
+              0.9692534700978758
+            ]
+          },
+          "defined_replicates": {
+            "accuracy": 2000,
+            "balanced_accuracy": 2000,
+            "f1": 2000,
+            "fpr": 2000,
+            "precision": 2000,
+            "recall": 2000
+          },
+          "exact_binomial": {
+            "accuracy": [
+              0.94307054059321,
+              0.9681484444821733
+            ],
+            "fpr": [
+              7.254123117680857e-05,
+              0.015860423530865912
+            ],
+            "precision": [
+              0.9920210068182966,
+              0.9999636245007075
+            ],
+            "recall": [
+              0.9180614310409773,
+              0.9541960845270906
+            ]
+          }
+        },
+        "non_decision_rows": 0,
+        "precision": 0.9985632183908046,
+        "recall": 0.9379217273954116
+      },
+      "gate": "G06",
+      "in_scope": {
+        "accuracy": 0.9568807339449541,
+        "balanced_accuracy": 0.9675281989412587,
+        "counts": {
+          "fn": 46,
+          "fp": 1,
+          "tn": 348,
+          "tp": 695
+        },
+        "f1": 0.9672929714683368,
+        "fpr": 0.0028653295128939827,
+        "groups": 193,
+        "intervals_95": {
+          "cluster_bootstrap": {
+            "accuracy": [
+              0.9226585498965668,
+              0.977212605983288
+            ],
+            "balanced_accuracy": [
+              0.9393620543742097,
+              0.982995115732114
+            ],
+            "f1": [
+              0.9367626517195877,
+              0.9837600334397508
+            ],
+            "fpr": [
+              0.0,
+              0.014603947012706106
+            ],
+            "precision": [
+              0.9944949059759746,
+              1.0
+            ],
+            "recall": [
+              0.882923036527016,
+              0.9692534700978758
+            ]
+          },
+          "defined_replicates": {
+            "accuracy": 2000,
+            "balanced_accuracy": 2000,
+            "f1": 2000,
+            "fpr": 2000,
+            "precision": 2000,
+            "recall": 2000
+          },
+          "exact_binomial": {
+            "accuracy": [
+              0.94307054059321,
+              0.9681484444821733
+            ],
+            "fpr": [
+              7.254123117680857e-05,
+              0.015860423530865912
+            ],
+            "precision": [
+              0.9920210068182966,
+              0.9999636245007075
+            ],
+            "recall": [
+              0.9180614310409773,
+              0.9541960845270906
+            ]
+          }
+        },
+        "precision": 0.9985632183908046,
+        "recall": 0.9379217273954116
+      },
+      "in_scope_observation_coverage": {
+        "denominator": 1090,
+        "numerator": 1090,
+        "value": 1.0
+      },
+      "inference_availability": {
+        "denominator": 1090,
+        "numerator": 1090,
+        "value": 1.0
+      },
+      "interval_note": "Exact binomial for four direct proportions. F1 and balanced accuracy use cluster bootstrap. End-to-end no decision counts as no alert.",
+      "n": 1090,
+      "observation_coverage": {
+        "denominator": 1090,
+        "numerator": 1090,
+        "value": 1.0
+      },
+      "outcomes": {
+        "SCORED": 1090
+      },
+      "population": "PANEL_ONLY_NO_DEPLOYMENT_PREVALENCE_ESTIMATE"
+    }
+  },
+  "shared_and_full_population": {
+    "candidate_onnx_sha256": "2ee3466afe5e90b9926cbf48e2f7cb67ddd6602c9b5b1081f20df7c9d38791e4",
+    "fresh": {
+      "DIRECT": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 261,
+            "fpr_among_scored": 0.5494736842105263,
+            "fpr_cluster_ci95": [
+              0.35783893642190984,
+              0.7386487154150198
+            ],
+            "fpr_exact_ci95": [
+              0.5034868744871879,
+              0.5948409034101184
+            ],
+            "groups_scored": 35,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.42111772188209984,
+              0.7612918895466584
+            ],
+            "inference_availability": 1.0,
+            "requests": 475,
+            "scored": 475,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {
+              "UNVALIDATED_DECODED_UNICODE": 288
+            },
+            "abstain_rate": 0.6063157894736843,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.019533331286935237
+            ],
+            "groups_scored": 19,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.17646691180696536
+            ],
+            "inference_availability": 0.3936842105263158,
+            "requests": 475,
+            "scored": 187,
+            "scoring_coverage": 0.3936842105263158
+          }
+        },
+        "requests": 475,
+        "shared": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 5,
+            "fpr_among_scored": 0.026737967914438502,
+            "fpr_cluster_ci95": [
+              0.006389776357827476,
+              0.07766990291262135
+            ],
+            "fpr_exact_ci95": [
+              0.008737531868112032,
+              0.06129143872642517
+            ],
+            "groups_scored": 19,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.09146578490766653,
+              0.5120293453458726
+            ],
+            "inference_availability": 1.0,
+            "requests": 187,
+            "scored": 187,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.019533331286935237
+            ],
+            "groups_scored": 19,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.17646691180696536
+            ],
+            "inference_availability": 1.0,
+            "requests": 187,
+            "scored": 187,
+            "scoring_coverage": 1.0
+          }
+        },
+        "shared_scored": 187
+      },
+      "EDGE_NON_API": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 4,
+            "fpr_among_scored": 0.17391304347826086,
+            "fpr_cluster_ci95": [
+              0.03636363636363636,
+              0.8571428571428571
+            ],
+            "fpr_exact_ci95": [
+              0.04950764530579343,
+              0.38781188995479754
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.184051567640083,
+              0.9010117215574921
+            ],
+            "inference_availability": 1.0,
+            "requests": 23,
+            "scored": 23,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.14818512891522437
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.40961639722500337
+            ],
+            "inference_availability": 1.0,
+            "requests": 23,
+            "scored": 23,
+            "scoring_coverage": 1.0
+          }
+        },
+        "requests": 23,
+        "shared": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 4,
+            "fpr_among_scored": 0.17391304347826086,
+            "fpr_cluster_ci95": [
+              0.03636363636363636,
+              0.8571428571428571
+            ],
+            "fpr_exact_ci95": [
+              0.04950764530579343,
+              0.38781188995479754
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.184051567640083,
+              0.9010117215574921
+            ],
+            "inference_availability": 1.0,
+            "requests": 23,
+            "scored": 23,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.14818512891522437
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.40961639722500337
+            ],
+            "inference_availability": 1.0,
+            "requests": 23,
+            "scored": 23,
+            "scoring_coverage": 1.0
+          }
+        },
+        "shared_scored": 23
+      },
+      "SIGNED": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.017578657900630724
+            ],
+            "groups_scored": 8,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.3694166475528192
+            ],
+            "inference_availability": 1.0,
+            "requests": 208,
+            "scored": 208,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.017578657900630724
+            ],
+            "groups_scored": 8,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.3694166475528192
+            ],
+            "inference_availability": 1.0,
+            "requests": 208,
+            "scored": 208,
+            "scoring_coverage": 1.0
+          }
+        },
+        "requests": 208,
+        "shared": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.017578657900630724
+            ],
+            "groups_scored": 8,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.3694166475528192
+            ],
+            "inference_availability": 1.0,
+            "requests": 208,
+            "scored": 208,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.017578657900630724
+            ],
+            "groups_scored": 8,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.3694166475528192
+            ],
+            "inference_availability": 1.0,
+            "requests": 208,
+            "scored": 208,
+            "scoring_coverage": 1.0
+          }
+        },
+        "shared_scored": 208
+      },
+      "UNICODE": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 256,
+            "fpr_among_scored": 0.8888888888888888,
+            "fpr_cluster_ci95": [
+              0.8,
+              0.9523809523809523
+            ],
+            "fpr_exact_ci95": [
+              0.8467751330364457,
+              0.9227474726702575
+            ],
+            "groups_scored": 16,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.7940927857921772,
+              1.0
+            ],
+            "inference_availability": 1.0,
+            "requests": 288,
+            "scored": 288,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {
+              "UNVALIDATED_DECODED_UNICODE": 288
+            },
+            "abstain_rate": 1.0,
+            "fp": 0,
+            "fpr_among_scored": null,
+            "fpr_cluster_ci95": null,
+            "fpr_exact_ci95": null,
+            "groups_scored": 0,
+            "groups_with_at_least_one_fp_exact_ci95": null,
+            "inference_availability": 0.0,
+            "requests": 288,
+            "scored": 0,
+            "scoring_coverage": 0.0
+          }
+        },
+        "requests": 288,
+        "shared": {
+          "R2": null,
+          "R37": null
+        },
+        "shared_scored": 0
+      }
+    },
+    "historically_exposed_p07b": {
+      "DIRECT": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 343,
+            "fpr_among_scored": 0.45490716180371354,
+            "fpr_cluster_ci95": [
+              0.28570160608622147,
+              0.6260206723922143
+            ],
+            "fpr_exact_ci95": [
+              0.418936907850132,
+              0.49123140483431826
+            ],
+            "groups_scored": 39,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.30094780300750784,
+              0.6281892527934811
+            ],
+            "inference_availability": 1.0,
+            "requests": 754,
+            "scored": 754,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {
+              "UNVALIDATED_DECODED_UNICODE": 316
+            },
+            "abstain_rate": 0.41909814323607425,
+            "fp": 99,
+            "fpr_among_scored": 0.22602739726027396,
+            "fpr_cluster_ci95": [
+              0.060382187938288916,
+              0.42603582951265073
+            ],
+            "fpr_exact_ci95": [
+              0.1876795828659535,
+              0.268121209542267
+            ],
+            "groups_scored": 31,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.09594216834575112,
+              0.41096386613867336
+            ],
+            "inference_availability": 0.5809018567639257,
+            "requests": 754,
+            "scored": 438,
+            "scoring_coverage": 0.5809018567639257
+          }
+        },
+        "requests": 754,
+        "shared": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 100,
+            "fpr_among_scored": 0.228310502283105,
+            "fpr_cluster_ci95": [
+              0.06220484716526445,
+              0.4293987739782326
+            ],
+            "fpr_exact_ci95": [
+              0.18980850013280032,
+              0.27052681446599824
+            ],
+            "groups_scored": 31,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.11856399582955109,
+              0.4461339343348965
+            ],
+            "inference_availability": 1.0,
+            "requests": 438,
+            "scored": 438,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 99,
+            "fpr_among_scored": 0.22602739726027396,
+            "fpr_cluster_ci95": [
+              0.060382187938288916,
+              0.42603582951265073
+            ],
+            "fpr_exact_ci95": [
+              0.1876795828659535,
+              0.268121209542267
+            ],
+            "groups_scored": 31,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.09594216834575112,
+              0.41096386613867336
+            ],
+            "inference_availability": 1.0,
+            "requests": 438,
+            "scored": 438,
+            "scoring_coverage": 1.0
+          }
+        },
+        "shared_scored": 438
+      },
+      "EDGE_NON_API": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 1,
+            "fpr_among_scored": 0.08333333333333333,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.375
+            ],
+            "fpr_exact_ci95": [
+              0.0021075932318602264,
+              0.38479616515094406
+            ],
+            "groups_scored": 4,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.006309463209709866,
+              0.8058795503167565
+            ],
+            "inference_availability": 1.0,
+            "requests": 12,
+            "scored": 12,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 1,
+            "fpr_among_scored": 0.08333333333333333,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.375
+            ],
+            "fpr_exact_ci95": [
+              0.0021075932318602264,
+              0.38479616515094406
+            ],
+            "groups_scored": 4,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.006309463209709866,
+              0.8058795503167565
+            ],
+            "inference_availability": 1.0,
+            "requests": 12,
+            "scored": 12,
+            "scoring_coverage": 1.0
+          }
+        },
+        "requests": 12,
+        "shared": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 1,
+            "fpr_among_scored": 0.08333333333333333,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.375
+            ],
+            "fpr_exact_ci95": [
+              0.0021075932318602264,
+              0.38479616515094406
+            ],
+            "groups_scored": 4,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.006309463209709866,
+              0.8058795503167565
+            ],
+            "inference_availability": 1.0,
+            "requests": 12,
+            "scored": 12,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 1,
+            "fpr_among_scored": 0.08333333333333333,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.375
+            ],
+            "fpr_exact_ci95": [
+              0.0021075932318602264,
+              0.38479616515094406
+            ],
+            "groups_scored": 4,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.006309463209709866,
+              0.8058795503167565
+            ],
+            "inference_availability": 1.0,
+            "requests": 12,
+            "scored": 12,
+            "scoring_coverage": 1.0
+          }
+        },
+        "shared_scored": 12
+      },
+      "SIGNED": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.021718302138675937
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.40961639722500337
+            ],
+            "inference_availability": 1.0,
+            "requests": 168,
+            "scored": 168,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.021718302138675937
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.40961639722500337
+            ],
+            "inference_availability": 1.0,
+            "requests": 168,
+            "scored": 168,
+            "scoring_coverage": 1.0
+          }
+        },
+        "requests": 168,
+        "shared": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.021718302138675937
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.40961639722500337
+            ],
+            "inference_availability": 1.0,
+            "requests": 168,
+            "scored": 168,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 0,
+            "fpr_among_scored": 0.0,
+            "fpr_cluster_ci95": [
+              0.0,
+              0.0
+            ],
+            "fpr_exact_ci95": [
+              0.0,
+              0.021718302138675937
+            ],
+            "groups_scored": 7,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.0,
+              0.40961639722500337
+            ],
+            "inference_availability": 1.0,
+            "requests": 168,
+            "scored": 168,
+            "scoring_coverage": 1.0
+          }
+        },
+        "shared_scored": 168
+      },
+      "UNICODE": {
+        "full": {
+          "R2": {
+            "abstain": {},
+            "abstain_rate": 0.0,
+            "fp": 243,
+            "fpr_among_scored": 0.7689873417721519,
+            "fpr_cluster_ci95": [
+              0.5529056291390729,
+              0.9333333333333333
+            ],
+            "fpr_exact_ci95": [
+              0.7185265658803317,
+              0.8143262802854956
+            ],
+            "groups_scored": 14,
+            "groups_with_at_least_one_fp_exact_ci95": [
+              0.5718708390903011,
+              0.9822054845168084
+            ],
+            "inference_availability": 1.0,
+            "requests": 316,
+            "scored": 316,
+            "scoring_coverage": 1.0
+          },
+          "R37": {
+            "abstain": {
+              "UNVALIDATED_DECODED_UNICODE": 316
+            },
+            "abstain_rate": 1.0,
+            "fp": 0,
+            "fpr_among_scored": null,
+            "fpr_cluster_ci95": null,
+            "fpr_exact_ci95": null,
+            "groups_scored": 0,
+            "groups_with_at_least_one_fp_exact_ci95": null,
+            "inference_availability": 0.0,
+            "requests": 316,
+            "scored": 0,
+            "scoring_coverage": 0.0
+          }
+        },
+        "requests": 316,
+        "shared": {
+          "R2": null,
+          "R37": null
+        },
+        "shared_scored": 0
+      }
+    },
+    "holdout_evaluation_runs": 0,
+    "transfer_status": "URI100_ONLY"
+  },
+  "r3_fresh_benign": {
+    "candidate_rows": 1676,
+    "distinct_templates": 61,
+    "effective_template_groups": 47.99210692775226,
+    "holdout_evaluation_runs": 0,
+    "new_model_training_runs": 0,
+    "observation_scopes": {
+      "DIRECT": 960,
+      "EDGE_NON_API": 357,
+      "SIGNED": 4
+    },
+    "prior_panels": {
+      "p07b": 1086,
+      "r2": 706
+    },
+    "private_panel_sha256": "03b34612d56e23245272ad58134c58ac0412f5ef56805da6912e78a50de0e019",
+    "r37_baseline": {
+      "DIRECT": {
+        "abstain": {
+          "UNVALIDATED_DECODED_UNICODE": 960
+        },
+        "any_fp_per_group_exact_ci95": null,
+        "cluster_fpr_ci95": null,
+        "exact_fpr_ci95": null,
+        "fp": 0,
+        "groups_scored": 0,
+        "other": {},
+        "requests": 960,
+        "score_summary": null,
+        "scored": 0
+      },
+      "EDGE_NON_API": {
+        "abstain": {},
+        "any_fp_per_group_exact_ci95": [
+          0.0,
+          0.12770286761543234
+        ],
+        "cluster_fpr_ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_fpr_ci95": [
+          0.0,
+          0.010279793673045648
+        ],
+        "fp": 0,
+        "groups_scored": 27,
+        "other": {},
+        "requests": 357,
+        "score_summary": {
+          "max": 0.11305344104766846,
+          "min": 0.07348865270614624,
+          "p50": 0.07896029949188232,
+          "p95": 0.07896029949188232
+        },
+        "scored": 357
+      },
+      "SIGNED": {
+        "abstain": {},
+        "any_fp_per_group_exact_ci95": [
+          0.0,
+          0.6023646356164746
+        ],
+        "cluster_fpr_ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_fpr_ci95": [
+          0.0,
+          0.6023646356164746
+        ],
+        "fp": 0,
+        "groups_scored": 4,
+        "other": {},
+        "requests": 4,
+        "score_summary": {
+          "max": 0.2625749409198761,
+          "min": 0.12695559859275818,
+          "p50": 0.24884822964668274,
+          "p95": 0.26130565255880356
+        },
+        "scored": 4
+      }
+    },
+    "retained_overlap_exact_near_template_or_abi_vector": 0,
+    "retained_rows": 1321,
+    "source": "New synthetic benign request control. Independent native generalization remains unverified.",
+    "status": "SEALED_SYNTHETIC_CONTROLS",
+    "train_rows_checked": 399019,
+    "unicode_rows": 960,
+    "workflows_removed_prior_panel": 15,
+    "workflows_removed_waf_train": 0
+  },
+  "pre_fit": {
+    "policy": "Stop without fitting when scope and representative adjudicated native data are insufficient",
+    "native_groups_admitted": 0,
+    "r3_new_abi": "NOT_PROPOSED_FOR_FIT",
+    "evidence": [
+      "R2 lacked required Recall/Balanced Accuracy in every arm.",
+      "Exposed groups show concentration of benign positives on Unicode under R2 while R37 abstains.",
+      "Known representational and distribution differences do not isolate the cause of the misclassifications."
+    ],
+    "hypotheses_unproved": [
+      "Contribution of percent-encoded Unicode to FP under controlled ablation",
+      "Causal contribution of WAF-to-native domain shift by leg, method and Unicode"
+    ],
+    "conditions_for_reopening": [
+      "Approved native development corpus and independent labels by leg, method and Unicode",
+      "Separate private held-back workflow groups with frozen pre-fit protocol",
+      "Privacy, Python/Rust parity, six split-pair overlap checks and coverage before fit"
+    ]
+  },
+  "new_model_training_runs": 0,
+  "candidate": null,
+  "holdout_evaluation_runs": 0,
+  "g06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST"
+}

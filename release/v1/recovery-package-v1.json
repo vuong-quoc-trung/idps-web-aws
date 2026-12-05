@@ -1,0 +1,84 @@
+{
+  "schema_version": "recovery-package-1",
+  "status": "CONTRACT_ONLY_NO_PRODUCTION_PAYLOAD",
+  "scope": "WebSentinel single EC2",
+  "serving_baseline_sha256": "e22166041d3a46acd57beb5563555469dc08f7444654e685b92fb1edbd4b05e0",
+  "candidate_manifest_sha256": "72bffc9e72b4454e8df3fe71fdf5208a3639a10f88f4a551030071e04e5f2d80",
+  "candidate_commit": "07d39bf3f02d1f85c8d0daf6d1668629de85c847",
+  "proposed_not_approved": {
+    "rpo_hours": 24,
+    "rto_hours": 2,
+    "interval_hours": 12,
+    "daily_generations": 7,
+    "weekly_generations": 4
+  },
+  "package_manifest_required": [
+    "generation_id",
+    "capture_started_utc",
+    "consistent_cutoff_utc",
+    "capture_finished_utc",
+    "persisted_off_volume_utc",
+    "release_ref",
+    "source_failure_domain",
+    "destination_approval_ref",
+    "retention_expiry_utc",
+    "object_version_or_immutable_locator",
+    "encryption_key_reference",
+    "signature_and_verification_key_reference",
+    "members",
+    "restore_test_evidence_ref"
+  ],
+  "member_fields": [
+    "logical_name",
+    "format",
+    "component_version",
+    "capture_position_or_cutoff",
+    "byte_length",
+    "sha256_plaintext_in_encrypted_catalog",
+    "sha256_ciphertext",
+    "restore_order",
+    "permissions_reference"
+  ],
+  "members": [
+    [
+      "postgres_student",
+      "Custom-format dump; exact PostgreSQL/Flyway versions, extensions, encoding, owners/grants as references, version/checksum/success, sequences, constraints and privacy-safe reconciliation totals."
+    ],
+    [
+      "postgres_security",
+      "Custom-format dump incl. SQLx ledger, log_cursors, receipts, evidence, immutable revisions and action history. Preserve candidate 21/22 objects and post-cutover rows in archive."
+    ],
+    [
+      "release",
+      "Serving Rust executable, Student JAR, both complete static trees incl. referenced media, matching runner scripts, dynamic dependencies, Java/PG/system tool and OS versions. Verify serving-baseline and candidate manifests."
+    ],
+    [
+      "config",
+      "Approved effective NGINX/TLS, systemd units/drop-ins, paths, owners, ACLs, logrotate, sensor capture configuration, DB connection policy and versioned secret references."
+    ],
+    [
+      "detection_ml",
+      "Installed rules and sensor YAML, R37 ONNX, slots/schema/threshold and compatible inference runtime; validate against serving manifest."
+    ],
+    [
+      "private_material",
+      "Encrypted separately or reference approved escrow with tested versioned retrieval and recovery principal; database, app/auth, TLS, evidence-signing and encryption keys. Manifest contains references only."
+    ],
+    [
+      "pipeline",
+      "At a common watermark capture bounded retained input generations, output/rotations, source metadata (device,inode,offset,anchor,digest), PostgreSQL cursors, scorer SQLite/outbox and journal. For candidate include correlator SQLite incl pending outbox/write intents and journal together. Record writer epoch. Use an engine-consistent SQLite copy or coordinated durable DB/WAL snapshot."
+    ],
+    [
+      "rollback",
+      "Restore and verify complete immutable candidate archive first. Produce a separate Beta-compatible recovery copy; reconcile compatible post-cutover writes before ingress. Refuse unsupported migration versions. Never drop live objects or silently discard pending evidence."
+    ]
+  ],
+  "gates": [
+    "Owner approves storage location, data classes, region, retention, costs, application-consistent capture window, writer/read/restore principals and decrypt/key recovery.",
+    "Encrypt before crossing failure boundary; verify authenticated manifest, lengths, ciphertext and plaintext digest in isolated restore; test independent read/decrypt on loss of source host.",
+    "Publish generation COMPLETE only after durable upload of all members, verification and signed catalog. Preserve previous complete generation on partial upload.",
+    "Coordinate databases and file writers/cursors under one consistency barrier or use a tested snapshot/WAL scheme. Prevent new writes during final reconciliation; isolate actuator, mail, audit exports and ingress during restore.",
+    "Validate both DB ledgers, referential and row reconciliation, in-flight events and signed receipt expiry, replay idempotency, both web services and TLS before cutover approval.",
+    "Measure RPO from latest independently recoverable consistent cutoff; measure RTO from incident declaration to approved service recovery including keys, host, restores and verification."
+  ]
+}

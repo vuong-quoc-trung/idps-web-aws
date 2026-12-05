@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WebSentinel typed foundation projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "record_id",
+    "schema_version",
+    "observed_at",
+    "source",
+    "provenance",
+    "processing_status",
+    "payload",
+    "assertion_class"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "observed_event",
+        "normalized_event",
+        "detection_evidence",
+        "correlation_result",
+        "ai_observation",
+        "incident",
+        "policy_decision",
+        "execution_result"
+      ]
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "2.0"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "processing_status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "assertion_class": {
+      "enum": [
+        "OBSERVED",
+        "VERIFIED_BINDING",
+        "PROCESSING",
+        "DERIVED"
+      ]
+    }
+  }
+}

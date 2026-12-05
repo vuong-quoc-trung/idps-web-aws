@@ -1,0 +1,194 @@
+{
+  "schema_version": "p08b-r2-experiment-protocol-1",
+  "status": "LOCKED_CONJUNCTIVE_GATE_PASSED",
+  "fit_authorized": true,
+  "started": false,
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0,
+  "predecessor_protocol_sha256": "6d9931b4ecbac12a90fbcacaed2e000ec57677ee4f6aa90f730e5a94535ec1f4",
+  "required_before_lock": [],
+  "proposed_budget": {
+    "offline_wall_minutes_max": 180,
+    "offline_cores_max": 2,
+    "offline_ram_mib_max": 4096,
+    "seed": 70437,
+    "fit_count_max": 4,
+    "serving_reference": {
+      "cpu_ms_per_second": 250,
+      "memory_high_mib": 608,
+      "memory_max_mib": 768
+    }
+  },
+  "proposed_arms": {
+    "pure_waf": {
+      "data_role": "TRAIN",
+      "feature_abi": "research-uri-superset-utf8-v2_1",
+      "models": [
+        "HGB",
+        "SMALL_MLP_MAX_64_HIDDEN_UNITS"
+      ],
+      "max_fits": 2
+    },
+    "method_mix_ablation": {
+      "max_fits": 1,
+      "design": "Same admitted WAF TRAIN and ABI as the selected pure arm. Apply predeclared capped inverse-frequency weights within class and method buckets.",
+      "benign_adaptation_rows": 0,
+      "trigger": "Run on the leading eligible family after the baseline screen under the same frozen roles."
+    },
+    "full_fit": {
+      "max_fits": 1,
+      "data_role": "TRAIN",
+      "design": "Winning frozen configuration. No validation or calibration data in classifier fit."
+    }
+  },
+  "proposed_selection": {
+    "TRAIN": "Fit only on admitted frozen TRAIN",
+    "CAL_FIT": "Calibrated probabilities fit only here. Freeze error and abstention handling before evaluation.",
+    "CAL_OP": "Fit Platt on CAL_FIT. Register the monotone probability and raw score mapping plus the strict > operator. Choose the operating point on CAL_OP for at most 1% FPR both per request and with capped component weights. Require the registered recall, accuracy and balanced accuracy targets on CAL_OP and VALIDATION against each paired R37 baseline.",
+    "VALIDATION": "Reject arms with recall < 85%, accuracy < 85%, FPR > 1%, balanced accuracy below R37, or in-scope scoring coverage below 99%. Record Brier/ECE beside paired R37 and stop on predeclared calibration degradation.",
+    "tie_break_for_eligible_arms": [
+      "Balanced accuracy",
+      "Recall",
+      "Brier",
+      "CPU inference cost"
+    ],
+    "calibration_degradation_limits": {
+      "brier_absolute_delta_max": 0.01,
+      "ece_absolute_delta_max": 0.02
+    },
+    "TRANSFER_DIAGNOSTIC": "After model and threshold freeze. Notes and SR-BH remain diagnostic only. Mark incompatible if no approved equivalent ABI v2 inputs.",
+    "BENIGN_FP_CONTROL": {
+      "fresh_required_requests": 500,
+      "fresh_required_unicode_cases": 150,
+      "fresh_required_workflows": 30,
+      "scopes": [
+        "SIGNED",
+        "DIRECT",
+        "EDGE_NON_API"
+      ],
+      "compared_lineage": [
+        "P07B exposed controls",
+        "admitted WAF TRAIN"
+      ],
+      "candidate_scoring_only_after_freeze": true,
+      "selection_input": false,
+      "status": "REQUALIFIED_UNCHANGED_BASELINE_ONLY"
+    },
+    "INDEPENDENT_TEST": "Separate custodian-owned holdout remains unopened. G06 requires independently adjudicated native data and the P07 dual-candidate protocol."
+  },
+  "owner_custodian_authorization": "Explicit Owner acceptance of residual risk for offline MIT WAF R2 only",
+  "feature_abi": {
+    "id": "research-uri-superset-utf8-v2_1",
+    "dimension": 136,
+    "schema": {
+      "path": "ai-training/contracts/https-model-p08b-r2/schema.json",
+      "sha256": "aef6085aa2a12cc0d1455a227de5b6ef163a89d19443ca37d4b154d80de158aa"
+    },
+    "python": {
+      "path": "ai-training/contracts/https-model-p08b-r2/projector_v21.py",
+      "sha256": "e6c177225718085d12458ef3ddc793f824777c1ef2f0a0b55e6a44c1c68aac37"
+    },
+    "rust": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/bin/project_v21.rs",
+      "sha256": "da874ea37491a2c4d60c2e99c51371308b418b10320302c81b2725051cdeb4a3"
+    },
+    "rust_uri100_compat": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/src/legacy_compat.rs",
+      "sha256": "d1f266719fb9308523a02242698b5fcb40e37bdee8cbf00eca1d0a41138e81be"
+    },
+    "rust_lock": {
+      "path": "ai-training/contracts/https-model-p08b-r2/rust/Cargo.lock",
+      "sha256": "cbe60389c552f4889f73898b87a510797512f8259cb17b97a15fc83933b0ff21"
+    },
+    "previous_schema": {
+      "path": "ai-training/contracts/https-model-p08b-r2/schema-v2.json",
+      "sha256": "6fe74cfb96f5e1b8884c514331a58216efc8da0e8ba047cd289a1bc7a540be79"
+    },
+    "nfc": "NONE",
+    "status": "TECHNICALLY_VERIFIED_PRIVACY_APPROVAL_PENDING"
+  },
+  "blockers": [],
+  "prefit_gate": {
+    "passed": true,
+    "checks": {
+      "p09a_local_engineering": true,
+      "data_integrity": true,
+      "coverage_and_overlap": true,
+      "parity_no_nfc": true,
+      "research_privacy_and_fresh_panel": true
+    }
+  },
+  "phase": "P09A_PIPELINE_AND_P08B_R2_CLOSURE_AND_TRAINING",
+  "scope_privacy": {
+    "path": "release/v1/p08b-r2-privacy-assessment.json",
+    "sha256": "572c8de096aaccb1e94ac06738ef76c4afbbad6a4c1f882a05d54c3a0789d2dc"
+  },
+  "p09a_pipeline": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "sha256": "ca3f34c91e0a6e55b317030a43347ba3a19306e426e3c78d49be32c47a5f1da4"
+  },
+  "research_privacy_gate": "PASS_SCOPED_MIT_WAF_RESEARCH",
+  "implementation": {
+    "path": "scripts/v1/p08br2_train.py",
+    "sha256": "18384d5460ec442004c409b3a2e1ab10251afd32516f89af9996099f7fe7a2b6"
+  },
+  "frozen_r37_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+  "frozen_r37_threshold": 0.7664756774902344,
+  "registered_r2": {
+    "model_recipes": {
+      "HGB": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.08,
+        "l2_regularization": 2.0,
+        "early_stopping": false,
+        "random_state": 70437
+      },
+      "MLP": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "activation": "relu",
+        "alpha": 0.001,
+        "batch_size": 512,
+        "learning_rate_init": 0.002,
+        "max_iter": 28,
+        "early_stopping": false,
+        "tol": 0.0,
+        "n_iter_no_change": 28,
+        "random_state": 70437
+      }
+    },
+    "metric_floors": {
+      "recall": 0.85,
+      "accuracy": 0.85,
+      "fpr_max": 0.01,
+      "scoring_coverage": 0.99
+    },
+    "compute": "2 CPUs, 4 GiB, no swap, 10800 seconds",
+    "planned_arms": [
+      "HGB",
+      "MLP",
+      "DEBIASED"
+    ],
+    "seed": 70437,
+    "max_model_fits": 4,
+    "training": "Every arm uses full immutable TRAIN. Do not repeat an identical full fit.",
+    "ablation": "Inverse frequency GET/non-GET within class, weight cap 8 then normalize class mass; leading family only.",
+    "refit": "Skip fourth only when selected arm already used all TRAIN rows with its registered recipe.",
+    "ranking": "All gates, number of gates met, worst balanced accuracy, worst recall. Compare CAL_OP and VALIDATION.",
+    "calibration": "Monotone logit-Platt fitted separately on CAL_FIT. Inference decision uses raw positive score.",
+    "threshold": "CAL_OP smallest safe observed negative threshold; move to next all-class score gap midpoint without changing any decisions.",
+    "diagnostic_fallback": "If no configuration passes development, freeze the highest-ranked diagnostic comparator before post-lock tests. It remains ineligible for advancement.",
+    "holdout_evaluation_runs": 0
+  },
+  "operational_recovery": {
+    "previous_locked_protocol_sha256": "006df9b00c0ef07ecee169e45cfe5125ad2f68c5e2af180568b5f3f5e2d89c4b",
+    "previous_trainer_sha256": "6ccd1cd1ab6f03d5f6266bb61cc03e80dbad7b69e3612e2366dcde32c3a5bc5e",
+    "consumed_fit_attempts": 1,
+    "remaining_fit_attempts": 3,
+    "failed_checkpoint": "HGB training finished; JSON report stopped on a NumPy boolean before a model artifact was saved.",
+    "correction": "Normalize scalar output before JSON. Persist each completed model arm before report serialization.",
+    "scientific_parameters_changed": false
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "rules_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+  "profile_config_sha256": "4f2bef320d5f5662b47d92c86e6016c7249d1edb38a078cd5ee6ead7606a1e23",
+  "engine": "8.0.3",
+  "scope": "Offline engine and viewer pipeline, P05-SURICATA-FINAL-FIX; sensor applicability refers to the reviewed AWS Student gateway profile.",
+  "records": {
+    "1000001": {
+      "revision": 5,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000002": {
+      "revision": 4,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000003": {
+      "revision": 3,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000004": {
+      "revision": 4,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000005": {
+      "revision": 3,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000006": {
+      "revision": 3,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000007": {
+      "revision": 3,
+      "severity": 3,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000008": {
+      "revision": 3,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_time_blind_sqli_uri_and_post_with_benign_controls",
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000009": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000010": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_flood_threshold_per_client_keepalive_and_window"
+      ]
+    },
+    "1000011": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_web_shell_requires_executable_filename_and_code"
+      ]
+    },
+    "1000012": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_ssrf_destination_context_and_public_url_controls"
+      ]
+    },
+    "1000013": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_time_blind_sqli_uri_and_post_with_benign_controls"
+      ]
+    },
+    "1000014": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_ssrf_destination_context_and_public_url_controls"
+      ]
+    },
+    "1000015": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_http_framing_ambiguity"
+      ]
+    },
+    "1000016": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_external_xml_entity_and_benign_xml"
+      ]
+    },
+    "1000017": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "UNVERIFIED",
+      "oracle": [
+        "test_host_authority_and_normal_hosts"
+      ]
+    },
+    "1000018": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_method_policy_preserves_rest_and_cors"
+      ]
+    },
+    "1000019": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_new_header_signatures"
+      ]
+    },
+    "1000020": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_crlf_and_template_uri"
+      ]
+    },
+    "1000021": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_crlf_and_template_uri"
+      ]
+    },
+    "1000022": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_nosql_json_keys"
+      ]
+    },
+    "1000023": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_duplicate_content_length_adjacent_and_separated"
+      ]
+    },
+    "1000024": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_new_header_signatures"
+      ]
+    },
+    "1000025": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "SENSOR_APPLICABLE",
+      "oracle": [
+        "test_boolean_union_post_body"
+      ]
+    },
+    "1000026": {
+      "revision": 1,
+      "severity": 2,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_data_body_xss_command"
+      ]
+    },
+    "1000027": {
+      "revision": 1,
+      "severity": 1,
+      "engine": "OFFLINE_ENGINE_VERIFIED",
+      "pipeline": "OFFLINE_PIPELINE_VERIFIED",
+      "sensor": "NOT_APPLICABLE",
+      "oracle": [
+        "test_data_body_xss_command"
+      ]
+    }
+  },
+  "reviewed_gateway_sha256": "c18ef755531d81e4fefc566a29860b4a7a7c66f5c1d8e2d7dba8266c4855abe1"
+}

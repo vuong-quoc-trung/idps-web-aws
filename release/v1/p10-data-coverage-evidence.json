@@ -1,0 +1,370 @@
+{
+  "phase": "P10_DATA_COVERAGE_AND_DETECTION_QUALITY",
+  "checkpoint": {
+    "CP1": "ACCEPTED_SCOPED",
+    "CP2": "LOCAL_FIX_VALIDATED",
+    "CP3": "SYNTHETIC_PANEL_SEALED_NATIVE_BLOCKED",
+    "CP4": "TECHNICAL_AND_BENIGN_VERIFIED_TWO_CLASS_BLOCKED",
+    "CP5": "RUNNER_FIXED_R3_PREFIT_BLOCKED",
+    "CP6": "VERIFIED_SCOPED_RETENTION_PLANNED",
+    "CP7": "STATES_SEPARATED_AWS_FROZEN"
+  },
+  "acceptance": {
+    "data_completeness_accepted": "ACCEPTED_SCOPED",
+    "pipeline_local_fix_ready": "VERIFIED_LOCAL_NOT_DEPLOYED",
+    "aws_pipeline_accepted": "P09A_AWS_ACCEPTED_SCOPED_ONLY",
+    "rule_evaluation_status": "BLOCKED_RULE_DATA",
+    "ai_research_status": "BLOCKED_NATIVE_DATA",
+    "independent_quality_status": "BLOCKED_INDEPENDENT_DATA"
+  },
+  "roster": {
+    "planned_before_send": true,
+    "planned_sha256": "615bf7cb275bf003ab2444b6289753960ba61e12210226c1ffabea40825d3c3c",
+    "response_ledger_sha256": "23bcf9f982e78259c57731f45aa6c5e048eea00ed12e60e302c78c69561b8f02",
+    "from_utc": "2026-12-04T09:55:16.844Z",
+    "to_utc": "2026-12-04T09:56:00.450Z",
+    "sent_from_client": 52,
+    "http_confirmed": 52,
+    "nginx_observed": 46,
+    "funnel_accounted": 46,
+    "client_total_accounted": 52,
+    "signed_eligible": 34,
+    "r37_valid_scored": 34,
+    "direct_outside_scope": 12,
+    "edge_non_api_observed": 0,
+    "edge_non_api_http_confirmed": 6,
+    "native_sensor_transactions_joined": 46,
+    "student_audit_joined": 46,
+    "signed_matched": 34,
+    "discrepancies": {
+      "missing_unexplained": 0,
+      "duplicates": 0,
+      "observed_wrong_links": 0,
+      "orphan_in_scope": 0
+    },
+    "by_leg": {
+      "signed": 34,
+      "direct": 12,
+      "edge_non_api": 6
+    },
+    "http_methods_by_count": {
+      "GET": 50,
+      "POST": 2
+    },
+    "api_workflow_groups": 8,
+    "api_effective_groups_kish": 6.373493975903615,
+    "suricata_fp_in_roster": 0,
+    "suricata_request_exact_95_ci": [
+      0.0,
+      0.0770618270519007
+    ],
+    "workflow_any_fp_exact_95_ci": [
+      0.0,
+      0.3694166475528192
+    ],
+    "aws_workflow_limit": "PUT/DELETE absent from the public cohort. Isolated P07B covers simulated data changes.",
+    "static_scope": "No normalized NGINX Student API projection; Confirmed HTTP success counted outside funnel.",
+    "sensor_deltas": {
+      "capture.kernel_packets": 1076,
+      "capture.kernel_drops": 0,
+      "decoder.invalid": 0,
+      "decoder.event.ipv4.opt_invalid": 0,
+      "decoder.event.ipv4.opt_invalid_len": 0,
+      "decoder.event.icmpv6.mld_message_with_invalid_hl": 0,
+      "decoder.event.ipv6.exthdr_invalid_optlen": 0,
+      "decoder.event.tcp.invalid_optlen": 0,
+      "decoder.event.tcp.opt_invalid_len": 0,
+      "decoder.event.udp.hlen_invalid": 0,
+      "decoder.event.udp.len_invalid": 0,
+      "decoder.event.ipraw.invalid_ip_version": 0,
+      "decoder.event.ipv6.frag_invalid_length": 0,
+      "tcp.reassembly_gap": 0,
+      "app_layer.tx.http": 46,
+      "app_layer.error.http.gap": 0,
+      "app_layer.error.http.alloc": 0,
+      "app_layer.error.http.parser": 0,
+      "app_layer.error.http.internal": 0,
+      "app_layer.tx.http2": 0,
+      "app_layer.error.http2.gap": 0,
+      "app_layer.error.http2.alloc": 0,
+      "app_layer.error.http2.parser": 0,
+      "app_layer.error.http2.internal": 0
+    },
+    "sensor_readback": {
+      "version": "This is Suricata version 8.0.3 RELEASE",
+      "invocation_unchanged": true,
+      "stats_before": "12/4/2026 -- 09:54:42 (uptime: 0d, 01h 08m 00s)",
+      "stats_after": "12/4/2026 -- 09:57:42 (uptime: 0d, 01h 11m 00s)",
+      "eve_output_types": [
+        "alert"
+      ],
+      "libhtp_explicit_body_limit_override": null
+    }
+  },
+  "local_candidate": {
+    "git_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+    "release_base": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+    "runtime_delta": [
+      {
+        "path": "security-web/src/ai_funnel.sql",
+        "sha256": "e7f0af893fd44b24c545c554e899e39c3f8e6fd4c7335d9b9a9fbb83654d92ac"
+      },
+      {
+        "path": "security-web/config/rule-inventory-v1.json",
+        "sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde"
+      }
+    ],
+    "binary": {
+      "path": "/home/trung/.local/share/websentinel/releases/p10-local-bde167d/pbl4-security-demo",
+      "sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605"
+    },
+    "registry": {
+      "path": "/home/trung/.local/share/websentinel/releases/p10-local-bde167d/rule-inventory-v1.json",
+      "sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde"
+    },
+    "regression_failures_before_fix": [
+      "Funnel lost leg conflicts without AI marker",
+      "Registry drift on six edge definitions",
+      "Canonical schema test omitted an optional NGINX variant",
+      "Audit test incorrectly expected loopback to be attributable as a group client",
+      "Two legacy Hybrid tests expected AI-dependent review/proposal despite the accepted Rule-only contract"
+    ],
+    "deployment_prerequisites": [
+      "Separate authorization",
+      "Fresh live readback",
+      "Verified matching binary plus registry rollback snapshot",
+      "Scoped post-cutover cohort and privacy smoke",
+      "No scoring, rule decision, Prevention or model change"
+    ]
+  },
+  "regression": {
+    "scorer_python": 5,
+    "correlator_python": 12,
+    "p09a_replayed_rust_targeted": 12,
+    "p09a_cohort_304": {
+      "signed_scored": 300,
+      "signed_abstain": 1,
+      "outside_scope": 2,
+      "unknown": 1,
+      "over_scorer_restart": 300,
+      "scorer_outbox_replayed": 1,
+      "proof_matches": 8,
+      "transport_rejects": 1,
+      "scorer_sensitive_persistence": 0
+    },
+    "rust_safe_suite_pass": 154,
+    "rust_safe_suite_skipped_count": 4,
+    "hybrid_integration_crate_pass": 156,
+    "hybrid_integration_crate_skipped_count": 5,
+    "integration_crate_note": "Integration fixture includes main.rs and recompiles the 154-case suite. Counts across binaries are not unique. Legacy R35 external fixture was not run.",
+    "resource_note": "Individual offline workers used limits of at most 2 CPU and 4 GiB without swap; aggregate 2-core compliance was not attested during overlap. No training ran.",
+    "rust_skipped_external": [
+      "offline_engine_batch_to_viewer",
+      "post_tls_harness_metadata_survives_replay",
+      "p03_final_actor_group_on_restored_copy",
+      "external_njs_suricata_batch",
+      "r35_observed_https_policy"
+    ],
+    "frontend_node": 21,
+    "frontend_vitest": 27,
+    "research_tests": 18,
+    "checkpoint_new_tests": 5
+  },
+  "browser": {
+    "funnel": {
+      "observed": 46,
+      "eligible": 34,
+      "scored": 34,
+      "missing": 0,
+      "pending": 0,
+      "outside_scope_direct": 12,
+      "outside_scope_non_api": 0,
+      "above_threshold": 0
+    },
+    "registry": {
+      "SURICATA": 27,
+      "NGINX": 13,
+      "STUDENT_AUDIT": 19
+    },
+    "declared": 59,
+    "enabled": 58,
+    "drawer_tabs": 5,
+    "related_activity": "392_TO_393",
+    "console_errors": 0
+  },
+  "privacy": {
+    "from_utc": "2026-12-04T09:55:16.844Z",
+    "to_utc": "2026-12-04T09:56:00.450Z",
+    "static_normalized_nginx_rows": 0,
+    "cohort_sqlite_receipts": {
+      "rows": 34,
+      "with_vectors": 0,
+      "forbidden_key_rows": 0
+    },
+    "outbox_pending": 0,
+    "cohort_journal": {
+      "input-receipt-1": 34,
+      "forbidden": 0,
+      "duplicates": 0,
+      "SCORED": 34
+    },
+    "legacy_vectors": {
+      "n": 977,
+      "earliest_receipt_utc": "2026-11-25T13:07:05.226620+00:00",
+      "latest_receipt_utc": "2026-12-04T04:57:00.264546+00:00",
+      "mode": "0o600"
+    },
+    "read_utc": "2026-12-04T10:03:20.510993+00:00",
+    "retention_fixture": {
+      "synthetic_receipts": 5,
+      "eligible_after_review": 1,
+      "blocked_by_pending_delivery": 1,
+      "unknown_clock_needs_review": 1,
+      "retention_days_proposed": 7,
+      "rows_deleted": 0
+    },
+    "production_legacy_records_changed": 0
+  },
+  "rule_evidence": {
+    "path": "release/v1/p08a-rule-quality-evidence.json",
+    "sha256": "e02a91400f2388eae05c6591f99ef5b85c04cceb6a7efde01cb458756ddb8d36"
+  },
+  "ai_evidence": {
+    "path": "release/v1/p08b-r3-research-evidence.json",
+    "sha256": "eb792c1457213b22f4e85a6d33a39be491ae97c40d7f77b024ffae52060b0dc9"
+  },
+  "aws": {
+    "manifest": {
+      "path": "release/v1/p09a-acceptance-manifest.json",
+      "sha256": "f1e9052cbb3a2f82aaa8c7136a13f24235b048e1f3d7b321183fe253be6fd90c"
+    },
+    "verified_at": "2026-12-04T09:58:08.488789+00:00",
+    "backend_commit": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+    "security_pid": 918194,
+    "binary_sha256": "d4bd6275cf478ddaf11ecb7bd869d0367ed68e217947ee5855e3d07aee1a357b",
+    "scorer_pid": 918328,
+    "frontend_https": {
+      "timestamp": "2026-12-04T10:02:50.734534+00:00",
+      "verified_assets": 4,
+      "assets": {
+        "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+        "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+        "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+        "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+      },
+      "websites_https_status": [
+        200,
+        200
+      ]
+    },
+    "r37": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "registry": {
+      "declared": 59,
+      "enabled": 58,
+      "suricata_loaded": 26
+    },
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "active_leases": 0,
+    "kernel_entries": 0,
+    "pending_jobs": 0,
+    "auto_block": false,
+    "mode": "MANUAL",
+    "open_gates": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ],
+    "changed_in_p10": false,
+    "final_service_and_artifact_readback": {
+      "observed_utc": "2026-12-04T10:14:01.486760+00:00",
+      "services_active": 8,
+      "service_pids": {
+        "nginx": 905668,
+        "postgresql@18-main": 905461,
+        "websentinel-aws-prevention": 905509,
+        "websentinel-r47-scorer": 918328,
+        "websentinel-r47-security": 918194,
+        "websentinel-r47-student": 905528,
+        "websentinel-r48-correlator": 906519,
+        "websentinel-r48-sensor": 916239
+      },
+      "backend_sha256": "d4bd6275cf478ddaf11ecb7bd869d0367ed68e217947ee5855e3d07aee1a357b",
+      "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+      "flyway_versions": [
+        "1",
+        "2"
+      ],
+      "schema_ledger": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "loaded_rules": 26,
+      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+      "nginx_config_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+      "prevention_effective": {
+        "ENFORCEMENT_MODE": "MANUAL",
+        "AUTO_BLOCK": "false"
+      },
+      "db_leases_and_jobs": "0|0",
+      "kernel_entries": 0
+    }
+  },
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 0
+}

@@ -1,0 +1,1065 @@
+{
+  "schema_version": "ai-fix-v3-evidence-1",
+  "research_source_commit": "04aaa62a4082a59cf4182bcdb555ec99e49dd83b",
+  "v2_fix_commit": "b78ad3c620307f13c1702e0e44be2207d8dd6323",
+  "previous_evidence": "release/v1/ai-fix-v2-evidence.json",
+  "legacy_comparison": {
+    "waf_validation_not_rerun": {
+      "dataset_scope": "Historical P08B offline Development benchmark, not pipeline replay",
+      "n": 1325,
+      "recall_percent": 89.94,
+      "accuracy_percent": 91.85,
+      "fpr_percent": 0.74,
+      "tp": 948,
+      "tn": 269,
+      "fp": 2,
+      "fn": 106
+    },
+    "historical_p07b_signed": {
+      "fp": 0,
+      "scored": 295,
+      "exact_ci_95_upper_percent": 1.24
+    },
+    "historical_p07b_direct_ascii_paired": {
+      "fp": 99,
+      "scored": 438
+    },
+    "historical_r3_unicode": {
+      "scored": 0,
+      "abstain": 960,
+      "total": 960
+    },
+    "vnext": "BLOCKED_NATIVE_FULL_HTTP_LABELLED_DATA_AND_RELEASE_FPR",
+    "release_gate": "Insufficient independent full HTTP positive/native labels and Student Web benign support to verify FPR <= 1 percent by intended scope",
+    "data_reference": "release/v1/p12-admission-evidence.json",
+    "g06": "OPEN"
+  },
+  "scope": {
+    "training_sources": [
+      "WAF_MIT_ADMITTED_DEVELOPMENT",
+      "SYNTHETIC_STUDENT_WEB_CONTRACT_BENIGN_ADAPT"
+    ],
+    "waf_rows": {
+      "TRAIN": 399019,
+      "VALIDATION": 1325,
+      "CAL_FIT": 3627,
+      "CAL_OP": 1090
+    },
+    "waf_body_column": false,
+    "body_detection_layer": "Suricata Post-TLS previously verified, left unchanged",
+    "exposed_holdout_rows_read": 0,
+    "independent_holdout_evaluation_runs": 0,
+    "raw_data_or_model_files_added_to_git": 0
+  },
+  "abi_verification": {
+    "abi": "idps-uri-utf8-separated-v3",
+    "dimension": 57,
+    "schema_sha256": "daf0d371c4a985c345a78dac177072521b672aa9202c3be3f351b6a20de79464",
+    "cross_runtime_cases": 389,
+    "disposition": {
+      "unicode_scored": 300,
+      "unicode_other_scripts_scored": 6,
+      "isolated_percent_scalar_oracles_scored": 12,
+      "envelope_abstain": 9,
+      "benign_ascii_scored": 8,
+      "private_key_canaries_scored": 54
+    },
+    "type_and_value_parity": true,
+    "oracle_checks": 11,
+    "oversized_frame_recovered": true,
+    "private_key_whole_field_invariance_cases": 54,
+    "sensitive_material_in_output": 0
+  },
+  "dataset_evidence": {
+    "benign_adapt": {
+      "by_method": {
+        "DELETE": 16,
+        "GET": 1812,
+        "POST": 32,
+        "PUT": 16
+      },
+      "by_role": {
+        "CAL_FIT": 235,
+        "CAL_OP": 308,
+        "TRAIN": 1333
+      },
+      "by_scope": {
+        "DIRECT": 1552,
+        "SIGNED": 324
+      },
+      "rows": 1876,
+      "sha256": "b9e2f5e8fa9e05c861abaea590581c3a0cb002c83387612fd77ea3a3bbbc70a8",
+      "template_kish": 57.67955945981382,
+      "unicode_rows": 1160,
+      "unique_templates": 67
+    },
+    "benign_unseen_test": {
+      "by_method": {
+        "DELETE": 256,
+        "GET": 1459,
+        "POST": 1,
+        "PUT": 32
+      },
+      "by_role": {},
+      "by_scope": {
+        "DIRECT": 1747,
+        "SIGNED": 1
+      },
+      "rows": 1748,
+      "sha256": "41497530b3864993896585ee8a940a186d06847d4fdc06ab1f044fa36d715b81",
+      "template_kish": 55.91245791245791,
+      "unicode_rows": 0,
+      "unique_templates": 61
+    },
+    "files": {
+      "adapt": {
+        "filename": "benign-adapt.jsonl",
+        "sha256": "b9e2f5e8fa9e05c861abaea590581c3a0cb002c83387612fd77ea3a3bbbc70a8"
+      },
+      "p07b": {
+        "filename": "p07b-reference.jsonl",
+        "sha256": "18ad10e05044917f8cc0c301fddfb013304ee58666d363be072f518973ce54a1"
+      },
+      "r3": {
+        "filename": "r3-fresh-reference.jsonl",
+        "sha256": "729da9e7585f86b2d4b01ba4fb014472f709ef5a204006f9ecb289acd2880010"
+      },
+      "test": {
+        "filename": "benign-unseen-test.jsonl",
+        "sha256": "41497530b3864993896585ee8a940a186d06847d4fdc06ab1f044fa36d715b81"
+      }
+    },
+    "gate_passed": false,
+    "historical_denominator": {
+      "P07B": 1086,
+      "R2_FRESH": 706,
+      "R3_FRESH": 1321
+    },
+    "holdout_evaluation_runs": 0,
+    "independent_native_sample_claim": false,
+    "loopback_exchanges": 3624,
+    "provenance": "SYNTHETIC_STUDENT_WEB_ROUTE_CONTRACT_LOOPBACK",
+    "r3_reconstruction_original_sha256": "03b34612d56e23245272ad58134c58ac0412f5ef56805da6912e78a50de0e019",
+    "reference_sha256": {
+      "p07b-reference.jsonl": "18ad10e05044917f8cc0c301fddfb013304ee58666d363be072f518973ce54a1",
+      "r3-fresh-reference.jsonl": "729da9e7585f86b2d4b01ba4fb014472f709ef5a204006f9ecb289acd2880010"
+    },
+    "registered_requirements": {
+      "rows": 600,
+      "unicode_rows": 250,
+      "unique_templates": 40
+    },
+    "requirement_deficits": {
+      "unicode_rows": 250
+    },
+    "state": "PARTIAL_STRICT_FRESH_NOT_QUALIFIED",
+    "unicode_known_contract_templates": 36,
+    "unicode_novel_contract_templates": 0,
+    "unseen_cross_panel_overlap_counts": {
+      "BENIGN_ADAPT": {
+        "canonical": 0,
+        "exact": 0,
+        "template": 0
+      },
+      "P07B": {
+        "canonical": 0,
+        "exact": 0,
+        "template": 0
+      },
+      "R2_FRESH": {
+        "canonical": 0,
+        "exact": 0,
+        "template": 0
+      },
+      "R3_FRESH": {
+        "canonical": 0,
+        "exact": 0,
+        "template": 0
+      }
+    },
+    "waf_cross_screen": {
+      "excluded_benign_rows": {
+        "ADAPT": 0,
+        "UNSEEN": 0
+      },
+      "excluded_templates": {
+        "ADAPT": 0,
+        "UNSEEN": 0
+      },
+      "matches_before_filter_waf_rows": {
+        "ADAPT": {
+          "CAL_FIT": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "CAL_OP": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "TRAIN": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "VALIDATION": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          }
+        },
+        "UNSEEN": {
+          "CAL_FIT": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "CAL_OP": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "TRAIN": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "VALIDATION": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          }
+        }
+      },
+      "positive_matches_before_filter_waf_rows": {
+        "ADAPT": {
+          "CAL_FIT": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "CAL_OP": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "TRAIN": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "VALIDATION": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          }
+        },
+        "UNSEEN": {
+          "CAL_FIT": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "CAL_OP": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "TRAIN": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          },
+          "VALIDATION": {
+            "canonical": 0,
+            "exact": 0,
+            "template": 0
+          }
+        }
+      },
+      "retained_unseen_overlap_waf_rows": {
+        "CAL_FIT": {
+          "canonical": 0,
+          "exact": 0,
+          "template": 0
+        },
+        "CAL_OP": {
+          "canonical": 0,
+          "exact": 0,
+          "template": 0
+        },
+        "TRAIN": {
+          "canonical": 0,
+          "exact": 0,
+          "template": 0
+        },
+        "VALIDATION": {
+          "canonical": 0,
+          "exact": 0,
+          "template": 0
+        }
+      },
+      "status": "VERIFIED_UNSEEN_ZERO_EXACT_CANONICAL_TEMPLATE_AFTER_SCREEN",
+      "waf_role_support": {
+        "CAL_FIT": 3627,
+        "CAL_OP": 1090,
+        "TRAIN": 399019,
+        "VALIDATION": 1325
+      },
+      "waf_sha256": "3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd"
+    }
+  },
+  "training_protocol": {
+    "abi": "idps-uri-utf8-separated-v3",
+    "benign_manifest_sha256": "e1fa5ccc778eea9493760bb092d8452a767b2544e7741eda2d1821b7f750d0f8",
+    "feature_schema_sha256": "daf0d371c4a985c345a78dac177072521b672aa9202c3be3f351b6a20de79464",
+    "feature_sha256": "85e3b82425e5a5a153a27d7fdd3a26b55ace666193e9ca0aeff80c668dea51d3",
+    "onnxruntime_library_sha256": "fc44112fbe06d7d689c57e11d3862031f64711007e4ee020f8eed5185fd2c1d3",
+    "operator": ">",
+    "packages": {
+      "numpy": "2.5.4",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.31.1",
+      "pyarrow": "26.0.0",
+      "scikit-learn": "1.9.1"
+    },
+    "recipes": {
+      "HGB_BALANCED": {
+        "adapt_weight": 6.0,
+        "l2_regularization": 2.0,
+        "learning_rate": 0.085,
+        "max_iter": 120,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 35
+      },
+      "HGB_FINE": {
+        "adapt_weight": 12.0,
+        "l2_regularization": 4.0,
+        "learning_rate": 0.075,
+        "max_iter": 230,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 25
+      }
+    },
+    "release_targets": {
+      "accuracy": 0.85,
+      "candidate_latency_ms_lt": 25,
+      "candidate_ram_mib_lt": 150,
+      "fpr": 0.01,
+      "recall": 0.85,
+      "unicode_abstain": 0
+    },
+    "rust_projector_sha256": "6be4648d42db29b26a003f631c735120d6a96e4a3382f8623b8c2b19dd6a38d7",
+    "rust_score_sha256": "56b927da2f50a1cea8a24530ffab3ebac4a47bb1912f15da27d1225401b53802",
+    "seed": 70437,
+    "selection": "CAL_OP only before frozen model; blind single VALIDATION and benign test evaluation",
+    "study_sha256": "e0a838c43e09b15e6802394b623d6900605225662d1687767f1a3dd18e276917",
+    "waf_sha256": "3653d4bedeeb7787db8712880d942d12fcfda6ad78abf185fb282bb282b1c5cd",
+    "width": 57
+  },
+  "training_wall_seconds": 31.165,
+  "training_cpu_seconds": 57.468,
+  "research_result": {
+    "benign": {
+      "P07B": {
+        "DIRECT": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.004724209316775962
+          ],
+          "requests": 779,
+          "scored": 779
+        },
+        "EDGE_NON_API": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.2646484693970512
+          ],
+          "requests": 12,
+          "scored": 12
+        },
+        "SIGNED": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.012426817523320432
+          ],
+          "requests": 295,
+          "scored": 295
+        },
+        "UNICODE": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.011605796248136385
+          ],
+          "requests": 316,
+          "scored": 316
+        }
+      },
+      "R3_FRESH": {
+        "DIRECT": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.0038352094907121233
+          ],
+          "requests": 960,
+          "scored": 960
+        },
+        "EDGE_NON_API": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.010279793673045648
+          ],
+          "requests": 357,
+          "scored": 357
+        },
+        "SIGNED": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.6023646356164746
+          ],
+          "requests": 4,
+          "scored": 4
+        },
+        "UNICODE": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.0038352094907121233
+          ],
+          "requests": 960,
+          "scored": 960
+        }
+      },
+      "UNSEEN": {
+        "DIRECT": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.002109323162852674
+          ],
+          "requests": 1747,
+          "scored": 1747
+        },
+        "EDGE_NON_API": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": null,
+          "fpr_exact_ci95": null,
+          "requests": 0,
+          "scored": 0
+        },
+        "SIGNED": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": 0.0,
+          "fpr_exact_ci95": [
+            0.0,
+            0.975
+          ],
+          "requests": 1,
+          "scored": 1
+        },
+        "UNICODE": {
+          "abstain": {},
+          "fp": 0,
+          "fpr": null,
+          "fpr_exact_ci95": null,
+          "requests": 0,
+          "scored": 0
+        }
+      }
+    },
+    "calibration_by_arm": {
+      "HGB_BALANCED": {
+        "adapted_cal_op": {
+          "DIRECT": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_exact_ci95": [
+              0.0,
+              0.015774599364195417
+            ],
+            "requests": 232,
+            "scored": 232
+          },
+          "EDGE_NON_API": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": null,
+            "fpr_exact_ci95": null,
+            "requests": 0,
+            "scored": 0
+          },
+          "SIGNED": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_exact_ci95": [
+              0.0,
+              0.047378753866930745
+            ],
+            "requests": 76,
+            "scored": 76
+          },
+          "UNICODE": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_exact_ci95": [
+              0.0,
+              0.01827534035513624
+            ],
+            "requests": 200,
+            "scored": 200
+          }
+        },
+        "platt": [
+          10.074674886021194,
+          2.5716293947459063
+        ],
+        "threshold": 0.9885090589523315,
+        "timing": {
+          "arm": "HGB_BALANCED",
+          "benign_rows": 1333,
+          "cpu_seconds": 14.889246855,
+          "maxrss_kib": 709476,
+          "waf_rows": 399019,
+          "wall_seconds": 7.506600472000173
+        },
+        "waf_cal_op": {
+          "accuracy": 0.6357798165137615,
+          "accuracy_ci95": [
+            0.6064176317006847,
+            0.6644066682097804
+          ],
+          "balanced_accuracy": 0.7313608575107595,
+          "calibration": {
+            "brier": 0.09666938674818924,
+            "ece_10_bins": 0.10466492722887512,
+            "n": 1090
+          },
+          "counts": {
+            "fn": 396,
+            "fp": 1,
+            "tn": 348,
+            "tp": 345
+          },
+          "f1": 0.6347746090156394,
+          "fpr": 0.0028653295128939827,
+          "fpr_ci95": [
+            7.254123117680857e-05,
+            0.015860423530865912
+          ],
+          "labels": {
+            "0": 349,
+            "1": 741
+          },
+          "precision": 0.9971098265895953,
+          "projected": 1090,
+          "projected_component_weighted_fpr": 0.007407407407407408,
+          "projection_dispositions": {
+            "SCORED": 1090
+          },
+          "recall": 0.46558704453441296,
+          "recall_ci95": [
+            0.42919565764338796,
+            0.5022533567398931
+          ]
+        }
+      },
+      "HGB_FINE": {
+        "adapted_cal_op": {
+          "DIRECT": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_exact_ci95": [
+              0.0,
+              0.015774599364195417
+            ],
+            "requests": 232,
+            "scored": 232
+          },
+          "EDGE_NON_API": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": null,
+            "fpr_exact_ci95": null,
+            "requests": 0,
+            "scored": 0
+          },
+          "SIGNED": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_exact_ci95": [
+              0.0,
+              0.047378753866930745
+            ],
+            "requests": 76,
+            "scored": 76
+          },
+          "UNICODE": {
+            "abstain": {},
+            "fp": 0,
+            "fpr": 0.0,
+            "fpr_exact_ci95": [
+              0.0,
+              0.01827534035513624
+            ],
+            "requests": 200,
+            "scored": 200
+          }
+        },
+        "platt": [
+          7.373991662799245,
+          -9.914416169785667
+        ],
+        "threshold": 0.9961189329624176,
+        "timing": {
+          "arm": "HGB_FINE",
+          "benign_rows": 1333,
+          "cpu_seconds": 30.127616160000002,
+          "maxrss_kib": 746468,
+          "waf_rows": 399019,
+          "wall_seconds": 15.14355498100008
+        },
+        "waf_cal_op": {
+          "accuracy": 0.691743119266055,
+          "accuracy_ci95": [
+            0.6633801317425367,
+            0.7190668033776231
+          ],
+          "balanced_accuracy": 0.7725214513029321,
+          "calibration": {
+            "brier": 0.08718475600538325,
+            "ece_10_bins": 0.0934707159569504,
+            "n": 1090
+          },
+          "counts": {
+            "fn": 335,
+            "fp": 1,
+            "tn": 348,
+            "tp": 406
+          },
+          "f1": 0.7073170731707317,
+          "fpr": 0.0028653295128939827,
+          "fpr_ci95": [
+            7.254123117680857e-05,
+            0.015860423530865912
+          ],
+          "labels": {
+            "0": 349,
+            "1": 741
+          },
+          "precision": 0.9975429975429976,
+          "projected": 1090,
+          "projected_component_weighted_fpr": 0.007407407407407408,
+          "projection_dispositions": {
+            "SCORED": 1090
+          },
+          "recall": 0.5479082321187584,
+          "recall_ci95": [
+            0.5112680004116891,
+            0.5841657042933824
+          ]
+        }
+      }
+    },
+    "checks": {
+      "benign_unseen_eligible": false,
+      "benign_unseen_fpr": false,
+      "cal_op_fpr": true,
+      "latency": true,
+      "projection_and_onnx_parity": true,
+      "rss": true,
+      "waf_accuracy": false,
+      "waf_fpr": true,
+      "waf_recall": false
+    },
+    "holdout_evaluation_runs": 0,
+    "lock": {
+      "abi": "idps-uri-utf8-separated-v3",
+      "model": "HGB_FINE",
+      "model_sha256": "80b2066346fea8ea5442980f6e98ed1be9e2304eb715468d2a3bd975876167f4",
+      "operator": ">",
+      "platt": [
+        7.373991662799245,
+        -9.914416169785667
+      ],
+      "protocol_sha256": "8fa29c88c7a48e22dbea97aa9901bb1b153b65e0e2369ff011855e66f64e5b17",
+      "threshold": 0.9961189329624176,
+      "width": 57
+    },
+    "model_bytes": 868791,
+    "model_research_gate": false,
+    "parity": {
+      "isolated_rust_scorer_peak_rss_mib": 45.4453125,
+      "latency_ms": {
+        "p50": 0.0076495,
+        "p95": 0.019684699999999986,
+        "p99": 0.02812872999999999
+      },
+      "projection_mismatches": 0,
+      "projection_rows": 4155,
+      "python_onnx_vs_rust_onnx_score_mismatches": 0,
+      "score_rows": 5480,
+      "sklearn_vs_onnx_max_delta": 5.176508441895322e-07,
+      "sklearn_vs_onnx_threshold_decision_mismatches": 0,
+      "threshold_decision_mismatches": 0
+    },
+    "platt_fits": 2,
+    "post_lock_benign_staging_evaluation_runs": 1,
+    "resources": {
+      "cpu.max": "200000 100000",
+      "memory.high": "max",
+      "memory.max": "4294967296",
+      "memory.peak": "704598016",
+      "memory.swap.max": "0"
+    },
+    "training_runs": 2,
+    "validation": {
+      "accuracy": 0.6377358490566037,
+      "accuracy_ci95": [
+        0.6111950588132178,
+        0.6636640218323331
+      ],
+      "balanced_accuracy": 0.7722960151802656,
+      "calibration": {
+        "brier": 0.06843294918747782,
+        "ece_10_bins": 0.07006559792554604,
+        "n": 1325
+      },
+      "counts": {
+        "fn": 480,
+        "fp": 0,
+        "tn": 271,
+        "tp": 574
+      },
+      "f1": 0.7051597051597052,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.013519875591873644
+      ],
+      "labels": {
+        "0": 271,
+        "1": 1054
+      },
+      "precision": 1.0,
+      "projected": 1325,
+      "projected_component_weighted_fpr": 0.0,
+      "projection_dispositions": {
+        "SCORED": 1325
+      },
+      "recall": 0.5445920303605313,
+      "recall_ci95": [
+        0.5139633032632888,
+        0.5749711151657266
+      ]
+    }
+  },
+  "research_verdict": "FAIL_WAF_RECALL_ACCURACY_AND_FRESH_UNICODE_SUPPORT",
+  "vNext_candidate": {
+    "private_onnx_basename": "v3-candidate.onnx",
+    "onnx_sha256": "80b2066346fea8ea5442980f6e98ed1be9e2304eb715468d2a3bd975876167f4",
+    "checkpoint_sha256": "e1c0e24ebfd4d7df8acc720f4f2f26e3614f315df66331b480f02942e52346d1",
+    "candidate_lock_sha256": "bb952b362a5daec243f3958dda36051cd84c8270cce62808c0b529bf184e4260",
+    "mode": "0600",
+    "release_scope": "OFFLINE_RESEARCH_ONLY"
+  },
+  "certified_existing_alert_fixture": {
+    "scope": "Exact b78ad3c binary in V2 isolated baseline/candidate comparison, reused",
+    "before": {
+      "binary_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+      "stage": "baseline",
+      "above_threshold": 2,
+      "signed_scored": 4,
+      "direct_excluded": 1,
+      "db_alerts": 0,
+      "api_alerts": 0,
+      "detail_checks": 0,
+      "firewall_actions": 0,
+      "input_kind": "NUMERIC_INERT_SCORE",
+      "journal_outbox": 0,
+      "sqlite_vectors": 0
+    },
+    "after": {
+      "binary_sha256": "9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578",
+      "stage": "candidate",
+      "above_threshold": 2,
+      "signed_scored": 4,
+      "direct_excluded": 1,
+      "db_alerts": 2,
+      "api_alerts": 2,
+      "detail_checks": 2,
+      "firewall_actions": 0,
+      "input_kind": "NUMERIC_INERT_SCORE",
+      "journal_outbox": 0,
+      "sqlite_vectors": 0,
+      "browser": {
+        "alerts_rendered": 2,
+        "source_filter_api_total": 2,
+        "score_and_threshold_visible": true,
+        "page_errors": 0
+      }
+    },
+    "regression_counts": {
+      "rust_postgres": 16,
+      "python": 21,
+      "java": 60,
+      "frontend_vitest": 27,
+      "frontend_node": 21,
+      "native_pipeline_fixture": 1
+    }
+  },
+  "aws_acceptance": {
+    "deploy_status": "DEPLOYED_CONFIRMED",
+    "deploy_plan": "B",
+    "source_commit": "b78ad3c620307f13c1702e0e44be2207d8dd6323",
+    "security_binary_sha256": "9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578",
+    "frontend_commit": "61682b5",
+    "rollback_snapshot": {
+      "path": "/var/backups/websentinel-ai-fix-v3/bde167d/rollback.py",
+      "snapshot_sha256": "b76a73357ec88427f2ba756dd9c0ff62eb500610f52df966491229f701c4bc00",
+      "script_sha256": "e684d983ce8f9c3811f0055e186555537fa3f5969c45dac0928485b5cb0d5527",
+      "verified_sources": 12
+    },
+    "prior_security": {
+      "pid": 932929,
+      "sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+      "exe": "/opt/websentinel-v1/p10-bde167d/pbl4-security-demo"
+    },
+    "cutover_utc": "2026-12-05 00:30:34 UTC",
+    "rollback_watchdog": {
+      "armed_before_restart": true,
+      "disarmed_after_smoke": true,
+      "rollback_executed": false,
+      "cutover_override_only": true
+    },
+    "final_runtime": {
+      "observed_utc": "2026-12-05T00:33:18.779848+00:00",
+      "services": {
+        "nginx": "active",
+        "postgresql@18-main": "active",
+        "websentinel-aws-prevention": "active",
+        "websentinel-r47-scorer": "active",
+        "websentinel-r47-security": "active",
+        "websentinel-r47-student": "active",
+        "websentinel-r48-correlator": "active",
+        "websentinel-r48-sensor": "active"
+      },
+      "security": {
+        "pid": 996913,
+        "sha256": "9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578",
+        "exe": "/opt/websentinel-v1/ai-fix-v3-b78ad3c/pbl4-security-demo"
+      },
+      "prevention": {
+        "manual": true,
+        "auto_block_false": true,
+        "active_db_leases": 0,
+        "pending_jobs": 0,
+        "kernel_blocks": 0
+      },
+      "r37": {
+        "pid": 918328,
+        "sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+        "slot_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+        "threshold": 0.7664756774902344,
+        "scorer_ram_peak_bytes": 41730048,
+        "scorer_ram_high_bytes": 637534208,
+        "scorer_ram_max_bytes": 805306368,
+        "scorer_cpu_quota": "25000 100000",
+        "scorer_cpu_usage_usec": 104711905,
+        "oom_events": 0
+      },
+      "sqlite": {
+        "receipts": 1440,
+        "rows_with_vector": 0,
+        "rows_with_private_key": 0,
+        "outbox_total": 0,
+        "outbox_rows_with_vector": 0
+      },
+      "ws09": {
+        "mode": "0o600",
+        "sha256": "5d37ad60a28c1faf9a944e5d3ee3ba4e449fd69a4a320d8aa0149ebb4d482c31"
+      },
+      "registry_sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde",
+      "registry_declared": 59,
+      "registry_enabled": 58,
+      "nginx_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+      "security_ledger": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22",
+      "journal_errors": null
+    },
+    "cohort": {
+      "state": "ACCEPTED_SCOPE",
+      "start_utc": "2026-12-05T00:31:44.623040+00:00",
+      "cohort_traffic_endpoint": "Production NGINX HTTPS via EC2 loopback, no student records modified",
+      "ngrams_or_identity_persisted": false,
+      "total": 30,
+      "unicode": 8,
+      "cohort_groups": {
+        "direct/GET": 9,
+        "signed/GET": 18,
+        "signed/POST": 3
+      },
+      "http_status_counts": {
+        "200": 18,
+        "204": 3,
+        "401": 9
+      },
+      "nginx_rid_match": 30,
+      "reconciliation": {
+        "ai_abstains": 0,
+        "signed_scored": 21,
+        "direct_receipts": 0,
+        "matched_nginx_db": 30,
+        "ai_advisory_alerts": 0
+      },
+      "seconds": 14.20306527602952,
+      "scorer_avg_cpu_ms_per_second": 5.33539757279663,
+      "scorer_ram_peak_bytes": 41721856,
+      "privacy": {
+        "receipts": 1438,
+        "rows_with_vector": 0,
+        "rows_with_private_key": 0,
+        "outbox_total": 0,
+        "outbox_rows_with_vector": 0
+      }
+    },
+    "chromium": {
+      "sites": {
+        "security": {
+          "http": 200,
+          "rendered": true
+        },
+        "student": {
+          "http": 200,
+          "rendered": true
+        }
+      },
+      "chromium_version": "159.0.8154.6",
+      "route": "public unauthenticated entry points",
+      "raw_console_errors": [
+        {
+          "site": "student",
+          "type": "error",
+          "location": "/api/auth/me"
+        }
+      ],
+      "expected_student_auth_401": 1,
+      "unexpected_console_errors": [],
+      "browser_http_errors": [
+        {
+          "site": "student",
+          "status": 401,
+          "path": "/api/auth/me"
+        }
+      ],
+      "js_pageerrors": [],
+      "assets": {
+        "index.html": {
+          "status": 200,
+          "matched": true
+        },
+        "assets/index-8pDCmmQG.js": {
+          "status": 200,
+          "matched": true
+        },
+        "assets/index-CSXehCFc.css": {
+          "status": 200,
+          "matched": true
+        },
+        "assets/logo-security-BhrcspKL.png": {
+          "status": 200,
+          "matched": true
+        }
+      }
+    },
+    "scorer_post_cutover_cpu": {
+      "samples": 12,
+      "peak_cpu_ms_per_second": 1.9743295254589348,
+      "average_cpu_ms_per_second": 1.827443446674631,
+      "scope": "post-cutover live 1-second samples; may include tail of cohort",
+      "memory_peak_bytes": 41721856
+    },
+    "post_cutover_host": {
+      "journal_priority_err_since_cutover": 0,
+      "scanned_ai_journal_post_cutover_rows": 48,
+      "ai_journal_rows_with_private_keys": 0,
+      "sensor_load_log": {
+        "loaded": 26,
+        "failed": 0
+      },
+      "checked_units": [
+        "nginx",
+        "postgresql@18-main",
+        "websentinel-aws-prevention",
+        "websentinel-r47-scorer",
+        "websentinel-r47-security",
+        "websentinel-r47-student",
+        "websentinel-r48-correlator",
+        "websentinel-r48-sensor"
+      ],
+      "post_cutover_start": "2026-12-05 00:30:34 UTC",
+      "read_utc": "2026-12-05T00:33:04.113118+00:00",
+      "rollback_watchdog_active": "active"
+    },
+    "ws09_sha_mode_unchanged": true,
+    "exact_artifact_offline_alert_evidence": {
+      "binary_sha256": "9d07b762bb45014c1e4cff53419ae7362a06c9a658c442d95869ae1dd5d95578",
+      "stage": "candidate",
+      "above_threshold": 2,
+      "signed_scored": 4,
+      "direct_excluded": 1,
+      "db_alerts": 2,
+      "api_alerts": 2,
+      "detail_checks": 2,
+      "firewall_actions": 0,
+      "input_kind": "NUMERIC_INERT_SCORE",
+      "journal_outbox": 0,
+      "sqlite_vectors": 0,
+      "browser": {
+        "alerts_rendered": 2,
+        "source_filter_api_total": 2,
+        "score_and_threshold_visible": true,
+        "page_errors": 0
+      }
+    },
+    "operational_scope_notes": {
+      "unicode": "8 benign percent-encoded DIRECT requests observed outside R37 scoring.",
+      "student_auth": "One expected browser resource 401 on /api/auth/me for an unauthenticated Student page. No unexpected console errors or JS errors.",
+      "detector_test": "Reused V2 result bound to serving artifact SHA. No injected attack or positive test score on AWS.",
+      "scorer_cpu": "Cohort CPU average measured over the full test window. Separate 12-sample peak measured after cutover and may include the cohort tail."
+    }
+  },
+  "G06": "OPEN",
+  "aws_acceptance_origin_sha256": "5c80997ee50c19446056857a284095c0e12fe0ac9707354704e826d2a4e1c9a5"
+}

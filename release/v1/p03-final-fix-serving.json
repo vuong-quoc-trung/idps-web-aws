@@ -1,0 +1,415 @@
+{
+  "schema_version": "serving-1.1",
+  "stage": "P03-FINAL-FIX",
+  "serving_code_commit": "2295a11da4f9f99233e02496a41df499a391b374",
+  "predecessor": {
+    "manifest": "p03-final-serving.json",
+    "code_commit": "003425e4c995e8a6ce02a4a9d2dfa4898140eb25",
+    "handoff_commit": "4fdb2f5029ad3348a9da73e3d5946e6882631cc9"
+  },
+  "checkpoints": {
+    "cp1_source_db_api_dom": "7447c1796affd7560b6a3535768812ee9052e28a",
+    "cp2_code": "2380fc29a5e2a171a640d70cc3d05b6b554fc2fc",
+    "cp3_regression": "3a18c23c60381aa3f34bd9a72478f91e1748a065",
+    "cp4_search_and_transaction_guard": "42e3d805a15bd648c763aed034b67e4e1c52642e",
+    "cp4_final_exact_sensor_projection": "2295a11da4f9f99233e02496a41df499a391b374"
+  },
+  "component_scope": {
+    "backend_and_security_frontend": "2295a11da4f9f99233e02496a41df499a391b374",
+    "nginx_log_format_source": "2380fc29a5e2a171a640d70cc3d05b6b554fc2fc",
+    "scorer_sensor_and_student": "Retained deployments; hashes and process IDs in readback or predecessor manifest."
+  },
+  "bundle_sha256": "0674f0aa63edab6d8f909fdc8236c5eea24e404290fb11e32c32c880c160f079",
+  "build": {
+    "backend": "cargo build --release --locked --offline -j6, reused Cargo target, default features",
+    "security_frontend": "npm run build (TypeScript + Vite)",
+    "input_sha256": {
+      "security-web/Cargo.lock": "81ffe1904918a0188ebad6dce2ac7f129f3d257cc9c2639ebbe44426719918fa",
+      "security-web/frontend/package-lock.json": "3c9b7a1b8dd7b9636af76b00150580478c8d34eb1c8895c5167cf0d9876007a7",
+      "security-web/src/alert_detail.sql": "9142763e36dd4199f489440bf000c8ac13e65a63044d78ddd2e52e8a19c35377",
+      "security-web/src/investigation.rs": "aa2d05118af2bdef07d4e23b549262bb7f171cb15b0f64cbe46623b8e34b7d05",
+      "security-web/frontend/src/AlertDetail.tsx": "2a4d168e79cf6e426ee76b98b9c419cedddb96b046bf1c61d85b3acd6754264d",
+      "security-web/deploy/aws-r48/gateway.py": "a2e675fe7a45d0bdbbdc999899267fff7bd635d9ce2021e921c11afe9050dc88"
+    }
+  },
+  "runtime_readback": {
+    "checked_utc": "2026-11-30T11:40:17.395411+00:00",
+    "sample": {
+      "46": {
+        "source_rows": 1,
+        "source_fields_equal": true,
+        "db_equals_https_dto": true,
+        "retained_exact_http_sensor_rows": 1,
+        "six_sensor_fields_equal_eve_db_https": true,
+        "request_sources": {
+          "NGINX": 1,
+          "STUDENT_AUDIT": 1
+        },
+        "correlation_status": "MATCHED"
+      },
+      "124": {
+        "source_rows": 1,
+        "source_fields_equal": true,
+        "db_equals_https_dto": true
+      },
+      "125": {
+        "source_rows": 1,
+        "source_fields_equal": true,
+        "db_equals_https_dto": true,
+        "retained_exact_http_sensor_rows": 1,
+        "six_sensor_fields_equal_eve_db_https": true,
+        "request_sources": {
+          "NGINX": 1,
+          "STUDENT_AUDIT": 1
+        },
+        "correlation_status": "MATCHED"
+      },
+      "134": {
+        "source_rows": 1,
+        "source_fields_equal": true,
+        "db_equals_https_dto": true,
+        "retained_exact_http_sensor_rows": 1,
+        "six_sensor_fields_equal_eve_db_https": true,
+        "request_sources": {
+          "NGINX": 1,
+          "STUDENT_AUDIT": 1
+        },
+        "correlation_status": "MATCHED"
+      }
+    },
+    "cohort": {
+      "input": 1,
+      "hybrid": 1,
+      "scored": 1,
+      "matched": 1,
+      "advisory": 1,
+      "firewall_actions": 0,
+      "distinct_requests": 1,
+      "physical_edge_rows": 1,
+      "unique_transactions": 1
+    },
+    "ledgers": {
+      "security": "{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22}",
+      "student": "{1,2}",
+      "rollback": "20"
+    },
+    "runtime": {
+      "websentinel-r47-security": {
+        "pid": 490096,
+        "exe": "/opt/websentinel-v1/2295a11/security/pbl4-security-demo",
+        "sha256": "887e112c3985c02daa782a21efe7f5b5f676bc3c785d31cb3f2118360f556645"
+      },
+      "websentinel-r47-student": {
+        "pid": 164153,
+        "exe": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
+        "sha256": "bc203bec1047fae36e6e0fcd2d28d816d4a9a402c0dca5fe61c06ab2a7427ffe"
+      },
+      "websentinel-r47-scorer": {
+        "pid": 465710,
+        "exe": "/usr/bin/python3.14",
+        "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+      },
+      "websentinel-r48-correlator": {
+        "pid": 465742,
+        "exe": "/usr/bin/python3.14",
+        "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+      },
+      "websentinel-r48-sensor": {
+        "pid": 466138,
+        "exe": "/usr/bin/suricata",
+        "sha256": "28f0fae7ebfa8ab93bba4c2af4d32bc0e26fb1cc7eb2d9c492d263828542ab7a"
+      },
+      "nginx": {
+        "pid": 465752,
+        "exe": "/usr/sbin/nginx",
+        "sha256": "7d81c34e67c98d8ce47788ead6232446832d6778526e8830440027b474494bca"
+      }
+    },
+    "socket_log_active": true,
+    "artifacts": {
+      "/etc/nginx/conf.d/websentinel-staging.conf": "a05a49649adce38c60fb480582c25ee16e879a6cf7862a4cbfac484e428ce96d",
+      "/etc/systemd/system/websentinel-r47-security.service.d/zz-p03-final-fix.conf": "51a7fd06d00d65ea4da97bada29aaa8078f1905bb7f5728056e373b37e1206e2",
+      "/opt/websentinel-v1/2295a11/security/frontend/dist/index.html": "37d37cf64127c5c1248f56b9a303892af45252038f4f84f243e2bd9edb3c701f",
+      "/opt/websentinel-v1/003425e/pbl4-access.conf": "520c188e88cca6b803cad828e45ca94aa0be90ec5087b3bd4233cff3908ad163",
+      "/opt/websentinel-v1/003425e/correlator/correlate.py": "31f11426b149212c243b2e3ef1fee1bdaabb3d592c0ddc31afd6857dc92dd73f",
+      "/opt/websentinel-v1/003425e/correlator/correlation_store.py": "ba0268fabc7bb7553920cc45f7f83cd87b502f3e1889d0903b2973a68d597f8a",
+      "/var/tmp/ws-p03-final-e501181/serving-pre.dump": "54ff8eee153edac68502a6d56eb9b754de0dd7506cb883bf0c4441169e10b162"
+    },
+    "r37_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "checkpoint_outbox": 0
+  },
+  "effective_controls": {
+    "auto_block_disabled": true,
+    "ruleset_matches_predecessor_in_runtime_tree": true,
+    "rule_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+    "rotate_timer": "active",
+    "security_pid": "490096"
+  },
+  "https_verification": {
+    "observed_at": "2026-11-30T11:40:13.642390+00:00",
+    "https": {
+      "websentinal.duckdns.org": {
+        "index": "37d37cf64127c5c1248f56b9a303892af45252038f4f84f243e2bd9edb3c701f",
+        "/assets/index-B3Knap2I.js": "4cd165a4a35eb859a72db1d25530b14bd10f33244cb389e867407d8f8c7d8f74",
+        "/assets/index-PnjpksYw.css": "06483104cf6db59eb0e83fe7d6c0cd5de1f7f965ff0ef715869bd65b66cb3589",
+        "/assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+      },
+      "student-dut.duckdns.org": {
+        "index": "54c5415982a3792a98502678ac43fd72a0db5a47fc06454c147d84fe79afa7aa",
+        "/assets/index-B5neaMCM.js": "79d5630b47a35955291ce265fdf2b15044e0c9b0dd042021f5bec0e181a73449",
+        "/assets/index-LVjuXyFk.css": "8acd3f247ef113a5c49a97a42e708794a595838f9d9a88e77e713ba8486f3ba3"
+      }
+    },
+    "privacy_samples": [
+      124,
+      125,
+      46,
+      134
+    ],
+    "code_search": {
+      "count": 6,
+      "source": "NGINX",
+      "exact_case_insensitive": true
+    },
+    "advisory_sample": {
+      "status": "SCORED",
+      "threshold": 0.7664756774902344,
+      "anomalous": false,
+      "hybrid": "ALERT",
+      "correlation_status": "MATCHED"
+    }
+  },
+  "final_candidate_acceptance": {
+    "cohort": {
+      "from": "2026-11-30T11:39:38+00:00",
+      "until": "2026-11-30T11:39:48+00:00",
+      "new_alert_id": 134,
+      "funnel": {
+        "above_threshold": 0,
+        "abstain": 0,
+        "as_of": "2026-11-30T11:40:08.133983+00:00",
+        "available_through_api": 1,
+        "below_or_equal": 1,
+        "conflict": 0,
+        "eligible": 1,
+        "error": 0,
+        "explicit_input": 1,
+        "from": "2026-11-30T11:39:38+00:00",
+        "input_received": 1,
+        "input_without_result": 0,
+        "late": 0,
+        "missing": 0,
+        "missing_reason": "No persisted receipt for this model at query time",
+        "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+        "model_version": "r37-hgb-uri100-v1",
+        "no_input_evidence": 0,
+        "out_of_scope": 0,
+        "persisted": 1,
+        "scope": "retained NGINX request IDs by collector receipt time",
+        "scored": 1,
+        "total_requests": 1,
+        "unknown_scope": 0,
+        "unobserved_input_reason": "No independent pre-inference receipt on Beta",
+        "until": "2026-11-30T11:39:48+00:00"
+      }
+    },
+    "browser_detail": {
+      "134": {
+        "network_comparisons": 8,
+        "sensor_comparisons": 6,
+        "linked_projection": true,
+        "http_method_compared": true
+      },
+      "125": {
+        "network_comparisons": 8,
+        "sensor_comparisons": 6,
+        "linked_projection": true,
+        "http_method_compared": true
+      },
+      "124": {
+        "network_comparisons": 8,
+        "sensor_comparisons": 0,
+        "linked_projection": false,
+        "http_method_compared": false
+      },
+      "46": {
+        "network_comparisons": 8,
+        "sensor_comparisons": 6,
+        "linked_projection": true,
+        "http_method_compared": true
+      }
+    },
+    "scope": "One benign request, historical TCP/edge/audit samples, actual authenticated Security Web dialogs."
+  },
+  "carried_forward_acceptance": {
+    "commit": "42e3d805a15bd648c763aed034b67e4e1c52642e",
+    "cohort": {
+      "from": "2026-11-30T11:00:32.485567+00:00",
+      "until": "2026-11-30T11:00:37.855278+00:00",
+      "new_alert_id": 131,
+      "funnel": {
+        "above_threshold": 0,
+        "abstain": 0,
+        "as_of": "2026-11-30T11:00:38.141431+00:00",
+        "available_through_api": 8,
+        "below_or_equal": 8,
+        "conflict": 0,
+        "eligible": 8,
+        "error": 0,
+        "explicit_input": 8,
+        "from": "2026-11-30T11:00:32.485567+00:00",
+        "input_received": 8,
+        "input_without_result": 0,
+        "late": 0,
+        "missing": 0,
+        "missing_reason": "No persisted receipt for this model at query time",
+        "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+        "model_version": "r37-hgb-uri100-v1",
+        "no_input_evidence": 0,
+        "out_of_scope": 0,
+        "persisted": 8,
+        "scope": "retained NGINX request IDs by collector receipt time",
+        "scored": 8,
+        "total_requests": 8,
+        "unknown_scope": 0,
+        "unobserved_input_reason": "No independent pre-inference receipt on Beta",
+        "until": "2026-11-30T11:00:37.855278+00:00"
+      }
+    },
+    "db": {
+      "input": 8,
+      "hybrid": 8,
+      "scored": 8,
+      "matched": 8,
+      "advisory": 8,
+      "firewall_actions": 0,
+      "distinct_requests": 8,
+      "physical_edge_rows": 8,
+      "unique_transactions": 8
+    },
+    "student_http_status_sequence": [
+      200,
+      204,
+      200,
+      200,
+      200,
+      200,
+      204,
+      401
+    ],
+    "sse": [
+      [
+        "resync",
+        null
+      ],
+      [
+        "alert.created",
+        131
+      ]
+    ],
+    "anonymous_detail_status": 401,
+    "browser": {
+      "131": {
+        "network_comparisons": 8,
+        "linked_projection": true,
+        "http_method_compared": true
+      },
+      "125": {
+        "network_comparisons": 8,
+        "linked_projection": true,
+        "http_method_compared": true
+      },
+      "124": {
+        "network_comparisons": 8,
+        "linked_projection": false,
+        "http_method_compared": false
+      },
+      "46": {
+        "network_comparisons": 8,
+        "linked_projection": true,
+        "http_method_compared": true
+      },
+      "pagination": true,
+      "search": true,
+      "dashboard": true,
+      "sse": {
+        "resync": true,
+        "id": 133,
+        "event": "alert.created",
+        "dom_rows": 1
+      },
+      "student_dashboard": true,
+      "student_logout": true
+    },
+    "scope": "Student auth/catalog, search, filter, pagination, dashboard, SSE and scoring path. Final code adds only the sensor projection and its rendering."
+  },
+  "regression": {
+    "initial_rust": [
+      "events::tests::alert_evidence_projection_keeps_provenance_and_hides_sensitive_input",
+      "investigation::tests::p03_flow_context_and_internal_peers_stay_unattributed",
+      "foundation_tests::post_proxy_origin_persists_replay_restart_search_and_stats",
+      "integration_tests::ingestion_rotation_restart_partial_and_dedup",
+      "integration_tests::p03_edge_metadata_to_alert_api",
+      "integration_tests::p03_funnel_model_isolation_and_rbac",
+      "integration_tests::triage_permissions_conflicts_history_and_rule_evidence",
+      "integration_tests::final_fix_signed_request_socket_and_revocation"
+    ],
+    "search_and_sensor_guard": [
+      "investigation::tests::p03_flow_context_and_internal_peers_stay_unattributed",
+      "three_source::tests::rejects_fake_matches_and_raw_fields",
+      "three_source::tests::model_before_correlation_is_not_a_match_and_stale_proofs_cannot_restore_match",
+      "three_source::tests::detector_view_preserves_transaction_and_late_reconciliation",
+      "foundation_tests::post_proxy_origin_persists_replay_restart_search_and_stats",
+      "integration_tests::alert_investigation_filters_and_links",
+      "integration_tests::final_fix_signed_request_socket_and_revocation"
+    ],
+    "final_projection_related": [
+      "investigation::tests::p03_flow_context_and_internal_peers_stay_unattributed",
+      "foundation_tests::post_proxy_origin_persists_replay_restart_search_and_stats",
+      "integration_tests::p03_funnel_model_isolation_and_rbac",
+      "integration_tests::p03_edge_metadata_to_alert_api"
+    ],
+    "final_projection_after_fixture_clock_correction": [
+      "integration_tests::final_fix_signed_request_socket_and_revocation"
+    ],
+    "local_pipeline_cases": 12,
+    "local_frontend_cases": 8,
+    "fixture_clock": "Synthetic EVE event now occurs before the fixture correlation decision, within its 1 ms upper clock tolerance. A different tx and ambiguous EVE both traverse ingest and Detail API."
+  },
+  "rollback": {
+    "immediate_previous_code": "42e3d805a15bd648c763aed034b67e4e1c52642e",
+    "previous_binary_sha256": "481df4ca1533a55ea758dc7b2351b21e1d0ff38ba16e8255c8d5d3d2bf13e186",
+    "immediate_revert_script": "/var/tmp/ws-p03-final-e501181/fix-3a18c23/revert-2295a11.sh",
+    "last_restore_drill": "P03-FINAL predecessor manifest",
+    "schema_change": false,
+    "off_volume_gate": "OPEN"
+  },
+  "exit_status": "ACCEPTED",
+  "phase_2_readiness": "READY_FOR_RUNTIME_PARITY_ONLY",
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "handoff_readback": {
+    "utc": "2026-11-30T23:43:16Z",
+    "pid": 490096,
+    "exe": "/opt/websentinel-v1/2295a11/security/pbl4-security-demo",
+    "sha256": "887e112c3985c02daa782a21efe7f5b5f676bc3c785d31cb3f2118360f556645",
+    "effective_nginx_site_and_security_dropin_match": true,
+    "student_and_security_https_index_match": true,
+    "active_units": [
+      "websentinel-r47-security",
+      "websentinel-r47-student",
+      "websentinel-r48-correlator",
+      "websentinel-r47-scorer",
+      "websentinel-r48-sensor",
+      "nginx",
+      "websentinel-r48-rotate.timer"
+    ]
+  }
+}

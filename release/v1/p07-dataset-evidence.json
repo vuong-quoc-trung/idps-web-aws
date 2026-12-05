@@ -1,0 +1,726 @@
+{
+  "stage": "P07",
+  "status": "ACCEPTED_SCOPED_EXTERNAL_DATA_BLOCKED",
+  "checkpoints": {
+    "CP1": "VERIFIED_INVENTORY_METADATA_AND_PINNED_ARTIFACTS",
+    "CP2": "ACCEPTED_SCOPED_CONTROLS_EXTERNAL_POSITIVES_BLOCKED",
+    "CP3": "VERIFIED_SCHEMA_AND_CONTROL_PRIVACY_INDEPENDENT_LABEL_REVIEW_PENDING",
+    "CP4": "DEVELOPMENT_AND_CONTROLS_FROZEN_HOLDOUT_BLOCKED",
+    "CP5": "VERIFIED_EVALUATOR_SCOPED_BASELINES",
+    "CP6": "VERIFIED_READ_ONLY_AWS_AND_HANDOFFS"
+  },
+  "manifest": {
+    "path": "release/v1/p07-dataset-manifest.json",
+    "sha256": "38e87fa247539b5b27fd0a4856553695555ea745aebfd84c9058ef169daaea38"
+  },
+  "aws_read_only": {
+    "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "read_at": "2026-12-04T03:45:17.316975+00:00",
+    "security_pid": 881845,
+    "security_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "suricata_rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "r37": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "native_model_verified": true,
+    "effective_config": {
+      "WS_NATIVE_SCHEMA_CHECK_ONLY": "1",
+      "ENFORCEMENT_MODE": "MANUAL",
+      "AUTO_BLOCK": "false",
+      "COLLECT_ALL_EVENTS": "true"
+    },
+    "kernel_entries": 0,
+    "active_leases": 0,
+    "pending_jobs": 0,
+    "historic_alert_and_link_integrity": {
+      "total": 30,
+      "mismatches": 25,
+      "max_id": 393,
+      "snapshot": "d17de2438d976767db6b4ffcf9fe66cf",
+      "mismatch_snapshot": "6db92a4928641ab91ea5a33acf11cc4d"
+    }
+  },
+  "verification_tools": [
+    {
+      "path": "scripts/v1/p07_build_panels.py",
+      "sha256": "83c4f2ab744419edd90f5076ee109d000b26bd1a5f499102d13b9d2c016d29b8"
+    },
+    {
+      "path": "scripts/v1/p07_evaluate.py",
+      "sha256": "30a9e8e2043d83a4a757f84d78b4130a2cb6c7731a353c838d92ce647f6a347e"
+    },
+    {
+      "path": "scripts/v1/p07_seal_holdout.py",
+      "sha256": "721f29a300a28a1250eeefaea45e03958d95a351ec10a967d24d25c8ab664138"
+    },
+    {
+      "path": "scripts/v1/test_p07_evaluation.py",
+      "sha256": "cbf19213d7f4928a1b775c0e84fd33d7f9941fdb38133486f05ef07c715529aa"
+    },
+    {
+      "path": "scripts/v1/check_rule_quality_benign.py",
+      "sha256": "787c9bb68c417ed0a3eb693406f725cab54d70e8a0a1884bb63143fc0cd00b77"
+    }
+  ],
+  "artifact_readback": {
+    "benign_rebuild_byte_for_byte": true,
+    "catalog_privacy_validated": true,
+    "private_publisher": {
+      "sha256": "2e5654b773792602d5295f8dc810ada98dca6d6fb7eca5ce13d571ad5c2afff3",
+      "bytes": 472480,
+      "matrix_pin": "249f7810b3bbdfef2e898bac120b42ef9857c3da6cf35b8302092e996114a4f5",
+      "lineage_pin": "82baf9d2a75e2219e731bdf11b22f9649a2580783ffc35df30fe851c8c3a5417"
+    }
+  },
+  "verification": {
+    "unittest_pass": 7,
+    "numeric_and_malformed_or_leakage_cases": true,
+    "checked_leakage_axes": [
+      "exact",
+      "near_duplicate",
+      "feature_vector",
+      "source",
+      "session",
+      "capture_group",
+      "template",
+      "collection_window"
+    ],
+    "empty_intake_audit": {
+      "rows": 0,
+      "leakage_cross_role": {
+        "exact": 0,
+        "near_duplicate": 0,
+        "feature_vector": 0,
+        "source": 0,
+        "session": 0,
+        "capture_group": 0,
+        "template": 0,
+        "collection_window": 0
+      },
+      "within_holdout_exact_duplicates": 0,
+      "within_holdout_unresolved_group_bridges": 0,
+      "support": {
+        "G03": {
+          "BENIGN": {
+            "raw_in_scope": 0,
+            "capture_groups": 0,
+            "effective": 0,
+            "required": 1000,
+            "effective_shortfall": 1000,
+            "planning_best_case_upper_fpr_at_floor_effective_n": null
+          },
+          "POSITIVE": {
+            "raw_in_scope": 0,
+            "capture_groups": 0,
+            "effective": 0,
+            "required": 500,
+            "effective_shortfall": 500
+          }
+        },
+        "G06": {
+          "BENIGN": {
+            "raw_in_scope": 0,
+            "capture_groups": 0,
+            "effective": 0,
+            "required": 1000,
+            "effective_shortfall": 1000,
+            "planning_best_case_upper_fpr_at_floor_effective_n": null
+          },
+          "POSITIVE": {
+            "raw_in_scope": 0,
+            "capture_groups": 0,
+            "effective": 0,
+            "required": 500,
+            "effective_shortfall": 500
+          }
+        }
+      },
+      "support_by_unit": {},
+      "primary_unit_required": "REQUEST",
+      "blockers": [
+        "NO_ADMITTED_INDEPENDENT_ROWS",
+        "NO_COMPARABLE_EXPOSURE_ROWS",
+        "INSUFFICIENT_EFFECTIVE_SUPPORT"
+      ],
+      "status": "AUDIT_ONLY_NO_SEAL"
+    },
+    "holdout_evaluation_runs": 0,
+    "controlled_data_privacy": "Fixed catalog fields; digest-only lineage; no raw HTTP"
+  },
+  "rule_baseline": {
+    "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "scope": "Suricata 8.0.3 post-TLS benign only. No native two-class baseline.",
+    "suricata_current": {
+      "post_tls_api_controls": {
+        "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+        "pcap_sha256": "3132756ba8e6ea4ac877e83c6cdd925587a9bb0c0cce5e00b3c30c2ac2fdef69",
+        "http_transactions": 19,
+        "alerts": 0,
+        "cases": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18"
+        ]
+      },
+      "parser_only_controls": {
+        "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+        "pcap_sha256": "b76ba666232196382ab56d22847b795f4ebafdb705c1535d70025854a494cf0d",
+        "http_transactions": 2,
+        "alerts": 0,
+        "cases": [
+          "19",
+          "20"
+        ]
+      },
+      "prediction_sha256": "41676e3abab4c090bf784019a8b48bdad782c1f1f27db4a9f04696a191690ae5"
+    },
+    "suricata_evaluation": {
+      "gate": "G03",
+      "n": 21,
+      "eligible": 19,
+      "observation_coverage": {
+        "numerator": 19,
+        "denominator": 21,
+        "value": 0.9047619047619048
+      },
+      "in_scope_observation_coverage": {
+        "numerator": 19,
+        "denominator": 19,
+        "value": 1.0
+      },
+      "inference_availability": null,
+      "decision_availability": {
+        "numerator": 19,
+        "denominator": 19,
+        "value": 1.0
+      },
+      "outcomes": {
+        "COMPLETE": 19,
+        "OUTSIDE_SCOPE": 2
+      },
+      "in_scope": {
+        "counts": {
+          "tp": 0,
+          "tn": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "recall": null,
+        "precision": null,
+        "fpr": 0.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "f1": null,
+        "groups": 6,
+        "intervals_95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.17646691180696536
+            ],
+            "precision": null,
+            "accuracy": [
+              0.8235330881930346,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        }
+      },
+      "end_to_end": {
+        "counts": {
+          "tp": 0,
+          "tn": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "recall": null,
+        "precision": null,
+        "fpr": 0.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "f1": null,
+        "groups": 8,
+        "intervals_95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.16109761521907956
+            ],
+            "precision": null,
+            "accuracy": [
+              0.8389023847809204,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "non_decision_rows": 2
+      },
+      "calibration": null,
+      "population": "PANEL_ONLY_NO_DEPLOYMENT_PREVALENCE_ESTIMATE",
+      "interval_note": "Exact binomial for four direct proportions. F1 and balanced accuracy use cluster bootstrap. End-to-end no decision counts as no alert."
+    },
+    "student_audit_current": {
+      "test": "integration_tests::student_benign_rule_panel_keeps_all_events_without_alerts",
+      "unique_events": 8,
+      "input_replayed": true,
+      "alerts": 0,
+      "actions": 0,
+      "result": "PASS_LOCAL_POSTGRES"
+    },
+    "nginx_archived": {
+      "reference": "release/v1/p05-rule-quality-evidence.json",
+      "new_evaluation_run": false
+    }
+  },
+  "ai_baseline": {
+    "model": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "native_controls": {
+      "requests": 21,
+      "lineage_rows": 42,
+      "groups": 8,
+      "projector_outcomes_all_controls": {
+        "SCORED": 18,
+        "ABSTAIN": 3
+      },
+      "encoded_unicode": 3,
+      "files": {
+        "benign-catalog.jsonl": "4efcd67eff3775616f2fb599731c5ecbf808a7cf9a47fbcc82779e55d9211e2f",
+        "benign-lineage.jsonl": "44f1943d16e15ccbfae06048169827c7728e6081d1ddc8ef789887aa8dc26d3f",
+        "r37-benign-predictions.json": "eeda723e941cbf885f492fb5741999a3d209de058d14dd0717ef0fecf4bab145"
+      }
+    },
+    "control_evaluation": {
+      "gate": "G06",
+      "n": 21,
+      "eligible": 10,
+      "observation_coverage": {
+        "numerator": 10,
+        "denominator": 21,
+        "value": 0.47619047619047616
+      },
+      "in_scope_observation_coverage": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0
+      },
+      "inference_availability": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0
+      },
+      "decision_availability": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0
+      },
+      "outcomes": {
+        "SCORED": 10,
+        "OUTSIDE_SCOPE": 11
+      },
+      "in_scope": {
+        "counts": {
+          "tp": 0,
+          "tn": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "recall": null,
+        "precision": null,
+        "fpr": 0.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "f1": null,
+        "groups": 3,
+        "intervals_95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.3084971078187607
+            ],
+            "precision": null,
+            "accuracy": [
+              0.6915028921812392,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        }
+      },
+      "end_to_end": {
+        "counts": {
+          "tp": 0,
+          "tn": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "recall": null,
+        "precision": null,
+        "fpr": 0.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "f1": null,
+        "groups": 8,
+        "intervals_95": {
+          "exact_binomial": {
+            "recall": null,
+            "fpr": [
+              0.0,
+              0.16109761521907956
+            ],
+            "precision": null,
+            "accuracy": [
+              0.8389023847809204,
+              1.0
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": null,
+            "precision": null,
+            "fpr": [
+              0.0,
+              0.0
+            ],
+            "accuracy": [
+              1.0,
+              1.0
+            ],
+            "balanced_accuracy": null,
+            "f1": null
+          },
+          "defined_replicates": {
+            "recall": 0,
+            "precision": 0,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 0,
+            "f1": 0
+          }
+        },
+        "non_decision_rows": 11
+      },
+      "calibration": {
+        "n": 0,
+        "brier": null,
+        "ece_10_bins": null
+      },
+      "population": "PANEL_ONLY_NO_DEPLOYMENT_PREVALENCE_ESTIMATE",
+      "interval_note": "Exact binomial for four direct proportions. F1 and balanced accuracy use cluster bootstrap. End-to-end no decision counts as no alert."
+    },
+    "waf_validation": {
+      "gate": "G06",
+      "n": 1325,
+      "eligible": 1325,
+      "observation_coverage": {
+        "numerator": 1325,
+        "denominator": 1325,
+        "value": 1.0
+      },
+      "in_scope_observation_coverage": {
+        "numerator": 1325,
+        "denominator": 1325,
+        "value": 1.0
+      },
+      "inference_availability": {
+        "numerator": 1325,
+        "denominator": 1325,
+        "value": 1.0
+      },
+      "decision_availability": {
+        "numerator": 1325,
+        "denominator": 1325,
+        "value": 1.0
+      },
+      "outcomes": {
+        "SCORED": 1325
+      },
+      "in_scope": {
+        "counts": {
+          "tp": 948,
+          "tn": 269,
+          "fp": 2,
+          "fn": 106
+        },
+        "recall": 0.8994307400379506,
+        "precision": 0.9978947368421053,
+        "fpr": 0.007380073800738007,
+        "accuracy": 0.9184905660377358,
+        "balanced_accuracy": 0.9460253331186064,
+        "f1": 0.9461077844311377,
+        "groups": 354,
+        "intervals_95": {
+          "exact_binomial": {
+            "recall": [
+              0.8796691031827348,
+              0.9169269298067166
+            ],
+            "fpr": [
+              0.0008950141182666963,
+              0.02640361059549974
+            ],
+            "precision": [
+              0.9924159492276117,
+              0.9997449411008912
+            ],
+            "accuracy": [
+              0.9024342673987472,
+              0.932659447532405
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": [
+              0.8339127129374646,
+              0.9473280458071188
+            ],
+            "precision": [
+              0.9942279525709087,
+              1.0
+            ],
+            "fpr": [
+              0.0,
+              0.021055976806422818
+            ],
+            "accuracy": [
+              0.8681012810633789,
+              0.9574714533895725
+            ],
+            "balanced_accuracy": [
+              0.9136409288708423,
+              0.9705843984706233
+            ],
+            "f1": [
+              0.908387303910738,
+              0.9722496668820795
+            ]
+          },
+          "defined_replicates": {
+            "recall": 2000,
+            "precision": 2000,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 2000,
+            "f1": 2000
+          }
+        }
+      },
+      "end_to_end": {
+        "counts": {
+          "tp": 948,
+          "tn": 269,
+          "fp": 2,
+          "fn": 106
+        },
+        "recall": 0.8994307400379506,
+        "precision": 0.9978947368421053,
+        "fpr": 0.007380073800738007,
+        "accuracy": 0.9184905660377358,
+        "balanced_accuracy": 0.9460253331186064,
+        "f1": 0.9461077844311377,
+        "groups": 354,
+        "intervals_95": {
+          "exact_binomial": {
+            "recall": [
+              0.8796691031827348,
+              0.9169269298067166
+            ],
+            "fpr": [
+              0.0008950141182666963,
+              0.02640361059549974
+            ],
+            "precision": [
+              0.9924159492276117,
+              0.9997449411008912
+            ],
+            "accuracy": [
+              0.9024342673987472,
+              0.932659447532405
+            ]
+          },
+          "cluster_bootstrap": {
+            "recall": [
+              0.8339127129374646,
+              0.9473280458071188
+            ],
+            "precision": [
+              0.9942279525709087,
+              1.0
+            ],
+            "fpr": [
+              0.0,
+              0.021055976806422818
+            ],
+            "accuracy": [
+              0.8681012810633789,
+              0.9574714533895725
+            ],
+            "balanced_accuracy": [
+              0.9136409288708423,
+              0.9705843984706233
+            ],
+            "f1": [
+              0.908387303910738,
+              0.9722496668820795
+            ]
+          },
+          "defined_replicates": {
+            "recall": 2000,
+            "precision": 2000,
+            "fpr": 2000,
+            "accuracy": 2000,
+            "balanced_accuracy": 2000,
+            "f1": 2000
+          }
+        },
+        "non_decision_rows": 0
+      },
+      "calibration": {
+        "n": 1325,
+        "brier": 0.023913738419961503,
+        "ece_10_bins": 0.02249763014181605
+      },
+      "population": "PANEL_ONLY_NO_DEPLOYMENT_PREVALENCE_ESTIMATE",
+      "interval_note": "Exact binomial for four direct proportions. F1 and balanced accuracy use cluster bootstrap. End-to-end no decision counts as no alert.",
+      "basis": "HISTORICAL_WAF_SELECT_PRECOMPUTED_VECTORS",
+      "decision_operator": ">",
+      "probability_for_brier_and_ece": "publisher_probability"
+    }
+  },
+  "readiness": {
+    "P08A": "BLOCKED_NO_ADMITTED_TWO_CLASS_RULE_DEVELOPMENT",
+    "P08B": "DEVELOPMENT_READY_PUBLISHER_ONLY_NATIVE_AND_HOLDOUT_BLOCKED"
+  },
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  }
+}

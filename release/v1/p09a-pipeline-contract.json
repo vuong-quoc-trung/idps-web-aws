@@ -1,0 +1,46 @@
+{
+  "schema_version": "p09a-ai-input-accounting-v1",
+  "phase": "P09A_MODEL_INDEPENDENT_LOCAL",
+  "scope_source": "contracts/observation-scope-v1.json",
+  "api_query": "security-web/src/ai_funnel.sql",
+  "unit": {
+    "request": "Distinct non-null trusted NGINX request_id within [from, until) by collector observed_at.",
+    "model": "Readbacks are scoped by registered version and model SHA-256. R37 scores only SIGNED.",
+    "separate_counts": ["edge_events", "explicit_model_input_markers", "persisted_model_results", "file_replays", "alerts"],
+    "denominators": {
+      "population": "observed request IDs; all source rows without a trustworthy ID are outside this request count",
+      "scoring_coverage": "SCORED divided by eligible SIGNED request IDs",
+      "classified_quality": "Requests with ground truth and a usable score, using the paired denominator when comparing models"
+    }
+  },
+  "states": {
+    "OBSERVED": "Request exists in the distinct NGINX population.",
+    "ELIGIBLE": "Trusted signed dispatch marker without contradictory scope. Receipt presence does not establish eligibility.",
+    "OUTSIDE_SCOPE_DIRECT": "Trusted DIRECT leg without SIGNED authority; keep R37 bypassed.",
+    "OUTSIDE_SCOPE_NON_API": "Explicit trusted NGINX edge_non_api observation without SIGNED authority. A missing record is not evidence of non-API traffic.",
+    "UNKNOWN_SCOPE": "No trusted indicator makes the retained request eligible or puts it in a known outside leg.",
+    "PENDING": "Eligible without a final persisted receipt and within two seconds of the first retained collector observation.",
+    "SCORED_BELOW_OR_EQUAL": "Exact versioned usable score less than or equal to registered threshold.",
+    "SCORED_ABOVE": "Exact versioned usable score strictly above threshold; Advisory ceiling ALERT.",
+    "ABSTAIN": "Scorer declined; preserve allowlisted reason where recorded and null score.",
+    "ERROR": "Recognized inference failure or invalid stored state; preserve the allowlisted reason when available.",
+    "LATE": "Abstaining receipt became available after cutoff minus guard; null score.",
+    "MISSING": "Eligible without a final persisted receipt after the grace period. Keep marker-without-result distinct from no input evidence.",
+    "CONFLICT": "Contradictory scope or divergent receipts. Scope and receipt conflict have separate reason codes."
+  },
+  "storage_policy": {
+    "offline_research": {
+      "sources": "License-approved MIT WAF Development and synthetic controls only. Holdout, student records and unrelated sources excluded.",
+      "access": "Owner and designated research execution account only.",
+      "retention": "Duration of authorized experiment and artifact validation. Raw source and any model remain outside Git in mode 0600 files under a mode 0700 directory.",
+      "safeguards": ["no raw/vector logging", "aggregates and artifact digests only in tracked reports", "no swap/core dump in bounded research unit"]
+    },
+    "runtime_production": {
+      "access": "Dedicated local scorer and collector identities; authorized Security viewer reads allowlisted projections via API, not native scorer pipe or SQLite.",
+      "retention": "Seven days for input/result telemetry under the production contract. PostgreSQL purge is present; SQLite and journal lifecycle plus legacy store cleanup require readback or implementation at P09B.",
+      "safeguards": ["no raw URI/body/headers/private marker or vector in telemetry/DB/API", "model SHA pin", "allowlisted reason codes", "runtimes verified independently before release"],
+      "privacy_gate": "PENDING_P09B_RUNTIME_PRIVACY_REVIEW"
+    }
+  },
+  "deployment": "NOT_DEPLOYED_IN_THIS_PHASE"
+}

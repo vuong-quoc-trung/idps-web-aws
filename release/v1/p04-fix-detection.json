@@ -1,0 +1,133 @@
+{
+  "baseline": "2c1d801",
+  "interval": [
+    "2026-12-01T09:48:00Z",
+    "2026-12-02T09:48:00Z"
+  ],
+  "cohort_unit": "distinct student API requests logged at the edge, half-open event-time window",
+  "cohort": {
+    "edge_requests": 0,
+    "physical_edge": 0,
+    "eligible": 0,
+    "direct": 0,
+    "unknown": 0,
+    "audit_requests": 0,
+    "audit_matched": 0,
+    "eligible_exact_http": 0,
+    "eligible_missing_http": 0,
+    "eligible_unmatched": 0,
+    "all_without_match": 0
+  },
+  "raw_segments_bounds_and_counts": {
+    "access.jsonl": {
+      "window_lines": 0,
+      "unique_non_null_request_ids": 0,
+      "types": {},
+      "min": "2026-11-30T06:32:47+00:00",
+      "max": "2026-12-02T10:22:51+00:00"
+    },
+    "audit.jsonl": {
+      "window_lines": 0,
+      "unique_non_null_request_ids": 0,
+      "types": {},
+      "min": "2026-11-30T06:30:37.651874+00:00",
+      "max": "2026-12-02T10:22:51.273932+00:00"
+    },
+    "eve.json": {
+      "window_lines": 50,
+      "unique_non_null_request_ids": 0,
+      "types": {
+        "alert": 50
+      },
+      "min": "2026-11-29T02:08:07.854613+00:00",
+      "max": "2026-12-02T14:02:44.268361+00:00"
+    }
+  },
+  "database_source_counts": "SURICATA|alert|50",
+  "historical_packet_loss": "UNVERIFIED",
+  "coverage_fraction": null,
+  "offline_http": {
+    "http-agent-marker": {
+      "http": 1,
+      "method": "GET",
+      "alerts": [
+        [
+          1000007,
+          3
+        ]
+      ]
+    },
+    "http-method-metadata": {
+      "http": 1,
+      "method": "PROPFIND",
+      "alerts": [
+        [
+          1000018,
+          2
+        ]
+      ]
+    },
+    "http-metadata-control": {
+      "http": 1,
+      "method": "GET",
+      "alerts": []
+    }
+  },
+  "provenance": "Project-generated synthetic Ethernet/TCP conversations derived from the existing benign-catalog.pcap. Identical catalog endpoint and inert response; only the method and QA product label vary. No traffic sent. EVE rows emitted by offline Suricata 8.0.3; no source from live users.",
+  "fixture_sha256": {
+    "http-method-metadata.pcap": "dc33ce84138288af3be2cdef7e871485e5046ffa4cf30bd011ace1496e3f3395",
+    "http-metadata-alerts.eve": "18d110961858fd45f86d0f84255b6379fbc408961432e9af310242f4aba3a8d1",
+    "http-agent-marker.pcap": "b513499c20692bff66e3a7a138af77482effe4d3522d4589bcf2429959a1f4e8",
+    "http-metadata-control.pcap": "84bcfcea33c1302d8e636bf80497ea130ef3eea0db46cea9b405940b3cad28ef"
+  },
+  "downstream_test": "integration_tests::p04_offline_http_metadata_eve_to_detail",
+  "retained_validation_by_source": {
+    "SURICATA": {
+      "UNVERIFIED": 27
+    },
+    "NGINX": {
+      "UNVERIFIED": 12,
+      "AWS_VERIFIED_BENIGN_UA_SCOPE": 1
+    },
+    "STUDENT_AUDIT": {
+      "UNVERIFIED": 19
+    }
+  },
+  "post_change_evidence": {
+    "manifest": "p04-final-fix-serving.json",
+    "offline_dom": [
+      {
+        "sid": "1000018",
+        "severity": 2,
+        "source": "local SQLx viewer API output",
+        "component": "AlertDetail",
+        "signed_target": false,
+        "flow_and_transaction_display_verified": true
+      },
+      {
+        "sid": "1000007",
+        "severity": 3,
+        "source": "local SQLx viewer API output",
+        "component": "AlertDetail",
+        "signed_target": false,
+        "flow_and_transaction_display_verified": true
+      }
+    ],
+    "fresh_eligible_http": [
+      3,
+      1
+    ],
+    "fresh_exact_http": [
+      3,
+      1
+    ],
+    "original_client_ua_visible_at_internal_sensor": false,
+    "origin": "Effective NGINX sets a fixed upstream User-Agent. All four matching EVE HTTP transactions contain that value. Original UA classifier is measured at the edge.",
+    "capture_sample_since_sensor_restart": {
+      "capture.kernel_packets": 463,
+      "capture.kernel_drops": 0,
+      "app_layer.flow.http": 13,
+      "sensor_clock": "12/2/2026 -- 15:52:35 (uptime: 0d, 00h 28m 00s)"
+    }
+  }
+}

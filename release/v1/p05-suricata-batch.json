@@ -1,0 +1,359 @@
+{
+  "scope": "Suricata 8.0.3; existing offline PCAP oracles; isolated capture replay, Unix-socket PostgreSQL 18, authenticated viewer API",
+  "rules_sha256": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+  "parser_profile_sha256": "585f7408f231346bbe8973f1db9e948bd78da4399bbb0635b61e6ce7cbf9dc8f",
+  "aws_profile_sha256": "4f2bef320d5f5662b47d92c86e6016c7249d1edb38a078cd5ee6ead7606a1e23",
+  "test_sources": {
+    "test-config-contracts.py": "0a75354aaca1091df11a9d61696605a410a846fa9d23cc6fd63254730397fb02",
+    "test-extended-rules.py": "aa7de0155d7292724d5d3b83dfffb147638329bd69a91fcb1902c4d966134f99"
+  },
+  "profile_limits": "Production HTTP parser and non-inline stream; fixture address groups, offline checksum override, local EVE sinks. No AF_PACKET, no live proxy, no representative prevalence.",
+  "native_eve_sample_sha256": "8dca553c2fa485463ac909b276d4d4ec8fd67e11cfc7358b8effe09169ff2728",
+  "native_alert_samples": 27,
+  "normalized_alerts": 27,
+  "persisted_alerts": 27,
+  "viewer_details_checked": 27,
+  "scans": 2,
+  "tests": {
+    "extended.ExtendedRuleTests.test_boolean_union_post_body": {
+      "replays": [
+        {
+          "1000025": 4
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_crlf_and_template_uri": {
+      "replays": [
+        {
+          "1000020": 2,
+          "1000021": 3
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_data_body_xss_command": {
+      "replays": [
+        {
+          "1000026": 2,
+          "1000027": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_duplicate_content_length_adjacent_and_separated": {
+      "replays": [
+        {
+          "1000023": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_external_xml_entity_and_benign_xml": {
+      "replays": [
+        {
+          "1000016": 3
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_flood_threshold_per_client_keepalive_and_window": {
+      "replays": [
+        {
+          "1000001": 1
+        },
+        {
+          "1000001": 1,
+          "1000010": 1
+        },
+        {
+          "1000010": 1
+        },
+        {
+          "1000001": 8
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_host_authority_and_normal_hosts": {
+      "replays": [
+        {
+          "1000017": 3
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_http_framing_ambiguity": {
+      "replays": [
+        {
+          "1000015": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_method_policy_preserves_rest_and_cors": {
+      "replays": [
+        {
+          "1000001": 1,
+          "1000018": 10
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_new_header_signatures": {
+      "replays": [
+        {
+          "1000019": 2,
+          "1000024": 1
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_nosql_json_keys": {
+      "replays": [
+        {
+          "1000022": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_ssrf_destination_context_and_public_url_controls": {
+      "replays": [
+        {
+          "1000001": 1,
+          "1000012": 5,
+          "1000014": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_time_blind_sqli_uri_and_post_with_benign_controls": {
+      "replays": [
+        {
+          "1000008": 5,
+          "1000013": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "extended.ExtendedRuleTests.test_web_shell_requires_executable_filename_and_code": {
+      "replays": [
+        {
+          "1000011": 2
+        }
+      ],
+      "status": "PASS"
+    },
+    "basic.SensorRuleTests.test_suricata_rules_against_offline_http_transactions": {
+      "replays": [
+        {
+          "1000002": 2,
+          "1000008": 2,
+          "1000003": 1,
+          "1000004": 2,
+          "1000005": 1,
+          "1000001": 1,
+          "1000006": 1,
+          "1000007": 2,
+          "1000009": 1
+        }
+      ],
+      "status": "PASS"
+    }
+  },
+  "independent": "PENDING_G03",
+  "candidate": "094ab7b8e2892bfb430de4cd431b98d37af2ac1b",
+  "per_sid": {
+    "1000001": {
+      "native_revision": 5,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000002": {
+      "native_revision": 4,
+      "native_severity": 1,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000003": {
+      "native_revision": 3,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000004": {
+      "native_revision": 4,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000005": {
+      "native_revision": 3,
+      "native_severity": 1,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000006": {
+      "native_revision": 3,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000007": {
+      "native_revision": 3,
+      "native_severity": 3,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000008": {
+      "native_revision": 3,
+      "native_severity": 1,
+      "oracles": [
+        "test_time_blind_sqli_uri_and_post_with_benign_controls",
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000009": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_suricata_rules_against_offline_http_transactions"
+      ]
+    },
+    "1000010": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_flood_threshold_per_client_keepalive_and_window"
+      ]
+    },
+    "1000011": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_web_shell_requires_executable_filename_and_code"
+      ]
+    },
+    "1000012": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_ssrf_destination_context_and_public_url_controls"
+      ]
+    },
+    "1000013": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_time_blind_sqli_uri_and_post_with_benign_controls"
+      ]
+    },
+    "1000014": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_ssrf_destination_context_and_public_url_controls"
+      ]
+    },
+    "1000015": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_http_framing_ambiguity"
+      ]
+    },
+    "1000016": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_external_xml_entity_and_benign_xml"
+      ]
+    },
+    "1000017": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_host_authority_and_normal_hosts"
+      ]
+    },
+    "1000018": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_method_policy_preserves_rest_and_cors"
+      ]
+    },
+    "1000019": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_new_header_signatures"
+      ]
+    },
+    "1000020": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_crlf_and_template_uri"
+      ]
+    },
+    "1000021": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_crlf_and_template_uri"
+      ]
+    },
+    "1000022": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_nosql_json_keys"
+      ]
+    },
+    "1000023": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_duplicate_content_length_adjacent_and_separated"
+      ]
+    },
+    "1000024": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_new_header_signatures"
+      ]
+    },
+    "1000025": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_boolean_union_post_body"
+      ]
+    },
+    "1000026": {
+      "native_revision": 1,
+      "native_severity": 2,
+      "oracles": [
+        "test_data_body_xss_command"
+      ]
+    },
+    "1000027": {
+      "native_revision": 1,
+      "native_severity": 1,
+      "oracles": [
+        "test_data_body_xss_command"
+      ]
+    }
+  },
+  "negative_control_limits": "Basic test checks the set of nine SIDs and its HTTP control, excluding the SYN and scanner-UA IDs from its generic negative assertion. The separate existing P04 benign control had zero alerts; SYN boundary completeness and independent field labels remain open."
+}

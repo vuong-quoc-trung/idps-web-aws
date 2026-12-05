@@ -1,0 +1,318 @@
+{
+  "schema_version": "candidate-f2-1",
+  "candidate": "8d764ea06c9dbf489c9faa7d05783bc4f710bb1c",
+  "tree": "8f07ceb3744508d2037154433002a417fa041612",
+  "branch": "codex/websentinel-v1",
+  "predecessor": "7f82237fb13f3987d44d8d751db32a77ecdfda08",
+  "build": {
+    "command": "cargo build --release --locked --offline -j7",
+    "origin": "new target in clean git archive of candidate",
+    "release_directory": "/var/tmp/ws-f2-clean.hJlfQCUQ",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "architecture": "x86_64",
+    "max_required_glibc": "2.39",
+    "unchanged_assets": "Checked original P03 bytes and unchanged Student and Security frontend subtrees; reused outputs.",
+    "artifact_sha256": {
+      "security-web/target/release/pbl4-security-demo": "682c8f18a20b3ee6bbea97d729871a4f4c2a3d2bee42c7d832021dd1f81b9dbe",
+      "student-web/frontend/dist/assets/CatalogShared-DAtzdFT9.js": "f0286c99babfb367c1b39bb91a5c0c2f6c342cc974cc8f17b3254ada0a1069c8",
+      "student-web/frontend/dist/assets/ClassTab-hufchwDN.js": "e14228bcfd32a744d64dbe943eedb1301a3f9b41fc0011a308c6f5e6a25b1fbd",
+      "student-web/frontend/dist/assets/FacultyTab-Bh1-DPYI.js": "0c0e23fe201fe4dcab36d30853ee160b769a092333c34973532872444163a186",
+      "student-web/frontend/dist/assets/MajorTab-42DXMgSm.js": "5d42a8e89a6d9bb43f79a477a102c625d3c652bc819e6d04459086893ae6c956",
+      "student-web/frontend/dist/assets/ProgramTab-WZZz7I9o.js": "10328b451796f2cc4da18377b6177e0b029fe75f11de7a73876b83ca2732e816",
+      "student-web/frontend/dist/assets/index-B5neaMCM.js": "79d5630b47a35955291ce265fdf2b15044e0c9b0dd042021f5bec0e181a73449",
+      "student-web/frontend/dist/assets/index-LVjuXyFk.css": "8acd3f247ef113a5c49a97a42e708794a595838f9d9a88e77e713ba8486f3ba3",
+      "student-web/frontend/dist/favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "student-web/frontend/dist/icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+      "student-web/frontend/dist/images/SOURCES.md": "361ca14e85a0268517df18478e00c6990e50d0416c82f8c335c41218c8e86349",
+      "student-web/frontend/dist/images/bkdn.jpg": "c9999412142a4f2a07c29e7bafe43f1fe2b9d3aa48f325937cd99eca117ba74c",
+      "student-web/frontend/dist/images/dut-campus.jpg": "bc22312a66d45cb45de8de40b67c682a893f48c7013b744078f41d5bcd52d352",
+      "student-web/frontend/dist/images/dut-logo.jpg": "60debf2183878c4d4881e2f0309b2e960400f7bd52887aef573a7489cdea22ca",
+      "student-web/frontend/dist/index.html": "54c5415982a3792a98502678ac43fd72a0db5a47fc06454c147d84fe79afa7aa",
+      "security-web/frontend/dist/assets/index-CneCBX9N.js": "e4c933c98f15006c021e23453d9dae102f6aad5b79874718ff1aabb0908a2327",
+      "security-web/frontend/dist/assets/index-PnjpksYw.css": "06483104cf6db59eb0e83fe7d6c0cd5de1f7f965ff0ef715869bd65b66cb3589",
+      "security-web/frontend/dist/assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+      "security-web/frontend/dist/index.html": "f5a0ba7f7f6b410ca70befb30671e5ac7255ede16cc1c38a4d781f9f2f7a407d",
+      "student-web/backend/target/student-web-0.0.1-SNAPSHOT.jar": "4e9ddf493ec1e2277bd945d9406889d935f0d84ea392e88c1e919940ea10920c"
+    }
+  },
+  "inputs_sha256": {
+    "ai-training/contracts/https-model-r36/serve.py": "81770bee42dc8c39dcbf95fea591dcb05f30be9f69e514d6050ceec873fe04ba",
+    "ai-training/contracts/quality-freeze-r37/release/finalist.onnx": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "ai-training/contracts/quality-freeze-r37/release/manifest.json": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+    "release/v1/fixtures/benign-arp.pcap": "b12379f7d79afe680df4f6a87dc6c67ed1c000af1ad39c76610a64a3d523bdf4",
+    "release/v1/fixtures/benign-catalog.pcap": "d4b12984dc0aef2df6f1f26a58557dae96d204d107a7e5bb00bd2e71a648ac1b",
+    "release/v1/fixtures/benign-edge.jsonl": "c633824d24e40ae08beb421535442ce2de455b8ba1ea2c938ebf0db601dc53e2",
+    "release/v1/p03-candidate.json": "72bffc9e72b4454e8df3fe71fdf5208a3639a10f88f4a551030071e04e5f2d80",
+    "release/v1/p03-f2-rule-matrix.json": "5ea6855ff68a075aaed0af8c13a74925be9f42adba2abfd41f45f6c8dabedad9",
+    "release/v1/recovery-package-v1.json": "047a9dd6f3e086e274b15650f34f6309a314c487271a2f04415022f9f05fb653",
+    "release/v1/serving-baseline.json": "e22166041d3a46acd57beb5563555469dc08f7444654e685b92fb1edbd4b05e0",
+    "scripts/v1/beta_recovery_smoke.py": "7d6c8dba479ba9c534715d429bbab827fca09cc7c58c4ababf53857491bf01cf",
+    "scripts/v1/check_benign_capture.py": "2abc346a6e790003475f1f69101fb215ace56f34f5f3e1e7f5fadb5b92db873f",
+    "scripts/v1/check_edge_capture.py": "14a60d3ae1667953f092853bcf3dadbac524a77228f61b3f4b9b07f2a13c6531",
+    "scripts/v1/rehearse_restore.py": "6b3c8ccaeaaecb1937e8802a084bb7dc2408c29d4377408913b323c907cb7dea",
+    "security-web/Cargo.lock": "81ffe1904918a0188ebad6dce2ac7f129f3d257cc9c2639ebbe44426719918fa",
+    "security-web/config/rule-inventory-v1.json": "d8572b1363885781acf20055a3f33026e4a12f300ad0ee3988f528dddbbab3d4",
+    "security-web/deploy/aws-r48/correlate.py": "31f11426b149212c243b2e3ef1fee1bdaabb3d592c0ddc31afd6857dc92dd73f",
+    "security-web/deploy/aws-r48/correlation_store.py": "ba0268fabc7bb7553920cc45f7f83cd87b502f3e1889d0903b2973a68d597f8a",
+    "security-web/deploy/aws-r48/gateway.py": "b69150e2f0e92e34fca9d731aaf63f685d48e17067c824b35f292dcbfbd5cd69",
+    "security-web/frontend/package-lock.json": "3c9b7a1b8dd7b9636af76b00150580478c8d34eb1c8895c5167cf0d9876007a7",
+    "security-web/migrations/0001_initial.sql": "61644039add9f1a3dcdc7dc72e4ed1f7132231106cb890fafbb1750143b42e42",
+    "security-web/migrations/0002_reliability.sql": "c80dde062540e2dcbfe9704bbf115efda1f33774d0709becb007c0a70d3ea868",
+    "security-web/migrations/0003_shared_foundation.sql": "26b59640f9f416351492f7e901c393c3ece996a0d337d7cda4d9380e454800ba",
+    "security-web/migrations/0004_response_deadlines.sql": "6d5889a01d9ed58221e74f6c23db6ae4949101b176aaa434061cd45a67f4d93d",
+    "security-web/migrations/0005_application_detection.sql": "10c93f9272df332b29e17abf8ef00974243366ed4af6b7cf2120a96d2bd36053",
+    "security-web/migrations/0006_application_methods.sql": "cad4ab0fea08e21b300b12ad5267e5c9da42efeb18ee4ffa9e65293722f17040",
+    "security-web/migrations/0007_security_signals.sql": "8250501da4ad04b562594feebe5665bb7442684204f01ff761cc78f07c09c687",
+    "security-web/migrations/0008_nginx_behavior.sql": "bd278b4e8e2aa8f670cfbf054d8ef8713237c06c9883f40a5201f31a42f35803",
+    "security-web/migrations/0009_nginx_enumeration.sql": "38aa1e4d76b5e515c5fe65c2a3d70a49a2e20ad719c82a6b88ff23373d1b1855",
+    "security-web/migrations/0010_operations_visibility.sql": "79606a7a2a15a77f1e0cc376439f3ff2fb62421514fb19ea176422fac3be1283",
+    "security-web/migrations/0011_ai_shadow.sql": "f2b4039ee6b884bc9c266ff60ba8fb209744240ab81e1271e38ff2d97b3eead1",
+    "security-web/migrations/0012_three_source.sql": "78d1e0bed7a1bd575d4038520c290435031c6328207cf645f77139377eacdd79",
+    "security-web/migrations/0013_detector_links.sql": "9ae61f0f33be64dab3c2387bbcfc3d20693206d61ef0ed3f52febccbec06749e",
+    "security-web/migrations/0014_suricata_origin.sql": "57cc93f83f14a974e32d89c11a8af8b1d1f1506d29f9e67f5c505dfedb34df1e",
+    "security-web/migrations/0015_suricata_lua_shadow.sql": "5e68f55d9aeb66a6b58ca2045a1bd28aa04e0a16d5a4f926add5e189deb7b4ea",
+    "security-web/migrations/0016_prevention_proposals.sql": "c02552e199f613aab405a93e3f01a66c070ed979d3543d5ffc698892d5498423",
+    "security-web/migrations/0017_controlled_prevention.sql": "01cf4595e259cbd28cc4c8769272898f2931ab1a8aeaf485afbb17aa11dfafbe",
+    "security-web/migrations/0018_hybrid_policy.sql": "80bec84a36552919fa0ec98ee9238e664af2e24b2472c11412a05b2feb569094",
+    "security-web/migrations/0019_https_research_shadow.sql": "f559423b71dbb718eca2ad91c921bbf7e7442fa13b1d6fe439db1bc06ef940ab",
+    "security-web/migrations/0020_alert_notifications.sql": "70c1c79498a76f1e2933f35c08811a03fdaa5e06c5cc0bc5f7b5b315b41316d3",
+    "security-web/migrations/0021_pipeline_foundation.sql": "f498293a5ab97439d1e953ae7fa98185b7a2f692a4cb796b4aefefdfc2caee7e",
+    "security-web/migrations/0022_model_receipts.sql": "0d616059b0cb4a57019ba91507d52bb6941a421d13df99ed29af9606f5cfa335",
+    "security-web/nginx/pbl4-access.conf": "520c188e88cca6b803cad828e45ca94aa0be90ec5087b3bd4233cff3908ad163",
+    "security-web/suricata/pbl4.rules": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+    "student-web/backend/pom.xml": "7e24f505e0e824e6d89fdccd0bad71cccf587d2639e964e6fb4d5e54d26fe09a",
+    "student-web/frontend/package-lock.json": "cdceba9d75b7943f94c98002b3a5656ca405b445fd7c58eb13cc1f48e47f66b5"
+  },
+  "r37": {
+    "version": "r37-hgb-uri100-v1",
+    "threshold": 0.7664756774902344,
+    "operator": ">"
+  },
+  "local": {
+    "sensor": {
+      "engine": "8.0.3",
+      "loaded": 27,
+      "failed": 0,
+      "skipped": 0,
+      "http": 1,
+      "flow": 1,
+      "alerts": 0
+    },
+    "edge": {
+      "nginx_version": "nginx version: nginx/1.28.3 (Ubuntu)",
+      "local_executable_sha256": "8ec55a653333b7c7f868ff7c6a554b08b4917ddb4254dd1606ea2972223917a0",
+      "benign_requests": 4,
+      "expected_classifications": 1,
+      "physical_replayed_rows": 8,
+      "normalized": 4,
+      "alerts": 1
+    },
+    "postgres_image": "4ea77c7055dec6a632156aa2cd9f1abaaedeba5f812f104f4e9e1ac37363469b",
+    "rust_tests_passed": [
+      "events::tests::alert_evidence_projection_keeps_provenance_and_hides_sensitive_input",
+      "events::tests::rejects_invalid_sources_timestamps_and_identity",
+      "events::tests::native_generation_is_opt_in_per_record_not_current_epoch",
+      "detection::tests::scanner_user_agents_include_nuclei_and_ffuf_without_substring_matches",
+      "events::tests::custom_http_methods_never_persist_arbitrary_header_text",
+      "events::tests::safe_nginx_edge_hints_do_not_require_logging_query_values",
+      "events::tests::normal_http_and_flow_preserve_features_without_invented_labels",
+      "events::tests::sensitive_proxy_paths_have_named_alerts",
+      "events::tests::accepts_combined_and_redacts_alert_evidence",
+      "investigation::tests::p03_flow_context_and_internal_peers_stay_unattributed",
+      "events::tests::eve_response_metadata_never_creates_request_alerts",
+      "nginx_detection::tests::methods_and_routes_are_precise",
+      "integration_tests::overview_time_windows_and_aggregates",
+      "integration_tests::overview_source_buckets_and_alert_cursor",
+      "security_detection::tests::new_rules_require_confirmed_reason_and_status",
+      "integration_tests::overview_public_counts_observations_and_hides_archived_ai",
+      "security_detection::tests::requires_explicit_decision_and_matching_status",
+      "nginx_detection::tests::enumeration_counts_distinct_sanitized_paths",
+      "foundation_tests::dataset_off_keeps_detections_and_uses_no_normal_event_rows",
+      "foundation_tests::post_proxy_origin_persists_replay_restart_search_and_stats",
+      "foundation_tests::authentication_counter_correlates_two_sources_and_resets_on_success",
+      "security_detection::tests::repeated_one_identity_and_generic_errors_do_not_trigger",
+      "integration_tests::p03_funnel_model_isolation_and_rbac",
+      "integration_tests::p03_edge_metadata_to_alert_api",
+      "nginx_detection::tests::thresholds_replay_and_proxy_scope",
+      "integration_tests::f2_nginx_classification_from_producer_journal",
+      "integration_tests::alert_investigation_filters_and_links",
+      "foundation_tests::app_auth_threshold_dedup_escalation_and_no_auto",
+      "foundation_tests::app_authorization_probing_failures_and_redacted_paths",
+      "foundation_tests::app_new_behavior_rules_thresholds_and_sources",
+      "security_detection::tests::thresholds_distinct_subjects_replay_and_out_of_order",
+      "security_detection::tests::f2_server_signals_from_audit_file_to_api",
+      "foundation_tests::app_burst_loopback_null_ipv6_and_sources"
+    ],
+    "correlation": {
+      "python_tests": 12,
+      "requests": 171,
+      "matched": 165,
+      "missing": 3,
+      "ambiguous": 1,
+      "error": 1,
+      "late": 1,
+      "unexplained": 0,
+      "peak_rss_kib": 29212
+    },
+    "rollback": {
+      "beta_smoke": true,
+      "dual_ledger_startup": true,
+      "total_seconds": 22.784,
+      "scope": "isolated quiescent PostgreSQL fixtures",
+      "restore_seconds": 11.49,
+      "post_cutover_fixture_rows_lost": 0,
+      "security_pre_sha256": "257cc815fbc8928e5e8109eb884e8076fb598faaea9d8deb1f42bae27f80d3f9",
+      "student_dump_sha256": "6caee1f18d5073fb81c6aadc018f0507fd7beace65149d17135ddbd087d475ae",
+      "candidate_dump_sha256": "da3a57ca76e2c7f7a5c8ef6a725708686817788dd8fdcbebefa2045ee95675a9"
+    },
+    "portable_checkpoint": {
+      "pending_output_restored": 8,
+      "input_references_lost_on_inode_change": 4
+    }
+  },
+  "aws_beta": {
+    "control_plane": "One running m7i-flex.large matched the regional WebSentinel project name filter.",
+    "guest": {
+      "utc": "2026-11-29 03:07:11.929986+00:00",
+      "units": {
+        "nginx": {
+          "ActiveState": "active",
+          "MemoryCurrent": "14180352",
+          "CPUQuotaPerSecUSec": "infinity",
+          "MemoryMax": "infinity",
+          "LimitFSIZE": "infinity",
+          "User": "",
+          "ReadWritePaths": ""
+        },
+        "websentinel-r48-sensor": {
+          "ActiveState": "active",
+          "MemoryCurrent": "26460160",
+          "CPUQuotaPerSecUSec": "250ms",
+          "MemoryMax": "402653184",
+          "LimitFSIZE": "67108864",
+          "User": "ws-r48-sensor",
+          "ReadWritePaths": "/var/lib/websentinel-r48/sensor"
+        },
+        "websentinel-r48-correlator": {
+          "ActiveState": "active",
+          "MemoryCurrent": "11759616",
+          "CPUQuotaPerSecUSec": "100ms",
+          "MemoryMax": "100663296",
+          "LimitFSIZE": "67108864",
+          "User": "ws-r48-correlator",
+          "ReadWritePaths": "/var/lib/websentinel-r48/proof"
+        },
+        "websentinel-r47-security": {
+          "ActiveState": "active",
+          "MemoryCurrent": "149336064",
+          "CPUQuotaPerSecUSec": "150ms",
+          "MemoryMax": "536870912",
+          "LimitFSIZE": "infinity",
+          "User": "ws-r47-security",
+          "ReadWritePaths": ""
+        },
+        "websentinel-r47-scorer": {
+          "ActiveState": "active",
+          "MemoryCurrent": "40579072",
+          "CPUQuotaPerSecUSec": "250ms",
+          "MemoryMax": "805306368",
+          "LimitFSIZE": "134217728",
+          "User": "ws-r47-scorer",
+          "ReadWritePaths": ""
+        },
+        "websentinel-r47-student": {
+          "ActiveState": "active",
+          "MemoryCurrent": "318291968",
+          "CPUQuotaPerSecUSec": "400ms",
+          "MemoryMax": "1610612736",
+          "LimitFSIZE": "infinity",
+          "User": "ws-r47-student",
+          "ReadWritePaths": "/var/lib/websentinel-r47/student"
+        },
+        "websentinel-r48-rotate.timer": {
+          "ActiveState": "active"
+        }
+      },
+      "sha256": {
+        "nginx_site": "45fb9408b6e4983318398008180e864659dd0ab1e212c0317baac1cd30b36bdc",
+        "suricata_yaml": "40168179d5517343fbfcfe7bcc288494569f303b629298252ac8aef6d18a02ad",
+        "suricata_rules": "799d8112a7f1a941cf69e7cdb90b1158b2195a9990e6e1e5e2004360bd046033",
+        "correlator_py": "4b2db9723048aed23fbe4caa978a8c8bd29e55e82670bfb011bfd7840f5cc5eb",
+        "gateway_py": "9be1ba1c4b18b4fba80fddb1d651d648fcfad1afe3575e0b6b78d845611e8f74",
+        "rust_running": "95b584d94f6e9a693cf6d1da652c01fa42ac5fef878a79a268e9450ae5f800c3",
+        "model_onnx": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff"
+      },
+      "p02_store_present": false,
+      "migration_versions": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
+      "rotation": {
+        "segment_count": 4,
+        "nginx_reopen_hook": true
+      },
+      "disk_free_mib": 30634,
+      "ai_tables": "f|f|f",
+      "sensor_load": "Info: detect: 1 rule files processed. 27 rules successfully loaded, 0 rules failed, 0 rules skipped",
+      "lab_units_active": ""
+    },
+    "additional": {
+      "utc": "2026-11-29 03:13:43.132491+00:00",
+      "arch": "x86_64",
+      "glibc": "glibc 2.43",
+      "nginx_log_has_ua_classification": false,
+      "correlator_can_read_inputs": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "correlator_can_write_proof_dir": true,
+      "availability": {
+        "memory_available_kib": 6339392
+      },
+      "db_version": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "nginx_binary_version": "nginx version: nginx/1.28.3 (Ubuntu)",
+      "effective_groups": ""
+    },
+    "retained_rule_ids": [
+      "APP-1002",
+      "APP-1015",
+      "COMMAND_INJECTION",
+      "PATH_TRAVERSAL",
+      "SID 1000001",
+      "SQLI",
+      "XSS"
+    ],
+    "sqlx_checksums_1_to_20_match": true,
+    "configuration": {
+      "format_anchor_count": 1,
+      "map_include": true,
+      "maps_sha256": "fcbef94a666e4748b76bae3f9c011043dc005d71adc88beaf7008dfa277bea9d",
+      "utc": "2026-11-29 03:14:42.960346+00:00",
+      "sensor_metadata": {
+        "loopback": true,
+        "ingress": true,
+        "http_events": true,
+        "alert_events": true
+      },
+      "active_netns_lab_count": 1
+    },
+    "read_only_site_delta": {
+      "nginx_proc_sha256": "7d81c34e67c98d8ce47788ead6232446832d6778526e8830440027b474494bca",
+      "site_baseline": "45fb9408b6e4983318398008180e864659dd0ab1e212c0317baac1cd30b36bdc",
+      "logical_site_candidate": "7055c9de3f33bf323542381dcc181c8b72550bfd86a80ca3854acd7778d7ad3b",
+      "inverse_matches": true,
+      "runtime_libs": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libssl.so.3"
+      ]
+    },
+    "lab": {
+      "firewall_peer_present": true,
+      "project_phase1_lab_authorization": "UNVERIFIED",
+      "historical_transient_units": true
+    }
+  },
+  "deployment": "NOT_DEPLOYED"
+}

@@ -1,0 +1,250 @@
+{
+  "schema_version": "p11-serving-and-closure-v1",
+  "P10_RELEASE_STATUS": "DEPLOYED_ACCEPTED_SCOPED",
+  "aws_serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+  "runtime_delta": "funnel SQL and bundled registry metadata only",
+  "serving_manifest_p09a_predecessor": {
+    "path": "release/v1/p09a-acceptance-manifest.json",
+    "sha256": "f1e9052cbb3a2f82aaa8c7136a13f24235b048e1f3d7b321183fe253be6fd90c"
+  },
+  "p10_source_and_binary": {
+    "path": "release/v1/p10-data-coverage-evidence.json",
+    "sha256": "76d139d0dca8720a246d5c91941c97a3a39cd9e9d2e762b0ae12eedbfcbc1ea9"
+  },
+  "deployment": {
+    "snapshot_utc": "2026-12-04T11:52:19.329095+00:00",
+    "healthy_utc": "2026-12-04T11:52:19.765808+00:00",
+    "old_pid": 918194,
+    "security_pid": 932929,
+    "scorer_pid": 918328,
+    "binary_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+    "candidate_registry_sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde",
+    "rollback_path": "/var/backups/websentinel-p11-p10/bde167d/rollback.py",
+    "rollback_script_sha256": "4ba35cd0194b65905c8a335aa3789fa82d782c39c7283181cb13f0a504261458",
+    "rollback_checksums_sha256": "566b75c46f6b5bef41c1ba961ed7bb4df24b3ca49e01fa709008f20aebe2d3fb",
+    "timer_active": true
+  },
+  "rollback": {
+    "disarmed_at": "2026-12-04T11:54:10.165800+00:00",
+    "timer_active": false,
+    "armed": false,
+    "manual_rollback_verified": true,
+    "security_pid": 932929,
+    "scorer_pid": 918328
+  },
+  "aws": {
+    "runtime": {
+      "observed_utc": "2026-12-04T11:53:33.611022+00:00",
+      "services_active": 8,
+      "service_pids": {
+        "nginx": 905668,
+        "postgresql@18-main": 905461,
+        "websentinel-aws-prevention": 905509,
+        "websentinel-r47-scorer": 918328,
+        "websentinel-r47-security": 932929,
+        "websentinel-r47-student": 905528,
+        "websentinel-r48-correlator": 906519,
+        "websentinel-r48-sensor": 931889
+      },
+      "backend_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+      "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+      "flyway_versions": [
+        "1",
+        "2"
+      ],
+      "schema_ledger": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "loaded_rules": 26,
+      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+      "nginx_config_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+      "prevention_effective": {
+        "ENFORCEMENT_MODE": "MANUAL",
+        "AUTO_BLOCK": "false"
+      },
+      "db_leases_and_jobs": "0|0",
+      "kernel_entries": 0
+    },
+    "r37": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false
+    },
+    "r37_onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "frontend": {
+      "read_at": "2026-12-04T11:53:30.900315+00:00",
+      "assets": {
+        "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+        "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+        "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+        "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+      },
+      "student": 200,
+      "security": 200
+    },
+    "browser": {
+      "funnel": {
+        "observed": 32,
+        "eligible": 22,
+        "scored": 22,
+        "missing": 0,
+        "pending": 0,
+        "outside_scope_direct": 10,
+        "outside_scope_non_api": 0,
+        "above_threshold": 0
+      },
+      "registry": {
+        "SURICATA": 27,
+        "NGINX": 13,
+        "STUDENT_AUDIT": 19
+      },
+      "declared": 59,
+      "enabled": 58,
+      "registry_revision_matches": 59,
+      "drawer_tabs": 5,
+      "related_activity": "392_TO_393",
+      "console_errors": 0
+    },
+    "final_read_utc": "2026-12-04T11:56:27.112382+00:00",
+    "journal_priority_err_since_cutover": 0
+  },
+  "scope_sql_check": {
+    "utc": "2026-12-04T11:52:59.701096+00:00",
+    "pid": 932929,
+    "binary_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+    "scope": "frozen release SQL on EC2 PostgreSQL with read-only synthetic CTEs",
+    "funnel_sql_sha256": "e7f0af893fd44b24c545c554e899e39c3f8e6fd4c7335d9b9a9fbb83654d92ac",
+    "results": {
+      "observed": 4,
+      "scope_conflict": 1,
+      "unknown_scope": 1,
+      "outside_scope_direct": 1,
+      "outside_scope_non_api": 1,
+      "eligible": 0,
+      "reasons": [
+        {
+          "reason": "CONFLICTING_EDGE_SCOPE",
+          "outcome": "CONFLICT",
+          "requests": 1
+        }
+      ]
+    }
+  },
+  "client_roster": {
+    "prepared_before_send": true,
+    "plan_sha256": "3906c880f2711bf34a2dfa4a4026fe283c81f820808b63e255970be6086b7083",
+    "receipt_ledger_sha256": "82dae93f27b9df63bddeb5c476f1e3d96476e60b92554d702f6471d45d1783f3",
+    "bounds_utc": [
+      "2026-12-04T11:52:37.190Z",
+      "2026-12-04T11:53:07.122Z"
+    ],
+    "sent": 36,
+    "http_acknowledged": 36,
+    "accounted_including_documented_out_of_scope": 36,
+    "expected_student_api": 32,
+    "nginx_observed": 32,
+    "sidecar_observed": 32,
+    "audit_observed": 32,
+    "funnel_accounted": 32,
+    "signed_eligible": 22,
+    "valid_scores": 22,
+    "direct_outside_scope": 10,
+    "edge_non_api_http_acknowledged_outside_funnel": 4,
+    "unexplained_missing": 0,
+    "duplicates": 0,
+    "wrong_links": 0,
+    "registry_revision_matches": 59,
+    "testing_scope": "Benign production roster. Conflict/unknown verified separately using read-only test SQL."
+  },
+  "telemetry_privacy": {
+    "from_utc": "2026-12-04T11:52:37.190Z",
+    "to_utc": "2026-12-04T11:53:07.122Z",
+    "static_normalized_nginx_rows": 0,
+    "cohort_sqlite_receipts": {
+      "rows": 22,
+      "with_vectors": 0,
+      "forbidden_key_rows": 0
+    },
+    "outbox_pending": 0,
+    "cohort_journal": {
+      "input-receipt-1": 22,
+      "forbidden": 0,
+      "duplicates": 0,
+      "SCORED": 22
+    },
+    "legacy_vectors": {
+      "n": 977,
+      "earliest_receipt_utc": "2026-11-25T13:07:05.226620+00:00",
+      "latest_receipt_utc": "2026-12-04T04:57:00.264546+00:00",
+      "mode": "0o600"
+    },
+    "read_utc": "2026-12-04T11:53:31.416936+00:00"
+  },
+  "acceptance": {
+    "engineering": "ACCEPTED_SCOPED",
+    "aws_pipeline": "AWS_ACCEPTED_SCOPED",
+    "retention": "BLOCKED_LIVE_SAFETY_GATE",
+    "independent_quality": "BLOCKED_PENDING_APPROVED_DATA",
+    "stable_release": "BLOCKED_OPEN_GATES"
+  },
+  "outputs": [
+    {
+      "path": "release/v1/p11-regression-evidence.json",
+      "sha256": "7ac15e11ca22ce8981829342467b45a1c4cf7c6a86669a9843ae6cc723c3c44b"
+    },
+    {
+      "path": "release/v1/p11-input-data-contract.json",
+      "sha256": "726760d5b79483387a0d23b85aeae54111f6daae93a716e16c46294fd08c91be"
+    },
+    {
+      "path": "release/v1/p11-recovery-evidence.json",
+      "sha256": "6965fb7a037c5d40a6b7c18d1d63037146cb808d9693ed747370d9bced5354f6"
+    },
+    {
+      "path": "release/v1/p11-retention-evidence.json",
+      "sha256": "162cefa4e71c0af6683ae4f1c253ce394a6a49bbbf0d9f6493475ad6a9303ab9"
+    },
+    {
+      "path": "release/v1/p12-data-admission-handoff.json",
+      "sha256": "20ac5b1feec26280b60262d75c31ea33a15ac0baa29ebfecc5f262eac59520ec"
+    }
+  ],
+  "final_configuration_binding": true,
+  "gates_open": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "holdout_evaluation_runs": 0,
+  "new_model_training_runs": 0,
+  "next": "P12_DATA_ADMISSION_OWNER_START"
+}

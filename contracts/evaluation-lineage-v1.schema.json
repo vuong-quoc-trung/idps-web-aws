@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approved evaluation item lineage, without request contents",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","sample_id","source_artifact_sha256","capture_group","feature_abi","collection_window","permission_ref","label","label_basis","adjudication_ref","split"],
+  "properties": {
+    "schema_version": {"const":"evaluation-lineage-1"},
+    "sample_id": {"$ref":"#/$defs/digest"},
+    "source_artifact_sha256": {"$ref":"#/$defs/digest"},
+    "capture_group": {"$ref":"#/$defs/digest"},
+    "feature_abi": {"const":"idps-uri100-raw-ascii-r26-v1"},
+    "permission_ref": {"$ref":"#/$defs/digest"},
+    "collection_window": {"type":"object","required":["from","until"],"additionalProperties":false,"properties":{"from":{"type":"string","format":"date-time"},"until":{"type":"string","format":"date-time"}}},
+    "label": {"enum":["BENIGN","POSITIVE","INDETERMINATE"]},
+    "label_basis": {"enum":["CONTROLLED_FIXTURE","INDEPENDENT_ADJUDICATION"]},
+    "adjudication_ref":{"$ref":"#/$defs/digest"},
+    "split":{"enum":["TRAIN","VALIDATION","CALIBRATION","INDEPENDENT_TEST","EXCLUDED"]}
+  },
+  "allOf":[{"if":{"properties":{"label":{"const":"INDETERMINATE"}}},"then":{"properties":{"split":{"const":"EXCLUDED"}}}}],
+  "$defs":{"digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}}
+}

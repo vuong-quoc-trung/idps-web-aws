@@ -1,0 +1,300 @@
+{
+  "status": "P06_COMPLETED_READY_FOR_P07",
+  "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "serving_manifest": "release/v1/p05-rq01-serving.json",
+  "field_coverage": "docs/v1/P05_FIELD_COVERAGE.md",
+  "issue_register": "docs/v1/IMPLEMENTATION_STATUS.md#p06--ai-root-cause-analysis",
+  "frozen_baseline": {
+    "version": "r37-hgb-uri100-v1",
+    "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "manifest_sha256": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "threshold": 0.7664756774902344,
+    "operator": ">",
+    "maximum_action": "ALERT"
+  },
+  "next_phase_scope": "AI root-cause analysis on pinned R37 and independently labelled cohorts; explicit owner start",
+  "accepted_foundation": {
+    "post_tls_sensor": "ACCEPTED_SCOPED",
+    "alert_detail": "ACCEPTED_SCOPED",
+    "fresh_accounting": {
+      "MATCHED": 2,
+      "OUTSIDE_SIGNED_SCOPE": 2
+    },
+    "cross_source_direct": "VERIFIED_INVESTIGATION_ONLY",
+    "prevention": {
+      "profile": "MANUAL",
+      "auto_block": false
+    },
+    "direct_list_projection": "ACCEPTED_INVESTIGATION_ONLY",
+    "p05u_01": "CLOSED",
+    "student_audit_drawer": "AWS_VERIFIED_FIVE_TABS_AND_OBSERVED_GROUP_HISTORY",
+    "student_audit_episode_evidence": "AWS_VERIFIED_P05RQ_01_FOR_NEW_EPISODES"
+  },
+  "documented_boundaries": [
+    "Direct binding serves investigation only. Signed joins, R37 eligibility, prevention targets and action authorization use their original contracts.",
+    "Use independent, approved evidence for G03. Do not use detector agreement, HTTP status, historical AI or Hybrid decisions as ground truth.",
+    "Full release remains gated by independent evaluation, public enforcement, soak, recovery and sign-off."
+  ],
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "started": true,
+  "provenance": {
+    "classes": {
+      "OWNER_TEST_CONFIRMED": "Explicit controlled test plus record-level provenance and oracle. Approval, time and IP alone are insufficient.",
+      "OWNER_TEST_SUSPECTED": "Test association with partial record-level evidence; hold out from labelled data until resolved.",
+      "NATURAL_TRAFFIC": "Attributed production request with independent evidence excluding test lineage; does not imply a benign or malicious label.",
+      "UNKNOWN": "Per-record provenance is insufficient to apply another label. Preserve original metadata and exclude from labelled sets."
+    },
+    "historical_alert_assignments": [
+      {
+        "alert_id_range": [
+          238,
+          250
+        ],
+        "classification": "UNKNOWN",
+        "records": 13,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          263,
+          263
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          275,
+          294
+        ],
+        "classification": "UNKNOWN",
+        "records": 20,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          334,
+          372
+        ],
+        "classification": "UNKNOWN",
+        "records": 39,
+        "reason": "Owner supplied the alert set and observation window; no exact test-action receipt or independent natural-traffic provenance for individual rows."
+      },
+      {
+        "alert_id_range": [
+          385,
+          385
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          386,
+          386
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          387,
+          387
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          388,
+          388
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          389,
+          389
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          390,
+          390
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          391,
+          391
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          392,
+          392
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Verified source linkage does not identify the actor or an authorized test run."
+      },
+      {
+        "alert_id_range": [
+          393,
+          393
+        ],
+        "classification": "UNKNOWN",
+        "records": 1,
+        "reason": "Separate Student Audit alert. No independent record-level source label."
+      }
+    ],
+    "new_controlled_cohort": {
+      "class": "OWNER_TEST_CONFIRMED",
+      "actor": "Codex under owner authorization",
+      "purpose": "benign HTTP pipeline acceptance",
+      "records": 4,
+      "scope": "browser requests matched exactly to source records",
+      "exclude_from_natural_traffic_and_model_quality_benchmark": true
+    },
+    "natural_traffic_labelled_rows": 0,
+    "suspected_rows_assigned": 0,
+    "quality_ground_truth_from_alerts": false,
+    "p05u01_controlled_cohort": {
+      "class": "OWNER_TEST_CONFIRMED",
+      "actor": "Codex under owner authorization",
+      "purpose": "benign post-deployment pipeline acceptance",
+      "records": 2,
+      "scope": "one signed and one direct normal Student read with exact source reconciliation",
+      "exclude_from_natural_traffic_and_model_quality_benchmark": true
+    }
+  },
+  "p06_backlog": [
+    "dataset provenance and independent labels",
+    "leakage and group-aware splits",
+    "offline/runtime URI100 parity",
+    "AWS domain shift and inference coverage",
+    "calibration and threshold evaluation",
+    "independent Recall, Balanced Accuracy and FPR estimates with uncertainty"
+  ],
+  "rule_quality": {
+    "evidence_manifest": "release/v1/p05-rule-quality-evidence.json",
+    "report": "docs/v1/RULE_QUALITY_OPTIMIZATION_REPORT.md",
+    "serving_registry_sha256": "ce0402e28bc1977133df043b80ee4cfb3186e7f8a5660817b415fca98092fac0",
+    "rules": {
+      "before": {
+        "declared": 59,
+        "enabled": 58,
+        "SURICATA": 27,
+        "NGINX": 13,
+        "STUDENT_AUDIT": 19
+      },
+      "after": {
+        "declared": 59,
+        "enabled": 58,
+        "SURICATA": 27,
+        "NGINX": 13,
+        "STUDENT_AUDIT": 19
+      },
+      "sensor_loaded": 26,
+      "sensor_failed": 0,
+      "sensor_skipped": 0,
+      "suricata_sid_1000001": "DISABLED_BY_POST_TLS_ARCHITECTURE",
+      "new_rules_proposed": 0,
+      "new_rules_validated": 0,
+      "new_rules_deployed": 0
+    },
+    "suricata_active_revisions": {
+      "SID 1000002": "4",
+      "SID 1000003": "3",
+      "SID 1000004": "4",
+      "SID 1000005": "3",
+      "SID 1000006": "3",
+      "SID 1000007": "3",
+      "SID 1000008": "3",
+      "SID 1000009": "1",
+      "SID 1000010": "1",
+      "SID 1000011": "1",
+      "SID 1000012": "1",
+      "SID 1000013": "1",
+      "SID 1000014": "1",
+      "SID 1000015": "1",
+      "SID 1000016": "1",
+      "SID 1000017": "1",
+      "SID 1000018": "1",
+      "SID 1000019": "1",
+      "SID 1000020": "1",
+      "SID 1000021": "1",
+      "SID 1000022": "1",
+      "SID 1000023": "1",
+      "SID 1000024": "1",
+      "SID 1000025": "1",
+      "SID 1000026": "1",
+      "SID 1000027": "1"
+    },
+    "ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "sensor_config_sha256": "fd129a1400609709773e5496ea563dd96580d6241fc583bd89679bae3f839ffa",
+    "observation_scope": "contracts/observation-scope-v1.json",
+    "g03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "local_candidate_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "p05rq_01": "CLOSED_AWS_FOR_NEW_EPISODES",
+    "lineage_restriction": "Preserve the 25 historical discordant APP-* rows. Use only detector_alert_links for their recorded request association, and exclude unadjudicated production alerts from labelled evaluation cohorts.",
+    "serving_runtime_readback_utc": "2026-12-04T02:39:13.095002+00:00",
+    "latest_serving_evidence": "release/v1/p05-rq01-serving.json"
+  },
+  "aws_serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "g03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+  "p07_independent_evaluation": {
+    "phase": "P07",
+    "scope": [
+      "G03_RULE_BASED_DETECTION",
+      "G06_AI"
+    ],
+    "status": "PLANNED_NOT_STARTED"
+  },
+  "p06_result": {
+    "status": "ACCEPTED_SCOPED",
+    "report": "docs/v1/AI_ROOT_CAUSE_ANALYSIS_P06.md",
+    "evidence_manifest": "release/v1/p06-rca-evidence.json",
+    "serving_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "aws_funnel_7d": {
+      "edge_ids": 1186,
+      "eligible": 447,
+      "scored": 447,
+      "above_threshold": 0,
+      "unknown_scope": 125
+    },
+    "historical_holdout": "REPRODUCED_BYTE_IDENTICAL",
+    "production_quality": "UNVERIFIED_NO_INDEPENDENT_NATIVE_TEST",
+    "confirmed_compatibility_gap": "PERCENT_DECODED_UNICODE_ADMISSION"
+  },
+  "next_phase": {
+    "prompt": "P07_INDEPENDENT_DATASET_AND_EVALUATION",
+    "handoff": "release/v1/p07-handoff.json",
+    "started": false
+  }
+}

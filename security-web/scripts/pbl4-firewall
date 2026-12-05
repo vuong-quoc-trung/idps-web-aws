@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Both this wrapper and the installed policy module must be root-owned.
+exec /usr/bin/python3 /usr/local/libexec/pbl4-firewall-policy.py "$@"

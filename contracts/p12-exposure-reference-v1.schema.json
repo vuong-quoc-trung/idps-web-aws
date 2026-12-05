@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P12 restricted exposure fingerprint roster row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["panel", "artifact_sha256", "ordinal", "namespace", "exact", "canonical", "template", "near_bands", "source", "session", "capture_group", "feature_vectors", "from", "until"],
+  "properties": {
+    "panel": {"enum": ["WAF_DEVELOPMENT", "P07B", "R2_FRESH", "R3_FRESH", "OTHER_APPROVED_EXPOSURE"]},
+    "artifact_sha256": {"$ref": "#/$defs/sha256"},
+    "ordinal": {"type": "integer", "minimum": 1},
+    "namespace": {"$ref": "#/$defs/sha256"},
+    "exact": {"$ref": "#/$defs/sha256"}, "canonical": {"$ref": "#/$defs/sha256"},
+    "template": {"$ref": "#/$defs/sha256"}, "source": {"$ref": "#/$defs/sha256"},
+    "session": {"$ref": "#/$defs/sha256"}, "capture_group": {"$ref": "#/$defs/sha256"},
+    "near_bands": {"type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+    "feature_vectors": {"type": "object", "maxProperties": 16, "propertyNames": {"pattern": "^[a-z][a-z0-9-]{1,63}$"}, "additionalProperties": {"$ref": "#/$defs/sha256"}},
+    "from": {"type": "string", "format": "date-time"}, "until": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

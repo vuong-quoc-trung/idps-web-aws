@@ -1,0 +1,34 @@
+{
+  "candidate": "515dd2b91fd5adce3009705b1015f95ed741ecdb",
+  "aws_serving_at_check": "2c1d801",
+  "scope": "Read-only check of previously approved private peer on existing EC2; single benign HTTPS GET",
+  "sample_utc": "2026-12-02T15:38:19Z",
+  "peer_https": 200,
+  "pending_actions": 0,
+  "pending_proposals": 0,
+  "active_db_targets": 0,
+  "kernel_entries": 0,
+  "auto_actions_today_utc": 0,
+  "existing_manual_evidence": "p04-serving.json",
+  "positive_auto_lease_seconds_verified_on_aws": null,
+  "auto_ttl_contract_seconds": 900,
+  "manual_ttl_bounds_seconds": [
+    60,
+    86400
+  ],
+  "authorized_auto_rules": 0,
+  "production_actuator_profile": "MANUAL",
+  "isolated_c2_host_attestation": "ABSENT",
+  "isolated_harness_compatible": false,
+  "local_tests": [
+    "c2_cannot_execute_or_accept_invalid_reason",
+    "c2_approval_idempotency_conflict_expiry_rbac",
+    "c2_proposal_audit_and_bypass",
+    "restore_does_not_override_pending_unblock",
+    "c2_http_roles_and_closed_legacy_routes"
+  ],
+  "outstanding": {
+    "P04-03": "Owner-supervised independent public client and recovery path; observe block, unblock, expiry and administration continuity",
+    "P04-04": "Approve eligible producer-to-target evidence and an isolated AUTO-capable profile; demonstrate actual 900-second expiry, journal recovery, duplicate and failure outcomes within that scope before considering public authorization."
+  }
+}

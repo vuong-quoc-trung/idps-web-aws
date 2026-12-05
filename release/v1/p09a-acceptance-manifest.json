@@ -1,0 +1,257 @@
+{
+  "schema_version": "p09a-serving-v1",
+  "status": "AWS_ACCEPTED_SCOPED",
+  "aws_serving_commit": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+  "release_id": "p09a-7022ee3",
+  "assembled_source": {
+    "base_git_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "recipe": "Archive the baseline and copy only the listed source overlays by Git ref. Run cargo build --offline --locked --release --bin pbl4-security-demo in security-web. Release transports the ELF and two scorer scripts. Fixtures/contracts are source evidence.",
+    "overlays": [
+      {
+        "path": "ai-training/contracts/https-model-r36/serve.py",
+        "git_ref": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+        "sha256": "54c464ce9369a30929aacf2b8432881fb7a5710ad7e16aaef617088dd792b33f",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "ai-training/contracts/https-model-r36/test_runtime.py",
+        "git_ref": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+        "sha256": "36daad0ce7adfa62af4f71b6b61417eca38a25b70af49e08ebf32a0804c29126",
+        "purpose": "REGRESSION_ONLY"
+      },
+      {
+        "path": "ai-training/contracts/https-shadow-r35/receiver.py",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "contracts/canonical-event-v1.schema.json",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "546fd96bbee8daf266632170f20bc8c6bd8f08f561c975144de3bdafd199dc84",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "scripts/v1/p09a_pipeline_fixture.py",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "efe9d00e619b0d2821865b834c35c3d5713926a6f820becc22ac34e6fc0e905b",
+        "purpose": "REGRESSION_ONLY"
+      },
+      {
+        "path": "security-web/src/ai_funnel.sql",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "f0626ade64aa065e0f57ba60e44261ae8612dcaa899780dec7a1f3d73a03c5ba",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "security-web/src/events.rs",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "a962c7ffaf1fbe2e3fabcf0adfe944b744af04d3da2cd56e203d78c8a4043e7a",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "security-web/src/https_research.rs",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "ee602b3241f643e96202b46bfb627c41c7ffbdd5b3ba184dc349e2e829558db1",
+        "purpose": "RELEASE_SOURCE_OR_CONTRACT"
+      },
+      {
+        "path": "security-web/src/integration_tests.rs",
+        "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+        "sha256": "9b04c059c9b888a36018ead3560f9d9c7557d57929db544ed805897513f5269f",
+        "purpose": "REGRESSION_ONLY"
+      }
+    ],
+    "cargo_lock_sha256": "81ffe1904918a0188ebad6dce2ac7f129f3d257cc9c2639ebbe44426719918fa",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "release_binary_sha256": "d4bd6275cf478ddaf11ecb7bd869d0367ed68e217947ee5855e3d07aee1a357b"
+  },
+  "serving": {
+    "security": {
+      "path": "/opt/websentinel-v1/p09a-7022ee3/pbl4-security-demo",
+      "pid": 918194,
+      "binary_sha256": "d4bd6275cf478ddaf11ecb7bd869d0367ed68e217947ee5855e3d07aee1a357b"
+    },
+    "scorer": {
+      "pid": 918328,
+      "release_file_manifest_sha256": "abcbcacb31e1d2b6d4cd72641ddbcc50897cbc70aa78f47a64537965fddb6319",
+      "pinned_entries": 22,
+      "scripts": {
+        "ai-training/contracts/https-model-r36/serve.py": "54c464ce9369a30929aacf2b8432881fb7a5710ad7e16aaef617088dd792b33f",
+        "ai-training/contracts/https-shadow-r35/receiver.py": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9"
+      }
+    },
+    "r37": {
+      "version": "r37-hgb-uri100-v1",
+      "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "enforcement_allowed": false,
+      "authority": "ADVISORY_MAX_ALERT",
+      "scoring_scope": "SIGNED_ONLY"
+    },
+    "frontend": {
+      "git_commit": "61682b5",
+      "manifest": {
+        "path": "release/v1/p09a-ui-hotfix-serving.json",
+        "sha256": "e1093f3787d5d1816df4c3c47eae8d772c2fbaa9351586cece5633f6083c644e"
+      },
+      "https_assets": {
+        "index.html": "0ebbb5e9e56702dab0861bdc0d9073a93cd1bc78bd0999706637ec8fd331c164",
+        "assets/index-8pDCmmQG.js": "950764e17e12eb53105e09e0a0121c9c0e591c4c2a9f618f22e6dd108063d988",
+        "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+        "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6"
+      },
+      "verified_asset_count": 4
+    },
+    "registry": {
+      "declared": 59,
+      "enabled": 58,
+      "suricata_loaded": 26
+    },
+    "ruleset_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "nginx_gateway_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+    "nginx_main_sha256": "8d110b35662ece291dbae5b52e059c7a2d836b1ca4dc5a5dbd1f3e1170f932bf",
+    "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "student_ledger": [
+      "1",
+      "2"
+    ],
+    "prevention": {
+      "mode": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_jobs": 0
+    },
+    "services": {
+      "websentinel-r47-security.service": {
+        "ActiveState": "active",
+        "MainPID": "918194",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 09:08:07 UTC"
+      },
+      "websentinel-r47-scorer.service": {
+        "ActiveState": "active",
+        "MainPID": "918328",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 09:08:09 UTC"
+      },
+      "websentinel-r47-student.service": {
+        "ActiveState": "active",
+        "MainPID": "905528",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 06:56:23 UTC"
+      },
+      "websentinel-r48-correlator.service": {
+        "ActiveState": "active",
+        "MainPID": "906519",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 06:57:20 UTC"
+      },
+      "websentinel-r48-sensor.service": {
+        "ActiveState": "active",
+        "MainPID": "916239",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 08:46:41 UTC"
+      },
+      "websentinel-aws-prevention.service": {
+        "ActiveState": "active",
+        "MainPID": "905509",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 06:56:21 UTC"
+      },
+      "nginx.service": {
+        "ActiveState": "active",
+        "MainPID": "905668",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 06:57:11 UTC"
+      },
+      "postgresql@18-main.service": {
+        "ActiveState": "active",
+        "MainPID": "905461",
+        "NRestarts": "0",
+        "ExecMainStartTimestamp": "Fri 2026-12-04 06:56:21 UTC"
+      }
+    },
+    "final_readback_utc": "2026-12-04T09:14:54.076308+00:00"
+  },
+  "contract": {
+    "path": "release/v1/p09a-pipeline-contract.json",
+    "sha256": "15ecea136a4dbdd21d962969d93686a7729c0ea8fb28b63776711fbafb794d22"
+  },
+  "evidence": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "sha256": "daff6cbd9379827f75665f5115400c8ddceaf4b594dc69f921fb196f53b974be"
+  },
+  "historical_local_evidence": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "git_ref": "a5cdc3de73c0568433528bbc836ab6054c235e0a",
+    "sha256": "ca3f34c91e0a6e55b317030a43347ba3a19306e426e3c78d49be32c47a5f1da4"
+  },
+  "rollback": {
+    "target_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+    "target_binary_sha256": "a9068119bb9b976440de1fd6aa2d1c72f3fe4e50e30dc6c95424878e6aaf5146",
+    "target_sql_source_sha256": "34636d7a15b5f2491bc21d429869a022d23e353a79a41610f10e568a4275c21f",
+    "snapshot_utc": "2026-12-04T09:08:06.886002+00:00",
+    "path": "/var/backups/websentinel-p09a-final/7022ee3/rollback.py",
+    "sha256sums_sha256": "2e90c15099f2bef7266a17713c262d74cd974c1223d8d1b3508ab34604c12f4b",
+    "script_sha256": "76e5f8799807bf6e3468f575b8168c73d6999305c6f544b0f229a141c9304a98",
+    "verified_before_cutover_and_after": true,
+    "timer_unit": "websentinel-p09a-final-rollback.timer",
+    "timer_disarmed_utc": "2026-12-04T09:14:22.413683+00:00",
+    "timer_final_state": "inactive",
+    "manual_restore_executed": false,
+    "snapshot_components": [
+      "SHA256SUMS",
+      "baseline-security-dropin.conf",
+      "files.json",
+      "installed-override.conf",
+      "receiver.py",
+      "rollback.py",
+      "scorer-pin.env",
+      "security.bin",
+      "serve.py",
+      "snapshot.json"
+    ],
+    "scope": "application rollback to the existing on-host baseline. SQL is embedded in the verified binary; source reconstructs from Git. Database history and safer SQLite triggers remain compatible and are not reverted."
+  },
+  "open_release_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ],
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0,
+  "scope_note": "Scoped base plus overlays. The candidate identifies source overlays and the release manifest, not a deployment of the full research branch."
+}

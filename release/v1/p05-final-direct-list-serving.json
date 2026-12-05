@@ -1,0 +1,327 @@
+{
+  "stage": "P05-FINAL-DIRECT-LIST-PROJECTION",
+  "status": "ACCEPTED",
+  "issue": "P05U-01_CLOSED",
+  "serving_commit": "d978520dfaf3b06ae2a479d3541bc67ae3d51d55",
+  "previous_serving_commit": "4bf8fdba611d7615b6092bf087feefeacfc1794e",
+  "previous_serving_manifest": "release/v1/p05-ultimate-non-ai-serving.json",
+  "accepted_at_utc": "2026-12-03T17:29:04Z",
+  "runtime": {
+    "security_binary": "/opt/websentinel-v1/d978520/pbl4-security-demo",
+    "pid": 836378,
+    "binary_sha256": "9b9a484f1c05d3b631b30fe43b64cf19dbb6a0ecb64b28ebd96afb84c4b24e0c",
+    "https_assets": {
+      "index.html": "8ad69d166804e6d9241794907f3c0fd3cb51c200ae9a0887a7d12a662f5eccb4",
+      "index-By7Dfxea.js": "eb3a5eac31494224f6b18e3faae48ad35a50e7a0ac4b17e2597a6abfbcdb321b"
+    },
+    "services_active": 8,
+    "https_sites_200": 2,
+    "security_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "student_ledger": [
+      1,
+      2
+    ],
+    "prevention": {
+      "profile": "MANUAL",
+      "auto_block": false,
+      "active_leases": 0,
+      "kernel_entries": 0,
+      "pending_actions": 0
+    },
+    "verified_unchanged": [
+      "NGINX Post-TLS configuration",
+      "Suricata ruleset",
+      "Student JAR",
+      "R37 ONNX and threshold"
+    ],
+    "ai": {
+      "version": "r37-hgb-uri100-v1",
+      "onnx_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+      "manifest_sha256": "eb19a3323d10b3aaf4bb00934f3f181b20b176e9907c3fb6fd70e015f46a3e2a",
+      "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+      "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+      "threshold": 0.7664756774902344,
+      "operator": ">",
+      "maximum_action": "ALERT"
+    }
+  },
+  "investigation": {
+    "historical_records": [
+      {
+        "id": 385,
+        "source": "SURICATA",
+        "rule": "1000012",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 386,
+        "source": "SURICATA",
+        "rule": "1000013",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 387,
+        "source": "SURICATA",
+        "rule": "1000014",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 388,
+        "source": "SURICATA",
+        "rule": "1000016",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 389,
+        "source": "SURICATA",
+        "rule": "1000020",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 390,
+        "source": "SURICATA",
+        "rule": "1000021",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 391,
+        "source": "SURICATA",
+        "rule": "1000022",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 392,
+        "source": "SURICATA",
+        "rule": "1000025",
+        "direct": "VERIFIED",
+        "reason": null,
+        "local": "OBSERVED",
+        "leg": "direct"
+      },
+      {
+        "id": 393,
+        "source": "STUDENT_AUDIT",
+        "rule": "APP-1005",
+        "direct": null,
+        "reason": null,
+        "local": null,
+        "leg": null
+      }
+    ],
+    "provenance": "UNKNOWN for each of #385–#393. No independent per-record test lineage.",
+    "reason": "Alert Detail verified each of #385–#392 independently. The previous list omitted the existing proof.",
+    "legacy_control": {
+      "alert_id": 250,
+      "client_ip": null,
+      "reason": "DIRECT_WITNESS_NOT_RETAINED"
+    },
+    "browser": {
+      "alerts_verified_all_surfaces": [
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392
+      ],
+      "exact_ip": true,
+      "quick_search": true,
+      "related_activity_and_exclusion": true,
+      "csv_alerts_and_logs": true,
+      "monitoring_log_exact_total_in_30m": 39,
+      "monitoring_detail": true,
+      "narrow_legacy_record_verified": true,
+      "javascript_errors": 0,
+      "anonymous_api_status": [
+        401,
+        401
+      ]
+    },
+    "read_only_projection": {
+      "proof_scope": "INVESTIGATION_ONLY",
+      "prevention_eligible": false,
+      "consistent_page_read": "repeatable-read transaction for candidates, facets, counts and list projection",
+      "revocation": "current evidence is evaluated again for every request, including requests with an earlier row cutoff",
+      "filter_uses_same_validator_as_drawer": true,
+      "native_verification_fields_overwritten": false
+    }
+  },
+  "performance": {
+    "public_https_small_sample": {
+      "list": {
+        "before_ms": [
+          103,
+          55.5,
+          53.1,
+          53.2,
+          51.2
+        ],
+        "after_ms": [
+          88.3,
+          51.3,
+          49.3,
+          76.7,
+          49.4
+        ],
+        "before_median_ms": 53.2,
+        "after_median_ms": 51.3
+      },
+      "ip": {
+        "before_ms": [
+          61.7,
+          74,
+          56.1,
+          50.6,
+          51.3
+        ],
+        "after_ms": [
+          82.9,
+          102.4,
+          102.5,
+          99.3,
+          78.9
+        ],
+        "before_median_ms": 56.1,
+        "after_median_ms": 99.3
+      }
+    },
+    "observations_per_condition": 5,
+    "alert_cohort_duration_minutes": 30,
+    "current_vs_prior_exact_filter": "prior omitted verified direct results",
+    "postgres_candidate_plan": {
+      "ms": 0.509,
+      "candidate_alert_rows": 13.0,
+      "indexes": [
+        "detector_links_tx",
+        "normalized_events_request",
+        "normalized_events_source_type",
+        "security_alerts_pkey"
+      ]
+    },
+    "postgres_page_proof_plan": {
+      "execution_ms": 3.147,
+      "rows": 8.0,
+      "indexes": [
+        "hybrid_incidents_pkey",
+        "normalized_events_request",
+        "normalized_events_source_source_instance_source_event_id_key",
+        "normalized_events_time",
+        "security_alerts_pkey"
+      ]
+    },
+    "gate_g10_closed": false
+  },
+  "regression": {
+    "rust_targeted_pass": 10,
+    "frontend_node_pass": 21,
+    "frontend_vitest_pass": 22,
+    "aws_benign_cohort": [
+      {
+        "classification": "OWNER_TEST_CONFIRMED",
+        "leg": "signed",
+        "expected_http": 200,
+        "edge_count": 1,
+        "audit_count": 1,
+        "sensor_count": 1,
+        "edge_leg": "signed",
+        "witness_agrees": false,
+        "method_and_status_agree": true,
+        "audit_peer_verified": true,
+        "client_agrees": true,
+        "ai_input": true,
+        "r37_input_marker": 1,
+        "ai_receipt": "SCORED",
+        "model": "r37-hgb-uri100-v1",
+        "threshold": 0.7664756774902344,
+        "signed_proof": true,
+        "signed_result": "MATCHED",
+        "hybrid": "LOG_ONLY",
+        "unexpected_alerts": 0
+      },
+      {
+        "classification": "OWNER_TEST_CONFIRMED",
+        "leg": "direct",
+        "expected_http": 200,
+        "edge_count": 1,
+        "audit_count": 1,
+        "sensor_count": 1,
+        "edge_leg": "direct",
+        "witness_agrees": true,
+        "method_and_status_agree": true,
+        "audit_peer_verified": true,
+        "client_agrees": true,
+        "ai_input": false,
+        "r37_input_marker": 0,
+        "ai_receipt": null,
+        "model": null,
+        "threshold": null,
+        "signed_proof": false,
+        "signed_result": null,
+        "hybrid": "LOG_ONLY",
+        "unexpected_alerts": 0
+      }
+    ]
+  },
+  "rollback": {
+    "manual": "sudo /var/backups/websentinel-p05-direct-list/d978520/rollback.sh manual",
+    "target": "4bf8fdba611d7615b6092bf087feefeacfc1794e",
+    "timer": "INACTIVE_AFTER_ACCEPTANCE",
+    "previous_artifacts_verified": true,
+    "restore_drill": false
+  },
+  "open_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
+}

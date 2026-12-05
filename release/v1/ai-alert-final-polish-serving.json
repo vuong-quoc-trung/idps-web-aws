@@ -1,0 +1,188 @@
+{
+  "status": "AWS_VERIFIED_SCOPED_AI_ALERT_FIX",
+  "candidate": {
+    "commit": "745f0417b9150e750455cab7e25f8bd143118258",
+    "binary_sha256": "5fdb3bea58baf04c8a67cd9a9be98cd7c7df1342b607ac72308280d273d1170d",
+    "assets": {
+      "assets/index-BQAMVmFB.js": "dfa6b0fecc88b97731533621c343aede1e45fd383a5c0eb25d935fbada5356b9",
+      "assets/index-CSXehCFc.css": "364e63613572ccbfe47ce28559917ef5440c0db0020d0a8a4cd4b87ecb445967",
+      "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+      "index.html": "a568b540b0e60b5d26fe0d4f1cfa318e7be5fd5eba4a7fa21db9605383162093",
+      "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64"
+    },
+    "bundle_sha256": "df6978d7b5d25af9ec7a997d81461ca423a716feca70193e664b59319686686e"
+  },
+  "aws": {
+    "observed_utc": "2026-12-05T03:44:45.086094+00:00",
+    "security": {
+      "pid": 1017634,
+      "sha256": "5fdb3bea58baf04c8a67cd9a9be98cd7c7df1342b607ac72308280d273d1170d",
+      "exe": "/opt/websentinel-v1/ai-alert-polish-745f0417b915/security.bin"
+    },
+    "active_services": 8,
+    "scorer": {
+      "pid": 1010578,
+      "onnx_sha256": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+      "model_id": "v4-hgb-uri100-utf8",
+      "threshold": 0.9492753148078918,
+      "operator": ">",
+      "nrestarts": 0,
+      "result": "success",
+      "watchdog": "active_3s",
+      "peak_rss_bytes_cgroup": 44601344,
+      "cpu_ms_per_second_during_cohort": 7.772
+    },
+    "security_migrations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "student_migrations": [
+      1,
+      2
+    ],
+    "registry": {
+      "declared": 59,
+      "enabled": 58,
+      "sha256": "af1705ce3d73090a76aadf32f33a25f56464334e09d01fee42d369152d9f2dde"
+    },
+    "sqlite_privacy": {
+      "receipts": 289,
+      "rows_with_vector": 0,
+      "rows_with_private_key": 0,
+      "outbox_total": 0,
+      "outbox_rows_with_vector": 0
+    },
+    "ws09_snapshot": {
+      "mode": "0o600",
+      "sha256": "5d37ad60a28c1faf9a944e5d3ee3ba4e449fd69a4a320d8aa0149ebb4d482c31"
+    },
+    "browser": {
+      "assets_verified": 5,
+      "sites_ok": 2,
+      "anonymous_api_401": true,
+      "login": 200,
+      "historical_531": {
+        "list_columns": 3,
+        "detail_tabs": 5,
+        "advisory_only": true,
+        "same_ip_total": 139
+      },
+      "js_errors": 0,
+      "console_errors": 0
+    },
+    "historical_alerts": {
+      "historical_total": 9,
+      "matching_score_pins": 9,
+      "with_client_endpoint_score": 9,
+      "alert_531": 1,
+      "record_range": [
+        523,
+        531
+      ],
+      "backfill": "READ_TIME_EXACT_REQUEST_PROJECTION",
+      "persisted_alert_evidence_rewritten": false
+    },
+    "benign_cohort": {
+      "count": 82,
+      "response_status": {
+        "200": 64,
+        "401": 12,
+        "204": 6
+      },
+      "accounted_including_static_client": 82,
+      "db_rows": [
+        {
+          "leg": "direct",
+          "utf8": true,
+          "roster": 36,
+          "edge": 36,
+          "duplicate_edge": 0,
+          "scored": 36,
+          "duplicate_receipt": 0,
+          "input_markers": 36,
+          "abstains": 0,
+          "ai_alerts": 0
+        },
+        {
+          "leg": "signed",
+          "utf8": false,
+          "roster": 30,
+          "edge": 30,
+          "duplicate_edge": 0,
+          "scored": 30,
+          "duplicate_receipt": 0,
+          "input_markers": 30,
+          "abstains": 0,
+          "ai_alerts": 0
+        }
+      ],
+      "request_loss_or_duplicate": 0,
+      "static_outside_api": 16,
+      "journal_err_count": 0
+    },
+    "prevention": {
+      "manual": true,
+      "auto_block_false": true,
+      "active_db_leases": 0,
+      "pending_jobs": 0,
+      "kernel_blocks": 0,
+      "accepted_public_auto_ban_rules": [],
+      "public_auto_ttl_seconds": null,
+      "public_auto_block_status": "BLOCKED_NO_VALIDATED_RULES_OR_PUBLIC_AUTO_ACTUATOR",
+      "zero_cohort_blocks_scope": "MANUAL"
+    },
+    "rollback": {
+      "path": "/var/backups/websentinel-v1-final-release-rollback/rollback.py",
+      "target": "349f2eb+c807206",
+      "checksum_verified": true,
+      "timer_disarmed": true
+    }
+  },
+  "local": {
+    "rust_postgresql": {
+      "passed": 17,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 49,
+      "failed": 0
+    },
+    "chromium_viewer": {
+      "rows_with_ai_context": 4,
+      "viewer": "no action",
+      "tabs": 5,
+      "same_ip_results": 3,
+      "errors": 0
+    }
+  },
+  "stable_release": "BLOCKED_OPEN_RELEASE_GATES",
+  "open_release_gates": [
+    "G03",
+    "G06",
+    "G07_PUBLIC",
+    "G10",
+    "G11",
+    "G13",
+    "G15"
+  ]
+}

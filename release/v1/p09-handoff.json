@@ -1,0 +1,85 @@
+{
+  "P08A": "PRESERVED_PENDING_RULE_DATA",
+  "aws_change_authorized": false,
+  "aws_serving_commit": "7022ee36677ca13bf14981c38078aae1c5c7342f",
+  "blockers": [
+    "R2_VALIDATION_RECALL_ACCURACY_BALANCED_ACCURACY_AND_FPR_TARGETS_MISSED",
+    "R2_CAL_OP_RECALL_ACCURACY_AND_BALANCED_ACCURACY_TARGETS_MISSED",
+    "DIRECT_AND_UNICODE_BENIGN_FP_REGRESSION",
+    "INDEPENDENT_NATIVE_TEST_NOT_ADMITTED",
+    "P09B_RUNTIME_PRIVACY_REVIEW_REQUIRED"
+  ],
+  "comparator": {
+    "enforcement_allowed": false,
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "operator": ">",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "threshold": 0.7664756774902344,
+    "version": "r37-hgb-uri100-v1"
+  },
+  "gates": {
+    "G03": "OPEN_BLOCKED_INDEPENDENT_DATA",
+    "G06": "OPEN_BLOCKED_INDEPENDENT_NATIVE_TEST",
+    "open": [
+      "G03",
+      "G06",
+      "G07_PUBLIC",
+      "G10",
+      "G11",
+      "G13",
+      "G15"
+    ]
+  },
+  "holdout_evaluation_runs": 0,
+  "p08b_candidate_manifest": "release/v1/p08b-candidate-manifest.json",
+  "report": "docs/v1/AI_MODEL_TRAINING_OPTIMIZATION_P08B.md",
+  "required_before_p09_integration": [
+    "P09A pipeline serving acceptance verified. P09B still requires privacy review of the dispatch free-text boundary and authorized retention/recovery handling for historical SQLite receipts and journal.",
+    "Require a qualified frozen candidate with post-lock comparison and separate DIRECT shadow acceptance; preserve R37 authority."
+  ],
+  "required_before_research_restart": [
+    "Register fresh independently labelled and representative native development data stratified by SIGNED and DIRECT legs, HTTP method and Unicode, with approved provenance and sufficient effective groups.",
+    "Keep the rejected R2 artifact and thresholds frozen. Fresh and P07B benign controls already opened remain excluded from future training, selection and tuning."
+  ],
+  "stage": "P09",
+  "started": false,
+  "status": "BLOCKED_NO_QUALIFIED_CANDIDATE",
+  "latest_r2_data_handoff": "release/v1/p08b-r2-handoff.json",
+  "latest_r2_status": "NO_QUALIFIED_CANDIDATE",
+  "latest_r2_candidate_manifest": {
+    "path": "release/v1/p08b-r2-candidate-manifest.json",
+    "sha256": "04498cee64ee595c74513fb108cdbe92d6d03388b38173d124f8a9a00068367e"
+  },
+  "latest_r2_report": "docs/v1/AI_MODEL_TRAINING_P08B_R2.md",
+  "p09a_pipeline_acceptance": "AWS_ACCEPTED_SCOPED",
+  "p09a_ui_serving_manifest": {
+    "path": "release/v1/p09a-ui-hotfix-serving.json",
+    "sha256": "e1093f3787d5d1816df4c3c47eae8d772c2fbaa9351586cece5633f6083c644e"
+  },
+  "p09a_pipeline_evidence": {
+    "path": "release/v1/p09a-pipeline-evidence.json",
+    "sha256": "daff6cbd9379827f75665f5115400c8ddceaf4b594dc69f921fb196f53b974be"
+  },
+  "p09b_readiness": "BLOCKED_NO_QUALIFIED_CANDIDATE_AND_RUNTIME_PRIVACY_PENDING",
+  "runtime_privacy_gate": "P09A_VECTOR_FIX_VERIFIED_P09B_RETENTION_FREE_TEXT_REVIEW_OPEN",
+  "aws_pipeline_accepted": "AWS_ACCEPTED_SCOPED",
+  "research_privacy_gate": "PASS_SCOPED_MIT_WAF_RESEARCH",
+  "aws_serving_base_commit": "f6bd599a7634880e6b1a4ed0715c5bfef0b6a7aa",
+  "p09a_serving_manifest": {
+    "path": "release/v1/p09a-acceptance-manifest.json",
+    "sha256": "f1e9052cbb3a2f82aaa8c7136a13f24235b048e1f3d7b321183fe253be6fd90c"
+  },
+  "new_model_training_runs": 0,
+  "p10_data_coverage_evidence": {
+    "path": "release/v1/p10-data-coverage-evidence.json",
+    "sha256": "76d139d0dca8720a246d5c91941c97a3a39cd9e9d2e762b0ae12eedbfcbc1ea9"
+  },
+  "p10_pipeline_fix_readiness": "LOCAL_NOT_DEPLOYED",
+  "p10_rule_status": "BLOCKED_RULE_DATA",
+  "p10_ai_status": "BLOCKED_NATIVE_DATA",
+  "latest_r3_handoff": {
+    "path": "release/v1/p08b-r3-handoff.json",
+    "sha256": "fb1aa82a40712474afde0f1e48026e84aaaf9b8b01d85ac388d2ed1dd1e17cbd"
+  }
+}

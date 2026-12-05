@@ -1,0 +1,441 @@
+{
+  "schema_version": "p13a-operational-evidence-1",
+  "serving_commit": "bde167d223292bc2b127898efcbdb96ac4f9b819",
+  "last_full_runtime_readback": {
+    "observed_utc": "2026-12-04T13:19:46.282936+00:00",
+    "services_active": 8,
+    "service_pids": {
+      "nginx": 905668,
+      "postgresql@18-main": 905461,
+      "websentinel-aws-prevention": 905509,
+      "websentinel-r47-scorer": 918328,
+      "websentinel-r47-security": 932929,
+      "websentinel-r47-student": 905528,
+      "websentinel-r48-correlator": 906519,
+      "websentinel-r48-sensor": 931889
+    },
+    "backend_sha256": "fc0da81d013cec079eb08fb68887cd717b343b199190a3e84e1690328378a605",
+    "student_jar_sha256": "696a0e21517d0e176eb93cc03b51cbcbdee2237038e97050d75d0927f1811aaa",
+    "flyway_versions": [
+      "1",
+      "2"
+    ],
+    "schema_ledger": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "loaded_rules": 26,
+    "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+    "nginx_config_sha256": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+    "prevention_effective": {
+      "ENFORCEMENT_MODE": "MANUAL",
+      "AUTO_BLOCK": "false"
+    },
+    "db_leases_and_jobs": "0|0",
+    "kernel_entries": 0
+  },
+  "final_host_readback": "BLOCKED_SSM_SESSION_EXPIRED",
+  "readback_limitation": "Public HTTPS and assets verified after soak. SSM host snapshot predates the test.",
+  "last_private_health_sample_utc": "2026-12-04T13:40:50.196422+00:00",
+  "frontend_revision": "61682b5",
+  "https": {
+    "read_utc": "2026-12-04T13:43:30.421120+00:00",
+    "security": 200,
+    "student": 200,
+    "assets": {
+      "index.html": {
+        "status": 200,
+        "matches": true
+      },
+      "assets/index-8pDCmmQG.js": {
+        "status": 200,
+        "matches": true
+      },
+      "assets/index-CSXehCFc.css": {
+        "status": 200,
+        "matches": true
+      },
+      "assets/logo-security-BhrcspKL.png": {
+        "status": 200,
+        "matches": true
+      }
+    }
+  },
+  "model": {
+    "version": "r37-hgb-uri100-v1",
+    "model_sha256": "91fe8bad280f7c103adc3601579e350fccd1e3b0de65d43c062aec5b34e60aff",
+    "schema_sha256": "5ef6c5a80c47e0243337ca6c6dadc737c6b07d0805a051a5ef8c1a78e4fdc675",
+    "feature_abi": "idps-uri100-raw-ascii-r26-v1",
+    "threshold": 0.7664756774902344,
+    "operator": ">",
+    "enforcement_allowed": false
+  },
+  "scorer_runtime_pins": {
+    "ai-training/contracts/https-model-r36/serve.py": "54c464ce9369a30929aacf2b8432881fb7a5710ad7e16aaef617088dd792b33f",
+    "ai-training/contracts/https-shadow-r35/receiver.py": "c0b5f8f05a059c1ded34fab7d4e6e95ef8f385f00325e72e440b7f201aed35e9"
+  },
+  "scorer_runtime_pin_matches": {
+    "ai-training/contracts/https-model-r36/serve.py": true,
+    "ai-training/contracts/https-shadow-r35/receiver.py": true
+  },
+  "registry": {
+    "declared": 59,
+    "enabled": 58,
+    "suricata_loaded": 26,
+    "baseline_artifact_verified": true
+  },
+  "WS17": {
+    "anonymous_status": {
+      "rules": 401,
+      "profile": 401,
+      "prevention_history": 401
+    },
+    "credential_slot_present": {
+      "ADMIN": true,
+      "VIEWER": false
+    },
+    "csrf_bootstrap_cookie_flags": [
+      {
+        "csrf_cookie": false,
+        "secure": true,
+        "http_only": true,
+        "same_site": "Lax"
+      }
+    ],
+    "live_admin_password_used": false,
+    "authenticated_admin_proof": "REUSED_P11_SAME_SECURITY_PID_AND_BINARY",
+    "viewer_live_matrix": "NOT_PROVISIONED_BY_AWS_STAGING_PROFILE",
+    "viewer_evidence": "P11_ISOLATED_RBAC"
+  },
+  "WS18_WS19_WS09": {
+    "read_utc": "2026-12-04T13:33:35.371346+00:00",
+    "units": {
+      "websentinel-r47-security": {
+        "ActiveState": "active",
+        "Restart": "on-failure",
+        "MainPID": "932929",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/websentinel-r47-security.service",
+        "MemoryCurrent": "29229056",
+        "MemoryPeak": "36519936",
+        "CPUQuotaPerSecUSec": "150ms",
+        "MemoryHigh": "428867584",
+        "MemoryMax": "536870912",
+        "controls": {
+          "cpu.max": "15000 100000",
+          "memory.max": "536870912",
+          "memory.high": "428867584",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "23cd987a0231b2f025f7878d197e233386e7c220e5be62540722dbe5f8617359",
+          "ea05bf3aa4acd94384401bd082ffafd069ad0afb87d4801cdc277527078fa460",
+          "87d723e8ee49455091fb001ad68113d0b02ad1f6101bc0c891a9e4ab150904ab",
+          "37a1a9bc7e323ac422641a3362e91345eea5c917ab4a2a677a5a6a8319df70d2",
+          "1ce168689a5442050d5499f864cc759a3120969ab5b7b0aef2629397c8d4c1bf",
+          "51a7fd06d00d65ea4da97bada29aaa8078f1905bb7f5728056e373b37e1206e2",
+          "da4de51c51192266cb0a39db0f3a4f5d87500d1289e95e1b0569844156f5cba5",
+          "b2f21fb3e0d58d8771a96cefe2b8bbf1bcbb8df4638261d0da6ec34ddf420125",
+          "c18991f22524c0c270fb7894e0d7c1cba25e6d3bf7a80cb2666f004eae9362ba",
+          "aa28119da3832b7a34430a801129a79f523be4828946bda74ffa86b5ace5fa50",
+          "76b8141dbec7967fb23dd63a308bc02d6e2fa7d9853cc852ec244143830a4099",
+          "04ca01d1a0b4bce4e45ff9708c8ab65c111dc8ef65f354101375b2ce43dacc6d",
+          "c02b5b3b8d0fa69d876201c2044734a0fa86aff80e57679bf5fb54e4ae1dc68d",
+          "3924d5438a6e5fa72bdaa1c4d7b3ff3f6e5a57d40869919347d4484a353426b9",
+          "04df86b5bb573f4d03d3ec40f3b443a6c911293ef4e9eadec7107b7ef38f95c0",
+          "0094ef2df037951017bd726ece071d2b8b24b322a76d39138c3cfa69b3aff3ab",
+          "76e1dd745ed8bbce36deb90dbb45f7f2b714372bb0e2e06e2d075c065ed19df5",
+          "f5a2920df41073503713230aff98ba17e9697e60fba8d42c0db4da1128e57426",
+          "5c5fb3fb0fad3fff24dfc0c5d4add65c2d2d8cc5717cfb60a7919f29930b0139",
+          "48b6148c3a94f1f8e7f26cfbcbf11a6224f8a3e0e00852f3011272cb284eae94"
+        ]
+      },
+      "websentinel-r47-scorer": {
+        "ActiveState": "active",
+        "Restart": "on-failure",
+        "MainPID": "918328",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/websentinel-r47-scorer.service",
+        "MemoryCurrent": "40693760",
+        "MemoryPeak": "41218048",
+        "CPUQuotaPerSecUSec": "250ms",
+        "MemoryHigh": "637534208",
+        "MemoryMax": "805306368",
+        "controls": {
+          "cpu.max": "25000 100000",
+          "memory.max": "805306368",
+          "memory.high": "637534208",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "7e4f0d4e1d712649c4fea8b21961f474c4ef88493433a1b1fd856e3e0fda9824",
+          "97924198bbb2afcd42279c79275aba0277415cfb451e644c5eed15a57fb56999",
+          "b4f314060f2bc94b6a3e6dd06c80c21a76d39f679a5dcc456147465f5d0fb326"
+        ]
+      },
+      "websentinel-r47-student": {
+        "ActiveState": "active",
+        "Restart": "on-failure",
+        "MainPID": "905528",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/websentinel-r47-student.service",
+        "MemoryCurrent": "322605056",
+        "MemoryPeak": "322863104",
+        "CPUQuotaPerSecUSec": "400ms",
+        "MemoryHigh": "1287651328",
+        "MemoryMax": "1610612736",
+        "controls": {
+          "cpu.max": "40000 100000",
+          "memory.max": "1610612736",
+          "memory.high": "1287651328",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "5c76a33b2c310c233ff4b838150a6a2d4ff383332973aece82b0d19457729411",
+          "3994d74f6c88ffec837124334e251df423212af639414c2396e350ccd90a675c",
+          "b44af4665d72eb48f2cdad7c02307dc4b718cb7c1a8475f1300ec2eae16f2d83"
+        ]
+      },
+      "websentinel-r48-correlator": {
+        "ActiveState": "active",
+        "Restart": "on-failure",
+        "MainPID": "906519",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/websentinel-r48-correlator.service",
+        "MemoryCurrent": "13578240",
+        "MemoryPeak": "13901824",
+        "CPUQuotaPerSecUSec": "100ms",
+        "MemoryHigh": "infinity",
+        "MemoryMax": "100663296",
+        "controls": {
+          "cpu.max": "10000 100000",
+          "memory.max": "100663296",
+          "memory.high": "max",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "21c93d6c68bdd607972c70afd5e5b592fa8a2c186d0dbef4de2593f707649850",
+          "bddeed7f765dfc6b417c1bfc6cf17d3760da5b1149ad16852913f00d4baaabfc",
+          "61589ebb5a6f6b89f94216a1931bfe02fce59312c4b0ef60bf55ad45567bfdd8"
+        ]
+      },
+      "websentinel-r48-sensor": {
+        "ActiveState": "active",
+        "Restart": "on-failure",
+        "MainPID": "931889",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/websentinel-r48-sensor.service",
+        "MemoryCurrent": "31145984",
+        "MemoryPeak": "31588352",
+        "CPUQuotaPerSecUSec": "250ms",
+        "MemoryHigh": "301989888",
+        "MemoryMax": "402653184",
+        "controls": {
+          "cpu.max": "25000 100000",
+          "memory.max": "402653184",
+          "memory.high": "301989888",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "cf70aa15b5439c9f5d1aa21219a2943a00122ffc409fd8af8da9df7c201cc288"
+        ]
+      },
+      "websentinel-aws-prevention": {
+        "ActiveState": "active",
+        "Restart": "no",
+        "MainPID": "905509",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/websentinel-aws-prevention.service",
+        "MemoryCurrent": "8671232",
+        "MemoryPeak": "10776576",
+        "CPUQuotaPerSecUSec": "100ms",
+        "MemoryHigh": "infinity",
+        "MemoryMax": "67108864",
+        "controls": {
+          "cpu.max": "10000 100000",
+          "memory.max": "67108864",
+          "memory.high": "max",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "ac40ac94d8fc4f986a976416bc322d388f164fab475ba716982cd9c59a6ef077",
+          "706aa92129bd2d8562f8fe192f478d71ffc1661eda2df75acad88978ca33fab4"
+        ]
+      },
+      "nginx": {
+        "ActiveState": "active",
+        "Restart": "no",
+        "MainPID": "905668",
+        "NRestarts": "0",
+        "ControlGroup": "/system.slice/nginx.service",
+        "MemoryCurrent": "8572928",
+        "MemoryPeak": "9138176",
+        "CPUQuotaPerSecUSec": "infinity",
+        "MemoryHigh": "infinity",
+        "MemoryMax": "infinity",
+        "controls": {
+          "cpu.max": "max 100000",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "6c759c229d4dacf65c1f98c1733646f8b979d3e75e13a98bfbcfe26f8a2f793c",
+          "c752dccae92cde675bcc96219bebf9e6d9ae7800bdf0bd4f1133f78ec128c7a2"
+        ]
+      },
+      "postgresql@18-main": {
+        "ActiveState": "active",
+        "Restart": "no",
+        "MainPID": "905461",
+        "NRestarts": "0",
+        "ControlGroup": "/websentinelr47.slice/postgresql@18-main.service",
+        "MemoryCurrent": "289853440",
+        "MemoryPeak": "292294656",
+        "CPUQuotaPerSecUSec": "250ms",
+        "MemoryHigh": "1287651328",
+        "MemoryMax": "1610612736",
+        "controls": {
+          "cpu.max": "25000 100000",
+          "memory.max": "1610612736",
+          "memory.high": "1287651328",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        "unit_hashes": [
+          "ac9bf71c90ca096a55e73b6c4a7ea08c6c8159eee10db60642a9058d67d6668e",
+          "2e26bc3c2e2326e46e20f319ed12329ff3d62db7c885b3aee8399f252ca530a7"
+        ]
+      }
+    },
+    "lifecycle": {
+      "journald_disk_usage": "Archived and active journals take up 56M in the file system.",
+      "persistent_journal": true,
+      "logrotate_timer": "active",
+      "owned_rotation_timer": "active",
+      "owned_rotation_config_sha256": "07ad6f051628aaa97108a09c799feeffb3731eede37ffc7c2e91ff291f58f141",
+      "websentinel_logrotate_files": [],
+      "nginx_logrotate_config_present": true,
+      "root_disk_bytes": {
+        "total": 40424828928,
+        "used": 11004657664,
+        "free": 29403394048
+      },
+      "postgres": {
+        "wal_level": "replica",
+        "archive_mode": "off",
+        "max_wal_size": "1GB",
+        "autovacuum": "on",
+        "db_bytes": 46560959
+      },
+      "sqlite": {
+        "rows": 1274,
+        "vectors": 0,
+        "outbox": 0,
+        "journal": "delete",
+        "freelist": 0
+      },
+      "pre_cut": {
+        "mode": "0o600",
+        "checksum_matches": true,
+        "expiry_due_utc": "2026-12-11T12:55:40.353694+00:00",
+        "on_root_volume": true
+      }
+    }
+  },
+  "WS20_dependency_inputs": [
+    {
+      "path": "security-web/Cargo.lock",
+      "sha256": "81ffe1904918a0188ebad6dce2ac7f129f3d257cc9c2639ebbe44426719918fa"
+    },
+    {
+      "path": "security-web/frontend/package-lock.json",
+      "sha256": "19ca9ba5d04a6589e56c6cf6e92ed62b43906e01214475cec81b4f2311d2be66"
+    },
+    {
+      "path": "student-web/frontend/package-lock.json",
+      "sha256": "cdceba9d75b7943f94c98002b3a5656ca405b445fd7c58eb13cc1f48e47f66b5"
+    },
+    {
+      "path": "ai-training/requirements.txt",
+      "sha256": "a62cf5bd2ca14c104060535a1ea52c266c05436a67ed9d9fd609e7686e2594c5"
+    }
+  ],
+  "WS20_config_hashes": {
+    "nginx_gateway": "6be4e51c6db853ab11ef53956a469872a11ab99b67a726e4cc940e329f5c6c1c",
+    "nginx_main": "8d110b35662ece291dbae5b52e059c7a2d836b1ca4dc5a5dbd1f3e1170f932bf",
+    "suricata_rules": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2"
+  },
+  "WS21": {
+    "retained_release_binary_matches_live": true,
+    "rebuild": {
+      "build": {
+        "locked_offline_release_built": true,
+        "sha256": "36dcfee471b47558e73c2e9fcec30991b6977aff1a20cfe21470c623e33dd822",
+        "matches_serving_sha256": false,
+        "app_compile_logged": true
+      },
+      "build-direct": {
+        "locked_offline_release_built": true,
+        "sha256": "36dcfee471b47558e73c2e9fcec30991b6977aff1a20cfe21470c623e33dd822",
+        "matches_serving_sha256": false,
+        "app_compile_logged": false
+      }
+    },
+    "rollback_verification": {
+      "script_sha256": "4ba35cd0194b65905c8a335aa3789fa82d782c39c7283181cb13f0a504261458",
+      "verify_mode": "PASS",
+      "rollback_executed": false
+    },
+    "scope": "Same toolchain and lockfiles. Successful source build, byte identity pending if any build differs."
+  },
+  "WS23": {
+    "status": "CLOSED_TEST_ONLY",
+    "proof_commit": "0dc56c8",
+    "proof": {
+      "path": "release/v1/p11-regression-evidence.json",
+      "sha256": "7ac15e11ca22ce8981829342467b45a1c4cf7c6a86669a9843ae6cc723c3c44b"
+    },
+    "runtime_change": false
+  },
+  "autonomous_decisions": [
+    "Use existing stage credentials; keep application role provisioning unchanged.",
+    "Reuse P11 admin and local viewer results under their verified scope.",
+    "Use the replay-safe SQLite P12 state and retain the pre-cut backup until its scheduled review.",
+    "Verify retained release and rollback; leave exact rebuild SHA gate open.",
+    "Retain public HTTPS verification after the SSM profile expired and mark final private readback blocked."
+  ],
+  "test_results": {
+    "python": 31,
+    "student_java": 60,
+    "p11_retention_fixture": "PASS",
+    "cgroup": {
+      "cpu.max": "200000 100000",
+      "memory.max": "4294967296",
+      "memory.swap.max": "0",
+      "memory.peak": "1157033984",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "new_model_training_runs": 0,
+  "holdout_evaluation_runs": 0
+}
