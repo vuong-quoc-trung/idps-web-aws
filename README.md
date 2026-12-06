@@ -1,41 +1,8 @@
-# idps-web-aws
-A comprehensive monitoring, early warning, and attack prevention system for AWS web infrastructure.
+# WebSentinel v1.0.2
 
+WebSentinel giám sát HTTPS của Student Web và tập trung bằng chứng điều tra ở Security Web. NGINX, Suricata Post-TLS và Student Audit cung cấp tín hiệu phát hiện. Mô hình AI V4 chấm điểm trên hai nhánh Student API và chỉ có quyền tư vấn. Prevention dùng chính sách riêng với phạm vi thực thi giới hạn.
 
-[Chỉ mục dự án](docs/PROJECT_INDEX.md) · [Local Beta R42](docs/126_T09_R42_FINAL_LOCAL_HANDOFF.md) · [Bàn giao AWS](docs/127_T09_AWS_MIGRATION_HANDOFF.md)
-
-## WebSentinel trên AWS staging
-
-WebSentinel giám sát các ứng dụng web đi qua NGINX HTTPS. Suricata quan sát
-nhánh HTTP nội bộ, Student Audit ghi kết quả nghiệp vụ và Rust hợp nhất bằng
-chứng theo request ID. Security Web hiển thị cảnh báo, quyết định Hybrid và
-cập nhật qua SSE. Mô hình đang phục vụ là HistGradientBoosting URI100
-`r37-hgb-uri100-v1`, giữ vai trò tư vấn. Chặn thủ công và TTL đã hoạt động
-trên ingress dành riêng cho một peer do EC2 quản lý. Public enforcement
-và AI auto-ban tắt.
-
-[Kiến trúc bàn giao PBL4](docs/WEBSENTINEL_PBL4_ARCHITECTURE.md) ·
-[Runbook AWS staging](docs/AWS_STAGING_OPERATIONS_HANDOFF.md)
-
-## AI offline và bàn giao nhóm
-
-Frozen Research MVP v1.0 gồm GLU207 và Request Intelligence v2. Xem
-[hướng dẫn clone/setup/inference và giới hạn bàn giao](docs/11_TEAM_RELEASE_20261105.md),
-[bộ nhớ dự án](docs/00_PROJECT_OVERVIEW_AND_PROGRESS.md) và
-[Integration Candidate](docs/10_AI_INTEGRATION_CANDIDATE_20261105.md).
-
-Trên Linux x86_64 có Python 3 và kết nối Internet:
-
-```sh
-./scripts/bootstrap-team.sh --tests
-```
-
-Bootstrap tải môi trường và model bundle có SHA256, không train hoặc khởi động
-dịch vụ. Các assets của release `ai-research-team-20261105` đã được publish và
-kiểm chứng bằng clean clone cùng máy: hai model inference và 19 tests PASS.
-Training handoff là PARTIAL; xem tài liệu bàn giao về dữ liệu giữ private.
-
-Không dùng lại cấu hình CPU 800% trong các báo cáo lịch sử. Máy nghiên cứu đã có
-thermal stops; các công việc bàn giao hiện dùng quota bảo thủ 10% của một CPU,
-giám sát cảm biến và watchdog. HTTP/PCAP, session material và evidence riêng vẫn
-giữ local; inference không yêu cầu tải corpus nghiên cứu.
+- [Học liệu tiếng Việt](docs/learning-materials/README.md) — bảy bài từ kiến trúc request đến demo và phản biện.
+- [Bàn giao vận hành v1.0.2](docs/v1/WEBSENTINEL_V1_FINAL_RELEASE_HANDOFF.md) — cấu hình đã nghiệm thu, rollback, gỡ chặn và lưu giữ WS-09.
+- [Manifest và bằng chứng v1.0.2](release/v1/websentinel-v102-serving.json) — mã nguồn, checksum, phạm vi kiểm thử và các gate còn mở.
+- [Chỉ mục lịch sử nghiên cứu](docs/PROJECT_INDEX.md) — các mốc AI-IDPS và AWS staging đời trước.
