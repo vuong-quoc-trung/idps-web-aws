@@ -26,6 +26,8 @@ NGINX mirror → Receiver riêng → ABI float32 → ONNX HGB → score > ngư�
 
 **Đọc mã và số liệu** — [Schema](../../ai-training/contracts/https-model-vnext-v4/schema.json) · [Release lock](../../ai-training/contracts/https-model-vnext-v4/release-lock.json) · [Python projector](../../ai-training/contracts/https-model-vnext-v4/projector_v4.py) · [Rust projector](../../ai-training/contracts/https-model-vnext-v3/rust/src/main.rs) · [ONNX runtime V4](../../ai-training/contracts/https-model-r36/v4_runtime.py) · [Supervisor](../../security-web/deploy/aws-r47/cloud_profile.py) · [Báo cáo đối chiếu](../v1/AI_DETECTION_ROOT_CAUSE_AND_FIX.md)
 
+**Tải mô hình** — chạy `./scripts/download-ai-v4-model.sh` từ thư mục gốc repo. Xem [hướng dẫn tải và checksum](../../README.md#tải-mô-hình-ai-v4).
+
 **Tự kiểm tra**
 
 1. Khi phép so là `>`, score bằng ngưỡng được phân loại thế nào?
