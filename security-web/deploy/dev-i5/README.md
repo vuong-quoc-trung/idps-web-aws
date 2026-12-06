@@ -1,16 +1,17 @@
 # WebSentinel R37 trên Core i5-12450HX (development)
 
+> Profile nghiên cứu R42 đã lưu trữ. Bản tải Beta trên GitHub đã được gỡ. Quy trình này cần archive Beta đã có sẵn và được kiểm checksum. Xem [bàn giao v1.0.2](../../../docs/v1/WEBSENTINEL_V1_FINAL_RELEASE_HANDOFF.md) cho bản hiện hành.
+
 Chạy trên kernel của Ubuntu Host bằng systemd-nspawn, với rootfs Ubuntu 26.04, systemd, loopback, firewall và PostgreSQL **riêng**. VMware tiếp tục dùng mạng và dịch vụ cũ. Đây là profile development cho mã tin cậy, dùng chung kernel và cảm biến vật lý. Trạng thái đã thử gồm build từ archive chính thức, kiểm checksum, hardware admission trên host và một inference R37 thật. Chưa nghiệm thu full-stack trong nspawn trên máy này.
 
 ## 1. Chuẩn bị bằng tài khoản thường trên Host
 
-Từ root repository, chạy Bash. Dùng thư mục mới. Cần mạng để tải archive và JAR. Bộ dựng kiểm SHA-256 archive theo evidence R42 ngay trước khi giải nén. Nó tạo một cây dev riêng, giữ nguyên collector chính thức, binary, ONNX, ngưỡng scoring và rules. Installer và guardian **của bản dev** dùng chung collector dành riêng cho đúng chuỗi model i5, yêu cầu cả cảm biến package lẫn core, giới hạn phần cứng hợp lệ và alarm đọc được. Ngưỡng dừng dev tối đa 85°C, hoặc sớm hơn nếu cảm biến/platform báo nguy hiểm. Đây là ngưỡng bảo thủ do profile chọn.
+Từ root repository, chạy Bash. Dùng thư mục mới. Cần bản lưu archive Beta và kết nối tải JAR. Bộ dựng kiểm SHA-256 archive theo evidence R42 ngay trước khi giải nén. Nó tạo một cây dev riêng, giữ nguyên collector chính thức, binary, ONNX, ngưỡng scoring và rules. Installer và guardian **của bản dev** dùng chung collector dành riêng cho đúng chuỗi model i5, yêu cầu cả cảm biến package lẫn core, giới hạn phần cứng hợp lệ và alarm đọc được. Ngưỡng dừng dev tối đa 85°C, hoặc sớm hơn nếu cảm biến/platform báo nguy hiểm. Đây là ngưỡng bảo thủ do profile chọn.
 
 ```bash
 DEV="$HOME/ws-i5-development"
 mkdir -m 700 "$DEV" || exit 1
-curl -fL --retry 2 -o "$DEV/beta.tgz" https://github.com/vuong-quoc-trung/idps-web-aws/releases/download/v0.1.0-beta.2/idps-local-monitoring-0.1.0-beta.2-linux-amd64.tar.gz &&
-python3 security-web/deploy/dev-i5/prepare.py "$DEV/beta.tgz" "$DEV/profile" &&
+python3 security-web/deploy/dev-i5/prepare.py "${WS_R42_ARCHIVE:?Chỉ định đường dẫn archive R42 đã lưu}" "$DEV/profile" &&
 python3 -B "$DEV/profile/manage.py" verify &&
 python3 -B "$DEV/profile/manage.py" hardware-check &&
 python3 -B "$DEV/profile/manage.py" fetch-student-deps "$DEV/jars"

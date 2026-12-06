@@ -1,5 +1,7 @@
 # AI-IDPS — bàn giao nhóm, 05/11/2026
 
+> Hồ sơ bàn giao nghiên cứu. GitHub Release `ai-research-team-20261105` và artifact tải từ release đó đã được gỡ. Các bước bootstrap bên dưới mô tả bản lưu lịch sử. Xem [bàn giao v1.0.2](v1/WEBSENTINEL_V1_FINAL_RELEASE_HANDOFF.md) để đọc cấu hình hiện hành.
+
 ## Phạm vi và trạng thái
 
 Mục tiêu của gói này là clone, phục hồi đúng model rồi inference offline ngay;

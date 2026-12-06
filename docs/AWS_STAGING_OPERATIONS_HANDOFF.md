@@ -1,6 +1,8 @@
 # AWS staging — Vận hành và bàn giao
 
-[Cloud Beta R48](133_T09_R48_AWS_CLOUD_BETA.md) ghi cấu hình nền, cách truy cập và rollback. [Nghiệm thu R51](137_T09_R51_FINAL_COMPLETION.md) ghi luồng giám sát và hướng dẫn demo. [Nghiệm thu R50](136_T09_R50_FINAL_PROJECT_ACCEPTANCE.md) ghi bằng chứng email.
+> Hồ sơ lịch sử AI-IDPS và AWS staging. Xem [bàn giao vận hành WebSentinel v1.0.2](v1/WEBSENTINEL_V1_FINAL_RELEASE_HANDOFF.md) để đối chiếu bản phát hành.
+
+[Cloud Beta R48](133_T09_R48_AWS_CLOUD_BETA.md) ghi cấu hình nền, cách truy cập và rollback. [Nghiệm thu R51](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/137_T09_R51_FINAL_COMPLETION.md) ghi luồng giám sát và hướng dẫn demo. [Nghiệm thu R50](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/136_T09_R50_FINAL_PROJECT_ACCEPTANCE.md) ghi bằng chứng email.
 
 Bắt đầu với [kết quả R46](131_T09_R46_AWS_WEB_INFRASTRUCTURE_SETUP.md) và [nghiệm thu R45](130_T09_R45_AWS_INFRASTRUCTURE_ACCEPTANCE.md) để biết kết quả và quyền còn thiếu. Đọc [handoff AWS](127_T09_AWS_MIGRATION_HANDOFF.md) và [Local Beta.2](126_T09_R42_FINAL_LOCAL_HANDOFF.md) trước khi lên kế hoạch triển khai. R45 xác minh hạ tầng staging. State của AWS và các thành phần ứng dụng phải được nghiệm thu riêng trên đúng host. Không dùng tài khoản root cho các thao tác dưới đây.
 
@@ -332,7 +334,7 @@ Cấu hình thử theo systemd với `MemoryHigh` dưới `MemoryMax`, swap hạ
 
 ## 11. R49 — Phạm vi quan sát và rollback
 
-Gateway ký proof cho bốn thao tác auth của R48 và bốn GET đọc danh mục của R49 với request target chính xác. Student API ngoài danh sách vẫn phục vụ qua origin. Journal ghi metadata đã ẩn query/body cho NGINX, khi thiếu proof thì giữ ở nguồn NGINX. Xem một mẫu qua **AI Shadow → Tra cứu** bằng trusted request ID trong báo cáo. Public enforcement và AI auto-ban ở `OFF`. [Bảng bằng chứng R49](135_T09_R49_FINAL_PROJECT_COMPLETION.md#bằng-chứng-aws)
+Gateway ký proof cho bốn thao tác auth của R48 và bốn GET đọc danh mục của R49 với request target chính xác. Student API ngoài danh sách vẫn phục vụ qua origin. Journal ghi metadata đã ẩn query/body cho NGINX, khi thiếu proof thì giữ ở nguồn NGINX. Xem một mẫu qua **AI Shadow → Tra cứu** bằng trusted request ID trong báo cáo. Public enforcement và AI auto-ban ở `OFF`. [Bảng bằng chứng R49](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/135_T09_R49_FINAL_PROJECT_COMPLETION.md#bằng-chứng-aws)
 
 Để rollback riêng R49, kết nối đúng EC2 qua SSM, kiểm tra backup root-only và chạy:
 
@@ -344,7 +346,7 @@ Lệnh xác minh staging, SHA backup và gateway R48 trước khi nạp lại c�
 
 ## 12. R50 — Gmail và kiểm tra readiness
 
-Student Web dùng STARTTLS tới `smtp.gmail.com` trên TCP 587. Cấu hình SMTP nằm trong `/etc/websentinel-r47/student.env` quyền `0600`. Biến `PUBLIC_APP_URL` trỏ domain Student HTTPS. Cả thư kích hoạt và thư khôi phục đi qua Gmail và đã được xác nhận từ Inbox. Tra bằng request ID trong báo cáo và kiểm riêng `SMTP_AUTHENTICATION_FAILED`, `MAIL_PREPARATION_FAILED` hoặc `SMTP_DELIVERY_FAILED` trong journal nếu có lỗi. Giữ giá trị bí mật giữa Gmail và secret file trên staging. [Nghiệm thu email R50](136_T09_R50_FINAL_PROJECT_ACCEPTANCE.md#gmail-và-xác-thực-tài-khoản)
+Student Web dùng STARTTLS tới `smtp.gmail.com` trên TCP 587. Cấu hình SMTP nằm trong `/etc/websentinel-r47/student.env` quyền `0600`. Biến `PUBLIC_APP_URL` trỏ domain Student HTTPS. Cả thư kích hoạt và thư khôi phục đi qua Gmail và đã được xác nhận từ Inbox. Tra bằng request ID trong báo cáo và kiểm riêng `SMTP_AUTHENTICATION_FAILED`, `MAIL_PREPARATION_FAILED` hoặc `SMTP_DELIVERY_FAILED` trong journal nếu có lỗi. Giữ giá trị bí mật giữa Gmail và secret file trên staging. [Nghiệm thu email R50](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/136_T09_R50_FINAL_PROJECT_ACCEPTANCE.md#gmail-và-xác-thực-tài-khoản)
 
 Security `/api/status` và SSE phản ánh DB và các watcher quan sát đang hoạt động. `/api/ready` kiểm thêm actuator. Khi profile observation đặt `OFF`, endpoint này trả HTTP 503 với `ACTUATOR_OFFLINE`. Theo dõi health quan sát bằng status của database và sáu watcher; dùng `/api/ready` để đánh giá profile có actuator. [Readiness implementation](../security-web/src/metrics.rs)
 
@@ -355,11 +357,11 @@ sudo python3 -B /opt/websentinel-r48/runtime/r50_gateway.py rollback
 sudo python3 -B /opt/websentinel-r48/runtime/mail_config.py rollback
 ```
 
-Rollback gateway phục hồi cấu hình R49 và restart correlator. Rollback mail phục hồi file Student trước R50, tắt email theo baseline và restart Java. Sau mỗi rollback, kiểm tra HTTPS và unit health. Backup root-only có manifest SHA và bản logical dump. [Bằng chứng AWS R50](136_T09_R50_FINAL_PROJECT_ACCEPTANCE.md#evidence-theo-trusted-request-id)
+Rollback gateway phục hồi cấu hình R49 và restart correlator. Rollback mail phục hồi file Student trước R50, tắt email theo baseline và restart Java. Sau mỗi rollback, kiểm tra HTTPS và unit health. Backup root-only có manifest SHA và bản logical dump. [Bằng chứng AWS R50](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/136_T09_R50_FINAL_PROJECT_ACCEPTANCE.md#evidence-theo-trusted-request-id)
 
 ## 13. R51 — Giám sát và demo
 
-Qua session Security Web đã xác thực, dùng `/api/ready/monitoring` để kiểm DB và watcher. `/api/ready` vẫn kiểm toàn bộ profile có firewall. Trong chế độ observation, màn hình trạng thái hiển thị Prevention `DISABLED` và giữ lỗi readback `ACTUATOR_OFFLINE` ở dòng Firewall. Một source missing hoặc late thuộc evidence của request và cần tra theo request ID. [Nghiệm thu R51](137_T09_R51_FINAL_COMPLETION.md)
+Qua session Security Web đã xác thực, dùng `/api/ready/monitoring` để kiểm DB và watcher. `/api/ready` vẫn kiểm toàn bộ profile có firewall. Trong chế độ observation, màn hình trạng thái hiển thị Prevention `DISABLED` và giữ lỗi readback `ACTUATOR_OFFLINE` ở dòng Firewall. Một source missing hoặc late thuộc evidence của request và cần tra theo request ID. [Nghiệm thu R51](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/137_T09_R51_FINAL_COMPLETION.md)
 
 Mục **AI Shadow → R51 · Demo fixture từ lab cô lập** phát lại bằng chứng rule, correlation và incident từ bài test PostgreSQL. Dùng một request ID AWS trong báo cáo để tra live. SSE của live và snapshot lab được kiểm qua hai luồng riêng.
 
@@ -373,7 +375,7 @@ Lệnh xác minh SHA backup rồi khôi phục gateway, Security UI/binary và r
 
 ## 14. R52 — Catalog observation và Student UI
 
-Các GET detail theo ID số và phân trang số của Khoa, Ngành, Chương trình và Lớp có signed observation. Tra API thật bằng request ID trong [nghiệm thu R52](138_T09_R52_FINAL_FUNCTIONAL_CLOSURE.md). Quan sát direct vẫn giữ cho đường có query tự do và nghiệp vụ nhạy cảm.
+Các GET detail theo ID số và phân trang số của Khoa, Ngành, Chương trình và Lớp có signed observation. Tra API thật bằng request ID trong [nghiệm thu R52](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/138_T09_R52_FINAL_FUNCTIONAL_CLOSURE.md). Quan sát direct vẫn giữ cho đường có query tự do và nghiệp vụ nhạy cảm.
 
 Rollback độc lập qua SSM đúng EC2 staging:
 
@@ -386,11 +388,11 @@ Lệnh gateway xác minh backup và khôi phục NGINX/correlator R51. Lệnh St
 
 ## 15. R53 — Nghiệm thu Prevention cô lập
 
-R53 giữ public Prevention OFF. Dashboard báo `ACTUATOR_OFFLINE` vì binary serving không có native status socket. Có thể kiểm monitoring và blocker thực thi riêng bằng `/api/ready/monitoring` và `/api/ready` qua một phiên Security Web xác thực. [Nghiệm thu R53](139_T09_R53_FINAL_PROJECT_COMPLETION.md)
+R53 giữ public Prevention OFF. Dashboard báo `ACTUATOR_OFFLINE` vì binary serving không có native status socket. Có thể kiểm monitoring và blocker thực thi riêng bằng `/api/ready/monitoring` và `/api/ready` qua một phiên Security Web xác thực. [Nghiệm thu R53](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/139_T09_R53_FINAL_PROJECT_COMPLETION.md)
 
 ## 16. R54 — Rollback ứng dụng và danh mục
 
-R54 cập nhật hai frontend và Security API trên release hiện có. PostgreSQL thêm 117 dòng danh mục trong một transaction sau khi kiểm toàn vẹn và diễn tập chạy lại. Vào tab **Lớp** để xem `CNTT Đặc thù K2024 - Lớp 01`. Vào **AI Shadow → Tra cứu** để xem nguồn, risk, correlation và advisory theo request ID trong báo cáo. [Nghiệm thu R54](140_T09_R54_FINAL_SYSTEM_COMPLETION.md)
+R54 cập nhật hai frontend và Security API trên release hiện có. PostgreSQL thêm 117 dòng danh mục trong một transaction sau khi kiểm toàn vẹn và diễn tập chạy lại. Vào tab **Lớp** để xem `CNTT Đặc thù K2024 - Lớp 01`. Vào **AI Shadow → Tra cứu** để xem nguồn, risk, correlation và advisory theo request ID trong báo cáo. [Nghiệm thu R54](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/140_T09_R54_FINAL_SYSTEM_COMPLETION.md)
 
 Để rollback phần ứng dụng trên đúng staging EC2 qua SSM, kiểm tra phạm vi bảo trì rồi chạy:
 
@@ -406,7 +408,7 @@ Public Prevention và AI auto-ban ở OFF. Nếu MANUAL được cấu hình khi
 
 ## 17. R55 — Dashboard AWS và dữ liệu trình diễn
 
-Security Web dùng systemd drop-in `55-operations-profile.conf` để chọn `aws-staging`. Dashboard đọc trạng thái unit AWS và bộ đếm của interface IPv4 có tuyến mặc định. Student Audit dùng file trên cùng EC2. Vào **Trạng thái hệ thống** để xem CPU, RAM, đĩa, RX/TX, watcher và Prevention. Trên Student Web, tìm `DEMO-R55-001` để mở hồ sơ và liên hệ mẫu. [Bằng chứng R55](141_T09_R55_FINAL_PROJECT_COMPLETION.md)
+Security Web dùng systemd drop-in `55-operations-profile.conf` để chọn `aws-staging`. Dashboard đọc trạng thái unit AWS và bộ đếm của interface IPv4 có tuyến mặc định. Student Audit dùng file trên cùng EC2. Vào **Trạng thái hệ thống** để xem CPU, RAM, đĩa, RX/TX, watcher và Prevention. Trên Student Web, tìm `DEMO-R55-001` để mở hồ sơ và liên hệ mẫu. [Bằng chứng R55](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/141_T09_R55_FINAL_PROJECT_COMPLETION.md)
 
 Qua SSM trên đúng staging EC2, khôi phục ứng dụng về bản R54 bằng:
 
@@ -422,7 +424,7 @@ Harness actuator yêu cầu hai namespace tách biệt và chạy các probe k�
 
 ## 18. R56 — Capability Prevention cô lập
 
-R56 dùng hai bản build. Bản mặc định phục vụ AWS public và giữ C2 đóng. Bản `isolated-c2` chỉ dùng trong unit PrivateNetwork riêng với database tạm. Stage bundle đúng SHA qua SSM và chạy lab trước deployment. Hãy đối chiếu các gate R56 trong tài liệu nghiệm thu. [Kiến trúc và nghiệm thu R56](142_T09_R56_FINAL_ARCHITECTURE_AND_ACCEPTANCE.md)
+R56 dùng hai bản build. Bản mặc định phục vụ AWS public và giữ C2 đóng. Bản `isolated-c2` chỉ dùng trong unit PrivateNetwork riêng với database tạm. Stage bundle đúng SHA qua SSM và chạy lab trước deployment. Hãy đối chiếu các gate R56 trong tài liệu nghiệm thu. [Kiến trúc và nghiệm thu R56](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/142_T09_R56_FINAL_ARCHITECTURE_AND_ACCEPTANCE.md)
 
 Runner `r56_stage.sh` nhận chế độ, đường dẫn tuyệt đối tới bundle và SHA-256. Chế độ `lab` dựng lại binary từ bản R55, tạo unit có quota, thực thi lab và dọn tài nguyên tạm. Chế độ `deploy` dùng binary mặc định, tạo backup R55 rồi restart Security Web và kiểm tra health. Khi đã deploy R56, lệnh rollback qua SSM như sau.
 
@@ -441,7 +443,7 @@ quả, không đủ dữ liệu đúng hạn, xung đột và lỗi suy luận. 
 heartbeat xác nhận watchdog có tín hiệu. Hãy xem giờ nhận điểm và request ID
 để kiểm tra suy luận riêng. Sau restart, đăng nhập lại bằng tài khoản quản trị
 Security Web. Profile AWS chỉ nhận Admin. Student Web tiếp tục dùng hệ quyền
-riêng của ứng dụng. [Kiểm thử R57](143_T09_R57_FINAL_PROJECT_COMPLETION.md)
+riêng của ứng dụng. [Kiểm thử R57](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/143_T09_R57_FINAL_PROJECT_COMPLETION.md)
 
 Runner tạo bản sao release, hai DB, cấu hình và SHA ở
 `/var/backups/websentinel-r57`. Bản cài giữ model, threshold, policy và
@@ -488,7 +490,7 @@ sudo -n python3 -B r58.py rollback
 Sau rollback, xác minh HTTPS hai hostname, trang AI, trạng thái SSE, model SHA
 và trạng thái thực thi. Public firewall enforcement và AI auto-ban vẫn tắt.
 Đối soát khả năng chặn công khai cần thiết kế và phê duyệt riêng cho nguồn IP,
-phạm vi và khôi phục. [Báo cáo R58](144_T09_R58_FINAL_PROJECT_COMPLETION.md)
+phạm vi và khôi phục. [Báo cáo R58](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/144_T09_R58_FINAL_PROJECT_COMPLETION.md)
 
 ## 21. R59 — Giám sát và điều kiện Prevention
 
@@ -507,7 +509,7 @@ sudo -n python3 -B r59_deploy.py rollback
 
 Sau rollback kiểm HTTPS hai hostname, health Security Web, model SHA,
 trạng thái public OFF và đối chiếu một request lành tính. Giữ nguyên
-database và các bản backup. [Nghiệm thu và các gate R59](145_T09_R59_FINAL_PROJECT_COMPLETION.md)
+database và các bản backup. [Nghiệm thu và các gate R59](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/145_T09_R59_FINAL_PROJECT_COMPLETION.md)
 
 ## 22. R60 — Xác minh ingress TLS cho Prevention
 
@@ -515,7 +517,7 @@ R60 thử bằng veth và namespace riêng trên EC2 hiện có. Trong profile
 lab, BLOCK đòi hỏi socket NGINX còn tồn tại và proof đúng tuple TCP,
 được đối chiếu với HTTP trên backend. API manual, actuator và DB lab
 có vòng đời riêng. Dashboard public tiếp tục đọc trạng thái OFF của
-runtime hiện hành. [Nghiệm thu R60](146_T09_R60_FINAL_PROJECT_COMPLETION.md)
+runtime hiện hành. [Nghiệm thu R60](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/146_T09_R60_FINAL_PROJECT_COMPLETION.md)
 
 Runner nhận bundle cùng SHA-256 và kiểm digest từng binary trước khi
 boot unit. Đóng gói `baseline.sha256`, `lab.sha256`, `lab.zst` là delta
@@ -542,7 +544,7 @@ R61 dùng cùng runner, cgroup và namespace như R60. Build với
 profile `r61`. Trong profile này, chỉ marker `/health` và `/api/profile`
 trên listener lab đủ phạm vi. Backend dùng session tạm và không truy cập
 Student Web hay database phục vụ. Kernel được đọc lại sau khi áp dụng
-mỗi lease. [Nghiệm thu và bằng chứng](147_T09_R61_FINAL_ACTIVATION_AND_PROJECT_FREEZE.md)
+mỗi lease. [Nghiệm thu và bằng chứng](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/147_T09_R61_FINAL_ACTIVATION_AND_PROJECT_FREEZE.md)
 
 ```bash
 sudo -n bash r60_stage.sh /absolute/path/bundle.tgz <bundle-sha256> r61
@@ -570,7 +572,7 @@ sudo -n bash /opt/websentinel-r62/prevention-r61/r60_stage.sh \
 Để thu hồi gói, xác nhận unit lab đã dừng, rồi đổi tên thư mục release
 sang một tên backup chưa tồn tại trong cùng thư mục root. Khôi phục bằng
 cách đổi tên lại. Quy trình này độc lập với hai website đang phục vụ.
-[Báo cáo R62](148_T09_R62_FINAL_DEPLOYMENT_AND_ACTIVATION.md)
+[Báo cáo R62](https://github.com/vuong-quoc-trung/idps-web-aws/blob/94730a36ba06a54765acf1c23f4234ad3fee7e89/docs/148_T09_R62_FINAL_DEPLOYMENT_AND_ACTIVATION.md)
 
 ## Prevention trên bản AWS đang phục vụ
 
