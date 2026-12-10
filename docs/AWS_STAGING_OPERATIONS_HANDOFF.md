@@ -99,6 +99,15 @@ aws_staging ssm get-connection-status --target "$instance"
 check_identity && aws_staging ssm start-session --target "$instance"
 ```
 
+**Bật lại WebSentinel sau khi Stop.** Chọn **Start instance** trong EC2 Console. systemd tự khởi động PostgreSQL, Security Web, Student Web và AI scorer. Sau khi các kiểm tra EC2 đạt, chờ ứng dụng sẵn sàng rồi kiểm tra từ máy cá nhân. Hai lệnh dưới đều cần trả HTTP `200`. Lần khôi phục ngày 10/12/2026, Student Web cần khoảng 50 giây để sẵn sàng.
+
+```bash
+curl -sS -o /dev/null -w 'Security Web HTTP %{http_code}\n' https://websentinal.duckdns.org/
+curl -sS -o /dev/null -w 'Student API HTTP %{http_code}\n' https://student-dut.duckdns.org/api/auth/csrf
+```
+
+Nếu gặp `502` sau bảo trì PostgreSQL, kiểm tra trong SSM bằng `systemctl is-active postgresql@18-main websentinel-r47-security websentinel-r47-student websentinel-r47-scorer`. Trên bản V1.0.2 đang vận hành, `systemctl show postgresql@18-main -p Wants` phải liệt kê cả ba dịch vụ WebSentinel. Các liên kết này cho phép PostgreSQL gọi lại ứng dụng sau một chu kỳ dừng rồi chạy lại riêng database.
+
 Trong SSM, đọc cấu hình và xác nhận các phiên đang hoạt động trước khi kết thúc cửa sổ. Kiểm DNS/outbound theo endpoint AWS cần dùng. Một HTTP status 4xx từ endpoint AWS có thể xác nhận kết nối TLS, còn trạng thái registration cần kiểm riêng qua SSM.
 
 ```bash

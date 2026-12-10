@@ -124,7 +124,7 @@ TimeoutStopSec=15s
 {writable}
 {extra}
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target {DB}
 """
 
 
