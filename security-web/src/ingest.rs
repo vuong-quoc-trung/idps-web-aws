@@ -117,7 +117,7 @@ pub async fn watch(state: AppState, source: String, path: String) {
         if let Err(e) = scan(&state, &source, &path).await {
             warn!(%source,error=%e,"Log watcher will retry");
         }
-        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
     }
 }
 pub async fn scan(state: &AppState, source: &str, path: &str) -> Result<()> {

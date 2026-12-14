@@ -31,8 +31,9 @@ import { AuditDetail } from "./ApplicationAudit";
 import { AiDetail } from "./Ai";
 import type { DetailTarget } from "./relatedActivity";
 import type { RelatedNavigation, RelatedView } from "./RelatedActivity";
-import { navigation, readView, type View } from "./activity";
+import { autoBlockWindow, navigation, readView, type View } from "./activity";
 import { RuntimeStatus } from "./RuntimeStatus";
+import { BlockEvidence, type BlockContext } from "./BlockEvidence";
 import { SourceLabel } from "./SourceLabel";
 import { Icon } from "./Icon";
 import { EmptyState } from "./UiState";
@@ -106,12 +107,12 @@ type Stats = {
 };
 type Blocked = {
   database:
-    | {
+    | (BlockContext & {
         ip: string;
         reason: string;
         blocked_at: string;
         expires_at?: string | null;
-      }[]
+      })[]
     | null;
   kernel: string[] | null;
   pending_jobs?: number;
@@ -148,6 +149,8 @@ function auditSource(source: string) {
     (
       {
         AUTO: "Hệ thống tự động",
+        AUTO_PUBLIC: "Chính sách tự động",
+        AUTO_POLICY: "Chính sách tự động",
         RESTORE: "Hệ thống khôi phục",
         UI: "Quản trị viên",
         API: "Quản trị viên qua API",
@@ -156,7 +159,7 @@ function auditSource(source: string) {
     )[source] ?? source
   );
 }
-type Audit = {
+type Audit = BlockContext & {
   source: string;
   completed_at: string | null;
   event_id: number | null;
@@ -386,7 +389,9 @@ function App() {
   const [range, setRange] = useState("24h");
   const [stats, setStats] = useState<Stats | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
-  const [auditEvent, setAuditEvent] = useState<string | null>(null);
+  const auditEvent = tab === "audit" ? route.filters.get("event_id") : null;
+  const autoWindow = tab === "audit" && route.filters.has("from") && route.filters.has("to");
+  const auditQuery = tab === "audit" ? route.filters.toString() : "";
   const [audit, setAudit] = useState<Audit[]>([]);
   const [activityRefresh, setActivityRefresh] = useState(0);
   const [rules, setRules] = useState<Rule[]>([]);
@@ -412,7 +417,7 @@ function App() {
     return () => clearTimeout(timer);
   }, [alertFeedback]);
   const refreshing = useRef(false);
-  const requestKey = `${session?.token ?? ""}:${range}:${auditEvent}`;
+  const requestKey = `${session?.token ?? ""}:${range}:${auditQuery}`;
   const latestKey = useRef(requestKey);
   latestKey.current = requestKey;
   const api = useCallback(
@@ -492,7 +497,7 @@ function App() {
         setError((e as Error).message);
       }
     },
-    [session, range, auditEvent, api, requestKey, effectsEnabled],
+    [session, range, api, requestKey, effectsEnabled],
   );
   const loadAlerts = useRef(refreshAlerts);
   loadAlerts.current = refreshAlerts;
@@ -538,54 +543,114 @@ function App() {
       preventionRefreshRunning.current = false;
     }
   }, []);
+  const auditSerial = useRef(0);
+  const healthSerial = useRef(0);
+  const refreshAudit = useCallback(async () => {
+    if (!session) return;
+    const serial = ++auditSerial.current;
+    try {
+      const rows = await api(`/api/audit${auditQuery ? "?" + auditQuery : ""}`);
+      if (serial === auditSerial.current && latestKey.current === requestKey) setAudit(rows);
+    } catch (e) {
+      if (serial === auditSerial.current) setError((e as Error).message);
+    }
+  }, [session, api, auditQuery, requestKey]);
+  const refreshHealth = useCallback(async () => {
+    if (!session) return;
+    const serial = ++healthSerial.current;
+    try {
+      const current = await api("/api/status");
+      if (serial === healthSerial.current && latestKey.current === requestKey) setHealth(current);
+    } catch (e) {
+      if (serial === healthSerial.current) setError((e as Error).message);
+    }
+  }, [session, api, requestKey]);
   const refreshOther = useCallback(async () => {
     if (!session) return;
     try {
-      const results = await Promise.all([
-        refreshPrevention(),
-        api(
-          `/api/audit${auditEvent !== null ? `?event_id=${auditEvent}` : ""}`,
-        ),
-        api("/api/rules"),
-        api("/api/status"),
+      const [registry] = await Promise.all([
+        api("/api/rules"), refreshPrevention(), refreshAudit(), refreshHealth(),
       ]);
-      if (latestKey.current !== requestKey) return;
-      setAudit(results[1]);
-      setRules(results[2]);
-      setHealth(results[3]);
+      if (latestKey.current === requestKey) setRules(registry);
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [session, api, auditEvent, requestKey, refreshPrevention]);
+  }, [session, api, requestKey, refreshPrevention, refreshAudit, refreshHealth]);
   const refresh = useCallback(async () => {
     await Promise.all([scheduleAlerts(), refreshOther()]);
   }, [scheduleAlerts, refreshOther]);
   useEffect(() => {
     void scheduleAlerts();
   }, [refreshAlerts, scheduleAlerts]);
+  // Keep a single stream per session. Read the latest panel and filters at
+  // flush time, including after a reconnect, without remounting the drawer.
+  const live = useRef({ tab, refreshAudit, refreshHealth });
+  live.current = { tab, refreshAudit, refreshHealth };
   useEffect(() => {
     if (!session) return;
     const ctl = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let logs = false, alerts = false, prevention = false, reset = false;
+    function flush() {
+      clearTimeout(timer);
+      timer = undefined;
+      const panel = live.current;
+      if (reset || prevention) {
+        void refreshPrevention();
+        if (panel.tab === "audit") void panel.refreshAudit();
+      }
+      if (reset || prevention || (panel.tab === "status" && (logs || alerts))) {
+        void panel.refreshHealth();
+      }
+      if (reset || alerts || (panel.tab === "overview" && (prevention || logs))) {
+        void scheduleAlerts();
+      } else if (logs && panel.tab === "logs") {
+        setActivityRefresh(v => v + 1);
+      }
+      logs = alerts = prevention = reset = false;
+    }
+    function queue() {
+      timer ??= setTimeout(flush, 320);
+    }
     void followAlerts(
       session.token,
       ctl.signal,
       (id) => {
-        void scheduleAlerts(id ?? undefined);
+        if (id === null) { reset = true; flush(); return; }
+        liveQueue.current.add(id);
+        alerts = true;
+        queue();
       },
-      () => {
-        if (!ctl.signal.aborted) setSession(null);
-      },
+      () => { if (!ctl.signal.aborted) setSession(null); },
       setStreamState,
-      () => { void refreshPrevention(); },
+      () => { prevention = true; queue(); },
+      () => { logs = true; queue(); },
     );
-    // Reconcile only alert data if a notification was lost or suppressed by PostgreSQL.
-    const reconcile = setInterval(() => void scheduleAlerts(), 55000);
+    const reconcile = setInterval(() => { reset = true; flush(); }, 30000);
     return () => {
       clearInterval(reconcile);
+      clearTimeout(timer);
       ctl.abort();
       liveQueue.current.clear();
     };
   }, [session, scheduleAlerts, refreshPrevention]);
+  useEffect(() => {
+    if (!session) return;
+    if (tab === "audit") void refreshAudit();
+    if (tab === "overview") void scheduleAlerts();
+    if (tab === "status") void refreshHealth();
+    // Service failures and quiet periods can occur without a database commit.
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      if (tab === "status") void refreshHealth();
+      if (streamState !== "connected") {
+        if (tab === "audit") void refreshAudit();
+        if (tab === "overview" || tab === "alerts") void scheduleAlerts();
+        if (tab === "logs") setActivityRefresh(v => v + 1);
+      }
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [session, tab, streamState, refreshAudit, refreshHealth, scheduleAlerts]);
   useEffect(() => {
     void refreshOther();
     const timer = setInterval(() => void refreshOther(), 60000);
@@ -598,7 +663,7 @@ function App() {
   }, [session, tab, refreshPrevention]);
   useEffect(() => {
     if (!session || tab !== "blocked" || (!preventionActive && streamState === "connected")) return;
-    const timer = setInterval(() => void refreshPrevention(), 4000);
+    const timer = setInterval(() => void refreshPrevention(), 2000);
     return () => clearInterval(timer);
   }, [session, tab, preventionActive, streamState, refreshPrevention]);
   useEffect(() => {
@@ -1010,6 +1075,7 @@ function App() {
                   <option value="1h">1 giờ gần nhất</option>
                   <option value="24h">24 giờ gần nhất</option>
                   <option value="7d">7 ngày gần nhất</option>
+                <option value="30d">30 ngày gần nhất</option>
                 </select>
               </label>
               <p className="muted">
@@ -1050,7 +1116,10 @@ function App() {
                     className="metric-link"
                     onClick={() => {
                       if (index === 2) {
-                        setTab("audit");
+                        if (stats) {
+                          setAudit([]);
+                          navigate("audit", autoBlockWindow(stats));
+                        }
                         return;
                       }
                       const params = new URLSearchParams();
@@ -1312,7 +1381,6 @@ function App() {
                     key={status}
                     onClick={() => {
                       setAudit([]);
-                      setAuditEvent(null);
                       setTab("audit");
                     }}
                   >
@@ -1456,7 +1524,12 @@ function App() {
                 return (
                   <div className="type-row blocked-row" key={address}>
                     <div>
-                      <strong>{address}</strong>
+                      <div className="lease-heading">
+                        <strong>{address}</strong>
+                        {row?.block_origin && <span className={`badge ${row.block_origin === "AUTO_POLICY" ? "warn" : ""}`}>
+                          {row.block_origin === "AUTO_POLICY" ? "Tự động chặn" : "Chặn thủ công"}
+                        </span>}
+                      </div>
                       <p>
                         {blocked?.kernel == null
                           ? "Có trong DB · Chưa xác định trong kernel"
@@ -1468,7 +1541,7 @@ function App() {
                                 ? "Chỉ có trong DB · chưa xác minh hiệu lực"
                                 : "Chỉ có trong kernel · chưa đối soát DB"}
                       </p>
-                      <p>Lý do: {row?.reason ?? "Không có bản ghi DB"}</p>
+                      {row ? <BlockEvidence record={row} open={setSelectedAlert} lease /> : <p>Không có bản ghi DB</p>}
                       {row?.expires_at && (
                         <p>
                           Hết hạn <Timestamp value={row.expires_at} />
@@ -1507,15 +1580,18 @@ function App() {
           <section className="panel">
             <h2>
               <Icon name="audit" />
-              {auditEvent === null
+              {autoWindow ? "Chặn tự động thành công trong khoảng đã chọn" : auditEvent === null
                 ? "100 thao tác gần nhất"
-                : `Tác vụ liên quan cảnh báo #${auditEvent}`}
+                : `Tác vụ liên quan cảnh báo #${auditEvent.padStart(5, "0")}`}
             </h2>
-            {auditEvent !== null && (
+            {autoWindow && <p className="muted">
+              <Timestamp value={route.filters.get("from")!} /> → <Timestamp value={route.filters.get("to")!} />
+            </p>}
+            {(auditEvent !== null || autoWindow) && (
               <button
                 onClick={() => {
                   setAudit([]);
-                  setAuditEvent(null);
+                  setTab("audit");
                 }}
               >
                 Xem tất cả thao tác
@@ -1555,12 +1631,7 @@ function App() {
                         {a.action} <code>{a.ip}</code>
                       </td>
                       <td>
-                        {a.event_id !== null && (
-                          <button onClick={() => setSelectedAlert(a.event_id)}>
-                            Cảnh báo #{a.event_id}
-                          </button>
-                        )}
-                        <small>{a.reason}</small>
+                        <BlockEvidence record={a} open={setSelectedAlert} />
                       </td>
                       <td>
                         <span
@@ -1588,6 +1659,14 @@ function App() {
                 </tbody>
               </table>
             </div>
+            {autoWindow && audit.length === 100 && (
+              <button onClick={() => {
+                const params = new URLSearchParams(route.filters);
+                params.set("before", String(audit[audit.length - 1].id));
+                setAudit([]);
+                navigate("audit", params);
+              }}>Thao tác cũ hơn</button>
+            )}
             {!audit.length && <EmptyState title="Chưa có thao tác." />}
           </section>
         )}
@@ -2066,8 +2145,7 @@ function App() {
             onAudit={(id) => {
               setSelectedAlert(null);
               setAudit([]);
-              setAuditEvent(id);
-              setTab("audit");
+              navigate("audit", new URLSearchParams({ event_id: id }));
             }}
           />
         )}

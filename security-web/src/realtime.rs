@@ -15,10 +15,12 @@ use tokio::sync::broadcast;
 #[derive(Clone, Copy)]
 enum Update {
     Alert(i64),
+    Logs,
     Prevention,
     Resync,
 }
 
+const LOG_CHANNEL: &str = "ws_logs_updated";
 pub const PREVENTION_CHANNEL: &str = "ws_prevention_updated";
 static BUS: LazyLock<broadcast::Sender<Update>> = LazyLock::new(|| broadcast::channel(256).0);
 
@@ -33,15 +35,36 @@ pub async fn notify_prevention(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>) -
 pub async fn listen(pool: PgPool) {
     loop {
         if let Ok(mut pg) = PgListener::connect_with(&pool).await {
-            if pg.listen_all(["ws_alert_created", PREVENTION_CHANNEL]).await.is_ok() {
+            if pg.listen_all(["ws_alert_created", PREVENTION_CHANNEL, LOG_CHANNEL]).await.is_ok() {
                 let _ = BUS.send(Update::Resync);
-                while let Ok(Some(msg)) = pg.try_recv().await {
-                    if msg.channel() == PREVENTION_CHANNEL {
-                        let _ = BUS.send(Update::Prevention);
-                    } else if msg.payload() == "resync" {
+                // Fixed window, not a trailing debounce. A sustained burst
+                // cannot postpone delivery or grow the pending set unboundedly.
+                while let Ok(Some(mut msg)) = pg.try_recv().await {
+                    let deadline = tokio::time::Instant::now() + Duration::from_millis(220);
+                    let (mut logs, mut prevention, mut reset) = (false, false, false);
+                    let mut alerts = Vec::new();
+                    loop {
+                        match msg.channel() {
+                            PREVENTION_CHANNEL => prevention = true,
+                            LOG_CHANNEL => logs = true,
+                            _ => match msg.payload().parse::<i64>() {
+                                Ok(id) if alerts.len() < 100 => alerts.push(id),
+                                _ => reset = true,
+                            },
+                        }
+                        if tokio::time::Instant::now() >= deadline { break; }
+                        match tokio::time::timeout_at(deadline, pg.try_recv()).await {
+                            Ok(Ok(Some(next))) => msg = next,
+                            Err(_) => break,
+                            _ => { reset = true; break; }
+                        }
+                    }
+                    if reset {
                         let _ = BUS.send(Update::Resync);
-                    } else if let Ok(id) = msg.payload().parse::<i64>() {
-                        let _ = BUS.send(Update::Alert(id));
+                    } else {
+                        if logs { let _ = BUS.send(Update::Logs); }
+                        if prevention { let _ = BUS.send(Update::Prevention); }
+                        for id in alerts { let _ = BUS.send(Update::Alert(id)); }
                     }
                 }
             }
@@ -78,6 +101,9 @@ pub async fn events(
                     Ok(Ok(Update::Alert(id))) => {
                         Event::default().event("alert.created").data(id.to_string())
                     }
+                    Ok(Ok(Update::Logs)) => {
+                        Event::default().event("logs.updated").data("{}")
+                    }
                     Ok(Ok(Update::Prevention)) => {
                         Event::default().event("prevention.updated").data("{}")
                     }
@@ -96,7 +122,7 @@ pub async fn events(
         },
     );
     let mut response = Sse::new(events)
-        .keep_alive(KeepAlive::default())
+        .keep_alive(KeepAlive::new().interval(Duration::from_secs(15)))
         .into_response();
     response
         .headers_mut()

@@ -189,7 +189,8 @@ pub async fn stats(
         "1h" => (3600_i64, 12_i64),
         "24h" => (86400, 24),
         "7d" => (604800, 7),
-        _ => return Err(bad_request("range must be 1h, 24h or 7d")),
+        "30d" => (2592000, 30),
+        _ => return Err(bad_request("range must be 1h, 24h, 7d or 30d")),
     };
     if query.after_alert_id.is_some_and(|id| id < 0) {
         return Err(bad_request("after_alert_id must be non-negative"));

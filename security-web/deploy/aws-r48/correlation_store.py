@@ -155,6 +155,8 @@ class Pipeline:
                         except ValueError:
                             return "unknown_leg"
                         self.register(row["request_id"], now, "LEGACY_DISPATCH")
+                    elif row["observation_leg"] == "edge_non_api":
+                        return "outside"
                     elif row["observation_leg"] != "direct":
                         return "unknown_leg"
             ident, value = c.decode(kind, line, now)

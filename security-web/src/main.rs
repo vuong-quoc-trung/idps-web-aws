@@ -163,6 +163,8 @@ impl PolicyEngine {
 
 #[derive(Debug, Serialize, FromRow)]
 struct BlockedIpRow {
+    #[serde(flatten)]
+    context: serde_json::Value,
     ip: String,
     reason: String,
     blocked_at: DateTime<Utc>,
@@ -193,6 +195,7 @@ struct AlertQuery {
 
 #[derive(Debug, Deserialize)]
 struct BlockRequest {
+    manual_alert_id: Option<i64>,
     ip: String,
     reason: String,
     event_id: Option<i64>,
@@ -710,6 +713,23 @@ async fn alert_detail(
             Json(serde_json::json!({"message":"Không tìm thấy cảnh báo"})),
         ))
 }
+fn manual_reference_matches(detail: &serde_json::Value, ip: IpAddr) -> bool {
+    let a = &detail["alert"];
+    let net = &detail["investigation"]["network"];
+    let candidate = if a["source"] == "AI" {
+        &a["ai_context"]["client_ip"]
+    } else if !net["verified_client_ip"].is_null() {
+        &net["verified_client_ip"]
+    } else if !detail["direct_request_evidence"]["client_ip"].is_null() {
+        &detail["direct_request_evidence"]["client_ip"]
+    } else if a["source"] == "NGINX" {
+        &a["src_ip"]
+    } else {
+        &detail["investigation"]["student_audit_group"]["subject_ip"]
+    };
+    candidate.as_str().and_then(|value| value.parse::<IpAddr>().ok()) == Some(ip)
+}
+
 async fn block_ip(
     State(state): State<AppState>,
     Extension(actor): Extension<auth::Identity>,
@@ -731,6 +751,17 @@ async fn block_ip(
     }
     if !(1..=aws_firewall::delivery_ttl_limit()).contains(&ttl) {
         return Err(bad_request("TTL must be between 1 and 300 seconds"));
+    }
+    if let Some(id) = req.manual_alert_id {
+        if req.event_id.is_some() || id <= 0 {
+            return Err(bad_request("Invalid manual alert reference"));
+        }
+        // Reuse the same redacted observation as the drawer. This link never
+        // supplies an IP or substitutes for any of the manual safety checks.
+        let Json(detail) = alert_detail(State(state.clone()), Extension(actor.clone()), axum::extract::Path(id)).await?;
+        if !manual_reference_matches(&detail, ip) {
+            return Err(bad_request("Địa chỉ không khớp với cảnh báo đã chọn"));
+        }
     }
     if let Some(event_id) = req.event_id {
         #[cfg(not(feature = "isolated-c2"))]
@@ -760,6 +791,10 @@ async fn block_ip(
     )
     .await
     .map_err(firewall::admission_error)?;
+    if let Some(alert) = req.manual_alert_id {
+        sqlx::query("UPDATE firewall_actions SET manual_alert_id=$1 WHERE id=$2 AND source='API'")
+            .bind(alert).bind(id).execute(&mut *tx).await.map_err(api_error)?;
+    }
     tx.commit().await.map_err(api_error)?;
     Ok((
         StatusCode::ACCEPTED,
@@ -1274,3 +1309,6 @@ mod parser_tests {
 
 #[cfg(test)]
 mod foundation_tests;
+
+#[cfg(test)]
+mod rule_matrix_tests;

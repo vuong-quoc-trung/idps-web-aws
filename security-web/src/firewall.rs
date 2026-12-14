@@ -665,7 +665,9 @@ pub async fn observation(state: &AppState) -> serde_json::Value {
     use serde_json::{Value, json};
     // blocked_ips has no native table/chain or request ID. Keep its rows for
     // inspection; the native worker persists applied leases in SQLite instead.
-    let rows=sqlx::query_as::<_,BlockedIpRow>("SELECT host(ip)::text ip,reason,blocked_at,unblocked_at,active,expires_at FROM blocked_ips WHERE active AND (expires_at IS NULL OR expires_at>now()) ORDER BY blocked_at DESC")
+    static LEASES: std::sync::LazyLock<String> = std::sync::LazyLock::new(||
+        include_str!("active_leases.sql").replace("/*context*/", include_str!("action_context.sql")));
+    let rows = sqlx::query_as::<_, BlockedIpRow>(&LEASES)
         .fetch_all(&state.pool).await.ok();
     if peer_acceptance::configured() {
         return peer_acceptance::observation(&state.pool,&rows).await;
@@ -769,13 +771,31 @@ pub async fn list(State(state): State<AppState>) -> Result<Json<serde_json::Valu
 #[derive(Deserialize)]
 pub struct AuditQuery {
     event_id: Option<i64>,
+    from: Option<DateTime<Utc>>,
+    to: Option<DateTime<Utc>>,
+    before: Option<i64>,
 }
 pub async fn audit(
     State(state): State<AppState>,
     Query(query): Query<AuditQuery>,
 ) -> Result<Json<Vec<serde_json::Value>>, ApiError> {
-    let rows=sqlx::query_scalar::<_,serde_json::Value>("SELECT to_jsonb(a) FROM (SELECT id,host(ip) ip,action,actor,source,reason,status,details,created_at,completed_at,expires_at,event_id FROM firewall_actions WHERE ($1::bigint IS NULL OR event_id=$1) ORDER BY id DESC LIMIT 100) a")
-        .bind(query.event_id).fetch_all(&state.pool).await.map_err(api_error)?;
+    // Both instants come verbatim from the dashboard snapshot, including microseconds.
+    match (query.from, query.to) {
+        (None, None) if query.before.is_none() => (),
+        (Some(start), Some(end)) if query.event_id.is_none() && start < end
+            && end - start <= chrono::Duration::days(30) => (),
+        _ => return Err(bad_request("Invalid auto-block audit window")),
+    }
+    static HISTORY: std::sync::LazyLock<String> = std::sync::LazyLock::new(||
+        include_str!("action_page.sql").replace("/*context*/", include_str!("action_context.sql")));
+    let rows = sqlx::query_scalar::<_, serde_json::Value>(&HISTORY)
+        .bind(query.event_id)
+        .bind(query.from)
+        .bind(query.to)
+        .bind(query.before)
+        .fetch_all(&state.pool)
+        .await
+        .map_err(api_error)?;
     Ok(Json(rows))
 }
 #[cfg(test)]

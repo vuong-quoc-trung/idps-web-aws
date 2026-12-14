@@ -1,0 +1,204 @@
+{
+  "release": "v1.0.4",
+  "environment": "AWS staging",
+  "serving_commit": "c5e9e4405b38d2249f19f552a90810a8b8a78e29",
+  "previous_commit": "19e0a5a",
+  "included_fixes": [
+    "386e6c3",
+    "b8654e6",
+    "c7b7579",
+    "c5e9e44"
+  ],
+  "deployment": {
+    "start": "2026-12-14T16:03:51.215694+00:00",
+    "pid": "28182",
+    "sha": "77fecef8983298f514899b48f793ca3bd957228566376e6108623ad22bab8580",
+    "assets": 5,
+    "timer": "websentinel-v104-c5e9e4405b38.timer",
+    "sites": [
+      200,
+      200
+    ],
+    "anonymous": 401
+  },
+  "rollback": {
+    "verified": true,
+    "files": 11,
+    "rollback": "/var/backups/websentinel-v104-rollback/c5e9e4405b38/rollback.py",
+    "prior_pid": "1138",
+    "timer_state_after_acceptance": "inactive",
+    "executed": false
+  },
+  "artifacts_sha256": {
+    "0023_operator_activity.sql": "55a5aaf85bf266a19927a8f3517123e4e221d7b920ec8e8f29fa501ff2e7c691",
+    "correlation_store.py": "b4c28a53f75342f8bbd0e832796691fb2e67c492c8193f0b479fdfb498fea7bf",
+    "theme.js": "c1835ec9bd175f9ef74b5ca911be6636d4d1e7ccd7f89000f7975f1060aeeb64",
+    "index.html": "d84d0f02246ba02dcd3e54a76b3cb6ebb33bb5bb0fb49baff0c544189d04cdaa",
+    "security.bin": "77fecef8983298f514899b48f793ca3bd957228566376e6108623ad22bab8580",
+    "assets/logo-security-BhrcspKL.png": "9eba611a2b8eb255098df122dbd1694d9e7de60b7cebaf7446f92914471c08f6",
+    "assets/index-C9wAAnu1.css": "42bfd7f43c3ae0a5dd43037b7da5b0073916ff0b07bf800840e2266d9b4bccee",
+    "assets/index-B6WTPgDU.js": "5555fa0b9e341ac027b7fc626d6f43f38243be5df222029c6078ff61c92699e0"
+  },
+  "model": {
+    "id": "v4-hgb-uri100-utf8",
+    "sha256": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+    "abi_dimensions": 116,
+    "threshold": 0.9492753148078918,
+    "operator": ">",
+    "advisory_only": true,
+    "pid": 1137,
+    "nrestarts": 0,
+    "original_assets": "v1.0.2",
+    "asset_sha256": {
+      "websentinel-ai-v4-hgb-uri100-utf8.manifest.json": "039f9b074b7278e86d2e7ed29c19a1c6cc11d227e19c700a2301e7d40857a511",
+      "websentinel-ai-v4-hgb-uri100-utf8.onnx": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+      "websentinel-ai-v4-hgb-uri100-utf8.sha256": "bc92bcf2aa96f4ac90cd7b624e0c32660ca6d16e210f4bbcfffc5795f0de5808"
+    }
+  },
+  "local": {
+    "chromium_write_to_dom_ms": {
+      "overview": 557,
+      "audit": 559,
+      "audit_completed": 548,
+      "logs": 556,
+      "alerts": 561,
+      "blocked": 548,
+      "status": 549
+    },
+    "sample_type": "smoke, one event per transition",
+    "sql_median_ms_7_runs_100k_per_dataset": {
+      "logs_before": 148.146,
+      "logs_after": 13.849,
+      "actions": 0.585,
+      "actions_filtered": 4.956
+    },
+    "lease_matrix": {
+      "rules": 4,
+      "legs": [
+        "DIRECT",
+        "SIGNED"
+      ],
+      "passed": 8,
+      "inputs": "isolated transaction fixtures, PostgreSQL and network namespace",
+      "tcp_22_open": true,
+      "tcp_80_443_blocked": true,
+      "expired_empty_observed_seconds": 302.5
+    },
+    "rust_postgres_default_targets": [
+      {
+        "passed": 160,
+        "ignored": 7
+      },
+      {
+        "passed": 162,
+        "ignored": 8
+      }
+    ],
+    "frontend": {
+      "node": 22,
+      "vitest": 32
+    },
+    "blocked_cases": [
+      "auto",
+      "manual_from_alert",
+      "manual_form"
+    ]
+  },
+  "aws": {
+    "utc": "2026-12-14T16:10:36.247937+00:00",
+    "services_active": 8,
+    "journald_err": 0,
+    "nginx_test": true,
+    "suricata_test": true,
+    "suricata_loaded": 26,
+    "policy": [
+      "ENFORCEMENT_MODE=AUTO",
+      "AUTO_BLOCK=true",
+      "PUBLIC_AUTO_BLOCK_ENABLED=true",
+      "AUTO_BLOCK_TTL_SECS=300"
+    ],
+    "db_active": 1,
+    "kernel_active": 1,
+    "unmatched": 0,
+    "pending": 0,
+    "separate_action": "AUTO_PUBLIC #36 at 16:09:36 UTC, outside cohort",
+    "sqlite": {
+      "receipts": 1552,
+      "features": 0,
+      "outbox": 0
+    },
+    "ws09": {
+      "mode": "0600",
+      "sha256": "5d37ad60a28c1faf9a944e5d3ee3ba4e449fd69a4a320d8aa0149ebb4d482c31",
+      "read_only": true
+    },
+    "cohort": {
+      "origin": "EC2 loopback HTTPS",
+      "signed": 24,
+      "direct_utf8": 24,
+      "distinct_requests": 48,
+      "http_200": 48,
+      "scored": 48,
+      "http_5xx": 0,
+      "linked_alerts": 0,
+      "false_blocks": 0
+    },
+    "chromium": {
+      "pages": {
+        "overview": 31,
+        "actions": 72,
+        "alerts": 306,
+        "blocked": 53,
+        "status": 50,
+        "logs": 200
+      },
+      "console": 0,
+      "js": 0,
+      "stream_connections": 1,
+      "overview_7d": 2,
+      "drilldown": 2,
+      "cohort_http_200": 48,
+      "logs_ms_upper_bound": 941,
+      "sse_stable": true
+    },
+    "chromium_follow_up": {
+      "pages": {
+        "blocked": 34
+      },
+      "console": 0,
+      "js": 0,
+      "stream_connections": 1,
+      "overview_7d": 3,
+      "drilldown": 3,
+      "auto_block_830": true,
+      "tabs": 5,
+      "sse_stable": true
+    },
+    "overview_7d": [
+      {
+        "count": 2,
+        "actions": [
+          32,
+          33
+        ],
+        "alerts": [
+          812,
+          823
+        ]
+      },
+      {
+        "count": 3,
+        "actions": [
+          32,
+          33,
+          36
+        ],
+        "alerts": [
+          812,
+          823,
+          830
+        ]
+      }
+    ]
+  }
+}

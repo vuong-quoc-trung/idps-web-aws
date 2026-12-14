@@ -1,12 +1,60 @@
-# WebSentinel v1.0.2 · Bàn giao vận hành
+# WebSentinel v1.0.4 · Bàn giao vận hành
 
-**AWS phục vụ Security Web `19e0a5a`**, PID `1064754`, SHA-256 `fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f`. AI V4 giữ PID `1010578`, ONNX `2e06675a…`, ngưỡng `> 0.9492753148078918`, 116 chiều và quyền Advisory. [Manifest v1.0.2](../../release/v1/websentinel-v102-serving.json)
+**AWS, 14/12/2026 lúc 23:03 giờ Việt Nam.** Security Web chạy từ `c5e9e4405b38`, PID `28182`, SHA-256 `77fecef8983298f514899b48f793ca3bd957228566376e6108623ad22bab8580`. PID ghi nhận khi nghiệm thu, có thể đổi sau khi khởi động lại. [Bằng chứng triển khai](../../release/v1/websentinel-v104-serving.json) · [Bản phát hành](https://github.com/vuong-quoc-trung/idps-web-aws/releases/tag/v1.0.4)
+
+## Kiểm tra khi vận hành
+
+1. Chọn **Tổng quan → 7 ngày gần nhất → Xem nhật ký thao tác**. Trước đây thẻ đếm các cảnh báo có hành động `AUTO-BLOCK`. Trong dữ liệu thật, cảnh báo vẫn là `ALERT` và worker ghi kết quả riêng vào `firewall_actions`. Thẻ và nhật ký nay cùng lọc `BLOCK` thành công từ `AUTO_PUBLIC`, `AUTO_POLICY` hoặc `AUTO` theo thời điểm hoàn tất, tính từ đầu khoảng đến trước cuối khoảng. Chặn thủ công, gỡ chặn và `AUTO_PEER_TEST` đều bị loại. Thống kê này vẫn tính lệnh đã hết hạn.
+2. Chromium trên AWS xác nhận **2** lệnh #32 và #33 liên kết với #00812 và #00823. Lệnh #30 từ ngày 05/12 nằm ngoài khoảng. Lần đọc sau, lệnh #36 liên kết với #00830 nâng tổng lên **3**. Cả hai lần danh sách khớp bộ đếm. Lệnh thủ công #34 và lệnh gỡ #35 không làm tăng tổng.
+3. **IP bị chặn** hiển thị loại chặn, người yêu cầu, nguồn, luật và thời hạn. Bấm số cảnh báo để mở bảng chi tiết. Lệnh thủ công từ cảnh báo lưu liên kết riêng, không cấp thêm quyền chặn. Lệnh nhập trực tiếp hiển thị lý do quản trị viên. Nhật ký giữ mã kỹ thuật trong mục thu gọn.
+4. Bản này gồm các sửa đổi `386e6c3` cho tín hiệu đường dẫn nhạy cảm ngoài API, việc loại đường dẫn đã che khỏi phép đếm và đồng bộ phiên bản luật. Giữ 59 luật khai báo, 58 bật, 26 luật Suricata. Bốn luật chặn tự động, TTL 300 giây, chế độ AUTO. AI V4 chỉ tư vấn, giữ nguyên 116 chiều, ngưỡng `> 0.9492753148078918`, PID 1137, số lần tự khởi động lại bằng 0. Ba tệp AI giữ nguyên nội dung từ v1.0.2, bao gồm phiên bản gốc trong manifest.
+
+## Đo cập nhật và nghiệm thu
+
+Nhật ký từng phải chờ đợt tải định kỳ khi chỉ có log mới. PostgreSQL nay báo sau khi ghi thành công, máy chủ gom trong 220 ms, giao diện gom trong 320 ms và đọc lại khi kết nối SSE được khôi phục. Trang đầu giới hạn số dòng trước khi ghép dữ liệu chi tiết. Với 100.000 bản ghi cho mỗi phép thử, trung vị 7 lần chạy SQL nhật ký giám sát giảm từ 148,146 xuống 13,849 ms. Nhật ký thao tác mất 0,585 ms, khi lọc mất 4,956 ms.
+
+| Trang | Từ lúc bắt đầu ghi đến khi Chromium cập nhật, cục bộ |
+| --- | ---: |
+| Nhật ký giám sát | 556 ms |
+| Nhật ký thao tác | 559 ms khi tạo, 548 ms khi hoàn tất |
+| Tổng quan | 557 ms |
+| Cảnh báo | 561 ms |
+| IP bị chặn | 548 ms |
+| Trạng thái hệ thống | 549 ms |
+
+Đây là số đo kiểm tra nhanh. Bốn luật qua 8 trường hợp DIRECT và SIGNED với dữ liệu giao dịch cô lập, PostgreSQL và kernel riêng. Cổng SSH vẫn mở, các lệnh chặn tự hết hạn. Giữ nguyên điều kiện ký của gateway.
+
+Trên AWS, 8/8 dịch vụ hoạt động, hai website trả 200, API ẩn danh trả 401, 5/5 tệp giao diện đúng SHA-256, kiểm tra NGINX và Suricata đạt. Chromium đã đăng nhập kiểm tra 6 trang qua một kết nối SSE và không ghi nhận lỗi JavaScript hay console. Đợt thử lành tính qua HTTPS ngay trên EC2 có 24 SIGNED và 24 DIRECT có truy vấn tiếng Việt. Cả 48 trả 200 và được chấm điểm, không có cảnh báo hoặc chặn nhầm. Nhật ký mới xuất hiện trong tối đa 941 ms tính cả khâu gửi lệnh thử. SQLite có 0 vector trong 1.552 biên nhận, hàng đợi rỗng. Chỉ đọc kiểm tra WS-09, mode 0600 và SHA-256 khớp.
+
+## Khôi phục v1.0.2 nếu cần
+
+Đã xác minh 11 tệp sao lưu và tắt hẹn giờ hoàn tác sau nghiệm thu. Dùng lệnh dưới đây trên EC2 nếu cần trở về `19e0a5a`. Lệnh khôi phục cấu hình và chương trình cũ, tháo trigger và chỉ mục của migration 23, giữ cột liên kết cảnh báo thủ công để bảo toàn lịch sử. Sau đó kiểm tra lại dịch vụ và hai website.
+
+```bash
+sudo python3 -B /var/backups/websentinel-v104-rollback/c5e9e4405b38/rollback.py rollback
+```
+
+---
+
+## Bàn giao lịch sử v1.0.2
+
+**Tại thời điểm phát hành, AWS phục vụ Security Web `19e0a5a`**, PID `1064754`, SHA-256 `fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f`. AI V4 giữ PID `1010578`, ONNX `2e06675a…`, ngưỡng `> 0.9492753148078918`, 116 chiều và quyền Advisory. [Manifest v1.0.2](../../release/v1/websentinel-v102-serving.json)
 
 - **Auto Block.** PostgreSQL xác nhận cả #701 và #642 đi qua DIRECT. Canonical JSON bỏ trường `ai_projection` khi giá trị là `false`. Bộ chọn v1.0.1 lại yêu cầu khóa này có mặt. #701 có khóa cảnh báo và địa chỉ peer NGINX khớp. #642 có cùng thế hệ sensor, flow, `tx_id=0` và witness digest, với sidecar đến sau edge khoảng 297 ms. Luật NGINX S1 đã được cấp quyền dùng bản ghi biên gắn đúng request. Suricata vẫn yêu cầu bằng chứng giao dịch chính xác. Worker xét lại cảnh báo mới trong cửa sổ hiệu lực ngoài giới hạn danh sách Hybrid. Cả hai cảnh báo lịch sử được giữ nguyên và hiện nằm ngoài cửa sổ chặn. [Truy vấn admission](../../security-web/src/public_auto_evidence.sql) · [Truy vấn xét lại](../../security-web/src/public_auto_requests.sql)
 - **Chặn và bảo vệ quản trị.** Chế độ AUTO, TTL 300 giây, bốn luật 90 điểm gồm NGINX `SQLI`, `COMMAND_INJECTION` và Suricata `SID 1000002`, `SID 1000008`. Phiên quản trị đang hoạt động có thông báo loại trừ riêng. Local Collector/DB/worker tạo 3/3 lease 300 giây với metadata cô lập. Thử kết nối qua namespace xác nhận DROP TCP/80 và TCP/443, giữ TCP/22. Chặn và gỡ thủ công đạt ở AUTO và MANUAL. AI đơn lẻ tạo 0 action.
 - **Giao diện và realtime.** Nhãn chi tiết đủ tối thiểu năm chữ số. Mã nhật ký AI được rút gọn ổn định từ receipt để hiển thị, có thể trùng mã hiển thị và vẫn dùng Request ID gốc để tra cứu. SSE phát tín hiệu khi ghi yêu cầu chặn/gỡ, tạo lease tự động, worker chốt kết quả và DB đánh dấu hết hạn. Trang sử dụng lại đọc trạng thái DB/kernel, kèm đếm ngược và đối soát dự phòng mỗi 4 giây khi cần. Chromium local đo 0,79–1,81 giây qua các ca thêm/gỡ/hết hạn rút ngắn. Chromium AWS mở đúng Drawer cả bốn nguồn từ hai bảng, nút rộng 136 px tại viewport đo, 5/5 file HTTPS đúng hash và 0 lỗi console/JS. SSE gửi resync và heartbeat sau 15,25 giây.
 - **Kiểm chứng AWS.** 8/8 dịch vụ active, hai site HTTPS 200 và API ẩn danh 401. Cohort qua ingress loopback EC2 có 48/48 HTTP 200 và 48/48 SCORED, gồm 24 SIGNED và 24 DIRECT tiếng Việt. Có 0 lỗi 5xx, 0 cảnh báo AI nhầm và 0 lệnh chặn trong cohort. Lúc bàn giao có 0 lease, kernel entry, pending job và outbox. SQLite có 0 vector và 0 khóa nhạy cảm trong 751 receipt. Scorer watchdog báo `NRestarts=0`. Kết quả public enforcement trên một nguồn độc lập thuộc G07. [Bằng chứng](../../release/v1/websentinel-v102-serving.json)
 - **Rollback.** `sudo python3 -B /var/backups/websentinel-v102-rollback/19e0a5aeaf66/rollback.py verify` kiểm snapshot. Thay `verify` bằng `rollback` để về `ba0af9a`. Timer đã tắt sau nghiệm thu. WS-09 giữ nguyên checksum và mode `0600`. Các gate G03, G06, G07 public, G10–G11, G13 và G15 tiếp tục mở.
+
+## Kiểm tra ngày 14/12/2026 · Chưa phát hành v1.0.3
+
+Tại lần kiểm tra trước v1.0.4, AWS vẫn chạy binary v1.0.2 với cùng SHA-256. PID khi kiểm tra là 1138 cho Security Web và 1137 cho AI. Không triển khai, khởi động lại dịch vụ hay tạo timer rollback trong lần kiểm tra này.
+
+- **Hai lệnh chặn thành công.** #794 và #812 đều là SQLI từ NGINX, thời hạn 300 giây. #814 thuộc cùng yêu cầu với #812. #818 thuộc yêu cầu khác từ cùng IP, đến khi #812 đang chờ. Cơ chế chống lặp giải thích vì sao hai cảnh báo này không tạo thêm lệnh. Dữ liệu cũ không đủ để kết luận từng lý do từ chối ngày 05/12.
+- **Bản sửa trên nhánh phát triển.** Commit `386e6c3` bổ sung dấu hiệu đường dẫn nhạy cảm ngoài API, bỏ qua nhãn đã che khi đếm đường dẫn và đồng bộ phiên bản trong registry. Không thay đổi quyền chặn hoặc AI.
+- **Giới hạn nghiệm thu.** [Biên bản và danh sách từng luật](../../release/v1/websentinel-v103-audit.json) ghi nhận 58/58 bài kiểm tra ở tầng tương ứng. Bốn luật tự động chặn đã qua tám trường hợp có dữ liệu giao dịch dựng sẵn. Luồng HTTP thử thật xác nhận ghép hai yêu cầu SIGNED và bốn yêu cầu DIRECT lành tính. Các mẫu kích hoạt dựa vào URI không thuộc tập yêu cầu được gateway ký. Do đó chưa có bằng chứng xuyên suốt từ HTTP đến kernel trên cả hai tuyến. Không nới điều kiện ký để đạt chỉ tiêu kiểm thử.
+
+Để kiểm tra lại, dùng PostgreSQL 18 dùng riêng cho SQLx qua Unix socket, một tài khoản Linux không đặc quyền, NGINX, Suricata 8, nftables và Python có PyYAML. Từ `security-web`, chạy `cargo test --offline --locked --features ai-v4 --bin pbl4-security-demo --no-run`. Từ gốc repo, truyền đường dẫn tuyệt đối của binary kiểm thử vừa tạo cho [verify_public_rules.py](../../scripts/v1/verify_public_rules.py). Script tự tạo mạng riêng và chờ hết hạn thật. [verify_rule_sensors.py](../../scripts/v1/verify_rule_sensors.py) hỗ trợ `--model` để kiểm tra thêm ONNX bên ngoài Git trong mạng chỉ có loopback.
 
 ## Bàn giao lịch sử v1.0.1
 

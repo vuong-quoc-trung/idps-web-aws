@@ -3318,3 +3318,21 @@ button.source-card[aria-pressed="true"] {
   min-width: 8.5rem;
   font-variant-numeric: tabular-nums;
 }
+
+.lease-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+}
+.lease-heading > strong { font-family: var(--mono, monospace); }
+.block-evidence {
+  display: grid;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+  max-width: 68ch;
+}
+.block-evidence details { font-size: 0.85rem; }
+.block-evidence summary { cursor: pointer; }
+.blocked-row { gap: 1rem; flex-wrap: wrap; }
+.blocked-row > div { min-width: 0; }

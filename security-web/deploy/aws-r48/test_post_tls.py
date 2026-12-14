@@ -115,6 +115,10 @@ def main():
     }}
     """)
         edge=p/'edge.jsonl'
+        (p/"index.html").write_text("test")
+        base = base.replace("    location /api/ {", f"""    root {p};
+    location / {{ try_files $uri $uri/ /index.html; }}
+    location /api/ {{""")
         rendered=gateway.render(base,p,key,'""',edge,p/'never.sock')
         shutil.copyfile(aws/'direct-witness.js',p/'direct-witness.js')
         rendered=direct_witness.render(post_tls.render_site(rendered),p)
@@ -214,6 +218,25 @@ def main():
                 matches=[v for v in calls if v.get('status')=='MATCHED']
                 assert {v['request_id'] for v in matches}=={k for k,v in by_rid.items() if v[2]=='signed'},[x.get('reason') for x in calls]
                 assert len(matches)==2
+                # Use the existing sensitive-path contract on disposable lo only.
+                # An SPA redirect must retain only the classification, not the URI.
+                for target in ("/.env?note=PRIVATE_QUERY","/home?next=/.env","/environment"):
+                    c=http.client.HTTPSConnection("localhost",18443,context=ctx)
+                    try:
+                        c.request("GET",target)
+                        response=c.getresponse()
+                        response.read()
+                        assert response.status==200
+                    finally:
+                        c.close()
+                new_rows=edge.read_text().splitlines()[len(cohort):]
+                assert len(new_rows)==1
+                assert not any(x in new_rows[0] for x in ("PRIVATE_QUERY","/.env","?"))
+                flagged=json.loads(new_rows[0])
+                assert flagged["observation_leg"]=="edge_non_api"
+                assert flagged["rule_signals"]=={"SENSITIVE_PATH_PROBE":1}
+                if output := os.environ.get("WS_POST_TLS_EDGE_FLAG"):
+                    Path(output).write_text(new_rows[0]+"\n")
                 if output := os.environ.get("WS_POST_TLS_HTTP"):
                     Path(output).write_text(metadata)
                 print(json.dumps({'native_rule_load':[26,0,0],'http_request_response':counts,'synthetic_buffer_oracles':len(markers),

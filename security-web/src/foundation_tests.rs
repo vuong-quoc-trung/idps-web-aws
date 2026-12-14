@@ -666,6 +666,7 @@ async fn app_manual_response_links_actor_and_alert_without_auto_mode(pool: PgPoo
         State(s.clone()),
         Extension(actor.clone()),
         Json(BlockRequest {
+            manual_alert_id: None,
             ip: "127.0.0.1".into(),
             reason: "test protected".into(),
             event_id: Some(id),
@@ -679,6 +680,7 @@ async fn app_manual_response_links_actor_and_alert_without_auto_mode(pool: PgPoo
         State(s.clone()),
         Extension(actor.clone()),
         Json(BlockRequest {
+            manual_alert_id: None,
             ip: "192.168.1.51".into(),
             reason: "mismatched alert".into(),
             event_id: Some(id),
@@ -691,6 +693,7 @@ async fn app_manual_response_links_actor_and_alert_without_auto_mode(pool: PgPoo
         State(s.clone()),
         Extension(actor),
         Json(BlockRequest {
+            manual_alert_id: None,
             ip: "192.168.1.50".into(),
             reason: "APP-1001 reviewed manually".into(),
             event_id: Some(id),

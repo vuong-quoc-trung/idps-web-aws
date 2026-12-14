@@ -1655,6 +1655,16 @@ async fn realtime_committed_alert_reaches_two_viewers(pool: PgPool) {
         assert!(s.contains("event: alert.created") && s.contains(&format!("data: {id}\n")));
     }
     eprintln!("commit return to two SSE readers: {:?}", since.elapsed());
+    let mut tx = pool.begin().await.unwrap();
+    for _ in 0..4 {
+        sqlx::query("SELECT pg_notify('ws_logs_updated', '')").execute(&mut *tx).await.unwrap();
+    }
+    tx.commit().await.unwrap();
+    for body in &mut bodies {
+        let data = tokio::time::timeout(Duration::from_secs(2), body.frame())
+            .await.unwrap().unwrap().unwrap().into_data().unwrap();
+        assert!(String::from_utf8_lossy(&data).contains("event: logs.updated"));
+    }
     worker.abort();
 }
 
@@ -3162,4 +3172,73 @@ async fn p10_funnel_counts_conflicting_declared_leg_without_ai_marker(pool: PgPo
     assert_eq!(report["reasons"], json!([
         {"outcome":"CONFLICT","reason":"CONFLICTING_EDGE_SCOPE","requests":1}
     ]));
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn overview_counts_completed_blocks_and_audit_matches(pool: PgPool) {
+    sqlx::query("INSERT INTO firewall_actions(id,ip,actor,source,action,reason,status,created_at,completed_at)
+      SELECT id,'192.0.2.1',actor,src,op,'control',result,now()-interval '10 days',now()-age
+      FROM (VALUES (30,'system','AUTO_PUBLIC','BLOCK','SUCCESS',interval '9 days'),
+       (32,'system','AUTO_PUBLIC','BLOCK','SUCCESS',interval '70 minutes'),
+       (33,'system','AUTO_PUBLIC','BLOCK','SUCCESS',interval '1 minute'),
+       (34,'admin','API','BLOCK','SUCCESS',interval '1 minute'),
+       (35,'system','AUTO_PEER_TEST','BLOCK','SUCCESS',interval '1 minute'),
+       (36,'system','AUTO_PUBLIC','UNBLOCK','SUCCESS',interval '1 minute'),
+       (37,'system','AUTO_PUBLIC','BLOCK','ERROR',interval '1 minute'),
+       (38,'system','AUTO_PUBLIC','BLOCK','PENDING',NULL)) t(id,actor,src,op,result,age)")
+      .execute(&pool).await.unwrap();
+    let app = router(state(pool));
+    let token = login(app.clone(), "admin").await;
+    for (range, expected) in [("1h", 1), ("24h", 2), ("7d", 2), ("30d", 3)] {
+        let (code, report) = request(app.clone(), "GET", &format!("/api/stats?range={range}"),
+            Some(&token), serde_json::Value::Null).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(report["blocked_attacks"], expected);
+        let path = format!("/api/audit?from={}&to={}",
+            urlencoding::encode(report["from"].as_str().unwrap()),
+            urlencoding::encode(report["to"].as_str().unwrap()));
+        let (code, rows) = request(app.clone(), "GET", &path, Some(&token), serde_json::Value::Null).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(rows.as_array().unwrap().len(), expected);
+        if range == "7d" {
+            assert_eq!(rows[0]["id"], 33);
+            assert_eq!(rows[1]["id"], 32);
+        }
+    }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn blocked_action_origin_is_bound_to_lease_and_preserves_advisory(pool: PgPool) {
+    sqlx::raw_sql("
+      INSERT INTO security_alerts(id,occurred_at,source,event_type,signature,rule_name,severity,action,evidence)
+      VALUES (823,now(),'SURICATA','alert','SID 1000008','SURICATA: SID 1000008',1,'ALERT','{}'),
+             (812,now(),'NGINX','alert','SQLI','NGINX: SQL Injection',1,'ALERT','{}');
+      INSERT INTO firewall_actions(ip,actor,source,action,reason,status,completed_at,expires_at,event_id,manual_alert_id)
+      VALUES ('192.0.2.1','system','AUTO_PUBLIC','BLOCK',repeat('f',32),'SUCCESS',now(),now()+interval '300s',823,NULL),
+             ('192.0.2.2','admin','API','BLOCK','review','SUCCESS',now(),now()+interval '301s',NULL,812),
+             ('192.0.2.3','admin','API','BLOCK','manual','SUCCESS',now(),now()+interval '302s',NULL,NULL);
+      INSERT INTO blocked_ips(ip,reason,active,expires_at) SELECT ip,reason,true,expires_at FROM firewall_actions;
+      INSERT INTO firewall_actions(ip,actor,source,action,reason,status,completed_at,expires_at)
+      VALUES ('192.0.2.1','admin','API','BLOCK','wrong lease','SUCCESS',now(),now()+interval '999s');
+    ").execute(&pool).await.unwrap();
+    let app = router(state(pool.clone()));
+    let token = login(app.clone(), "admin").await;
+    let (code, result) = request(app.clone(), "GET", "/api/blocked-ips", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(code, StatusCode::OK);
+    let rows = result["database"].as_array().unwrap();
+    let row = |ip: &str| rows.iter().find(|r| r["ip"] == ip).unwrap();
+    assert_eq!(row("192.0.2.1")["alert_id"], 823);
+    assert_eq!(row("192.0.2.1")["block_origin"], "AUTO_POLICY");
+    assert_eq!(row("192.0.2.1")["reason_display"], "SURICATA: SID 1000008");
+    assert_eq!(row("192.0.2.2")["alert_source"], "NGINX");
+    assert_eq!(row("192.0.2.2")["block_origin"], "MANUAL");
+    assert_eq!(row("192.0.2.3")["alert_source"], "MANUAL");
+    assert!(row("192.0.2.3")["alert_id"].is_null());
+    let (_, audit) = request(app, "GET", "/api/audit?event_id=812", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(audit[0]["alert_id"], 812);
+    assert_eq!(audit[0]["rule_code"], "SQLI");
+    assert!(audit[0]["event_id"].is_null());
+    let detail = serde_json::json!({"alert":{"source":"NGINX","src_ip":"192.0.2.2"}});
+    assert!(manual_reference_matches(&detail, "192.0.2.2".parse().unwrap()));
+    assert!(!manual_reference_matches(&detail, "192.0.2.3".parse().unwrap()));
 }

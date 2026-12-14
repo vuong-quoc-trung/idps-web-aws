@@ -240,7 +240,7 @@
     {
       "source": "NGINX",
       "code": "SQLI",
-      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "revision": "7a526d577018d57a6c00fdea354b56939513e94916bf553fe8f9b9ba54ac04fc",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -248,7 +248,7 @@
     {
       "source": "NGINX",
       "code": "XSS",
-      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "revision": "7a526d577018d57a6c00fdea354b56939513e94916bf553fe8f9b9ba54ac04fc",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -256,7 +256,7 @@
     {
       "source": "NGINX",
       "code": "PATH_TRAVERSAL",
-      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "revision": "7a526d577018d57a6c00fdea354b56939513e94916bf553fe8f9b9ba54ac04fc",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -264,7 +264,7 @@
     {
       "source": "NGINX",
       "code": "COMMAND_INJECTION",
-      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "revision": "7a526d577018d57a6c00fdea354b56939513e94916bf553fe8f9b9ba54ac04fc",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "per-request edge detection metadata"
@@ -272,7 +272,7 @@
     {
       "source": "NGINX",
       "code": "SCANNER_UA",
-      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "revision": "7a526d577018d57a6c00fdea354b56939513e94916bf553fe8f9b9ba54ac04fc",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "permitted user-agent observation or trusted edge classification"
@@ -280,7 +280,7 @@
     {
       "source": "NGINX",
       "code": "AUTH_BRUTE_FORCE",
-      "revision": "2d66216594b4b41876b4241528c677b3e1fe437a91f0a20b3a17c5e1bc71ec8b",
+      "revision": "7a526d577018d57a6c00fdea354b56939513e94916bf553fe8f9b9ba54ac04fc",
       "implementation": "edge",
       "scope": "EDGE_METADATA",
       "requires": "authentication outcome and request identity"
@@ -288,7 +288,7 @@
     {
       "source": "NGINX",
       "code": "HTTP_REQUEST_BURST",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
@@ -296,7 +296,7 @@
     {
       "source": "NGINX",
       "code": "HTTP_REJECTION_BURST",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
@@ -304,7 +304,7 @@
     {
       "source": "NGINX",
       "code": "LARGE_RESPONSE_BURST",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
@@ -312,7 +312,7 @@
     {
       "source": "NGINX",
       "code": "GATEWAY_ERROR_BURST",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
@@ -320,7 +320,7 @@
     {
       "source": "NGINX",
       "code": "UNEXPECTED_HTTP_METHOD",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
@@ -328,7 +328,7 @@
     {
       "source": "NGINX",
       "code": "SENSITIVE_PATH_PROBE",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
@@ -336,7 +336,7 @@
     {
       "source": "NGINX",
       "code": "PATH_ENUMERATION_BURST",
-      "revision": "4e30aa1c05c0da12f0f970985652d7f3762c6ec565f16d38048e6b1f36bdaa60",
+      "revision": "91bbc5edbd053f826dd1cd2d04c1e50d6b7e4ebee062103ed28e63b060134eb1",
       "implementation": "proxy",
       "scope": "PROXY_BEHAVIOR",
       "requires": "typed proxy event and applicable counter scope"
