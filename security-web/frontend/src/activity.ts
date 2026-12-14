@@ -37,11 +37,15 @@ export function readView(hash: string) {
   const alias =
     path === "application-audit" || path === "audit-application"
       ? "logs"
-      : path;
+      : path === "actions" ? "audit" : path;
   return {
     view: navigation.find(([id]) => id === alias)?.[0] ?? "overview",
     filters,
   };
+}
+
+export function autoBlockWindow(stats: { from: string; to: string }) {
+  return new URLSearchParams({ from: stats.from, to: stats.to });
 }
 
 export const ranges = [

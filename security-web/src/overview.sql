@@ -58,7 +58,10 @@ SELECT jsonb_build_object(
     'from', (SELECT since FROM bounds), 'to', (SELECT until FROM bounds),
     'total_alerts', (SELECT count(*) FROM events),
     'critical_alerts', (SELECT count(*) FROM events WHERE severity = 1),
-    'blocked_attacks', (SELECT count(*) FROM events WHERE action = 'AUTO-BLOCK'),
+    'blocked_attacks', (SELECT count(*) FROM firewall_actions f, bounds b
+        WHERE f.action='BLOCK' AND f.status='SUCCESS'
+          AND f.source IN ('AUTO_PUBLIC','AUTO_POLICY','AUTO')
+          AND f.completed_at >= b.since AND f.completed_at < b.until),
     'unique_sources', (SELECT count(DISTINCT (subject_ip, CASE WHEN source='SURICATA' AND client_ip_verified IS DISTINCT FROM TRUE THEN 'network' ELSE 'client' END)) FROM events WHERE subject_ip IS NOT NULL),
     'unknown_destinations', (SELECT count(*) FROM events WHERE dest_ip IS NULL),
     'trend', COALESCE((SELECT jsonb_agg(to_jsonb(t)) FROM trend t), '[]'::jsonb),

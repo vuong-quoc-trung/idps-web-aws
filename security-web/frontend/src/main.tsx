@@ -31,7 +31,7 @@ import { AuditDetail } from "./ApplicationAudit";
 import { AiDetail } from "./Ai";
 import type { DetailTarget } from "./relatedActivity";
 import type { RelatedNavigation, RelatedView } from "./RelatedActivity";
-import { navigation, readView, type View } from "./activity";
+import { autoBlockWindow, navigation, readView, type View } from "./activity";
 import { RuntimeStatus } from "./RuntimeStatus";
 import { SourceLabel } from "./SourceLabel";
 import { Icon } from "./Icon";
@@ -386,7 +386,9 @@ function App() {
   const [range, setRange] = useState("24h");
   const [stats, setStats] = useState<Stats | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
-  const [auditEvent, setAuditEvent] = useState<string | null>(null);
+  const auditEvent = tab === "audit" ? route.filters.get("event_id") : null;
+  const autoWindow = tab === "audit" && route.filters.has("from") && route.filters.has("to");
+  const auditQuery = tab === "audit" ? route.filters.toString() : "";
   const [audit, setAudit] = useState<Audit[]>([]);
   const [activityRefresh, setActivityRefresh] = useState(0);
   const [rules, setRules] = useState<Rule[]>([]);
@@ -412,7 +414,7 @@ function App() {
     return () => clearTimeout(timer);
   }, [alertFeedback]);
   const refreshing = useRef(false);
-  const requestKey = `${session?.token ?? ""}:${range}:${auditEvent}`;
+  const requestKey = `${session?.token ?? ""}:${range}:${auditQuery}`;
   const latestKey = useRef(requestKey);
   latestKey.current = requestKey;
   const api = useCallback(
@@ -492,7 +494,7 @@ function App() {
         setError((e as Error).message);
       }
     },
-    [session, range, auditEvent, api, requestKey, effectsEnabled],
+    [session, range, api, requestKey, effectsEnabled],
   );
   const loadAlerts = useRef(refreshAlerts);
   loadAlerts.current = refreshAlerts;
@@ -544,7 +546,7 @@ function App() {
       const results = await Promise.all([
         refreshPrevention(),
         api(
-          `/api/audit${auditEvent !== null ? `?event_id=${auditEvent}` : ""}`,
+          `/api/audit${auditQuery ? "?" + auditQuery : ""}`,
         ),
         api("/api/rules"),
         api("/api/status"),
@@ -556,7 +558,7 @@ function App() {
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [session, api, auditEvent, requestKey, refreshPrevention]);
+  }, [session, api, auditQuery, requestKey, refreshPrevention]);
   const refresh = useCallback(async () => {
     await Promise.all([scheduleAlerts(), refreshOther()]);
   }, [scheduleAlerts, refreshOther]);
@@ -1010,6 +1012,7 @@ function App() {
                   <option value="1h">1 giờ gần nhất</option>
                   <option value="24h">24 giờ gần nhất</option>
                   <option value="7d">7 ngày gần nhất</option>
+                <option value="30d">30 ngày gần nhất</option>
                 </select>
               </label>
               <p className="muted">
@@ -1050,7 +1053,10 @@ function App() {
                     className="metric-link"
                     onClick={() => {
                       if (index === 2) {
-                        setTab("audit");
+                        if (stats) {
+                          setAudit([]);
+                          navigate("audit", autoBlockWindow(stats));
+                        }
                         return;
                       }
                       const params = new URLSearchParams();
@@ -1312,7 +1318,6 @@ function App() {
                     key={status}
                     onClick={() => {
                       setAudit([]);
-                      setAuditEvent(null);
                       setTab("audit");
                     }}
                   >
@@ -1507,15 +1512,18 @@ function App() {
           <section className="panel">
             <h2>
               <Icon name="audit" />
-              {auditEvent === null
+              {autoWindow ? "Chặn tự động thành công trong khoảng đã chọn" : auditEvent === null
                 ? "100 thao tác gần nhất"
                 : `Tác vụ liên quan cảnh báo #${auditEvent}`}
             </h2>
-            {auditEvent !== null && (
+            {autoWindow && <p className="muted">
+              <Timestamp value={route.filters.get("from")!} /> → <Timestamp value={route.filters.get("to")!} />
+            </p>}
+            {(auditEvent !== null || autoWindow) && (
               <button
                 onClick={() => {
                   setAudit([]);
-                  setAuditEvent(null);
+                  setTab("audit");
                 }}
               >
                 Xem tất cả thao tác
@@ -1588,6 +1596,14 @@ function App() {
                 </tbody>
               </table>
             </div>
+            {autoWindow && audit.length === 100 && (
+              <button onClick={() => {
+                const params = new URLSearchParams(route.filters);
+                params.set("before", String(audit[audit.length - 1].id));
+                setAudit([]);
+                navigate("audit", params);
+              }}>Thao tác cũ hơn</button>
+            )}
             {!audit.length && <EmptyState title="Chưa có thao tác." />}
           </section>
         )}
@@ -2066,8 +2082,7 @@ function App() {
             onAudit={(id) => {
               setSelectedAlert(null);
               setAudit([]);
-              setAuditEvent(id);
-              setTab("audit");
+              navigate("audit", new URLSearchParams({ event_id: id }));
             }}
           />
         )}

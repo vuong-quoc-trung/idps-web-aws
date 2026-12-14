@@ -769,13 +769,29 @@ pub async fn list(State(state): State<AppState>) -> Result<Json<serde_json::Valu
 #[derive(Deserialize)]
 pub struct AuditQuery {
     event_id: Option<i64>,
+    from: Option<DateTime<Utc>>,
+    to: Option<DateTime<Utc>>,
+    before: Option<i64>,
 }
 pub async fn audit(
     State(state): State<AppState>,
     Query(query): Query<AuditQuery>,
 ) -> Result<Json<Vec<serde_json::Value>>, ApiError> {
-    let rows=sqlx::query_scalar::<_,serde_json::Value>("SELECT to_jsonb(a) FROM (SELECT id,host(ip) ip,action,actor,source,reason,status,details,created_at,completed_at,expires_at,event_id FROM firewall_actions WHERE ($1::bigint IS NULL OR event_id=$1) ORDER BY id DESC LIMIT 100) a")
-        .bind(query.event_id).fetch_all(&state.pool).await.map_err(api_error)?;
+    // Both instants come verbatim from the dashboard snapshot, including microseconds.
+    match (query.from, query.to) {
+        (None, None) if query.before.is_none() => (),
+        (Some(start), Some(end)) if query.event_id.is_none() && start < end
+            && end - start <= chrono::Duration::days(30) => (),
+        _ => return Err(bad_request("Invalid auto-block audit window")),
+    }
+    let rows = sqlx::query_scalar::<_, serde_json::Value>(include_str!("action_page.sql"))
+        .bind(query.event_id)
+        .bind(query.from)
+        .bind(query.to)
+        .bind(query.before)
+        .fetch_all(&state.pool)
+        .await
+        .map_err(api_error)?;
     Ok(Json(rows))
 }
 #[cfg(test)]

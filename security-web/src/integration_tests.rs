@@ -3163,3 +3163,36 @@ async fn p10_funnel_counts_conflicting_declared_leg_without_ai_marker(pool: PgPo
         {"outcome":"CONFLICT","reason":"CONFLICTING_EDGE_SCOPE","requests":1}
     ]));
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn overview_counts_completed_blocks_and_audit_matches(pool: PgPool) {
+    sqlx::query("INSERT INTO firewall_actions(id,ip,actor,source,action,reason,status,created_at,completed_at)
+      SELECT id,'192.0.2.1',actor,src,op,'control',result,now()-interval '10 days',now()-age
+      FROM (VALUES (30,'system','AUTO_PUBLIC','BLOCK','SUCCESS',interval '9 days'),
+       (32,'system','AUTO_PUBLIC','BLOCK','SUCCESS',interval '70 minutes'),
+       (33,'system','AUTO_PUBLIC','BLOCK','SUCCESS',interval '1 minute'),
+       (34,'admin','API','BLOCK','SUCCESS',interval '1 minute'),
+       (35,'system','AUTO_PEER_TEST','BLOCK','SUCCESS',interval '1 minute'),
+       (36,'system','AUTO_PUBLIC','UNBLOCK','SUCCESS',interval '1 minute'),
+       (37,'system','AUTO_PUBLIC','BLOCK','ERROR',interval '1 minute'),
+       (38,'system','AUTO_PUBLIC','BLOCK','PENDING',NULL)) t(id,actor,src,op,result,age)")
+      .execute(&pool).await.unwrap();
+    let app = router(state(pool));
+    let token = login(app.clone(), "admin").await;
+    for (range, expected) in [("1h", 1), ("24h", 2), ("7d", 2), ("30d", 3)] {
+        let (code, report) = request(app.clone(), "GET", &format!("/api/stats?range={range}"),
+            Some(&token), serde_json::Value::Null).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(report["blocked_attacks"], expected);
+        let path = format!("/api/audit?from={}&to={}",
+            urlencoding::encode(report["from"].as_str().unwrap()),
+            urlencoding::encode(report["to"].as_str().unwrap()));
+        let (code, rows) = request(app.clone(), "GET", &path, Some(&token), serde_json::Value::Null).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(rows.as_array().unwrap().len(), expected);
+        if range == "7d" {
+            assert_eq!(rows[0]["id"], 33);
+            assert_eq!(rows[1]["id"], 32);
+        }
+    }
+}
