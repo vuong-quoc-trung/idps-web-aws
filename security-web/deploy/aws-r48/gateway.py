@@ -97,6 +97,17 @@ map "$r52_candidate:$http_content_length:$http_transfer_encoding" $r48_observed 
     "2::" 1;
     "2:0:" 1;
 }}
+# Match the original URI across SPA redirects. Only the classification
+# is logged for the path. Do not send non-API traffic to the mirror or to the signer.
+map $request_uri $ws_sensitive_path {{
+    default 0;
+    ~*^/(?:[.]env(?:[./?]|$)|[.]git/|actuator/(?:(?:env|heapdump)(?:[/?]|$))) 1;
+}}
+log_format ws_sensitive_access escape=json '{{"timestamp":"$time_iso8601","request_id":"$request_id",'
+    '"event_id":"r51-main-$request_id","client_ip":"$remote_addr","peer_ip":"$realip_remote_addr",'
+    '"observation_leg":"edge_non_api","uri_path":"/[REDACTED_PATH]","status":$status,'
+    '"rule_signals":{{"SENSITIVE_PATH_PROBE":$ws_sensitive_path}}}}';
+
 map $uri $r49_log_path {{
     default /api/[redacted];
 {paths}}}
@@ -157,7 +168,8 @@ server {{
 }}
 
 """
-    student = f"""{mirror}
+    student = f"""    access_log {edge_log} ws_sensitive_access if=$ws_sensitive_path;
+{mirror}
     location ~ ^/(?:activate|forgot-password|reset-password)$ {{
         access_log off;
         error_log /dev/null crit;

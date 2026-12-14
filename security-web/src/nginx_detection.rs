@@ -55,7 +55,7 @@ fn enumeration_path(e: &CanonicalEvent) -> Option<&str> {
     let p = e.uri_path.as_deref()?;
     (e.status_code == Some(404)
         && p.starts_with('/')
-        && !p.contains("[REDACTED")
+        && !p.to_ascii_lowercase().contains("[redacted")
         && !["/assets/", "/static/", "/images/"]
             .iter()
             .any(|prefix| p.starts_with(prefix))
@@ -186,6 +186,11 @@ mod tests {
         let mut e = CanonicalEvent::new("NGINX", Utc::now());
         e.client_ip = Some("192.0.2.1".parse().unwrap());
         e.status_code = Some(404);
+        for hidden in ["/api/[redacted]", "/api/[REDACTED_PATH]", "/api/[Redacted]"] {
+            e.uri_path = Some(hidden.into());
+            assert!(enumeration_path(&e).is_none());
+            observe(&mut tx, &e, hidden).await.unwrap();
+        }
         for i in 0..40 {
             e.uri_path = Some("/same-path".into());
             observe(&mut tx, &e, &format!("same-{i}")).await.unwrap();

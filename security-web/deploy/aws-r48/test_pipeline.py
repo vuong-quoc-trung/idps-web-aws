@@ -96,6 +96,18 @@ def cohort(root):
 
 
 class PipelineTest(unittest.TestCase):
+    def test_non_api_flag_is_outside_signed_correlation(self):
+        with tempfile.TemporaryDirectory() as root:
+            files = Files(Path(root))
+            try:
+                f = fixture(0)
+                row = dict(f.edge, observation_leg="edge_non_api")
+                self.assertEqual(files.pipeline.input("edge", json.dumps(row).encode(),
+                                                      "local", f.now), "outside")
+                self.assertEqual(files.rows(), [])
+            finally:
+                files.pipeline.close()
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

@@ -1079,7 +1079,9 @@ pub fn parse_with_origin(
         });
     }
     if source == "NGINX"
-        && crate::nginx_detection::sensitive_path(target.as_deref().unwrap_or_default())
+        && (crate::nginx_detection::sensitive_path(target.as_deref().unwrap_or_default())
+            || (event.observation_leg.as_deref() == Some("edge_non_api")
+                && signals.as_ref().is_some_and(|s| s["SENSITIVE_PATH_PROBE"] == 1)))
     {
         detections.push(Detection {
             rule_id: "SENSITIVE_PATH_PROBE",
