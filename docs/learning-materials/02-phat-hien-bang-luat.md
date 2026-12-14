@@ -25,6 +25,14 @@ Student Audit → JSONL ──┘   security_alerts / detector_alert_links
 
 Trạng thái declared, enabled, loaded và validated là những phép kiểm khác nhau. Báo cáo G03 cần bộ dữ liệu độc lập đúng phạm vi. [Registry](../../security-web/config/rule-inventory-v1.json) · [Kiểm kê Suricata](../v1/SURICATA_RULE_INVENTORY.md) · [Kiểm kê NGINX và Student Audit](../v1/NGINX_AND_STUDENT_AUDIT_RULE_INVENTORY.md)
 
+## Kiểm tra luật trên nhánh phát triển sau v1.0.2
+
+Bản đang chạy chỉ chuyển nhật ký API của Student Web cho bộ thu. Vì thế, một lần truy cập đường dẫn nhạy cảm ngoài API có thể kết thúc ở giao diện web mà không sinh cảnh báo. Bản sửa cục bộ cho `SENSITIVE_PATH_PROBE` ghi cờ nhận biết và mã yêu cầu trên tuyến `edge_non_api`. Nhật ký dùng nhãn cố định thay cho đường dẫn. Sự kiện này nằm ngoài phạm vi AI, ghép giao dịch có chữ ký và tự động chặn.
+
+Khi đếm số đường dẫn khác nhau trả về 404, `PATH_ENUMERATION_BURST` bỏ qua nhãn đã che, kể cả khi cách viết hoa khác nhau. Chẳng hạn, 19 tuyến phân biệt và một nhãn đã che vẫn chỉ cho 19 tuyến.
+
+[Biên bản kiểm tra cục bộ và danh sách 59 luật](../../release/v1/websentinel-v103-audit.json) tách kết quả của cảm biến, bộ thu và firewall. Một luật có thể chạy đúng trên bản ghi thử, trong khi cấu hình định tuyến không chuyển loại yêu cầu đó vào nhánh có chữ ký.
+
 ## Ghép đúng một giao dịch
 
 - **SIGNED** dùng Request ID với proof/receipt, thế hệ sensor, `flow_id` và `tx_id`. Một flow có thể mang nhiều giao dịch HTTP. Correlator ghi tình trạng ghép vào `request_correlations`; đường chính sách đọc thêm proof/receipt từ `suricata_lua_shadow`.

@@ -1,0 +1,749 @@
+{
+  "checked_utc": "2026-12-14",
+  "state": "LOCAL_FIXES_ONLY_NOT_RELEASED",
+  "branch_base": "d7dcd9a73a71f30ba24fba76f3e49a8e7a7f2f33",
+  "runtime_patch": "386e6c304681295a029cc3b53fe20cbbaefdde5b",
+  "tests": "090437b5384611f214da7132067bca4a3858fc3c",
+  "aws": {
+    "read_only": true,
+    "sent_attack_requests": 0,
+    "deploy": false,
+    "rollback_timer_created": false,
+    "post_deploy_cohort": null,
+    "release": "https://github.com/vuong-quoc-trung/idps-web-aws/releases/tag/v1.0.2",
+    "commit": "19e0a5aeaf66cd83f2f41bf8373051ca49530227",
+    "pid": 1138,
+    "sha256": "fd12968ebc96140254554c139a77d43ce94d3fd8a76aae960b0003bc6f204b4f",
+    "active_services": 8,
+    "scorer_pid": 1137,
+    "scorer_restarts": 0,
+    "scorer_onnx_sha256": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+    "final_sqlite_read_only": {
+      "receipts": 858,
+      "features_keys": 0,
+      "outbox": 0
+    },
+    "ws09_accessed": false,
+    "nginx_t": "PASS",
+    "suricata_boot_log": {
+      "loaded": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mode": "AUTO",
+    "auto_block": true,
+    "ttl_s": 300,
+    "active_leases": 0,
+    "pending_actions": 0,
+    "kernel_entries": 0,
+    "after_cutover_utc": "2026-12-05T13:01:42.929082Z",
+    "last_alert_id": 822,
+    "alerts_after_cutover": {
+      "NGINX SQLI": [
+        752,
+        763,
+        776,
+        778,
+        780,
+        782,
+        784,
+        786,
+        788,
+        790,
+        792,
+        794,
+        812
+      ],
+      "NGINX COMMAND_INJECTION": [
+        755,
+        818
+      ],
+      "SID 1000002": [
+        750,
+        795,
+        814
+      ],
+      "SID 1000008": [
+        765,
+        766,
+        767,
+        768,
+        769,
+        770,
+        771,
+        772,
+        773,
+        774
+      ]
+    },
+    "auto_public_success": [
+      {
+        "alert_id": 794,
+        "source": "NGINX",
+        "code": "SQLI",
+        "ttl_s": 300,
+        "hybrid": "REVIEW",
+        "risk": 90
+      },
+      {
+        "alert_id": 812,
+        "source": "NGINX",
+        "code": "SQLI",
+        "ttl_s": 300,
+        "hybrid": "REVIEW",
+        "risk": 90
+      }
+    ],
+    "read_only_reconstruction": {
+      "as_of_utc": "2026-12-14T14:28:06Z",
+      "query": "security-web/src/public_auto_evidence.sql",
+      "observed_direct_pairs": [
+        [
+          812,
+          814
+        ],
+        [
+          818,
+          819
+        ]
+      ],
+      "dedup": "#812 and #814 share a request. The first eligible row ordered by alert ID wins. public_auto_requests.sql excludes a request with an AUTO_PUBLIC action.",
+      "budget": "#818 is another request from the same address. Its arrival fell between enqueue and completion of #812. firewall.rs block_budget rejects pending/recent blocks and active leases.",
+      "limits": "Reconstruction using retained rows, not a stored veto trace. For 25 older alerts, including successful #794, the original edge or sensor evidence is no longer complete. Admin sessions cannot be reconstructed."
+    }
+  },
+  "findings": [
+    {
+      "location": "security-web/src/operations.rs:264,345",
+      "issue": "Six edge definitions embedded an outdated source revision. No change to scores or the four-rule allowlist.",
+      "fix": "Regenerated config/rule-inventory-v1.json after the fixes."
+    },
+    {
+      "location": "security-web/deploy/aws-r48/gateway.py:100-109,171 and security-web/src/events.rs:1082",
+      "issue": "API-only edge collection omitted non-API sensitive-path signals.",
+      "fix": "Log only an edge_non_api classification and masked route on matching requests. Exclude from signed correlation and auto prevention."
+    },
+    {
+      "location": "security-web/src/nginx_detection.rs:53-63",
+      "issue": "The uppercase-only exclusion missed the lowercase placeholder returned by detection::redact_target.",
+      "fix": "Exclude redacted placeholders regardless of case. Count only distinct retained routes."
+    }
+  ],
+  "local": {
+    "network": "unshare private loopback and nftables, private /run, PostgreSQL 18 Unix socket",
+    "prevention": {
+      "codes": [
+        "NGINX SQLI",
+        "NGINX COMMAND_INJECTION",
+        "SID 1000002",
+        "SID 1000008"
+      ],
+      "risk_per_code": 90,
+      "legs": [
+        "direct",
+        "signed"
+      ],
+      "cases_passed": 8,
+      "case_count": 8,
+      "source": "Native sensor classifications projected onto fixture edge and sensor envelopes. Signed proof/receipt and correlation rows are fixtures. EC2 identity and cgroup attestations are test doubles.",
+      "verified": "Collector, PostgreSQL, public_auto::recheck, worker, scoped actuator, kernel, duplicate suppression and expiration. Each case has one eligible rule.",
+      "late_sidecar_ms": 300,
+      "lease_s": 300,
+      "tcp_drop_verified": [
+        80,
+        443
+      ],
+      "tcp_reachable_verified": [
+        22
+      ],
+      "elapsed_to_last_kernel_expiration_s": 302.0,
+      "final_kernel_entries": 0,
+      "final_active_db_leases": 0,
+      "manual_add_remove": [
+        "MANUAL",
+        "AUTO"
+      ],
+      "admin_veto": "ACTIVE_ADMIN_IP",
+      "ai_only_actions": 0,
+      "continuous_http_to_kernel": "NOT_PROVEN",
+      "decision": "No cutover. The live SIGNED selector accepts only fixed routes and numeric catalog parameters. The URI controls were not signed by this selector. No widening of trusted input."
+    },
+    "gateway_benign_post_tls": {
+      "native_rule_load": [
+        26,
+        0,
+        0
+      ],
+      "http_request_response": {
+        "SIGNED": 2,
+        "DIRECT": 4
+      },
+      "synthetic_buffer_oracles": 6,
+      "synthetic_no_private_canaries_in_logs": true,
+      "direct_witness_pairs": 4,
+      "correlator": {
+        "signed_matched": 2,
+        "direct_outside_signed_scope": 4,
+        "duplicate_transactions": 0
+      },
+      "production_rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2"
+    },
+    "benign_suricata": {
+      "rules_sha256": "1a175c4e932c2d21d848ecacc8b6fe7e2ef6faca48e5d880201952fe6d6edda2",
+      "pcap_sha256": "ba5d5359aa400f6a98bec3fe5f1c432d9350a58b19307eb72134bef5b389a8c3",
+      "http_transactions": 10,
+      "alerts": 0,
+      "cases": [
+        "accented-search",
+        "catalog-page",
+        "academic-text",
+        "profile-options",
+        "auth-bootstrap",
+        "authenticated-read",
+        "logout",
+        "faculty-json",
+        "form-parser-control",
+        "multipart-parser-control"
+      ]
+    },
+    "benign_nginx_map_alerts": 0,
+    "student_benign": {
+      "events": 8,
+      "alerts": 0,
+      "firewall_actions": 0
+    },
+    "ai_v4": {
+      "above_threshold": 4,
+      "benign": 10,
+      "false_alerts": 0,
+      "scored_controls": 6,
+      "version": "v4-hgb-uri100-utf8",
+      "abi": "idps-uri100-utf8-v4",
+      "operator": ">",
+      "direct": true,
+      "sha256": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+      "threshold": 0.9492753148078918,
+      "schema_sha256": "7faeaabf15f9f06f6ee720bf0ba7409cc7a5f0f7b737693e78dccf3709593a16",
+      "enforcement_allowed": false,
+      "note": "Existing offline edge fixtures only. Not counted among the 58. No training."
+    },
+    "tests": {
+      "rust_pg_targets_overlap": [
+        {
+          "passed": 158,
+          "failed": 0,
+          "ignored_in_default_run": 7
+        },
+        {
+          "passed": 160,
+          "failed": 0,
+          "ignored_in_default_run": 8
+        }
+      ],
+      "external_cases_run_separately": [
+        "manual_matrix",
+        "public_matrix",
+        "offline_engine_batch_to_viewer",
+        "post_tls_harness_metadata_survives_replay"
+      ],
+      "frontend": {
+        "node": 21,
+        "vitest": 30,
+        "production_build": "PASS"
+      },
+      "python": {
+        "aws_r47": 2,
+        "aws_r48": 21,
+        "ai_shadow_host": 7,
+        "ai_socket_acl": 2,
+        "sensor_generation": 3,
+        "supervisor": 2,
+        "scripts_v1": 50,
+        "sensor_suite": 17
+      },
+      "nginx_t": "PASS",
+      "suricata_T": "PASS"
+    },
+    "scope": "Per-rule smoke, not proof of reachability from public clients. Post-TLS sensor visibility for 1000015 and 1000023 is outside design scope, 1000017 unverified."
+  },
+  "release_assets_sha256": {
+    "websentinel-ai-v4-hgb-uri100-utf8.manifest.json": "039f9b074b7278e86d2e7ed29c19a1c6cc11d227e19c700a2301e7d40857a511",
+    "websentinel-ai-v4-hgb-uri100-utf8.onnx": "2e06675a2faf11094cd7fce370ef19d40b46781fd5394be9b602d93a826ebd17",
+    "websentinel-ai-v4-hgb-uri100-utf8.sha256": "bc92bcf2aa96f4ac90cd7b624e0c32660ca6d16e210f4bbcfffc5795f0de5808"
+  },
+  "rules": [
+    {
+      "source": "SURICATA",
+      "code": "SID 1000001",
+      "enabled": false,
+      "smoke": "EXCLUDED",
+      "rev": 5,
+      "api_scope": "NOT_APPLICABLE",
+      "reason": "Post-TLS không quan sát SYN từ Internet."
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000002",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 4,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000003",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 3,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000004",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 4,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000005",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 3,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000006",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 3,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000007",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 3,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000008",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 3,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000009",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000010",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000011",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000012",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000013",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000014",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000015",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "NOT_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000016",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000017",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "UNVERIFIED",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000018",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000019",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000020",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000021",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000022",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000023",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "NOT_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000024",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000025",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000026",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "SURICATA",
+      "code": "SID 1000027",
+      "enabled": true,
+      "smoke": "PASS",
+      "rev": 1,
+      "api_scope": "SENSOR_APPLICABLE",
+      "test": "offline PCAP, Post-TLS rule file"
+    },
+    {
+      "source": "NGINX",
+      "code": "SQLI",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector",
+      "nginx_map": true
+    },
+    {
+      "source": "NGINX",
+      "code": "XSS",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector",
+      "nginx_map": true
+    },
+    {
+      "source": "NGINX",
+      "code": "PATH_TRAVERSAL",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector",
+      "nginx_map": true
+    },
+    {
+      "source": "NGINX",
+      "code": "COMMAND_INJECTION",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector",
+      "nginx_map": true
+    },
+    {
+      "source": "NGINX",
+      "code": "SCANNER_UA",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "AUTH_BRUTE_FORCE",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "HTTP_REQUEST_BURST",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "HTTP_REJECTION_BURST",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "LARGE_RESPONSE_BURST",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "GATEWAY_ERROR_BURST",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "UNEXPECTED_HTTP_METHOD",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "NGINX",
+      "code": "SENSITIVE_PATH_PROBE",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector",
+      "nginx_loopback": true
+    },
+    {
+      "source": "NGINX",
+      "code": "PATH_ENUMERATION_BURST",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "nginx_inventory_through_collector"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1001",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_auth_threshold_dedup_escalation_and_no_auto"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1002",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_authorization_probing_failures_and_redacted_paths"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1003",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_authorization_probing_failures_and_redacted_paths"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1004",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_burst_loopback_null_ipv6_and_sources"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1005",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_authorization_probing_failures_and_redacted_paths"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1006",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_new_behavior_rules_thresholds_and_sources"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1007",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_new_behavior_rules_thresholds_and_sources"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1008",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_new_behavior_rules_thresholds_and_sources"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1009",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_new_behavior_rules_thresholds_and_sources"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1010",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "app_new_behavior_rules_thresholds_and_sources"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1011",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1012",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api",
+      "scope": "test-only server reason"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1013",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1014",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1015",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1016",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1017",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1018",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    },
+    {
+      "source": "STUDENT_AUDIT",
+      "code": "APP-1019",
+      "enabled": true,
+      "smoke": "PASS",
+      "test": "f2_server_signals_from_audit_file_to_api"
+    }
+  ]
+}

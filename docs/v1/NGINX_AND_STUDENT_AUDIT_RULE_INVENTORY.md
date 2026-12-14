@@ -17,8 +17,8 @@ Registry V1 có **13 luật NGINX** và **19 luật Student Audit**. Cùng với
 | `LARGE_RESPONSE_BURST` | S2 | Hành vi proxy | Nhiều phản hồi API có kích thước lớn trong cùng cửa sổ. |
 | `GATEWAY_ERROR_BURST` | S2 | Hành vi proxy | Nhiều lỗi gateway hoặc upstream lặp lại. |
 | `UNEXPECTED_HTTP_METHOD` | S2 | Hành vi proxy | Phương thức HTTP thuộc nhóm bất thường đã khai báo. |
-| `SENSITIVE_PATH_PROBE` | S2 | Hành vi proxy | Request hướng đến loại đường dẫn nhạy cảm. |
-| `PATH_ENUMERATION_BURST` | S2 | Hành vi proxy | Dò nhiều đường dẫn phân biệt trong phạm vi metadata đã lọc. |
+| `SENSITIVE_PATH_PROBE` | S2 | Hành vi proxy | Đường dẫn nhạy cảm. Bản sửa trên nhánh phát triển bổ sung cờ ngoài API và giữ kín đường dẫn. |
+| `PATH_ENUMERATION_BURST` | S2 | Hành vi proxy | Nhiều đường dẫn phân biệt trả về 404. Bản sửa trên nhánh phát triển loại nhãn đã che bất kể chữ hoa hay thường. |
 
 NGINX dựa trên metadata tại edge, trạng thái HTTP và số liệu proxy. Cohort AWS #238–#250 ghi nhận 5 cảnh báo NGINX thuộc 4 mã `SQLI`, `XSS`, `PATH_TRAVERSAL` và `COMMAND_INJECTION`. Đây là bằng chứng quan sát của cohort. [Danh mục API](../../security-web/src/main.rs) · [Luật proxy](../../security-web/src/nginx_detection.rs) · [Bằng chứng cohort](../../release/v1/p05-final-system-serving.json)
 
