@@ -540,54 +540,114 @@ function App() {
       preventionRefreshRunning.current = false;
     }
   }, []);
+  const auditSerial = useRef(0);
+  const healthSerial = useRef(0);
+  const refreshAudit = useCallback(async () => {
+    if (!session) return;
+    const serial = ++auditSerial.current;
+    try {
+      const rows = await api(`/api/audit${auditQuery ? "?" + auditQuery : ""}`);
+      if (serial === auditSerial.current && latestKey.current === requestKey) setAudit(rows);
+    } catch (e) {
+      if (serial === auditSerial.current) setError((e as Error).message);
+    }
+  }, [session, api, auditQuery, requestKey]);
+  const refreshHealth = useCallback(async () => {
+    if (!session) return;
+    const serial = ++healthSerial.current;
+    try {
+      const current = await api("/api/status");
+      if (serial === healthSerial.current && latestKey.current === requestKey) setHealth(current);
+    } catch (e) {
+      if (serial === healthSerial.current) setError((e as Error).message);
+    }
+  }, [session, api, requestKey]);
   const refreshOther = useCallback(async () => {
     if (!session) return;
     try {
-      const results = await Promise.all([
-        refreshPrevention(),
-        api(
-          `/api/audit${auditQuery ? "?" + auditQuery : ""}`,
-        ),
-        api("/api/rules"),
-        api("/api/status"),
+      const [registry] = await Promise.all([
+        api("/api/rules"), refreshPrevention(), refreshAudit(), refreshHealth(),
       ]);
-      if (latestKey.current !== requestKey) return;
-      setAudit(results[1]);
-      setRules(results[2]);
-      setHealth(results[3]);
+      if (latestKey.current === requestKey) setRules(registry);
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [session, api, auditQuery, requestKey, refreshPrevention]);
+  }, [session, api, requestKey, refreshPrevention, refreshAudit, refreshHealth]);
   const refresh = useCallback(async () => {
     await Promise.all([scheduleAlerts(), refreshOther()]);
   }, [scheduleAlerts, refreshOther]);
   useEffect(() => {
     void scheduleAlerts();
   }, [refreshAlerts, scheduleAlerts]);
+  // Keep a single stream per session. Read the latest panel and filters at
+  // flush time, including after a reconnect, without remounting the drawer.
+  const live = useRef({ tab, refreshAudit, refreshHealth });
+  live.current = { tab, refreshAudit, refreshHealth };
   useEffect(() => {
     if (!session) return;
     const ctl = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let logs = false, alerts = false, prevention = false, reset = false;
+    function flush() {
+      clearTimeout(timer);
+      timer = undefined;
+      const panel = live.current;
+      if (reset || prevention) {
+        void refreshPrevention();
+        if (panel.tab === "audit") void panel.refreshAudit();
+      }
+      if (reset || prevention || (panel.tab === "status" && (logs || alerts))) {
+        void panel.refreshHealth();
+      }
+      if (reset || alerts || (panel.tab === "overview" && (prevention || logs))) {
+        void scheduleAlerts();
+      } else if (logs && panel.tab === "logs") {
+        setActivityRefresh(v => v + 1);
+      }
+      logs = alerts = prevention = reset = false;
+    }
+    function queue() {
+      timer ??= setTimeout(flush, 320);
+    }
     void followAlerts(
       session.token,
       ctl.signal,
       (id) => {
-        void scheduleAlerts(id ?? undefined);
+        if (id === null) { reset = true; flush(); return; }
+        liveQueue.current.add(id);
+        alerts = true;
+        queue();
       },
-      () => {
-        if (!ctl.signal.aborted) setSession(null);
-      },
+      () => { if (!ctl.signal.aborted) setSession(null); },
       setStreamState,
-      () => { void refreshPrevention(); },
+      () => { prevention = true; queue(); },
+      () => { logs = true; queue(); },
     );
-    // Reconcile only alert data if a notification was lost or suppressed by PostgreSQL.
-    const reconcile = setInterval(() => void scheduleAlerts(), 55000);
+    const reconcile = setInterval(() => { reset = true; flush(); }, 30000);
     return () => {
       clearInterval(reconcile);
+      clearTimeout(timer);
       ctl.abort();
       liveQueue.current.clear();
     };
   }, [session, scheduleAlerts, refreshPrevention]);
+  useEffect(() => {
+    if (!session) return;
+    if (tab === "audit") void refreshAudit();
+    if (tab === "overview") void scheduleAlerts();
+    if (tab === "status") void refreshHealth();
+    // Service failures and quiet periods can occur without a database commit.
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      if (tab === "status") void refreshHealth();
+      if (streamState !== "connected") {
+        if (tab === "audit") void refreshAudit();
+        if (tab === "overview" || tab === "alerts") void scheduleAlerts();
+        if (tab === "logs") setActivityRefresh(v => v + 1);
+      }
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [session, tab, streamState, refreshAudit, refreshHealth, scheduleAlerts]);
   useEffect(() => {
     void refreshOther();
     const timer = setInterval(() => void refreshOther(), 60000);
@@ -600,7 +660,7 @@ function App() {
   }, [session, tab, refreshPrevention]);
   useEffect(() => {
     if (!session || tab !== "blocked" || (!preventionActive && streamState === "connected")) return;
-    const timer = setInterval(() => void refreshPrevention(), 4000);
+    const timer = setInterval(() => void refreshPrevention(), 2000);
     return () => clearInterval(timer);
   }, [session, tab, preventionActive, streamState, refreshPrevention]);
   useEffect(() => {

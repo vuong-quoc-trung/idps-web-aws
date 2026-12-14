@@ -12,7 +12,7 @@ WITH args AS (
 ), candidates AS MATERIALIZED (
  SELECT e.source, e.id::text AS ref, e.occurred_at,
         NULL::jsonb AS analysis, e.id AS event_id
- FROM normalized_events e CROSS JOIN args a
+ FROM /*event_stream*/ normalized_events e CROSS JOIN args a
  WHERE a.inference IS NULL
    AND e.occurred_at >= a.since AND (a.until IS NULL OR e.occurred_at < a.until)
    AND e.observed_at <= a.snapshot
@@ -43,7 +43,7 @@ WITH args AS (
         (h.observation->>'score')::double precision > (h.observation->>'threshold')::double precision END,
    'correlation_status', c.result->>'status', 'edge', edge.record
  ), NULL::bigint
- FROM https_research_observations h CROSS JOIN args a
+ FROM /*receipt_stream*/ https_research_observations h CROSS JOIN args a
  LEFT JOIN request_correlations c USING (request_id)
  CROSS JOIN LATERAL (
    SELECT CASE WHEN h.conflicted OR c.result->>'status'='AMBIGUOUS'

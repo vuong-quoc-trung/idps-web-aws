@@ -1655,6 +1655,16 @@ async fn realtime_committed_alert_reaches_two_viewers(pool: PgPool) {
         assert!(s.contains("event: alert.created") && s.contains(&format!("data: {id}\n")));
     }
     eprintln!("commit return to two SSE readers: {:?}", since.elapsed());
+    let mut tx = pool.begin().await.unwrap();
+    for _ in 0..4 {
+        sqlx::query("SELECT pg_notify('ws_logs_updated', '')").execute(&mut *tx).await.unwrap();
+    }
+    tx.commit().await.unwrap();
+    for body in &mut bodies {
+        let data = tokio::time::timeout(Duration::from_secs(2), body.frame())
+            .await.unwrap().unwrap().unwrap().into_data().unwrap();
+        assert!(String::from_utf8_lossy(&data).contains("event: logs.updated"));
+    }
     worker.abort();
 }
 

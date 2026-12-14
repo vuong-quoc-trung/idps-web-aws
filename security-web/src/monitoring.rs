@@ -67,6 +67,41 @@ impl LogQuery {
     }
 }
 
+// Only the first page without a detail filter needs to be refreshed on
+// every ingestion burst. Limit each source before doing lateral attribution,
+// and reuse the normal projection so privacy and ambiguity rules are identical.
+fn page_sql(q: &LogQuery) -> &'static str {
+    const FULL: &str = include_str!("monitoring.sql");
+    static FIRST: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        FULL.replace("/*event_stream*/ normalized_events", "(
+          SELECT id, source, occurred_at, observed_at, event_type, uri_path, request_id, client_ip,
+                 http_method, status_code, canonical
+          FROM normalized_events
+          WHERE occurred_at >= $3 AND ($4 IS NULL OR occurred_at < $4)
+            AND observed_at <= (SELECT snapshot FROM args)
+            AND ($6 IS NULL OR source=$6)
+          ORDER BY occurred_at DESC, source, id::text DESC LIMIT $1
+        )")
+        .replace("/*receipt_stream*/ https_research_observations", "(
+          SELECT * FROM https_research_observations
+          WHERE received_at >= $3 AND ($4 IS NULL OR received_at < $4)
+            AND received_at <= (SELECT snapshot FROM args)
+            AND ($6 IS NULL OR $6='AI')
+            AND observation->>'version'=$14 AND observation->>'model_sha256'=$15
+          ORDER BY received_at DESC, request_id DESC LIMIT $1
+        )")
+        .replace("SELECT source, count(*) AS total FROM candidates GROUP BY source",
+                 include_str!("monitoring_window.sql"))
+    });
+    if q.offset.unwrap_or_default() == 0 && q.client_ip.is_none() && q.same_ip.is_none()
+        && q.status_code.is_none() && [&q.search, &q.endpoint, &q.request_id, &q.http_method,
+            &q.role, &q.inference, &q.flow_id, &q.tx_id, &q.omit].iter().all(|f| f.is_none()) {
+        FIRST.as_str()
+    } else {
+        FULL
+    }
+}
+
 pub async fn list(
     State(state): State<AppState>,
     Query(q): Query<LogQuery>,
@@ -82,7 +117,7 @@ pub async fn list(
         [direct_attribution::search_ip(q.search.as_deref()), q.client_ip, q.same_ip],
         q.from, q.to,
     ).await.map_err(api_error)?;
-    let mut result = sqlx::query_scalar::<_, Value>(include_str!("monitoring.sql"))
+    let mut result = sqlx::query_scalar::<_, Value>(page_sql(&q))
         .bind(limit)
         .bind(offset)
         .bind(from)
