@@ -1274,3 +1274,6 @@ mod parser_tests {
 
 #[cfg(test)]
 mod foundation_tests;
+
+#[cfg(test)]
+mod rule_matrix_tests;
