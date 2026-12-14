@@ -8,7 +8,7 @@ if [[ ${1:-} == --help || ${1:-} == -h || $# -gt 1 ]]; then
 fi
 
 repo=vuong-quoc-trung/idps-web-aws
-release=v1.0.2
+release=v1.0.4
 stem=websentinel-ai-v4-hgb-uri100-utf8
 model=$stem.onnx
 manifest=$stem.manifest.json
@@ -36,7 +36,7 @@ fi
 
 # Require exactly the two pinned filenames and digests before invoking sha256sum.
 if ! printf '%s  %s\n' "$model_sha" "$model" "$manifest_sha" "$manifest" | cmp -s -- - "$stage/$checksums"; then
-  printf 'Release checksums differ from the pinned v1.0.2 checksums. Existing files were kept.\n' >&2
+  printf 'Release checksums differ from the pinned v1.0.4 checksums. Existing files were kept.\n' >&2
   exit 1
 fi
 (cd -- "$stage" && sha256sum -c --strict -- "$checksums")
