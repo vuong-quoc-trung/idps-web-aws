@@ -665,7 +665,9 @@ pub async fn observation(state: &AppState) -> serde_json::Value {
     use serde_json::{Value, json};
     // blocked_ips has no native table/chain or request ID. Keep its rows for
     // inspection; the native worker persists applied leases in SQLite instead.
-    let rows=sqlx::query_as::<_,BlockedIpRow>("SELECT host(ip)::text ip,reason,blocked_at,unblocked_at,active,expires_at FROM blocked_ips WHERE active AND (expires_at IS NULL OR expires_at>now()) ORDER BY blocked_at DESC")
+    static LEASES: std::sync::LazyLock<String> = std::sync::LazyLock::new(||
+        include_str!("active_leases.sql").replace("/*context*/", include_str!("action_context.sql")));
+    let rows = sqlx::query_as::<_, BlockedIpRow>(&LEASES)
         .fetch_all(&state.pool).await.ok();
     if peer_acceptance::configured() {
         return peer_acceptance::observation(&state.pool,&rows).await;
@@ -784,7 +786,9 @@ pub async fn audit(
             && end - start <= chrono::Duration::days(30) => (),
         _ => return Err(bad_request("Invalid auto-block audit window")),
     }
-    let rows = sqlx::query_scalar::<_, serde_json::Value>(include_str!("action_page.sql"))
+    static HISTORY: std::sync::LazyLock<String> = std::sync::LazyLock::new(||
+        include_str!("action_page.sql").replace("/*context*/", include_str!("action_context.sql")));
+    let rows = sqlx::query_scalar::<_, serde_json::Value>(&HISTORY)
         .bind(query.event_id)
         .bind(query.from)
         .bind(query.to)

@@ -94,6 +94,6 @@ SELECT jsonb_build_object(
  'related', '[]'::jsonb,
  'firewall', COALESCE((SELECT jsonb_agg(to_jsonb(f)) FROM (
    SELECT id,host(ip) AS ip,action,status,actor,source,reason,details,created_at,completed_at,expires_at
-   FROM firewall_actions WHERE event_id = a.id ORDER BY created_at DESC,id DESC
+   FROM firewall_actions WHERE event_id = a.id OR manual_alert_id = a.id ORDER BY created_at DESC,id DESC
  ) f), '[]'::jsonb)
 ) FROM security_alerts a WHERE a.id = $1 AND (NOT $2::boolean OR a.source <> 'AI_SHADOW')

@@ -3206,3 +3206,39 @@ async fn overview_counts_completed_blocks_and_audit_matches(pool: PgPool) {
         }
     }
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn blocked_action_origin_is_bound_to_lease_and_preserves_advisory(pool: PgPool) {
+    sqlx::raw_sql("
+      INSERT INTO security_alerts(id,occurred_at,source,event_type,signature,rule_name,severity,action,evidence)
+      VALUES (823,now(),'SURICATA','alert','SID 1000008','SURICATA: SID 1000008',1,'ALERT','{}'),
+             (812,now(),'NGINX','alert','SQLI','NGINX: SQL Injection',1,'ALERT','{}');
+      INSERT INTO firewall_actions(ip,actor,source,action,reason,status,completed_at,expires_at,event_id,manual_alert_id)
+      VALUES ('192.0.2.1','system','AUTO_PUBLIC','BLOCK',repeat('f',32),'SUCCESS',now(),now()+interval '300s',823,NULL),
+             ('192.0.2.2','admin','API','BLOCK','review','SUCCESS',now(),now()+interval '301s',NULL,812),
+             ('192.0.2.3','admin','API','BLOCK','manual','SUCCESS',now(),now()+interval '302s',NULL,NULL);
+      INSERT INTO blocked_ips(ip,reason,active,expires_at) SELECT ip,reason,true,expires_at FROM firewall_actions;
+      INSERT INTO firewall_actions(ip,actor,source,action,reason,status,completed_at,expires_at)
+      VALUES ('192.0.2.1','admin','API','BLOCK','wrong lease','SUCCESS',now(),now()+interval '999s');
+    ").execute(&pool).await.unwrap();
+    let app = router(state(pool.clone()));
+    let token = login(app.clone(), "admin").await;
+    let (code, result) = request(app.clone(), "GET", "/api/blocked-ips", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(code, StatusCode::OK);
+    let rows = result["database"].as_array().unwrap();
+    let row = |ip: &str| rows.iter().find(|r| r["ip"] == ip).unwrap();
+    assert_eq!(row("192.0.2.1")["alert_id"], 823);
+    assert_eq!(row("192.0.2.1")["block_origin"], "AUTO_POLICY");
+    assert_eq!(row("192.0.2.1")["reason_display"], "SURICATA: SID 1000008");
+    assert_eq!(row("192.0.2.2")["alert_source"], "NGINX");
+    assert_eq!(row("192.0.2.2")["block_origin"], "MANUAL");
+    assert_eq!(row("192.0.2.3")["alert_source"], "MANUAL");
+    assert!(row("192.0.2.3")["alert_id"].is_null());
+    let (_, audit) = request(app, "GET", "/api/audit?event_id=812", Some(&token), serde_json::Value::Null).await;
+    assert_eq!(audit[0]["alert_id"], 812);
+    assert_eq!(audit[0]["rule_code"], "SQLI");
+    assert!(audit[0]["event_id"].is_null());
+    let detail = serde_json::json!({"alert":{"source":"NGINX","src_ip":"192.0.2.2"}});
+    assert!(manual_reference_matches(&detail, "192.0.2.2".parse().unwrap()));
+    assert!(!manual_reference_matches(&detail, "192.0.2.3".parse().unwrap()));
+}

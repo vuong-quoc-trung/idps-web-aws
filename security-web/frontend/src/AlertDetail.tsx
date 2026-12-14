@@ -365,7 +365,7 @@ export function AlertDetail({
   );
   return (
     <InvestigationDrawer
-      title={`Cảnh báo #${id}`}
+      title={`Cảnh báo #${String(id).padStart(5, "0")}`}
       subtitle={a?.rule_name}
       occurredAt={a?.occurred_at}
       onClose={onClose}
@@ -432,7 +432,7 @@ export function AlertDetail({
           try {
             const reply = await api("/api/blocked-ips", {
               method: "POST",
-              body: JSON.stringify({ ip: manualTarget, reason: manualReason.trim(), ttl_seconds: manualTtl }),
+              body: JSON.stringify({ ip: manualTarget, manual_alert_id: Number(id), reason: manualReason.trim(), ttl_seconds: manualTtl }),
             });
             setManualNotice(`Yêu cầu #${reply.id} đang chờ xác nhận từ firewall.`);
             setManualForm(false);

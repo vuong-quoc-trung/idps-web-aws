@@ -33,6 +33,7 @@ import type { DetailTarget } from "./relatedActivity";
 import type { RelatedNavigation, RelatedView } from "./RelatedActivity";
 import { autoBlockWindow, navigation, readView, type View } from "./activity";
 import { RuntimeStatus } from "./RuntimeStatus";
+import { BlockEvidence, type BlockContext } from "./BlockEvidence";
 import { SourceLabel } from "./SourceLabel";
 import { Icon } from "./Icon";
 import { EmptyState } from "./UiState";
@@ -106,12 +107,12 @@ type Stats = {
 };
 type Blocked = {
   database:
-    | {
+    | (BlockContext & {
         ip: string;
         reason: string;
         blocked_at: string;
         expires_at?: string | null;
-      }[]
+      })[]
     | null;
   kernel: string[] | null;
   pending_jobs?: number;
@@ -148,6 +149,8 @@ function auditSource(source: string) {
     (
       {
         AUTO: "Hệ thống tự động",
+        AUTO_PUBLIC: "Chính sách tự động",
+        AUTO_POLICY: "Chính sách tự động",
         RESTORE: "Hệ thống khôi phục",
         UI: "Quản trị viên",
         API: "Quản trị viên qua API",
@@ -156,7 +159,7 @@ function auditSource(source: string) {
     )[source] ?? source
   );
 }
-type Audit = {
+type Audit = BlockContext & {
   source: string;
   completed_at: string | null;
   event_id: number | null;
@@ -1521,7 +1524,12 @@ function App() {
                 return (
                   <div className="type-row blocked-row" key={address}>
                     <div>
-                      <strong>{address}</strong>
+                      <div className="lease-heading">
+                        <strong>{address}</strong>
+                        {row?.block_origin && <span className={`badge ${row.block_origin === "AUTO_POLICY" ? "warn" : ""}`}>
+                          {row.block_origin === "AUTO_POLICY" ? "Tự động chặn" : "Chặn thủ công"}
+                        </span>}
+                      </div>
                       <p>
                         {blocked?.kernel == null
                           ? "Có trong DB · Chưa xác định trong kernel"
@@ -1533,7 +1541,7 @@ function App() {
                                 ? "Chỉ có trong DB · chưa xác minh hiệu lực"
                                 : "Chỉ có trong kernel · chưa đối soát DB"}
                       </p>
-                      <p>Lý do: {row?.reason ?? "Không có bản ghi DB"}</p>
+                      {row ? <BlockEvidence record={row} open={setSelectedAlert} lease /> : <p>Không có bản ghi DB</p>}
                       {row?.expires_at && (
                         <p>
                           Hết hạn <Timestamp value={row.expires_at} />
@@ -1574,7 +1582,7 @@ function App() {
               <Icon name="audit" />
               {autoWindow ? "Chặn tự động thành công trong khoảng đã chọn" : auditEvent === null
                 ? "100 thao tác gần nhất"
-                : `Tác vụ liên quan cảnh báo #${auditEvent}`}
+                : `Tác vụ liên quan cảnh báo #${auditEvent.padStart(5, "0")}`}
             </h2>
             {autoWindow && <p className="muted">
               <Timestamp value={route.filters.get("from")!} /> → <Timestamp value={route.filters.get("to")!} />
@@ -1623,12 +1631,7 @@ function App() {
                         {a.action} <code>{a.ip}</code>
                       </td>
                       <td>
-                        {a.event_id !== null && (
-                          <button onClick={() => setSelectedAlert(a.event_id)}>
-                            Cảnh báo #{a.event_id}
-                          </button>
-                        )}
-                        <small>{a.reason}</small>
+                        <BlockEvidence record={a} open={setSelectedAlert} />
                       </td>
                       <td>
                         <span
